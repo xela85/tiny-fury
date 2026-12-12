@@ -27,6 +27,8 @@ const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 ## Where "Menu" in the pause menu goes (a path, not a preload: the title
 ## screen itself leads back here).
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
+## Where the finish flag and the pause menu lead (the world map).
+const MAP_SCENE := "res://scenes/ui/world_map.tscn"
 
 ## Music played through the optional `Sfx` autoload.
 @export var music := &"jungle_loop"
@@ -34,6 +36,8 @@ const TITLE_SCENE := "res://scenes/ui/title.tscn"
 @export var camera_zoom := Vector2.ONE
 ## Falling this far below the bottom of the tiles counts as falling out.
 @export var fall_margin := 160.0
+## Id of this level in GameProgress.LEVELS ("" = not part of the map).
+@export var level_id := ""
 ## Scene loaded after the finish flag (empty = the level just restarts).
 @export_file("*.tscn") var next_level := ""
 ## Seconds of party at the finish flag before the level restarts.
@@ -66,6 +70,10 @@ func _ready() -> void:
 	hud.name = "HUD"
 	add_child(hud)
 	hud.bind_player(player)
+	if level_id != "":
+		player.reward_other = GameProgress.total_without(level_id)
+		player.reward_best = GameProgress.best_stars(level_id)
+		player.apply_rewards(false)
 	pause_menu = PauseMenuScene.instantiate() as PauseMenu
 	pause_menu.name = "PauseMenu"
 	add_child(pause_menu)
@@ -221,6 +229,8 @@ func _on_finish_reached(_who: Node2D) -> void:
 		return
 	is_finished = true
 	player.controls_enabled = false
+	GameProgress.bank_level(level_id, player.stars, true)
+	GameProgress.just_finished = GameProgress.level_index(level_id)
 	finished.emit()
 	var tween := create_tween()
 	tween.tween_interval(restart_delay)
@@ -230,19 +240,23 @@ func _on_finish_reached(_who: Node2D) -> void:
 ## After the party: the next level if there is one, else a restart.
 func go_next() -> void:
 	var current := get_tree().current_scene
-	if next_level != "" and current != null and current == self:
+	var last := GameProgress.level_index(level_id) == GameProgress.LEVELS.size() - 1
+	if level_id != "" and not last and current != null and current == self:
+		get_tree().change_scene_to_file(MAP_SCENE)
+	elif next_level != "" and current != null and current == self:
 		get_tree().change_scene_to_file(next_level)
 	else:
 		restart()
 
 
-## Back to the title screen (from the pause menu). A level that is not the
+## Back to the world map (from the pause menu). A level that is not the
 ## current scene (tests) stays where it is.
 func go_to_title() -> void:
+	GameProgress.bank_level(level_id, player.stars, false)
 	get_tree().paused = false
 	var current := get_tree().current_scene
 	if current != null and current == self:
-		get_tree().change_scene_to_file(TITLE_SCENE)
+		get_tree().change_scene_to_file(MAP_SCENE)
 
 
 ## Back to the start. The main scene is simply reloaded; a level that is not

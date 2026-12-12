@@ -9,7 +9,7 @@ signal start_requested
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
-const LEVEL_SCENE := "res://scenes/main.tscn"
+const LEVEL_SCENE := "res://scenes/ui/world_map.tscn"
 const MUSIC := "jungle_loop"
 const LOGO_WORDS: Array[String] = ["TINY", "FURY"]
 const LOGO_COLORS: Array[Color] = [

@@ -28,6 +28,7 @@ shader_parameter/deep = null
 shader_parameter/crust = null
 
 [node name="Volcan_2_1" type="Node2D" unique_id=1803596978]
+level_id = "volcan"
 script = ExtResource("1_rvqha")
 music = &"volcano_loop"
 raptor_hue_shift = 0.72

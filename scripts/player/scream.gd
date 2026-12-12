@@ -21,6 +21,8 @@ const PUSH_STRENGTH := 600.0
 
 var cooldown_left := 0.0
 var active_left := 0.0
+## 1.0 normally; the "giant scream" reward makes it reach further.
+var range_mult := 1.0
 
 
 ## Starts a scream if the cooldown allows it. Returns true if it started.
@@ -44,7 +46,7 @@ func tick(delta: float) -> void:
 
 ## How far the wave reaches right now (px).
 func reach() -> float:
-	return wave_reach(ACTIVE_TIME - active_left)
+	return wave_reach(ACTIVE_TIME - active_left) * range_mult
 
 
 func reset() -> void:

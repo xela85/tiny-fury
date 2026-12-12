@@ -35,9 +35,22 @@ Un jeu de plateforme à défilement horizontal où une petite fille de 6 ans, pl
 4. **Espace** : dinos astronautes, aliens gélatineux, gravité réduite. Boss : Dino-ovni.
 
 ## Objets
-- **Étoiles** à ramasser (100 = une vie de bonus… qui ne sert à rien puisqu'on ne perd pas, donc plutôt un costume ou un chapeau à débloquer).
+- **Étoiles** : une trentaine par niveau, toujours gardées (jamais perdues). Voir « Progression » ci-dessous.
 - **Éclairs** : remplissent la jauge de colère.
 - **Cœurs** : 3 cœurs ; à zéro, retour au drapeau.
+
+## Progression (étoiles)
+- **Carte du monde** après le titre : les 5 niveaux sur un chemin, gauche/droite pour choisir, A pour jouer, B pour revenir au titre. Chaque niveau affiche « x / 30 » étoiles ; un niveau s'ouvre quand le précédent est fini, les niveaux finis se rejouent pour trouver les étoiles manquantes (le meilleur score est gardé, jamais de punition).
+- **Compteur total** d'étoiles, sauvegardé (`user://progress.cfg`, `scripts/progress.gd`). Un bandeau en bas de la carte montre les 5 récompenses et « Encore N ★ » pour la prochaine.
+- **Récompenses** (fête + confettis au moment où on les gagne en jouant) :
+  | Étoiles | Récompense | Effet |
+  |---|---|---|
+  | 15 | Chapeau étoilé | visible sur l'héroïne |
+  | 35 | Cape de super-héroïne | visible, flotte plus vite quand elle court |
+  | 60 | Hurlement géant | l'onde porte 1,5× plus loin |
+  | 90 | Colère express | la jauge de colère se remplit 1,5× plus vite |
+  | 120 | Couronne en or | remplace le chapeau |
+- À venir : niveaux bonus, costumes supplémentaires.
 
 ## Commandes
 | Action | Manette | Clavier |

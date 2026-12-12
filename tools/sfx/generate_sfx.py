@@ -344,7 +344,7 @@ LOOP_TAIL = 1.0  # seconds of room for notes ringing past the loop end
 
 
 def music_jungle(chords: list = CHORDS, phrase_a: list = PHRASE_A, phrase_b: list = PHRASE_B,
-		bpm: float = BPM, lead_duty: float = 0.25, transpose: int = 0) -> np.ndarray:
+		bpm: float = BPM, lead_duty: float = 0.25, transpose: int = 0, lead_kind: str = "square") -> np.ndarray:
 	"""Renders the 16-bar loop, plus LOOP_TAIL seconds of ringing tails."""
 	BEAT = 60.0 / bpm
 	STEP = BEAT / 4
@@ -362,7 +362,7 @@ def music_jungle(chords: list = CHORDS, phrase_a: list = PHRASE_A, phrase_b: lis
 		base = p_i * 64
 		for step, midi, length in phrase:
 			dur = length * STEP
-			s = render_note(midi + transpose, dur * 0.95, "square", lead_duty, (0.005, 0.08, 0.6, 0.04))
+			s = render_note(midi + transpose, dur * 0.95, lead_kind, lead_duty, (0.005, 0.08, 0.6, 0.04))
 			# light vibrato-free echo for a "jungle" airiness
 			place(lead, s, (base + step) * STEP)
 			place(lead, s * 0.25, (base + step) * STEP + 3 * STEP)
@@ -501,6 +501,34 @@ def sfx_splash() -> np.ndarray:
 	return out
 
 
+# Ice floe: a gentle music-box loop (E minor pentatonic, soft sine lead),
+# slower and twinkly. Same engine, still cheerful.
+ICE_BPM = 112
+ICE_CHORDS = [
+	(40, [59, 64, 67]),  # Em
+	(48, [60, 64, 67]),  # C
+	(43, [59, 62, 67]),  # G
+	(50, [62, 66, 69]),  # D
+]
+ICE_A = [
+	(0, 83, 2), (2, 86, 2), (4, 83, 4), (8, 79, 4), (12, 76, 4),
+	(16, 79, 2), (18, 83, 2), (20, 81, 4), (24, 79, 4), (28, 76, 4),
+	(32, 74, 2), (34, 79, 2), (36, 83, 4), (40, 86, 4), (44, 83, 4),
+	(48, 81, 2), (50, 79, 2), (52, 78, 4), (56, 74, 8),
+]
+ICE_B = [
+	(0, 88, 2), (2, 86, 2), (4, 83, 4), (8, 86, 4), (12, 83, 4),
+	(16, 84, 2), (18, 83, 2), (20, 79, 4), (24, 76, 4), (28, 79, 4),
+	(32, 81, 2), (34, 83, 2), (36, 86, 4), (40, 83, 4), (44, 81, 4),
+	(48, 78, 2), (50, 81, 2), (52, 83, 2), (54, 81, 2), (56, 83, 8),
+]
+
+
+def music_ice() -> np.ndarray:
+	full = music_jungle(ICE_CHORDS, ICE_A, ICE_B, ICE_BPM, transpose=0, lead_kind="sine")
+	return music_jungle_seamless(full, ICE_BPM)
+
+
 # Added after the jungle loop was made: rendered after it, so the fixed-seed
 # noise of the older sounds and of the jungle loop stays identical.
 SFX_EXTRA = {
@@ -551,6 +579,7 @@ def main() -> int:
 			write_wav(os.path.join(SFX_DIR, name + ".wav"), x)
 	tracks["volcano_loop"] = music_volcano()
 	tracks["beach_loop"] = music_beach()
+	tracks["ice_loop"] = music_ice()
 	for name, music in tracks.items():
 		print(stats(name, music))
 		if not args.check:

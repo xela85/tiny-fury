@@ -15,7 +15,6 @@ const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/ice/ice_tileset.tres"
 const OUT := "res://scenes/levels/banquise_3_1.tscn"
-const DIR := "res://assets/sprites/tiles/jungle/"
 const BG_DIR := "res://assets/sprites/tiles/ice/painted/"
 ## Scene loaded after the finish flag (empty = the level restarts). Hook for level 4.
 const NEXT_LEVEL := "res://scenes/levels/plage_4_1.tscn"
@@ -37,20 +36,31 @@ const THIN := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 ## Ground pieces: [first column, last column, surface row].
 const GROUND: Array = [
 	[0, 16, GY], [20, 34, GY], [37, 52, GY], [55, 66, GY - 1], [69, 84, GY],
-	[88, 100, GY], [103, 118, GY - 1], [121, 136, GY], [139, 158, GY],
+	[88, 100, GY], [103, 118, GY - 1], [121, 136, GY], [139, 168, GY],
 ]
 ## Columns whose surface is slippery ice (snow elsewhere).
 const ICE_PATCHES: Array = [[22, 32], [40, 50], [58, 64], [72, 82], [91, 98], [106, 116], [124, 134]]
-const PLATFORMS: Array = [[26, 28, GY - 3], [45, 47, GY - 3], [75, 77, GY - 3], [112, 114, GY - 4], [142, 144, GY - 3]]
+const PLATFORMS: Array = [[26, 28, GY - 3], [45, 47, GY - 3], [75, 77, GY - 3], [112, 114, GY - 4]]
 const SPAWN_COL := 3
 const CHECKPOINT_COLS: Array = [[22, GY], [44, GY], [60, GY - 1], [91, GY], [110, GY - 1], [128, GY]]
-const FINISH_COL := 154
+const FINISH_COL := 165
+const ARENA_COL := 139
+const ARENA_TILES := 30
+const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
+const BOSS_SCENE := "res://scenes/enemies/glacier_boss.tscn"
 ## Ice spikes (the spiky bush tinted blue).
 const BUSH_COLS: Array = [[30, GY], [48, GY], [79, GY], [95, GY], [131, GY]]
 const BOLTS: Array = [[14, GY, 60], [62, GY - 1, 60], [76, GY - 3, 60], [113, GY - 4, 60], [143, GY - 3, 60]]
-const RAPTORS: Array = [[27, GY], [43, GY], [74, GY], [93, GY], [112, GY - 1], [126, GY], [147, GY]]
+const RAPTORS: Array = [[27, GY], [43, GY], [74, GY], [93, GY], [112, GY - 1], [126, GY]]
 const PTERODACTYLS: Array = [[42, GY - 7], [96, GY - 7], [130, GY - 7]]
-const DECOR: Array = [[2.0, GY], [12.0, GY], [24.0, GY], [40.0, GY], [57.0, GY - 1], [71.0, GY], [89.0, GY], [105.0, GY - 1], [122.0, GY], [141.0, GY], [150.0, GY]]
+## [kind, column, surface row, flip]; kinds are painted sprites in BG_DIR.
+const DECOR: Array = [
+	["pine", 2.0, GY, false], ["rock", 12.0, GY, false], ["crystals", 24.0, GY, false], ["pine", 36.0, GY, true],
+	["crystals", 40.0, GY, true], ["rock", 57.0, GY - 1, false], ["pine", 71.0, GY, false], ["crystals", 85.0, GY, false],
+	["pine", 89.0, GY, true], ["rock", 105.0, GY - 1, true], ["crystals", 119.0, GY - 1, false], ["pine", 123.0, GY, false],
+	["rock", 136.0, GY, true], ["pine", 142.0, GY, true], ["crystals", 150.0, GY, false], ["pine", 160.0, GY, false],
+	["crystals", 164.0, GY, true],
+]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_spires", 0.6]]
 
 
@@ -79,6 +89,7 @@ func _build() -> void:
 	var root := Node2D.new()
 	root.name = "Banquise_3_1"
 	root.set_script(load(LEVEL_SCRIPT))
+	root.set(&"music", &"ice_loop")
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
 	root.set(&"next_level", NEXT_LEVEL)
 
@@ -99,18 +110,17 @@ func _build() -> void:
 	for i in DECOR.size():
 		var d: Array = DECOR[i]
 		var sprite := Sprite2D.new()
-		sprite.texture = load(DIR + "painted/rock.png")
+		sprite.texture = load(BG_DIR + "%s.png" % d[0])
 		sprite.centered = false
 		sprite.offset = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
-		sprite.position = Vector2(float(d[0]) * TILE + TILE / 2.0, _feet_y(d[1]) + 10)
-		sprite.flip_h = i % 2 == 1
-		_add(root, decor, sprite, "Rock%d" % i)
-	decor.modulate = Color(0.8, 0.9, 1.0)
+		sprite.position = Vector2(float(d[1]) * TILE + TILE / 2.0, _feet_y(d[2]) + 10)
+		sprite.flip_h = d[3]
+		_add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
 
 	var water := ColorRect.new()
 	water.color = WATER_COLOR
 	water.position = Vector2(-64, GY * TILE + 40)
-	water.size = Vector2(162 * TILE, 6 * TILE)
+	water.size = Vector2(176 * TILE, 6 * TILE)
 	_add(root, root, water, "Water")
 
 	var snow := CPUParticles2D.new()
@@ -118,8 +128,8 @@ func _build() -> void:
 	snow.lifetime = 7.0
 	snow.preprocess = 7.0
 	snow.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	snow.emission_rect_extents = Vector2(81 * TILE, 10)
-	snow.position = Vector2(81 * TILE, -40)
+	snow.emission_rect_extents = Vector2(88 * TILE, 10)
+	snow.position = Vector2(88 * TILE, -40)
 	snow.direction = Vector2(0.3, 1.0)
 	snow.spread = 15.0
 	snow.initial_velocity_min = 120.0
@@ -151,6 +161,13 @@ func _build() -> void:
 	finish.set_script(load(FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
 	_add(root, root, finish, "Finish")
+
+	var arena := Node2D.new()
+	arena.set_script(load(ARENA_SCRIPT))
+	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
+	arena.set(&"width", float(ARENA_TILES * TILE))
+	arena.set(&"boss_scene", load(BOSS_SCENE))
+	_add(root, root, arena, "BossArena")
 
 	var hazards := _add(root, root, Node2D.new(), "Hazards")
 	for i in BUSH_COLS.size():

@@ -2,7 +2,7 @@ extends SceneTree
 ## Rebuilds the dinosaur enemies' SpriteFrames from their SVG frames:
 ##   assets/sprites/enemies/<enemy>/<enemy>_frames.tres
 ## Regenerate the SVGs first with tools/raptor_svg.py, tools/pterodactyl_svg.py
-## tools/trex_svg.py and tools/ankylosaure_svg.py, then:
+## tools/trex_svg.py and tools/ankylosaure_svg.py and tools/glacier_svg.py, then:
 ##   godot --headless --path . --import
 ##   godot --headless --path . -s res://tools/build_enemy_frames.gd
 
@@ -26,6 +26,13 @@ const ENEMIES := {
 		"hug": [["hug"], 5.0, true],
 	},
 	"crab_king": {
+		"idle": [["idle"], 5.0, true],
+		"walk": [["walk_1", "walk_2"], 4.0, true],
+		"roar": [["roar"], 5.0, false],
+		"dizzy": [["dizzy"], 5.0, true],
+		"hug": [["hug"], 5.0, true],
+	},
+	"glacier": {
 		"idle": [["idle"], 5.0, true],
 		"walk": [["walk_1", "walk_2"], 4.0, true],
 		"roar": [["roar"], 5.0, false],

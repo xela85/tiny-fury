@@ -22,7 +22,7 @@ const TILESET := "res://assets/sprites/tiles/volcano/volcano_tileset.tres"
 const OUT := "res://scenes/levels/volcan_2_1.tscn"
 const DIR := "res://assets/sprites/tiles/jungle/"
 const GEYSER_SCRIPT := "res://scripts/hazards/geyser.gd"
-const NEXT_LEVEL := ""
+const NEXT_LEVEL := "res://scenes/levels/banquise_3_1.tscn"
 const LAVA_COLOR := Color("#ff5a1f")
 ## Green jungle raptors become orange-red lava raptors here.
 const RAPTOR_HUE_SHIFT := 0.72
@@ -148,6 +148,7 @@ func _build() -> void:
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"music", &"volcano_loop")
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
+	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:

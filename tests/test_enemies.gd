@@ -253,6 +253,8 @@ func test_pterodactyl_flies_a_wave_and_respects_the_ground() -> void:
 	# Spawned far too low: the altitude rule lifts it.
 	ptero.position = Vector2(800, FLOOR_Y - 60.0)
 	world.add_child(ptero)
+	# The ground can only be probed from the first physics frame on.
+	await _tree.physics_frame
 	var lowest_allowed := FLOOR_Y - Pterodactyl.MIN_GROUND_CLEARANCE - Pterodactyl.HURTBOX_HEIGHT / 2.0
 	var min_y := INF
 	var max_y := -INF
@@ -261,6 +263,7 @@ func test_pterodactyl_flies_a_wave_and_respects_the_ground() -> void:
 		max_y = maxf(max_y, ptero.global_position.y)
 		min_y = minf(min_y, ptero.global_position.y)
 	assert_true(max_y <= lowest_allowed + 0.5, "never below 2 tiles above the ground (y=%.0f)" % max_y)
+	assert_almost_eq(max_y - min_y, 2.0 * Pterodactyl.AMPLITUDE, 4.0, "still waves once lifted:")
 	assert_true(ptero.is_in_group(&"enemies"), "in the enemies group")
 	ptero.free()
 	# High enough: a full 80 px wave, moving at 60 px/s.
@@ -270,12 +273,13 @@ func test_pterodactyl_flies_a_wave_and_respects_the_ground() -> void:
 	min_y = INF
 	max_y = -INF
 	var x0 := ptero.global_position.x
-	for i in TICKS_PER_SECOND:
+	# One full period of the wave.
+	for i in int(Pterodactyl.PERIOD * TICKS_PER_SECOND):
 		await _tree.physics_frame
 		max_y = maxf(max_y, ptero.global_position.y)
 		min_y = minf(min_y, ptero.global_position.y)
 	assert_almost_eq(max_y - min_y, 2.0 * Pterodactyl.AMPLITUDE, 4.0, "wave height:")
-	assert_almost_eq(absf(ptero.global_position.x - x0), Pterodactyl.SPEED, 4.0, "60 px/s:")
+	assert_almost_eq(absf(ptero.global_position.x - x0), Pterodactyl.SPEED * Pterodactyl.PERIOD, 4.0, "60 px/s:")
 	await _cleanup(world)
 
 

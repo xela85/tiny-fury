@@ -29,6 +29,9 @@ var home := Vector2.ZERO
 var _time := 0.0
 var _x_offset := 0.0
 var _push_offset := Vector2.ZERO
+## True once the flight centre was lifted above the ground (needs one
+## physics frame: the ground is not queryable in _ready).
+var _home_lifted := false
 
 
 func _ready() -> void:
@@ -50,6 +53,12 @@ static func clamp_altitude(y: float, ground_y: float, has_ground: bool) -> float
 	return minf(y, ground_y - MIN_GROUND_CLEARANCE - HURTBOX_HEIGHT / 2.0)
 
 
+## Pure: flight centre raised so the lowest point of the wave respects the
+## altitude rule above `ground_y`.
+static func lift_home(home_y: float, ground_y: float) -> float:
+	return minf(home_y, ground_y - MIN_GROUND_CLEARANCE - HURTBOX_HEIGHT / 2.0 - AMPLITUDE)
+
+
 ## Pure: patrol step. Returns [new x offset, new direction].
 static func patrol_step(x_offset: float, dir: int, delta: float) -> Array:
 	var x := x_offset + dir * SPEED * delta
@@ -69,6 +78,11 @@ func _move(delta: float) -> void:
 	var x := home.x + _x_offset + _push_offset.x
 	var y := home.y + wave_offset(_time) + _push_offset.y
 	var ground := _ground_y_under(x)
+	if ground.x > 0.0 and not _home_lifted:
+		# Spawned too low: raise the whole flight so the wave stays above.
+		_home_lifted = true
+		home.y = lift_home(home.y, ground.y)
+		y = home.y + wave_offset(_time) + _push_offset.y
 	global_position = Vector2(x, clamp_altitude(y, ground.y, ground.x > 0.0))
 	_sprite.flip_h = direction > 0
 
@@ -77,9 +91,11 @@ func _move(delta: float) -> void:
 func _ground_y_under(x: float) -> Vector2:
 	var from := Vector2(x, home.y - AMPLITUDE)
 	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0, GROUND_PROBE), 1)
+	var exclude: Array[RID] = [get_rid()]
 	var player := find_player()
 	if player != null:
-		query.exclude = [player.get_rid()]
+		exclude.append(player.get_rid())
+	query.exclude = exclude
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return Vector2.ZERO

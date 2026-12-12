@@ -57,6 +57,8 @@ func _ready() -> void:
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
 	player.add_child(cam)
+	Sfx.watch_player(player)
+	Sfx.play_music("jungle_loop")
 	_spawn_pickups()
 	var hud := HudScene.instantiate() as Hud
 	hud.name = "HUD"

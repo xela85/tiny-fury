@@ -296,6 +296,7 @@ func test_level_spawns_one_enemy_per_marker() -> void:
 			pteros += 1
 	assert_eq(raptors, level.enemy_markers("Raptor").size(), "raptors:")
 	assert_eq(pteros, level.enemy_markers("Pterodactyl").size(), "pterodactyls:")
-	assert_eq(_tree.get_nodes_in_group(&"enemies").size(), raptors + pteros, "all in the group:")
+	# + 1: the T-Rex boss of the arena is in the group too (the scream hits him).
+	assert_eq(_tree.get_nodes_in_group(&"enemies").size(), raptors + pteros + 1, "all in the group:")
 	level.queue_free()
 	await _tree.process_frame

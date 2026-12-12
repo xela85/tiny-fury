@@ -4,8 +4,9 @@ extends "res://tests/test_case.gd"
 ## pit, in front of a spiky bush or when a raptor comes (to stomp it). It
 ## waits before a jump while a pterodactyl or a raptor is where she would
 ## fly / land, and backs away from a raptor that is too close (like a careful
-## child). It must reach the finish flag without ever falling into a pit or
-## being hurt, which proves every jump is doable and every enemy is fair.
+## child). It must reach the T-Rex arena at the end (the fight starts)
+## without ever falling into a pit or being hurt, which proves every jump is
+## doable and every enemy is fair. The fight is covered by test_trex_boss.gd.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
@@ -133,7 +134,7 @@ func _live_enemies(level: Node, prefix: String) -> Array[Node2D]:
 	return found
 
 
-func test_bot_reaches_the_finish_flag() -> void:
+func test_bot_reaches_the_boss_arena() -> void:
 	Actions.register_actions()
 	var level: Node = load(SCENE).instantiate()
 	level.restart_delay = 100.0 # stay at the flag for the asserts
@@ -151,7 +152,8 @@ func test_bot_reaches_the_finish_flag() -> void:
 			if (e as Node2D).global_position.distance_to(player.global_position) < 200.0:
 				print("       near %s at %s" % [e.name, e.global_position]))
 	player.enemy_popped.connect(func(_at: Vector2) -> void: events["pops"] += 1)
-	level.finished.connect(func() -> void: events["finished_frame"] = Engine.get_physics_frames())
+	level.get_node("BossArena").fight_started.connect(func() -> void:
+		events["finished_frame"] = Engine.get_physics_frames())
 	var start_frame := Engine.get_physics_frames()
 	var hold := 0
 	var furthest_x := player.global_position.x
@@ -189,7 +191,7 @@ func test_bot_reaches_the_finish_flag() -> void:
 	Input.action_release(Actions.JUMP)
 
 	var finished_frame: int = events["finished_frame"]
-	assert_true(finished_frame != -1, "finish flag not reached (furthest x=%.0f, falls=%d)"
+	assert_true(finished_frame != -1, "boss arena not reached (furthest x=%.0f, falls=%d)"
 			% [furthest_x, events["falls"]])
 	assert_eq(events["falls"], 0, "fell into a pit / respawned:")
 	assert_eq(events["hits"], 0, "hurt by a bush or an enemy:")
@@ -201,3 +203,8 @@ func test_bot_reaches_the_finish_flag() -> void:
 			% [seconds, jumps, player.stars, events["pops"]])
 	level.queue_free()
 	await _tree.process_frame
+	# Raptors shooed out of the arena popped with a hitstop: let it end so the
+	# next suites run at normal speed.
+	var fx := _tree.root.get_node_or_null(^"Fx")
+	while fx != null and fx.is_hitstop_active():
+		await _tree.process_frame

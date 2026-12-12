@@ -19,10 +19,20 @@ const LEVELS: Array[Dictionary] = [
 const REWARDS: Array[Dictionary] = [
 	{"id": "hat", "stars": 15, "name": "Chapeau étoilé", "icon": "hat"},
 	{"id": "cape", "stars": 35, "name": "Cape de super-héroïne", "icon": "cape"},
+	{"id": "trail_hearts", "stars": 50, "name": "Traînée de cœurs", "icon": "hearts"},
 	{"id": "scream", "stars": 60, "name": "Hurlement géant", "icon": "scream"},
+	{"id": "trail_rainbow", "stars": 75, "name": "Traînée arc-en-ciel", "icon": "rainbow"},
 	{"id": "fury", "stars": 90, "name": "Colère express", "icon": "fury"},
+	{"id": "trail_stars", "stars": 105, "name": "Traînée d'étoiles", "icon": "stars"},
 	{"id": "crown", "stars": 120, "name": "Couronne en or", "icon": "crown"},
 ]
+
+## Trails she can leave behind her (chosen on the map). id -> colours.
+const TRAILS := {
+	"trail_hearts": [Color("#ff5fa2"), Color("#ff9ec8")],
+	"trail_rainbow": [Color("#ff3b5c"), Color("#ffd93b"), Color("#4cc35a"), Color("#3bb0ff"), Color("#b05cff")],
+	"trail_stars": [Color("#ffd93b"), Color("#fff3a0")],
+}
 
 ## The giant scream reaches this much further.
 const SCREAM_RANGE_MULTIPLIER := 1.5
@@ -180,4 +190,33 @@ static func seen_total() -> int:
 static func set_seen_total(total: int) -> void:
 	var cfg := _load()
 	cfg.set_value("map", "seen_total", total)
+	_save(cfg)
+
+
+## Pure: trail ids won with `total` stars, in reward order.
+static func trails_for(total: int) -> Array[String]:
+	var out: Array[String] = []
+	for reward in rewards_for(total):
+		if TRAILS.has(reward["id"]):
+			out.append(String(reward["id"]))
+	return out
+
+
+## Pure: next choice when cycling through "" (none) + the won trails.
+static func cycle_trail(current: String, total: int, step: int) -> String:
+	var options: Array[String] = [""]
+	options.append_array(trails_for(total))
+	var i := options.find(current)
+	return options[posmod(maxi(i, 0) + step, options.size())]
+
+
+## The trail she wears ("" = none); forgotten if no longer won.
+static func chosen_trail() -> String:
+	var id := String(_load().get_value("map", "trail", ""))
+	return id if id in trails_for(total_stars()) else ""
+
+
+static func set_chosen_trail(id: String) -> void:
+	var cfg := _load()
+	cfg.set_value("map", "trail", id)
 	_save(cfg)

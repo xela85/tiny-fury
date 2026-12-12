@@ -166,6 +166,7 @@ func _ready() -> void:
 	# Rewards won in earlier levels (or games) are simply worn again.
 	reward_other = GameProgress.total_stars()
 	apply_rewards(false)
+	_add_trail(GameProgress.chosen_trail())
 
 
 func set_respawn_point(point: Vector2) -> void:
@@ -322,6 +323,34 @@ func apply_rewards(party: bool) -> void:
 				_wear(hat, HAT_OFFSET, 1)
 		if party:
 			_reward_party(reward)
+
+
+## Sparkles left behind her while she moves (the trail chosen on the map).
+func _add_trail(id: String) -> void:
+	if id == "" or not GameProgress.TRAILS.has(id):
+		return
+	var colors: Array = GameProgress.TRAILS[id]
+	var p := CPUParticles2D.new()
+	p.name = "Trail"
+	p.amount = 24
+	p.lifetime = 0.7
+	p.local_coords = false
+	p.direction = Vector2(0, -1)
+	p.spread = 60.0
+	p.initial_velocity_min = 20.0
+	p.initial_velocity_max = 70.0
+	p.scale_amount_min = 7.0
+	p.scale_amount_max = 14.0
+	var ramp := Gradient.new()
+	ramp.colors = PackedColorArray(colors)
+	ramp.offsets = PackedFloat32Array(range(colors.size()).map(func(i: int) -> float: return i / float(maxi(colors.size() - 1, 1))))
+	p.color_initial_ramp = ramp
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])
+	p.color_ramp = fade
+	p.position = Vector2(0, 30)
+	p.z_index = -1
+	add_child(p)
 
 
 func _wear(item: Node2D, offset: Vector2, z: int) -> void:

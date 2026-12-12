@@ -43,88 +43,98 @@ const THIN := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 
 ## Ground pieces: [first column, last column, surface row].
 const GROUND: Array = [
-	[0, 16, GY],      # A: gentle start on the sand
-	[20, 31, GY],     # B: after a 3-tile stretch of sea
-	[34, 48, GY],     # C: crab, bush, rocks
-	[51, 60, GY - 1], # D: step up, checkpoint 1
-	[64, 78, GY],     # E: shell, platforms
-	[82, 95, GY],     # F: crabs
-	[99, 106, GY],    # G: shell island, solid ground on both sides
-	[107, 124, GY - 1], # H: checkpoint 2
-	[128, 140, GY],   # J: crab and a bolt
-	[143, 150, GY - 1], # K: step up, checkpoint, high platform
-	[153, 164, GY],   # L: shell to the high stars
-	[167, 180, GY],   # M: last crabs
-	[184, 213, GY],   # N: Crab King arena (one screen), finish flag
+	[0, 22, GY],        # A: long sandy start, sandcastle
+	[23, 30, GY - 1],   # B: dune up (no gap)
+	[31, 38, GY - 2],   # C: dune top, shell to the high platform
+	[39, 46, GY - 1],   # D: dune down, checkpoint 1
+	[49, 58, GY],       # E: after a 2-tile tide pool
+	[61, 66, GY],       # F: stepping on the sand bar
+	[67, 80, GY - 1],   # G: shell and rocks
+	[83, 86, GY - 1],   # H: pier stones over the sea (2-tile gaps)
+	[89, 92, GY - 1],
+	[95, 98, GY - 1],
+	[101, 112, GY],     # I: checkpoint, platform
+	[113, 120, GY - 1],
+	[121, 130, GY - 2], # J: high dune, second sandcastle
+	[131, 140, GY - 1],
+	[141, 146, GY],
+	[150, 160, GY],     # K: after a 3-tile channel, shell
+	[161, 168, GY - 1],
+	[169, 183, GY],     # L: last crabs, runs into the arena
+	[184, 213, GY],     # N: Crab King arena (one screen), finish flag
 ]
 const PLATFORMS: Array = [
-	[24, 26, GY - 2],
-	[56, 58, GY - 3],
-	[70, 72, GY - 4],
-	[88, 90, GY - 2],
-	[114, 116, GY - 3],
-	[147, 149, GY - 4],
-	[156, 159, GY - 5],
+	[14, 16, GY - 3],
+	[33, 35, GY - 5],
+	[75, 77, GY - 5],
+	[101, 103, GY - 3],
+	[123, 125, GY - 5],
+	[153, 156, GY - 4],
+	[163, 165, GY - 4],
 ]
 const BRIDGES: Array = []
 const STONES: Array = [
-	[40, GY - 1], [41, GY - 2], [42, GY - 2], [43, GY - 1],
-	[173, GY - 1], [174, GY - 2], [175, GY - 1],
+	[8, GY - 1], [9, GY - 2], [10, GY - 1],
+	[125, GY - 3], [126, GY - 4], [127, GY - 3],
 ]
 
 const SPAWN_COL := 3
 ## A flag every ~30 columns: a fall never costs more than a few seconds.
-const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1], [144, GY - 1], [170, GY]]
+const CHECKPOINT_COLS: Array = [[20, GY], [42, GY - 1], [70, GY - 1], [102, GY], [128, GY - 2], [158, GY]]
 const FINISH_COL := 210
 const ARENA_COL := 184
 const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/crab_king_boss.tscn"
 const BUSH_SCALE := 1.3
-const BUSH_COLS: Array = [[37, GY], [85, GY], [120, GY - 1]]
+const BUSH_COLS: Array = [[18, GY], [26, GY - 1], [118, GY - 1], [138, GY - 1], [165, GY - 1]]
 ## Bouncy shells (trampolines): [column, surface row]. All gaps stay jumpable
 ## without them; shells only give access to high stars.
-const SHELL_COLS: Array = [[67, GY], [101, GY], [156, GY], [26, GY], [135, GY]]
+const SHELL_COLS: Array = [[36, GY - 2], [74, GY - 1], [107, GY], [124, GY - 2], [154, GY]]
 
 const STAR_ARCS: Array = [
-	[8.0, GY, 5, 5.0, 40.0],
-	[18.0, GY, 3, 3.0, 150.0],
-	[25.0, GY - 2, 3, 2.4, 30.0],
-	[32.5, GY, 3, 3.0, 150.0],
-	[49.0, GY, 3, 3.0, 150.0],
-	[57.0, GY - 3, 3, 2.4, 30.0],
-	[71.0, GY - 4, 3, 2.4, 30.0],
-	[67.0, GY, 3, 1.0, 330.0],
-	[80.0, GY, 3, 3.0, 150.0],
-	[97.0, GY, 3, 3.0, 150.0],
-	[101.0, GY, 3, 1.0, 330.0],
-	[105.5, GY, 3, 3.0, 150.0],
-	[115.0, GY - 3, 3, 2.4, 30.0],
-	[126.0, GY, 3, 3.0, 150.0],
-	[134.0, GY, 3, 3.0, 40.0],
-	[141.5, GY, 3, 2.4, 150.0],
-	[148.0, GY - 4, 3, 2.4, 30.0],
-	[152.0, GY, 3, 3.0, 150.0],
-	[157.5, GY - 5, 4, 3.0, 30.0],
-	[165.5, GY, 3, 2.4, 150.0],
-	[174.0, GY - 2, 3, 2.4, 40.0],
-	[182.0, GY, 3, 3.0, 150.0],
+	[6.0, GY, 5, 5.0, 40.0],
+	[19.0, GY, 3, 3.0, 150.0],
+	[28.0, GY - 1, 3, 3.0, 150.0],
+	[34.0, GY - 5, 3, 2.4, 30.0],
+	[36.0, GY - 2, 3, 1.0, 330.0],
+	[43.0, GY - 1, 3, 3.0, 150.0],
+	[48.0, GY - 1, 3, 3.0, 150.0],
+	[55.0, GY, 3, 3.0, 150.0],
+	[60.0, GY - 1, 3, 3.0, 150.0],
+	[64.0, GY, 3, 3.0, 150.0],
+	[76.0, GY - 5, 3, 2.4, 30.0],
+	[74.0, GY - 1, 3, 1.0, 330.0],
+	[81.5, GY - 1, 3, 2.4, 150.0],
+	[87.5, GY - 1, 3, 2.4, 150.0],
+	[93.5, GY - 1, 3, 2.4, 150.0],
+	[102.0, GY - 3, 3, 2.4, 30.0],
+	[108.0, GY, 3, 3.0, 150.0],
+	[117.0, GY - 1, 3, 3.0, 150.0],
+	[124.0, GY - 5, 3, 2.4, 30.0],
+	[135.0, GY - 1, 3, 3.0, 150.0],
+	[147.5, GY, 3, 3.0, 150.0],
+	[154.5, GY - 4, 4, 3.0, 30.0],
+	[164.0, GY - 4, 3, 2.4, 30.0],
+	[174.0, GY, 3, 3.0, 150.0],
+	[181.0, GY, 3, 3.0, 150.0],
 ]
 const BOLTS: Array = [
-	[12, GY, 60], [30, GY, 60], [72, GY - 4, 60], [89, GY - 2, 60], [116, GY - 3, 60],
-	[137, GY, 60], [158, GY - 5, 60],
+	[12, GY, 60], [26, GY - 1, 60], [34, GY - 5, 60], [76, GY - 5, 60], [102, GY - 3, 60],
+	[124, GY - 5, 60], [155, GY - 4, 60],
 ]
-const CRABS: Array = [[28, GY], [44, GY], [75, GY], [90, GY], [112, GY - 1], [136, GY], [173, GY], [179, GY]]
-const PTERODACTYLS: Array = [[93, GY - 7], [118, GY - 8], [176, GY - 7]]
+const CRABS: Array = [[29, GY - 1], [40, GY - 1], [56, GY], [78, GY - 1], [110, GY], [134, GY - 1], [157, GY], [172, GY], [178, GY]]
+const PTERODACTYLS: Array = [[62, GY - 7], [116, GY - 8], [145, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
-	["rock", 2.0, GY, false], ["bush", 9.0, GY, false], ["rock", 14.0, GY, true],
-	["bush", 23.0, GY, false], ["rock", 29.0, GY, true], ["bush", 35.5, GY, false],
-	["rock", 46.0, GY, true], ["bush", 53.0, GY - 1, false], ["rock", 62.0, GY - 1, true],
-	["bush", 76.0, GY, false], ["rock", 84.0, GY, true], ["bush", 93.0, GY, false],
-	["rock", 109.0, GY - 1, true], ["bush", 122.0, GY - 1, false], ["rock", 130.0, GY, false],
-	["bush", 138.0, GY, true], ["rock", 146.0, GY - 1, false], ["bush", 160.0, GY, false],
-	["rock", 169.0, GY, true], ["bush", 177.0, GY, true], ["rock", 183.0, GY, false],
+	["rock", 2.0, GY, false], ["bush", 5.0, GY, false], ["rock", 13.0, GY, true],
+	["bush", 21.0, GY, false], ["rock", 25.0, GY - 1, true], ["bush", 32.0, GY - 2, false],
+	["rock", 42.0, GY - 1, true], ["bush", 51.0, GY, false], ["rock", 64.0, GY, true],
+	["bush", 70.0, GY - 1, false], ["rock", 79.0, GY - 1, true], ["bush", 85.0, GY - 1, false],
+	["rock", 96.0, GY - 1, true], ["bush", 106.0, GY, false], ["rock", 114.0, GY - 1, false],
+	["bush", 122.0, GY - 2, false], ["rock", 129.0, GY - 2, true], ["bush", 136.0, GY - 1, true],
+	["rock", 144.0, GY, false], ["bush", 152.0, GY, false], ["rock", 163.0, GY - 1, true],
+	["bush", 172.0, GY, true], ["rock", 181.0, GY, false],
 	["bush", 196.0, GY, false], ["rock", 203.0, GY, true],
 ]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_islands", 0.35]]

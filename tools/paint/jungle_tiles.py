@@ -21,7 +21,7 @@ from paintlib import Canvas, blur, fbm, hex_rgb, mix, to_image  # noqa: E402
 S = 4
 T = 64 * S
 OUT = "assets/sprites/tiles/jungle/painted/jungle_atlas.png"
-INK = hex_rgb("#3a2314")
+INK = hex_rgb("#5b3a24")
 
 
 def draw_mask(fn, size=(T, T), wrap=(0,), wrap_y=(0,), blur_r=0.0):
@@ -162,7 +162,7 @@ def ground_tile(kind: str, side: str | None) -> np.ndarray:
         c.px[..., :3] *= (1 - 0.3 * edge_dark)[..., None]
     joined = "b" + ("" if side == "left" else "l") + ("" if side == "right" else "r") + ("t" if kind == "dirt" else "")
     body = alpha if kind == "dirt" else np.minimum(alpha, body_alpha)
-    ink = stroke_outline(body, 3.2 * S, joined)
+    ink = stroke_outline(body, 2.0 * S, joined)
     out = c.px.copy()
     out[..., :3] = mix(out[..., :3], INK, ink[..., None])
     if kind == "grass":
@@ -203,7 +203,7 @@ def stone_tile() -> np.ndarray:
     mcol = mix(hex_rgb("#4f9a36"), hex_rgb("#b6e86a"), np.clip(1 - yy / (12 * S), 0, 1)[..., None])
     c.over(mcol, moss)
     out = c.px.copy()
-    out[..., :3] = mix(out[..., :3], INK, stroke_outline(m, 3.2 * S)[..., None])
+    out[..., :3] = mix(out[..., :3], INK, stroke_outline(m, 2.0 * S)[..., None])
     return out
 
 
@@ -248,7 +248,7 @@ def log_tile(side: str | None) -> np.ndarray:
     a = np.maximum(c.px[..., 3], 0)
     out = c.px.copy()
     joined = ("" if side == "left" else "l") + ("" if side == "right" else "r")
-    out[..., :3] = mix(out[..., :3], INK, stroke_outline(a, 3 * S, joined)[..., None])
+    out[..., :3] = mix(out[..., :3], INK, stroke_outline(a, 2 * S, joined)[..., None])
     return out
 
 
@@ -276,7 +276,7 @@ def bridge_tile() -> np.ndarray:
     rm = np.asarray(rope.filter(ImageFilter.GaussianBlur(2)), np.float32) / 255
     c.over(hex_rgb("#c9a66b"), rm)
     out = c.px.copy()
-    out[..., :3] = mix(out[..., :3], INK, stroke_outline(m, 3 * S)[..., None])
+    out[..., :3] = mix(out[..., :3], INK, stroke_outline(m, 2 * S)[..., None])
     return out
 
 

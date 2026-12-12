@@ -8,12 +8,14 @@ extends SceneTree
 ##   --right                          hold "move_right" the whole time
 ##   --jump                           tap "jump" regularly (every JUMP_EVERY frames)
 ##   --prefix=main                    PNG file name prefix
+##   --start-x=11800                  teleport the heroine to this x (px) first, e.g. to see a boss arena
 ##   --no-watercolor                  capture without the watercolor filter
 ## PNGs are written to build/screenshots/<prefix>_<frame>.png.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const WatercolorScript := preload("res://scripts/fx/watercolor.gd")
 
+var _start_x := 0.0
 const OUT_DIR := "res://build/screenshots"
 const JUMP_EVERY := 45
 const JUMP_HOLD := 15
@@ -40,6 +42,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			for f in arg.trim_prefix("--frames=").split(",", false):
 				_frames.append(int(f))
 			_frames.sort()
+		elif arg.begins_with("--start-x="):
+			_start_x = float(arg.get_slice("=", 1))
 		elif arg == "--right":
 			_hold_right = true
 		elif arg == "--jump":
@@ -62,7 +66,13 @@ func _run() -> void:
 		printerr("screenshot.gd: cannot load scene %s" % _scene_path)
 		quit(1)
 		return
-	root.add_child(packed.instantiate())
+	var level := packed.instantiate()
+	root.add_child(level)
+	if _start_x > 0.0:
+		await process_frame
+		var hero: Variant = level.get(&"player")
+		if hero is Node2D:
+			(hero as Node2D).global_position.x = _start_x
 	_setup_watercolor()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 

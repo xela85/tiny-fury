@@ -58,6 +58,9 @@ func launch(body: Node2D) -> void:
 	Fx.shake(5.0, 0.2)
 	Fx.sparkle(global_position + Vector2(0, -40), Color("#ffb347"), 24)
 	Fx.pop_text(global_position + Vector2(0, -160), "Pouf !", Color("#ffb347"))
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play"):
+		sfx.call(&"play", "geyser")
 
 
 func _draw() -> void:

@@ -17,6 +17,8 @@ signal health_changed(current: int, max_hearts: int)
 signal died
 ## Back at `respawn_point` with full hearts (after dying or falling).
 signal respawned
+## Fell out of the level (pit, lava). Hook for the "bloup" sound.
+signal fell
 ## Left the ground with a jump. Hook for sounds / FX.
 signal jumped
 ## Touched the ground after a real fall (`fall_speed` > LAND_MIN_SPEED px/s at
@@ -354,6 +356,7 @@ func _hit_with_scream() -> void:
 func fall_out() -> void:
 	if _respawning:
 		return
+	fell.emit()
 	_start_respawn()
 
 

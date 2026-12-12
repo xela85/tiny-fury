@@ -14,8 +14,9 @@ const MUSIC_BUS := &"Music"
 const SOUNDS: Array[String] = [
 	"jump", "land", "pop", "star", "lightning", "hurt", "scream",
 	"checkpoint", "victory", "fury_full", "respawn", "not_ready",
+	"roar", "boss_hit", "geyser", "splash",
 ]
-const MUSIC: Array[String] = ["jungle_loop"]
+const MUSIC: Array[String] = ["jungle_loop", "volcano_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
 ## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
@@ -28,6 +29,7 @@ const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
 	&"super_fury_started": "lightning",
 	&"enemy_popped": "pop",
 	&"respawned": "respawn",
+	&"fell": "splash",
 }
 ## Simultaneous effects; the oldest one is cut when all are busy.
 const POOL_SIZE := 8

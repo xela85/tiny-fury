@@ -24,6 +24,7 @@ const DIR := "res://assets/sprites/tiles/jungle/"
 const GEYSER_SCRIPT := "res://scripts/hazards/geyser.gd"
 const NEXT_LEVEL := ""
 const LAVA_COLOR := Color("#ff5a1f")
+const LAVA_SHADER := "res://scripts/fx/lava.gdshader"
 const WARM := Color(1.0, 0.72, 0.6)
 
 const TILE := 64
@@ -120,6 +121,7 @@ func _build() -> void:
 	var root := Node2D.new()
 	root.name = "Volcan_2_1"
 	root.set_script(load(LEVEL_SCRIPT))
+	root.set(&"music", &"volcano_loop")
 
 	var background := _add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
@@ -152,6 +154,10 @@ func _build() -> void:
 	lava.color = LAVA_COLOR
 	lava.position = Vector2(-64, GY * TILE + 40)
 	lava.size = Vector2(160 * TILE, 6 * TILE)
+	var lava_material := ShaderMaterial.new()
+	lava_material.shader = load(LAVA_SHADER)
+	lava_material.set_shader_parameter(&"rect_size", lava.size)
+	lava.material = lava_material
 	_add(root, root, lava, "Lava")
 	var embers := CPUParticles2D.new()
 	embers.amount = 160

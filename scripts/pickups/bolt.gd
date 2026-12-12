@@ -1,9 +1,10 @@
 extends Area2D
 ## Lightning bolt pickup: +20 fury. Bobs and glows, sparkles when collected.
-## Never blocks movement (Area2D). Placeholder art drawn in code.
+## Never blocks movement (Area2D). Painted sprite (tools/paint/pickups_hazards.py).
 
 signal collected
 
+const TEXTURE := preload("res://assets/sprites/pickups/painted/bolt.png")
 const Fury := preload("res://scripts/player/fury.gd")
 
 const BOB_HEIGHT := 8.0
@@ -53,7 +54,4 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _draw_bolt() -> void:
-	var pts := PackedVector2Array(SHAPE)
-	_visual.draw_colored_polygon(pts, FILL)
-	pts.append(pts[0])
-	_visual.draw_polyline(pts, OUTLINE, 4.0, true)
+	_visual.draw_texture(TEXTURE, -TEXTURE.get_size() / 2.0)

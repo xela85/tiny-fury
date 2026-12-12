@@ -276,7 +276,7 @@ SFX = {
 }
 
 # Landing and thumps are naturally quieter; per-sound loudness trim.
-SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45}
+SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7}
 
 
 # --- Music -------------------------------------------------------------------
@@ -343,8 +343,11 @@ PHRASE_B = [
 LOOP_TAIL = 1.0  # seconds of room for notes ringing past the loop end
 
 
-def music_jungle() -> np.ndarray:
+def music_jungle(chords: list = CHORDS, phrase_a: list = PHRASE_A, phrase_b: list = PHRASE_B,
+		bpm: float = BPM, lead_duty: float = 0.25, transpose: int = 0) -> np.ndarray:
 	"""Renders the 16-bar loop, plus LOOP_TAIL seconds of ringing tails."""
+	BEAT = 60.0 / bpm
+	STEP = BEAT / 4
 	total = BARS * 4 * BEAT
 	n = int(round((total + LOOP_TAIL) * SR))
 	lead = np.zeros(n)
@@ -354,18 +357,20 @@ def music_jungle() -> np.ndarray:
 	kick, snare, hat = drum_kick(), drum_snare(), drum_hat()
 
 	# Melody: A A' B A over 16 bars (each phrase 4 bars).
-	phrases = [PHRASE_A, PHRASE_B, PHRASE_A, PHRASE_B]
+	phrases = [phrase_a, phrase_b, phrase_a, phrase_b]
 	for p_i, phrase in enumerate(phrases):
 		base = p_i * 64
 		for step, midi, length in phrase:
 			dur = length * STEP
-			s = render_note(midi, dur * 0.95, "square", 0.25, (0.005, 0.08, 0.6, 0.04))
+			s = render_note(midi + transpose, dur * 0.95, "square", lead_duty, (0.005, 0.08, 0.6, 0.04))
 			# light vibrato-free echo for a "jungle" airiness
 			place(lead, s, (base + step) * STEP)
 			place(lead, s * 0.25, (base + step) * STEP + 3 * STEP)
 
 	for bar in range(BARS):
-		root, tones = CHORDS[bar % 4]
+		root, tones = chords[bar % 4]
+		root += transpose
+		tones = [t + transpose for t in tones]
 		bar_t = bar * 16 * STEP
 		# Bouncy bass: root on beats, octave on off-beats.
 		for beat in range(4):
@@ -393,15 +398,89 @@ def music_jungle() -> np.ndarray:
 	return mix((lowpass(lead, 6000), 0.30), (bass, 0.45), (lowpass(arp, 4000), 0.10), (drums, 0.45))
 
 
-def music_jungle_seamless() -> np.ndarray:
+def music_jungle_seamless(full: np.ndarray | None = None, bpm: float = BPM) -> np.ndarray:
 	"""Folds the tails that ring past the loop end back onto its start, so the
 	loop point is seamless (what plays after the wrap is exactly what a
 	continuous performance would sound like)."""
-	full = music_jungle()
-	n = int(round(BARS * 4 * BEAT * SR))
+	if full is None:
+		full = music_jungle()
+	n = int(round(BARS * 4 * (60.0 / bpm) * SR))
 	looped = full[:n].copy()
 	looped[:len(full) - n] += full[n:]
 	return normalise(looped, MUSIC_PEAK, target_rms=None)
+
+
+# Volcano: same bouncy engine, but a cheeky minor "lava-hop" (D dorian),
+# a bit slower and with a rounder lead. Still happy, never scary.
+VOLCANO_BPM = 116
+VOLCANO_CHORDS = [
+	(50, [62, 65, 69]),  # Dm
+	(43, [59, 62, 67]),  # G
+	(45, [60, 64, 69]),  # Am
+	(46, [62, 65, 70]),  # Bb
+]
+VOLCANO_A = [
+	(0, 74, 2), (2, 77, 2), (4, 79, 2), (6, 77, 2), (8, 74, 4), (12, 69, 4),
+	(16, 72, 2), (18, 74, 2), (20, 77, 4), (24, 76, 4), (28, 72, 4),
+	(32, 74, 2), (34, 74, 2), (36, 81, 2), (38, 79, 2), (40, 77, 2), (42, 76, 2), (44, 74, 4),
+	(48, 70, 2), (50, 72, 2), (52, 74, 2), (54, 76, 2), (56, 74, 8),
+]
+VOLCANO_B = [
+	(0, 81, 2), (2, 79, 2), (4, 77, 4), (8, 79, 2), (10, 77, 2), (12, 74, 4),
+	(16, 79, 4), (20, 76, 2), (22, 72, 2), (24, 74, 8),
+	(32, 77, 2), (34, 79, 2), (36, 81, 2), (38, 82, 2), (40, 81, 4), (44, 77, 4),
+	(48, 76, 2), (50, 74, 2), (52, 72, 2), (54, 69, 2), (56, 74, 8),
+]
+
+
+def music_volcano() -> np.ndarray:
+	full = music_jungle(VOLCANO_CHORDS, VOLCANO_A, VOLCANO_B, VOLCANO_BPM, lead_duty=0.5)
+	return music_jungle_seamless(full, VOLCANO_BPM)
+
+
+def sfx_roar() -> np.ndarray:
+	# Cartoon T-Rex "ROOOAR": growly low sweep + rumbling noise, more silly than scary.
+	n = 0.8
+	growl = tone(140, 70, n, "saw", vibrato=0.08, vib_rate=18) * adsr(int(n * SR), 0.05, 0.3, 0.6, 0.3)
+	rumble = lowpass(noise(int(n * SR), step=4), 700) * adsr(int(n * SR), 0.05, 0.4, 0.4, 0.3)
+	return lowpass(mix((growl, 1.0), (rumble, 0.7)), 2500)
+
+
+def sfx_boss_hit() -> np.ndarray:
+	# Big rubbery "BOING-bonk" on the T-Rex's head.
+	bonk = tone(300, 120, 0.12, "triangle") * adsr(int(0.12 * SR), 0.001, 0.1, 0.0, 0.0)
+	boing = tone(180, 520, 0.35, "square", duty=0.25, vibrato=0.06, vib_rate=22) * adsr(int(0.35 * SR), 0.004, 0.2, 0.3, 0.1)
+	out = np.zeros(int(0.45 * SR))
+	place(out, bonk, 0.0)
+	place(out, boing * 0.8, 0.06)
+	return lowpass(out, 6000)
+
+
+def sfx_geyser() -> np.ndarray:
+	# Fizzy "fshhh-WHEE": hiss of steam rising in pitch.
+	n = 0.5
+	hiss = lowpass(noise(int(n * SR)), 5000) * adsr(int(n * SR), 0.01, 0.35, 0.2, 0.1)
+	whee = tone(300, 1100, n, "sine", vibrato=0.04, vib_rate=12) * adsr(int(n * SR), 0.02, 0.3, 0.4, 0.1)
+	return mix((hiss, 0.6), (whee, 0.8))
+
+
+def sfx_splash() -> np.ndarray:
+	# Funny "bloup!" when falling in lava (or a pit): bubbly downward blips.
+	out = np.zeros(int(0.4 * SR))
+	for i, f in enumerate([700, 500, 350]):
+		b = tone(f * 1.4, f, 0.09, "sine") * adsr(int(0.09 * SR), 0.002, 0.08, 0.0, 0.0)
+		place(out, b, i * 0.1)
+	return out
+
+
+# Added after the jungle loop was made: rendered after it, so the fixed-seed
+# noise of the older sounds and of the jungle loop stays identical.
+SFX_EXTRA = {
+	"roar": sfx_roar,
+	"boss_hit": sfx_boss_hit,
+	"geyser": sfx_geyser,
+	"splash": sfx_splash,
+}
 
 
 # --- Output ------------------------------------------------------------------
@@ -436,24 +515,34 @@ def main() -> int:
 		if not args.check:
 			write_wav(os.path.join(SFX_DIR, name + ".wav"), x)
 
-	music = music_jungle_seamless()
-	print(stats("jungle_loop", music))
-	if args.check:
-		return 0
+	tracks = {"jungle_loop": music_jungle_seamless()}
+	for name, fn in SFX_EXTRA.items():
+		x = fade(normalise(fn()) * SFX_GAIN.get(name, 1.0))
+		print(stats(name, x))
+		if not args.check:
+			write_wav(os.path.join(SFX_DIR, name + ".wav"), x)
+	tracks["volcano_loop"] = music_volcano()
+	for name, music in tracks.items():
+		print(stats(name, music))
+		if not args.check:
+			write_music(name, music)
+	return 0
+
+
+def write_music(name: str, music: np.ndarray) -> None:
 	ffmpeg = shutil.which("ffmpeg")
-	ogg = os.path.join(MUSIC_DIR, "jungle_loop.ogg")
+	ogg = os.path.join(MUSIC_DIR, name + ".ogg")
 	if ffmpeg:
 		with tempfile.TemporaryDirectory() as tmp:
-			src = os.path.join(tmp, "jungle_loop.wav")
+			src = os.path.join(tmp, name + ".wav")
 			write_wav(src, music)
 			os.makedirs(MUSIC_DIR, exist_ok=True)
 			subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", src, "-c:a", "libvorbis",
 				"-q:a", "5", "-map_metadata", "-1", "-fflags", "+bitexact", ogg], check=True)
 		print("wrote", os.path.relpath(ogg, ROOT))
 	else:
-		write_wav(os.path.join(MUSIC_DIR, "jungle_loop.wav"), music)
-		print("ffmpeg not found: wrote jungle_loop.wav")
-	return 0
+		write_wav(os.path.join(MUSIC_DIR, name + ".wav"), music)
+		print("ffmpeg not found: wrote", name + ".wav")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 extends Area2D
 ## Star pickup: +1 star, spins and bobs, sparkles when collected.
-## Never blocks movement (Area2D). Placeholder art drawn in code.
+## Never blocks movement (Area2D). Painted sprite (tools/paint/pickups_hazards.py).
 
 signal collected
 
+const TEXTURE := preload("res://assets/sprites/pickups/painted/star.png")
 const RADIUS := 26.0
 const SPIN_SPEED := 2.5 ## rad/s
 const BOB_HEIGHT := 6.0
@@ -58,8 +59,4 @@ static func star_points(outer: float, inner: float) -> PackedVector2Array:
 
 
 func _draw_star() -> void:
-	var pts := star_points(RADIUS, RADIUS * 0.48)
-	_visual.draw_colored_polygon(pts, FILL)
-	pts.append(pts[0])
-	_visual.draw_polyline(pts, OUTLINE, 4.0, true)
-	_visual.draw_circle(Vector2(-6, -4), 3.0, Color.WHITE)
+	_visual.draw_texture(TEXTURE, -TEXTURE.get_size() / 2.0)

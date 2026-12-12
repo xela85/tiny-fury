@@ -4,6 +4,14 @@ extends CharacterBody2D
 ## jump buffering and variable jump height.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
+const Health := preload("res://scripts/player/health.gd")
+
+## Hearts changed (hit or refill). Hook for the HUD.
+signal health_changed(current: int, max_hearts: int)
+## Hearts reached 0. Never a game over: `respawned` follows shortly.
+signal died
+## Back at `respawn_point` with full hearts (after dying or falling).
+signal respawned
 
 const SIZE := Vector2(48, 80)
 const RUN_SPEED := 420.0
@@ -20,11 +28,27 @@ const JUMP_BUFFER_TIME := 0.15
 const BIG_LANDING_SPEED := 1100.0
 const BIG_LANDING_SHAKE := 4.0
 const BIG_LANDING_SHAKE_TIME := 0.2
+## Getting hit: pushed away from the hazard, input ignored for a moment.
+const KNOCKBACK_SPEED := 300.0
+const KNOCKBACK_LIFT := -420.0
+const KNOCKBACK_TIME := 0.25
+const HIT_SHAKE := 6.0
+const HIT_SHAKE_TIME := 0.2
+const BLINK_ALPHA := 0.3
+## Delay before reappearing after 0 hearts or a fall.
+const RESPAWN_DELAY := 0.5
 
 var facing := 1
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _dust: CPUParticles2D
+var health := Health.new()
+## Where she reappears. Checkpoints update it; defaults to the spawn position.
+var respawn_point := Vector2.ZERO
+var _respawn_point_set := false
+var _knockback_timer := 0.0
+var _respawn_timer := 0.0
+var _respawning := false
 
 
 func _ready() -> void:
@@ -35,11 +59,30 @@ func _ready() -> void:
 	add_child(collision)
 	_dust = _make_dust()
 	add_child(_dust)
+	if not _respawn_point_set:
+		respawn_point = global_position
+		_respawn_point_set = true
+	health_changed.emit.call_deferred(health.current, health.max_hearts)
+
+
+func set_respawn_point(point: Vector2) -> void:
+	respawn_point = point
+	_respawn_point_set = true
 
 
 func _physics_process(delta: float) -> void:
+	if _respawning:
+		_respawn_timer -= delta
+		if _respawn_timer <= 0.0:
+			respawn()
+		return
+	health.tick(delta)
+	modulate.a = 1.0 if Health.blink_visible(health.invincible_left) else BLINK_ALPHA
+	_knockback_timer -= delta
+
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
-	velocity.x = step_horizontal(velocity.x, dir, delta)
+	if _knockback_timer <= 0.0:
+		velocity.x = step_horizontal(velocity.x, dir, delta)
 
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
@@ -72,6 +115,72 @@ func _physics_process(delta: float) -> void:
 	if dir != 0.0 and int(signf(dir)) != facing:
 		facing = int(signf(dir))
 		queue_redraw()
+
+
+## Hurts the heroine (1 heart) from a hazard/enemy at `from_position`.
+## Ignored while invincible or respawning. Returns true if the hit landed.
+func take_hit(from_position: Vector2, amount := 1) -> bool:
+	if _respawning or not health.hit(amount):
+		return false
+	health_changed.emit(health.current, health.max_hearts)
+	Fx.flash(self)
+	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
+	if health.is_dead():
+		_die()
+	else:
+		velocity = knockback_velocity(from_position, global_position)
+		_knockback_timer = KNOCKBACK_TIME
+	return true
+
+
+## Fell out of the level: reappear at `respawn_point` after a short delay.
+## Costs no heart.
+func fall_out() -> void:
+	if _respawning:
+		return
+	_start_respawn()
+
+
+func is_respawning() -> bool:
+	return _respawning
+
+
+## Back at `respawn_point` with full hearts and a short grace period.
+func respawn() -> void:
+	_respawning = false
+	_respawn_timer = 0.0
+	_knockback_timer = 0.0
+	global_position = respawn_point
+	velocity = Vector2.ZERO
+	visible = true
+	health.refill(Health.INVINCIBILITY_TIME)
+	reset_physics_interpolation()
+	health_changed.emit(health.current, health.max_hearts)
+	respawned.emit()
+	_puff()
+
+
+func _die() -> void:
+	# A little "angry cloud" puff, never anything scary.
+	Fx.confetti(global_position, 30)
+	Fx.pop_text(global_position + Vector2(0, -SIZE.y), "Grrr !", Color("#ff6f3b"))
+	died.emit()
+	_start_respawn()
+
+
+func _start_respawn() -> void:
+	_respawning = true
+	_respawn_timer = RESPAWN_DELAY
+	velocity = Vector2.ZERO
+	visible = false
+
+
+## Pure: pushed away horizontally from the source, with a small hop.
+static func knockback_velocity(from_position: Vector2, player_position: Vector2) -> Vector2:
+	var side := signf(player_position.x - from_position.x)
+	if side == 0.0:
+		side = -1.0
+	return Vector2(side * KNOCKBACK_SPEED, KNOCKBACK_LIFT)
 
 
 ## Pure movement helpers: keep them static so they can be unit-tested.

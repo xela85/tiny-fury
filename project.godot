@@ -16,6 +16,7 @@ config/icon="res://icon.svg"
 InputSetup="*res://scripts/autoload/input_setup.gd"
 Fx="*res://scripts/fx/fx.gd"
 Sfx="*res://scripts/audio/sfx.gd"
+Watercolor="*res://scripts/fx/watercolor.gd"
 
 [display]
 

@@ -8,9 +8,11 @@ extends SceneTree
 ##   --right                          hold "move_right" the whole time
 ##   --jump                           tap "jump" regularly (every JUMP_EVERY frames)
 ##   --prefix=main                    PNG file name prefix
+##   --no-watercolor                  capture without the watercolor filter
 ## PNGs are written to build/screenshots/<prefix>_<frame>.png.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
+const WatercolorScript := preload("res://scripts/fx/watercolor.gd")
 
 const OUT_DIR := "res://build/screenshots"
 const JUMP_EVERY := 45
@@ -21,6 +23,7 @@ var _frames: Array[int] = [30]
 var _hold_right := false
 var _jump := false
 var _prefix := ""
+var _watercolor := true
 
 
 func _initialize() -> void:
@@ -41,6 +44,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			_hold_right = true
 		elif arg == "--jump":
 			_jump = true
+		elif arg == "--no-watercolor":
+			_watercolor = false
 		elif arg.begins_with("--prefix="):
 			_prefix = arg.trim_prefix("--prefix=")
 		else:
@@ -58,6 +63,7 @@ func _run() -> void:
 		quit(1)
 		return
 	root.add_child(packed.instantiate())
+	_setup_watercolor()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 
 	var last: int = _frames.back() if not _frames.is_empty() else 0
@@ -72,6 +78,17 @@ func _run() -> void:
 	Input.action_release(Actions.MOVE_RIGHT)
 	Input.action_release(Actions.JUMP)
 	quit(0 if saved == _frames.size() else 1)
+
+
+func _setup_watercolor() -> void:
+	# Like other autoloads, "Watercolor" may be missing with -s: add it so shots match the game.
+	var filter := root.get_node_or_null("Watercolor") as CanvasLayer
+	if filter == null and _watercolor:
+		filter = WatercolorScript.new()
+		filter.name = "Watercolor"
+		root.add_child(filter)
+	if filter != null:
+		filter.visible = _watercolor
 
 
 func _drive_input(frame: int) -> void:

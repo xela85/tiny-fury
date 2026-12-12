@@ -420,10 +420,10 @@ position = Vector2(6240, 774)
 position = Vector2(7584, 774)
 
 [node name="Pterodactyl1" type="Marker2D" parent="EnemyMarkers" unique_id=1183441985]
-position = Vector2(3040, 448)
+position = Vector2(3040, 320)
 
 [node name="Pterodactyl2" type="Marker2D" parent="EnemyMarkers" unique_id=894845851]
-position = Vector2(4512, 384)
+position = Vector2(4512, 320)
 
 [node name="Pterodactyl3" type="Marker2D" parent="EnemyMarkers" unique_id=2099755996]
-position = Vector2(7456, 384)
+position = Vector2(7456, 320)

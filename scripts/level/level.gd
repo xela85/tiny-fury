@@ -6,7 +6,8 @@ extends Node2D
 ##   limits, the invisible side walls and the fall limit.
 ## - `PlayerSpawn` (Marker2D): where the heroine's FEET stand at the start.
 ## - `Checkpoints/*` (checkpoint.gd) and `Finish` (finish_flag.gd).
-## - `EnemyMarkers/*` (Marker2D): enemy spawn spots, see `enemy_markers()`.
+## - `EnemyMarkers/*` (Marker2D): enemy spawn spots, see `enemy_markers()`;
+##   one enemy is spawned per marker (see `_spawn_enemies()`).
 ## The heroine, her camera and the HUD are created here at runtime.
 
 ## The finish flag was reached (party started). Hook for menus / next level.
@@ -17,6 +18,8 @@ const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
 const Hud := preload("res://scripts/ui/hud.gd")
 const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
+const RaptorScene := preload("res://scenes/enemies/raptor.tscn")
+const PterodactylScene := preload("res://scenes/enemies/pterodactyl.tscn")
 const PauseMenuScene := preload("res://scenes/ui/pause_menu.tscn")
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 ## Where "Menu" in the pause menu goes (a path, not a preload: the title
@@ -50,6 +53,7 @@ func _ready() -> void:
 	fall_limit_y = bounds.end.y + fall_margin
 	_add_side_walls()
 	_spawn_player()
+	_spawn_enemies()
 	_setup_camera()
 	hud = HudScene.instantiate() as Hud
 	hud.name = "HUD"
@@ -127,6 +131,29 @@ func _spawn_player() -> void:
 	add_child(player)
 	player.set_respawn_point(player.position)
 	player.respawned.connect(_on_player_respawned)
+
+
+## One enemy per marker: "Raptor*" markers (at its feet) and
+## "Pterodactyl*" markers (centre of its flight), under an `Enemies` node.
+func _spawn_enemies() -> void:
+	var markers := enemy_markers()
+	if markers.is_empty():
+		return
+	var enemies := Node2D.new()
+	enemies.name = "Enemies"
+	add_child(enemies)
+	for marker in markers:
+		var scene: PackedScene = null
+		if String(marker.name).begins_with("Raptor"):
+			scene = RaptorScene
+		elif String(marker.name).begins_with("Pterodactyl"):
+			scene = PterodactylScene
+		if scene == null:
+			continue
+		var enemy := scene.instantiate() as Node2D
+		enemy.name = marker.name
+		enemy.position = enemies.to_local(marker.global_position)
+		enemies.add_child(enemy)
 
 
 func _setup_camera() -> void:

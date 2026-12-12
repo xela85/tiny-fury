@@ -83,6 +83,9 @@ const POWER_POSE_TIME := 0.45
 ## Super fury aura: ellipse radius and centre (relative to the body centre).
 const AURA_RADIUS := Vector2(80, 100)
 const AURA_OFFSET := Vector2(0, -12)
+## Bounce after stomping an enemy (higher while jump is held).
+const STOMP_BOUNCE_VELOCITY := -750.0
+const STOMP_BOUNCE_HELD_VELOCITY := -1000.0
 ## Sonic scream: "power" pose, shake, and where the wave leaves her (mouth).
 const SCREAM_POSE_TIME := 0.3
 const SCREAM_SHAKE := 6.0
@@ -122,6 +125,7 @@ var controls_enabled := true
 
 
 func _ready() -> void:
+	add_to_group(&"player")
 	_dust = _make_dust()
 	add_child(_dust)
 	# Outside Visual (squash must not distort it) and first child, so it is
@@ -238,6 +242,20 @@ func add_fury(amount: int) -> void:
 func on_enemy_popped(at: Vector2) -> void:
 	add_fury(Fury.GAIN_ENEMY_POPPED)
 	enemy_popped.emit(at)
+
+
+## An enemy was stomped: bounce up (higher if jump is held).
+func stomp_bounce(hold_jump: bool) -> void:
+	velocity.y = stomp_bounce_velocity(hold_jump)
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	_squash(JUMP_STRETCH)
+	_puff()
+
+
+## Pure: vertical speed of the stomp bounce.
+static func stomp_bounce_velocity(hold_jump: bool) -> float:
+	return STOMP_BOUNCE_HELD_VELOCITY if hold_jump else STOMP_BOUNCE_VELOCITY
 
 
 func add_star(amount := 1) -> void:

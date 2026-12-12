@@ -13,6 +13,7 @@ extends Node2D
 ## The finish flag was reached (party started). Hook for menus / next level.
 signal finished
 
+const HueShift := preload("res://scripts/fx/hue_shift.gdshader")
 const Player := preload("res://scripts/player/player.gd")
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
@@ -36,6 +37,9 @@ const TITLE_SCENE := "res://scenes/ui/title.tscn"
 @export_file("*.tscn") var next_level := ""
 ## Seconds of party at the finish flag before the level restarts.
 @export var restart_delay := 3.0
+## Hue rotation (turns) for the raptors of this level: 0 = jungle green,
+## ~0.72 = lava orange in the volcano. Uses hue_shift.gdshader.
+@export var raptor_hue_shift := 0.0
 
 var player: Player
 var camera: Camera2D
@@ -156,6 +160,17 @@ func _spawn_enemies() -> void:
 		enemy.name = marker.name
 		enemy.position = enemies.to_local(marker.global_position)
 		enemies.add_child(enemy)
+		if scene == RaptorScene and raptor_hue_shift != 0.0:
+			_tint(enemy, raptor_hue_shift)
+
+
+## Recolours every sprite of `enemy` (hit flashes restore this material).
+static func _tint(enemy: Node, shift: float) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = HueShift
+	mat.set_shader_parameter(&"shift", shift)
+	for sprite in enemy.find_children("*", "AnimatedSprite2D", true, false):
+		(sprite as CanvasItem).material = mat
 
 
 func _setup_camera() -> void:

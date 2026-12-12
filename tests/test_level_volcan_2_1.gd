@@ -43,7 +43,7 @@ func test_layout_gaps_and_steps_are_small() -> void:
 func test_content_and_links() -> void:
 	var level: Node = load(SCENE).instantiate()
 	assert_true(level.get_node("Checkpoints").get_child_count() >= 4, "a flag every ~30 columns")
-	assert_eq(level.get_node("Hazards").get_child_count(), 5, "bushes + geysers:")
+	assert_true(level.get_node("Hazards").get_child_count() >= 6, "bushes + geysers")
 	assert_true(level.get_node("EnemyMarkers").get_child_count() >= 8, "enough enemies")
 	assert_true(level.get_node("Finish") != null, "finish flag")
 	level.free()

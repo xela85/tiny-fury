@@ -40,7 +40,9 @@ var _heroine_scale := Vector2.ONE
 func _ready() -> void:
 	_build_logo()
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.17, 0.1, 0.29, 0.55)
+	box.bg_color = Color(0.17, 0.1, 0.29, 0.88)
+	box.border_color = Color("#ffd93b")
+	box.set_border_width_all(6)
 	box.set_corner_radius_all(70)
 	box.set_content_margin_all(16)
 	box.content_margin_left = 28
@@ -274,8 +276,9 @@ func _blink_prompt() -> void:
 	_prompt.pivot_offset = _prompt.size / 2
 	var tween := create_tween().set_loops()
 	_blink = tween
-	tween.tween_property(_prompt, "modulate:a", 0.25, 0.45).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(_prompt, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	# Pulses instead of fading out: always easy to read.
+	tween.tween_property(_prompt, "scale", Vector2(1.08, 1.08), 0.45).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(_prompt, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_SINE)
 	var bounce := _pad_icon.create_tween().set_loops()
 	bounce.tween_property(_pad_icon, "scale", Vector2(1.15, 1.15), 0.3).set_trans(Tween.TRANS_SINE)
 	bounce.tween_property(_pad_icon, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_SINE)

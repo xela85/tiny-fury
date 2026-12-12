@@ -3,6 +3,8 @@ extends SceneTree
 ##   python3 tools/jungle_svg.py
 ##   godot --headless --path . --import
 ##   godot --headless --path . -s res://tools/build_jungle_tileset.gd
+## Volcano tileset (same layout, recoloured atlas from tools/paint/volcano_tiles.py):
+##   godot --headless --path . -s res://tools/build_jungle_tileset.gd -- --volcano
 ##
 ## One atlas source (id 0), 64x64 tiles, one physics layer (collision layer 1).
 ## Solid tiles get a full square; thin platforms and the bridge get a one-way
@@ -22,6 +24,8 @@ func _ground_material(soil_top: float) -> ShaderMaterial:
 		_materials[soil_top] = mat
 	return _materials[soil_top]
 const OUT := DIR + "jungle_tileset.tres"
+const VOLCANO_ATLAS := "res://assets/sprites/tiles/volcano/painted/volcano_atlas.png"
+const VOLCANO_OUT := "res://assets/sprites/tiles/volcano/volcano_tileset.tres"
 const TILE := 64
 const SOURCE_ID := 0
 
@@ -56,9 +60,14 @@ const SOLID_TOP_INSET: Dictionary[String, int] = {
 
 
 func _init() -> void:
-	var tex: Texture2D = load(ATLAS)
+	var atlas := ATLAS
+	var out := OUT
+	if "--volcano" in OS.get_cmdline_user_args():
+		atlas = VOLCANO_ATLAS
+		out = VOLCANO_OUT
+	var tex: Texture2D = load(atlas)
 	if tex == null:
-		push_error("missing atlas %s (run the import first)" % ATLAS)
+		push_error("missing atlas %s (run the import first)" % atlas)
 		quit(1)
 		return
 	var tile_set := TileSet.new()
@@ -82,8 +91,8 @@ func _init() -> void:
 		var top := float(spec[1]) - half
 		_add_tile(source, spec[0], Rect2(-half, top, TILE, ONE_WAY_THICKNESS), true)
 
-	var err := ResourceSaver.save(tile_set, OUT)
-	print("saved %s (%s)" % [OUT, error_string(err)])
+	var err := ResourceSaver.save(tile_set, out)
+	print("saved %s (%s)" % [out, error_string(err)])
 	quit(0 if err == OK else 1)
 
 

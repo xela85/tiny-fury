@@ -17,13 +17,15 @@ const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const SPIKY_BUSH_SCRIPT := "res://scripts/hazards/spiky_bush.gd"
 const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
-const TILESET := "res://assets/sprites/tiles/jungle/jungle_tileset.tres"
+const TILESET := "res://assets/sprites/tiles/volcano/volcano_tileset.tres"
 
 const OUT := "res://scenes/levels/volcan_2_1.tscn"
 const DIR := "res://assets/sprites/tiles/jungle/"
 const GEYSER_SCRIPT := "res://scripts/hazards/geyser.gd"
 const NEXT_LEVEL := ""
 const LAVA_COLOR := Color("#ff5a1f")
+## Green jungle raptors become orange-red lava raptors here.
+const RAPTOR_HUE_SHIFT := 0.72
 const LAVA_SHADER := "res://scripts/fx/lava.gdshader"
 const WARM := Color(1.0, 0.72, 0.6)
 
@@ -46,13 +48,18 @@ const THIN := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 const GROUND: Array = [
 	[0, 16, GY],      # A: gentle start
 	[20, 31, GY],     # B: after a 3-tile lava gap
-	[34, 47, GY],     # C: bush
+	[34, 48, GY],     # C: bush (only a 2-tile gap after the raptor)
 	[51, 60, GY - 1], # D: step up, checkpoint 1
 	[64, 78, GY],     # E: geyser, platforms
 	[82, 95, GY],     # F: raptors
 	[99, 106, GY],    # G: geyser island, solid ground on both sides (no trap behind it)
 	[107, 124, GY - 1], # H: checkpoint 2, bush
-	[128, 150, GY],   # I: victory lap, finish flag
+	# Second half (added after the review: the level was too short).
+	[128, 140, GY],   # J: a raptor and a bolt
+	[143, 150, GY - 1], # K: step up, checkpoint, high platform
+	[153, 164, GY],   # L: geyser to the high stars
+	[167, 180, GY],   # M: two raptors, stone steps
+	[184, 206, GY],   # N: victory lap, finish flag
 ]
 const PLATFORMS: Array = [
 	[24, 26, GY - 2],
@@ -60,21 +67,24 @@ const PLATFORMS: Array = [
 	[70, 72, GY - 4],
 	[88, 90, GY - 2],
 	[114, 116, GY - 3],
+	[147, 149, GY - 4],
+	[156, 159, GY - 5],
 ]
 const BRIDGES: Array = []
 const STONES: Array = [
 	[40, GY - 1], [41, GY - 2], [42, GY - 2], [43, GY - 1],
+	[173, GY - 1], [174, GY - 2], [175, GY - 1],
 ]
 
 const SPAWN_COL := 3
 ## A flag every ~30 columns: a fall never costs more than a few seconds.
-const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1]]
-const FINISH_COL := 142
+const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1], [144, GY - 1], [169, GY]]
+const FINISH_COL := 198
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[37, GY], [85, GY], [120, GY - 1]]
 ## Geysers (trampolines): [column, surface row]. All gaps stay jumpable
 ## without them; geysers only give access to high stars.
-const GEYSER_COLS: Array = [[67, GY], [101, GY]]
+const GEYSER_COLS: Array = [[67, GY], [101, GY], [156, GY]]
 
 const STAR_ARCS: Array = [
 	[8.0, GY, 5, 5.0, 40.0],
@@ -91,13 +101,22 @@ const STAR_ARCS: Array = [
 	[105.5, GY, 3, 3.0, 150.0],
 	[115.0, GY - 3, 3, 2.4, 30.0],
 	[126.0, GY, 3, 3.0, 150.0],
-	[135.0, GY, 5, 5.0, 40.0],
+	[134.0, GY, 3, 3.0, 40.0],
+	[141.5, GY, 3, 2.4, 150.0],
+	[148.0, GY - 4, 3, 2.4, 30.0],
+	[152.0, GY, 3, 3.0, 150.0],
+	[157.5, GY - 5, 4, 3.0, 30.0],
+	[165.5, GY, 3, 2.4, 150.0],
+	[174.0, GY - 2, 3, 2.4, 40.0],
+	[182.0, GY, 3, 3.0, 150.0],
+	[191.0, GY, 5, 5.0, 40.0],
 ]
 const BOLTS: Array = [
 	[12, GY, 60], [30, GY, 60], [72, GY - 4, 60], [89, GY - 2, 60], [116, GY - 3, 60],
+	[137, GY, 60], [158, GY - 5, 60],
 ]
-const RAPTORS: Array = [[27, GY], [44, GY], [75, GY], [90, GY], [112, GY - 1], [133, GY]]
-const PTERODACTYLS: Array = [[46, GY - 7], [93, GY - 7], [118, GY - 8]]
+const RAPTORS: Array = [[27, GY], [44, GY], [75, GY], [90, GY], [112, GY - 1], [136, GY], [171, GY], [178, GY], [189, GY]]
+const PTERODACTYLS: Array = [[46, GY - 7], [93, GY - 7], [118, GY - 8], [131, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
 	["rock", 2.0, GY, false], ["dino_bones", 9.0, GY, false], ["rock", 14.0, GY, true],
@@ -105,7 +124,9 @@ const DECOR: Array = [
 	["rock", 45.0, GY, true], ["dino_bones", 53.0, GY - 1, false], ["rock", 62.0, GY - 1, true],
 	["rock", 76.0, GY, false], ["dino_bones", 84.0, GY, true], ["rock", 93.0, GY, false],
 	["rock", 109.0, GY - 1, true], ["dino_bones", 122.0, GY - 1, false], ["rock", 130.0, GY, false],
-	["dino_bones", 138.0, GY, true], ["rock", 147.0, GY, false],
+	["dino_bones", 138.0, GY, true], ["rock", 146.0, GY - 1, false], ["dino_bones", 160.0, GY, false],
+	["rock", 169.0, GY, true], ["dino_bones", 186.0, GY, true], ["rock", 194.0, GY, false],
+	["rock", 203.0, GY, false],
 ]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_spires", 0.6]]
 const BG_DIR := "res://assets/sprites/tiles/volcano/painted/"
@@ -122,6 +143,7 @@ func _build() -> void:
 	root.name = "Volcan_2_1"
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"music", &"volcano_loop")
+	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
 
 	var background := _add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
@@ -153,19 +175,19 @@ func _build() -> void:
 	var lava := ColorRect.new()
 	lava.color = LAVA_COLOR
 	lava.position = Vector2(-64, GY * TILE + 40)
-	lava.size = Vector2(160 * TILE, 6 * TILE)
+	lava.size = Vector2(216 * TILE, 6 * TILE)
 	var lava_material := ShaderMaterial.new()
 	lava_material.shader = load(LAVA_SHADER)
 	lava_material.set_shader_parameter(&"rect_size", lava.size)
 	lava.material = lava_material
 	_add(root, root, lava, "Lava")
 	var embers := CPUParticles2D.new()
-	embers.amount = 160
+	embers.amount = 220
 	embers.lifetime = 3.0
 	embers.preprocess = 3.0
 	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	embers.emission_rect_extents = Vector2(80 * TILE, 20)
-	embers.position = Vector2(80 * TILE, GY * TILE + 40)
+	embers.emission_rect_extents = Vector2(108 * TILE, 20)
+	embers.position = Vector2(108 * TILE, GY * TILE + 40)
 	embers.direction = Vector2.UP
 	embers.spread = 25.0
 	embers.initial_velocity_min = 80.0

@@ -1,0 +1,256 @@
+extends SceneTree
+## Builds scenes/levels/jungle_1_1.tscn (world 1, level 1) from the layout below.
+##   godot --headless --path . --import
+##   godot --headless --path . -s res://tools/build_jungle_1_1.gd
+## Re-run after editing the layout; the scene file is fully regenerated.
+##
+## Units: tile columns / rows of 64 px. The main ground surface is row GY
+## (feet at y = GY * 64 + GRASS_TOP). Jump budget of the heroine: ~3.4 tiles
+## high and ~5.8 tiles long, so every gap is <= 3 tiles and every step up
+## is <= 2 tiles, with a wide safety margin for a 6-year-old.
+
+## Gameplay scripts use the Fx autoload, which only exists once the tree is
+## running: they are loaded in _build() (deferred), not preloaded.
+const LEVEL_SCRIPT := "res://scripts/level/level.gd"
+const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
+const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
+const SPIKY_BUSH_SCRIPT := "res://scripts/hazards/spiky_bush.gd"
+const STAR_SCENE := "res://scenes/pickups/star.tscn"
+const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
+const TILESET := "res://assets/sprites/tiles/jungle/jungle_tileset.tres"
+
+const OUT := "res://scenes/levels/jungle_1_1.tscn"
+const DIR := "res://assets/sprites/tiles/jungle/"
+
+const TILE := 64
+## Main ground row and the deepest dirt row (the level is 16 rows = 1024 px
+## tall, a bit less than the screen: the camera never scrolls vertically and
+## the ground sits in the lower quarter of the screen).
+const GY := 12
+const BOTTOM := 15
+## Collision top of grass tiles inside the tile (see build_jungle_tileset.gd).
+const GRASS_TOP := 6
+
+const GRASS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+const DIRT := [Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)]
+const STONE := Vector2i(3, 0)
+const BRIDGE := Vector2i(3, 1)
+const THIN := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
+
+## Ground pieces: [first column, last column, surface row].
+const GROUND: Array = [
+	[0, 17, GY],     # A: gentle start
+	[20, 30, GY],    # B: after the first 2-tile gap
+	[33, 57, GY],    # C: bush, checkpoint 1, stone stairs
+	[63, 75, GY],    # D: after the bridge
+	[79, 89, GY - 1], # E: a step up after a 3-tile gap, checkpoint 2
+	[92, 107, GY],   # F: two-level platforms
+	[110, 131, GY],  # G: small stone hill, finish flag, room for the party
+]
+## Thin one-way platforms: [first column, last column, row].
+const PLATFORMS: Array = [
+	[23, 25, GY - 2],
+	[66, 68, GY - 2],
+	[95, 97, GY - 2],
+	[99, 101, GY - 4],
+]
+## Rope bridge over a pit: [first column, last column, row].
+const BRIDGES: Array = [[58, 62, GY]]
+## Stone blocks: [column, top row] (stacked down to the ground).
+const STONES: Array = [
+	[49, GY - 1], [50, GY - 2], [51, GY - 2], [52, GY - 2], [53, GY - 2], [54, GY - 1],
+	[113, GY - 1], [114, GY - 2], [115, GY - 1],
+]
+
+const SPAWN_COL := 3
+const CHECKPOINT_COLS: Array = [[45, GY], [83, GY - 1]]
+const FINISH_COL := 121
+## Spiky bushes are drawn a bit bigger than default so they are easy to spot.
+const BUSH_SCALE := 1.3
+const BUSH_COLS: Array = [[38, GY], [72, GY], [104, GY]]
+
+## Star arcs: [centre column (float), surface row under the arc, count,
+## width in tiles, height in px].
+const STAR_ARCS: Array = [
+	[8.0, GY, 5, 5.0, 40.0],     # first steps
+	[18.5, GY, 3, 3.0, 150.0],   # over gap 1
+	[24.0, GY - 2, 3, 2.4, 30.0], # on platform 1
+	[31.5, GY, 3, 3.0, 150.0],   # over gap 2
+	[38.0, GY, 3, 2.6, 170.0],   # over the first bush
+	[52.0, GY - 2, 3, 2.4, 30.0], # on top of the stairs
+	[60.0, GY, 4, 4.0, 20.0],    # along the bridge
+	[77.0, GY, 3, 3.4, 170.0],   # over gap 3
+	[100.0, GY - 4, 3, 2.4, 30.0], # on the high platform
+	[108.5, GY, 3, 3.0, 150.0],  # over the last gap
+]
+## Bolts: [column, surface row, height above the ground in px].
+const BOLTS: Array = [
+	[13, GY, 60], [28, GY, 60], [67, GY - 2, 60], [86, GY - 1, 60], [96, GY - 2, 60],
+]
+## Enemy markers. Raptors: [column, surface row] (marker on the ground, at
+## their feet). Pterodactyls: [column, row] (marker at the centre of flight).
+const RAPTORS: Array = [[28, GY], [42, GY], [69, GY], [87, GY - 1], [97, GY], [118, GY]]
+const PTERODACTYLS: Array = [[47, GY - 5], [70, GY - 6], [116, GY - 6]]
+## Decorations: [texture name, column (float), surface row, flip].
+const DECOR: Array = [
+	["flower_pink", 1.5, GY, false], ["bush", 5.0, GY, false], ["flower_yellow", 11.0, GY, false],
+	["rock", 15.5, GY, false], ["flower_yellow", 21.0, GY, true], ["dino_bones", 27.0, GY, false],
+	["flower_pink", 34.5, GY, false], ["rock", 41.0, GY, true], ["bush", 47.5, GY, true],
+	["flower_yellow", 56.0, GY, false], ["flower_pink", 64.0, GY, true], ["flower_yellow", 74.5, GY, false],
+	["rock", 80.0, GY - 1, false], ["dino_bones", 88.0, GY - 1, true], ["flower_yellow", 93.0, GY, false],
+	["flower_pink", 102.0, GY, true], ["rock", 106.5, GY, false], ["rock", 111.0, GY, false],
+	["flower_yellow", 118.0, GY, false], ["flower_pink", 123.0, GY, true], ["dino_bones", 63.8, GY, false],
+	["bush", 126.5, GY, false], ["flower_yellow", 129.0, GY, true], ["rock", 130.5, GY, false],
+]
+const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_palms", 0.6]]
+
+
+func _initialize() -> void:
+	_build.call_deferred()
+
+
+func _build() -> void:
+	var StarScene: PackedScene = load(STAR_SCENE)
+	var BoltScene: PackedScene = load(BOLT_SCENE)
+	var root := Node2D.new()
+	root.name = "Jungle_1_1"
+	root.set_script(load(LEVEL_SCRIPT))
+
+	var background := _add(root, root, Node2D.new(), "Background")
+	for layer: Array in BACKGROUNDS:
+		var parallax := Parallax2D.new()
+		parallax.scroll_scale = Vector2(layer[1], 1.0)
+		parallax.repeat_size = Vector2(1920, 0)
+		parallax.repeat_times = 3
+		_add(root, background, parallax, String(layer[0]).to_pascal_case())
+		var sprite := Sprite2D.new()
+		sprite.texture = load(DIR + "bg/%s.svg" % layer[0])
+		sprite.centered = false
+		# Bottom of the picture on the bottom of the level.
+		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
+		_add(root, parallax, sprite, "Sprite2D")
+
+	var decor := _add(root, root, Node2D.new(), "Decor")
+	for i in DECOR.size():
+		var d: Array = DECOR[i]
+		var sprite := Sprite2D.new()
+		sprite.texture = load(DIR + "decor/%s.svg" % d[0])
+		sprite.centered = false
+		sprite.offset = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
+		# Tucked a few px behind the grass so it looks planted.
+		sprite.position = Vector2(float(d[1]) * TILE + TILE / 2.0, _feet_y(d[2]) + 10)
+		sprite.flip_h = d[3]
+		_add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
+
+	var ground := TileMapLayer.new()
+	ground.tile_set = load(TILESET)
+	_paint(ground)
+	_add(root, root, ground, "Ground")
+
+	var spawn := Marker2D.new()
+	spawn.position = _feet(SPAWN_COL, GY)
+	_add(root, root, spawn, "PlayerSpawn")
+
+	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
+	for i in CHECKPOINT_COLS.size():
+		var cp := Area2D.new()
+		cp.set_script(load(CHECKPOINT_SCRIPT))
+		cp.position = _feet(CHECKPOINT_COLS[i][0], CHECKPOINT_COLS[i][1])
+		_add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
+
+	var finish := Area2D.new()
+	finish.set_script(load(FINISH_SCRIPT))
+	finish.position = _feet(FINISH_COL, GY)
+	_add(root, root, finish, "Finish")
+
+	var hazards := _add(root, root, Node2D.new(), "Hazards")
+	for i in BUSH_COLS.size():
+		var bush := Area2D.new()
+		bush.set_script(load(SPIKY_BUSH_SCRIPT))
+		bush.position = _feet(BUSH_COLS[i][0], BUSH_COLS[i][1])
+		bush.scale = Vector2(BUSH_SCALE, BUSH_SCALE)
+		bush.add_to_group(&"hazards", true)
+		_add(root, hazards, bush, "SpikyBush%d" % (i + 1))
+
+	var pickups := _add(root, root, Node2D.new(), "Pickups")
+	var star_index := 0
+	for arc: Array in STAR_ARCS:
+		for pos in _arc(arc):
+			var star := StarScene.instantiate()
+			star.position = pos
+			_add(root, pickups, star, "Star%d" % star_index)
+			star_index += 1
+	for i in BOLTS.size():
+		var bolt := BoltScene.instantiate()
+		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
+		_add(root, pickups, bolt, "Bolt%d" % i)
+
+	var markers := _add(root, root, Node2D.new(), "EnemyMarkers")
+	for i in RAPTORS.size():
+		var m := Marker2D.new()
+		m.position = _feet(RAPTORS[i][0], RAPTORS[i][1])
+		_add(root, markers, m, "Raptor%d" % (i + 1))
+	for i in PTERODACTYLS.size():
+		var m := Marker2D.new()
+		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)
+		_add(root, markers, m, "Pterodactyl%d" % (i + 1))
+
+	var packed := PackedScene.new()
+	var err := packed.pack(root)
+	if err == OK:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
+		err = ResourceSaver.save(packed, OUT)
+	print("saved %s (%s): %d stars, %d bolts" % [OUT, error_string(err), star_index, BOLTS.size()])
+	root.free()
+	quit(0 if err == OK else 1)
+
+
+func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
+	node.name = node_name
+	parent.add_child(node)
+	node.owner = root
+	return node
+
+
+func _feet_y(row: int) -> float:
+	return row * TILE + GRASS_TOP
+
+
+## Ground point (feet) at the centre of column `col` on surface row `row`.
+func _feet(col: int, row: int) -> Vector2:
+	return Vector2(col * TILE + TILE / 2.0, _feet_y(row))
+
+
+func _arc(arc: Array) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var count: int = arc[2]
+	var centre_x: float = float(arc[0]) * TILE + TILE / 2.0
+	var base_y := _feet_y(arc[1]) - 60.0
+	for i in count:
+		var t := 0.5 if count == 1 else float(i) / (count - 1)
+		var x := centre_x + (t - 0.5) * float(arc[3]) * TILE
+		var y := base_y - float(arc[4]) * sin(PI * t)
+		points.append(Vector2(x, y))
+	return points
+
+
+func _paint(layer: TileMapLayer) -> void:
+	for g: Array in GROUND:
+		var c0: int = g[0]
+		var c1: int = g[1]
+		var top: int = g[2]
+		for c in range(c0, c1 + 1):
+			var side := 0 if c == c0 else (2 if c == c1 else 1)
+			layer.set_cell(Vector2i(c, top), 0, GRASS[side])
+			for r in range(top + 1, BOTTOM + 1):
+				layer.set_cell(Vector2i(c, r), 0, DIRT[side])
+	for p: Array in PLATFORMS:
+		for c in range(p[0], p[1] + 1):
+			var side := 0 if c == p[0] else (2 if c == p[1] else 1)
+			layer.set_cell(Vector2i(c, p[2]), 0, THIN[side])
+	for b: Array in BRIDGES:
+		for c in range(b[0], b[1] + 1):
+			layer.set_cell(Vector2i(c, b[2]), 0, BRIDGE)
+	for s: Array in STONES:
+		for r in range(s[1], GY):
+			layer.set_cell(Vector2i(s[0], r), 0, STONE)

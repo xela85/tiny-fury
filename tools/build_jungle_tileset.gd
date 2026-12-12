@@ -26,12 +26,22 @@ const SOLID: Dictionary[String, Vector2i] = {
 }
 ## name -> [atlas coords, top y of the walkable surface inside the tile (px)].
 const ONE_WAY: Dictionary[String, Array] = {
-	"bridge": [Vector2i(3, 1), 10],
+	"bridge": [Vector2i(3, 1), 6],
 	"platform_left": [Vector2i(0, 2), 6],
 	"platform_mid": [Vector2i(1, 2), 6],
 	"platform_right": [Vector2i(2, 2), 6],
 }
 const ONE_WAY_THICKNESS := 16
+## Solid tiles whose visible top sits lower than the tile edge: the grass is
+## drawn from y = 5 px (black outline), so the collision starts at 6 px and the
+## heroine's feet touch the grass instead of floating above it. The bridge
+## (planks drawn from ~8 px) uses the same 6 px, so walking from the grass onto
+## the bridge and back is perfectly flat (no tiny ledge to get stuck on).
+const SOLID_TOP_INSET: Dictionary[String, int] = {
+	"grass_left": 6,
+	"grass_mid": 6,
+	"grass_right": 6,
+}
 
 
 func _init() -> void:
@@ -54,7 +64,8 @@ func _init() -> void:
 
 	var half := TILE / 2.0
 	for tile_name: String in SOLID:
-		_add_tile(source, SOLID[tile_name], Rect2(-half, -half, TILE, TILE), false)
+		var inset: int = SOLID_TOP_INSET.get(tile_name, 0)
+		_add_tile(source, SOLID[tile_name], Rect2(-half, -half + inset, TILE, TILE - inset), false)
 	for tile_name: String in ONE_WAY:
 		var spec: Array = ONE_WAY[tile_name]
 		var top := float(spec[1]) - half

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Multi-frame: hit -> knockback + invincibility -> death -> respawn, falling
-## out of the level, and the spiky bush hazard in the main scene.
+## out of the level, and the spiky bush hazard in the test level (scenes/levels/test_level.tscn).
 
 const Health := preload("res://scripts/player/health.gd")
 
@@ -16,7 +16,7 @@ func setup(tree: SceneTree) -> void:
 
 func _spawn_main() -> Node:
 	_events.clear()
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	var main: Node = load("res://scenes/levels/test_level.tscn").instantiate()
 	_tree.root.add_child(main)
 	var player: Node = main.get_node("Player")
 	player.died.connect(func() -> void: _events.append("died"))

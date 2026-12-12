@@ -3,6 +3,7 @@ extends Area2D
 ## (knockback + invincibility handled by the player). Placeholder drawn in code.
 
 const SIZE := Vector2(72, 44)
+const INK := Color("#2b1a12")
 
 
 func _ready() -> void:
@@ -37,7 +38,15 @@ func _draw() -> void:
 			spikes.append(Vector2(x + SIZE.x / count / 2, -h - 6))
 	spikes.append(Vector2(w, 0))
 	spikes.append(Vector2(-w, 0))
-	draw_colored_polygon(spikes, Color("#2f7d32"))
+	# Dark cartoon outline (same ink as the jungle tiles) so it reads as a
+	# hazard against the green background, then the shapes on top.
+	var outline := spikes.duplicate()
+	outline.append(spikes[0])
+	draw_colored_polygon(spikes, Color("#e3ef7a"))
+	draw_polyline(outline, INK, 4.0, true)
+	draw_circle(Vector2(-18, -14), 18.0 + 3.0, INK)
+	draw_circle(Vector2(18, -14), 18.0 + 3.0, INK)
+	draw_circle(Vector2(0, -22), 20.0 + 3.0, INK)
 	# Round leafy body
 	draw_circle(Vector2(-18, -14), 18.0, Color("#3fa34d"))
 	draw_circle(Vector2(18, -14), 18.0, Color("#3fa34d"))

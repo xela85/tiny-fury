@@ -98,6 +98,9 @@ var _hurt_timer := 0.0
 var powering := false
 var _power_timer := 0.0
 var _squash_tween: Tween
+## False while a cutscene plays (e.g. the finish flag party): move and jump
+## inputs are ignored, she slows to a stop but gravity still applies.
+var controls_enabled := true
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
@@ -139,7 +142,7 @@ func _physics_process(delta: float) -> void:
 	_hurt_timer -= delta
 	_update_fury(delta)
 
-	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
+	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT) if controls_enabled else 0.0
 	if _knockback_timer <= 0.0:
 		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier())
 
@@ -149,7 +152,7 @@ func _physics_process(delta: float) -> void:
 		_coyote_timer -= delta
 		velocity.y = apply_gravity(velocity.y, delta)
 
-	if Input.is_action_just_pressed(Actions.JUMP):
+	if controls_enabled and Input.is_action_just_pressed(Actions.JUMP):
 		_jump_buffer_timer = JUMP_BUFFER_TIME
 	else:
 		_jump_buffer_timer -= delta

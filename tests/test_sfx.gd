@@ -120,7 +120,8 @@ func test_watch_player_hooks() -> void:
 		[&"hurt", [], "hurt"],
 		[&"fury_full", [], "fury_full"],
 		[&"fury_not_ready", [], "not_ready"],
-		[&"super_fury_started", [], "scream"],
+		[&"screamed", [], "scream"],
+		[&"super_fury_started", [], "lightning"],
 		[&"enemy_popped", [Vector2.ZERO], "pop"],
 		[&"respawned", [], "respawn"],
 	]

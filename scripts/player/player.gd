@@ -8,6 +8,8 @@ const Actions := preload("res://scripts/autoload/input_setup.gd")
 const Health := preload("res://scripts/player/health.gd")
 const Fury := preload("res://scripts/player/fury.gd")
 const FuryAura := preload("res://scripts/fx/fury_aura.gd")
+const Scream := preload("res://scripts/player/scream.gd")
+const ScreamWave := preload("res://scripts/fx/scream_wave.gd")
 
 ## Hearts changed (hit or refill). Hook for the HUD.
 signal health_changed(current: int, max_hearts: int)
@@ -26,11 +28,14 @@ signal hurt
 signal fury_changed(value: int, max_value: int)
 ## The fury meter just became full ("press POWER!"). Hook for sounds / FX.
 signal fury_full
-## POWER was pressed but the meter is not full yet. Hook for a "not yet" wobble.
+## Kept for the HUD "not yet" wobble. No longer emitted: POWER with a
+## non-full meter is a sonic scream now (the scream is the feedback).
 signal fury_not_ready
 ## Super fury started / ended (full meter + POWER).
 signal super_fury_started
 signal super_fury_ended
+## Sonic scream (POWER with a non-full meter). Hook for sounds / FX.
+signal screamed
 ## Star count changed. Hook for the HUD counter.
 signal stars_changed(count: int)
 ## An enemy was popped by the heroine (enemies call `on_enemy_popped`).
@@ -78,6 +83,11 @@ const POWER_POSE_TIME := 0.45
 ## Super fury aura: ellipse radius and centre (relative to the body centre).
 const AURA_RADIUS := Vector2(80, 100)
 const AURA_OFFSET := Vector2(0, -12)
+## Sonic scream: "power" pose, shake, and where the wave leaves her (mouth).
+const SCREAM_POSE_TIME := 0.3
+const SCREAM_SHAKE := 6.0
+const SCREAM_SHAKE_TIME := 0.15
+const SCREAM_MOUTH := Vector2(24, -34)
 
 var facing := 1
 var _coyote_timer := 0.0
@@ -98,6 +108,11 @@ var _hurt_timer := 0.0
 var powering := false
 var _power_timer := 0.0
 var _squash_tween: Tween
+var scream := Scream.new()
+var _scream_origin := Vector2.ZERO
+var _scream_facing := 1
+## Enemies already hit by the current scream (each is hit once).
+var _scream_hits: Array[Node] = []
 ## False while a cutscene plays (e.g. the finish flag party): move and jump
 ## inputs are ignored, she slows to a stop but gravity still applies.
 var controls_enabled := true
@@ -245,11 +260,12 @@ func start_super_fury() -> bool:
 
 
 func _update_fury(delta: float) -> void:
-	if Input.is_action_just_pressed(Actions.POWER):
+	if controls_enabled and Input.is_action_just_pressed(Actions.POWER):
 		if fury.can_activate():
 			start_super_fury()
-		elif not fury.is_super():
-			fury_not_ready.emit()
+		else:
+			start_scream()
+	_update_scream(delta)
 	if powering:
 		_power_timer -= delta
 		if _power_timer <= 0.0:
@@ -257,6 +273,57 @@ func _update_fury(delta: float) -> void:
 	if fury.tick(delta):
 		_aura.set_active(false)
 		super_fury_ended.emit()
+
+
+# --- Sonic scream (issue #11) -----------------------------------------------
+
+## POWER with a non-full meter: a shockwave in front of her that pushes and
+## pops every enemy it reaches. Returns false while on cooldown.
+func start_scream() -> bool:
+	if _respawning or not scream.start():
+		return false
+	_scream_facing = facing
+	_scream_origin = global_position
+	_scream_hits.clear()
+	powering = true
+	_power_timer = maxf(_power_timer, SCREAM_POSE_TIME)
+	var mouth := global_position + Vector2(SCREAM_MOUTH.x * facing, SCREAM_MOUTH.y)
+	var wave := ScreamWave.new()
+	wave.name = "ScreamWave"
+	wave.facing = facing
+	wave.reach = Scream.RANGE
+	var parent := get_parent() if get_parent() != null else self
+	parent.add_child(wave)
+	wave.global_position = mouth
+	Fx.shake(SCREAM_SHAKE, SCREAM_SHAKE_TIME)
+	Fx.pop_text(global_position + Vector2(0, -SIZE.y), "AAAH !", Color("#ff6fd8"))
+	screamed.emit()
+	_hit_with_scream()
+	return true
+
+
+func _update_scream(delta: float) -> void:
+	scream.tick(delta)
+	_hit_with_scream()
+
+
+## Every enemy (group "enemies") inside the wave is pushed back, then popped.
+func _hit_with_scream() -> void:
+	if not scream.is_active() or not is_inside_tree():
+		return
+	var reach := scream.reach()
+	for enemy in get_tree().get_nodes_in_group(&"enemies"):
+		if not (enemy is Node2D) or _scream_hits.has(enemy):
+			continue
+		if enemy.has_method(&"is_alive") and not enemy.call(&"is_alive"):
+			continue
+		if not Scream.in_wave(_scream_origin, _scream_facing, (enemy as Node2D).global_position, reach):
+			continue
+		_scream_hits.append(enemy)
+		if enemy.has_method(&"push"):
+			enemy.call(&"push", global_position, Scream.PUSH_STRENGTH)
+		if enemy.has_method(&"pop"):
+			enemy.call(&"pop", global_position)
 
 
 ## Fell out of the level: reappear at `respawn_point` after a short delay.
@@ -279,6 +346,7 @@ func respawn() -> void:
 	_hurt_timer = 0.0
 	_power_timer = 0.0
 	powering = false
+	scream.reset()
 	global_position = respawn_point
 	velocity = Vector2.ZERO
 	visible = true

@@ -6,6 +6,7 @@ Critères de la joueuse : rendu peint à trait fin (pas rétro), musique moderne
 ## Outils
 - `tools/quality.sh bot [monde]` : un bot « enfant » (court à droite, saute aux murs, trous, pièges, ennemis) joue chaque monde sans interface (`tools/bot_run.gd`). Sortie : `build/quality/bot.md` (durée, chutes, coups, sauts, étoiles, endroits où il reste bloqué ou tombe).
 - `tools/quality.sh shots` : une capture par monde (début + milieu) dans `build/quality/shots/` (à regarder avec Read).
+- `godot --headless --path . -s res://tools/level_stats.gd` : géométrie de chaque monde (plus grand trou, marches, ennemis, drapeaux), déterministe.
 - `tools/quality.sh all` : les deux.
 - Les tests (`tools/test.sh`) restent la porte de fusion ; les boss ont leurs propres tests (`test_boss_mechanics.gd`).
 
@@ -27,3 +28,4 @@ Musique (moderne, variée, pas répétitive), sensation des sauts, fun des boss,
 
 ## Journal des tours
 Un tour = une ligne ici (date, mesure, problèmes choisis, PR, résultat).
+- **Tour 1 (2026-12-12)** — mesure : `level_stats.gd` montre que Plage avait le *même tracé* que Volcan (copie) ; le bot tombait aux mêmes x. Correction : Plage redessinée (dunes en escalier, jetée de pierres au-dessus de la mer, canal de 3 cases, châteaux de sable, coquillages ailleurs, crabes loin des bords). Reste : Nuages (trou de 9 cases, nuages mobiles : bot trop simple pour juger → à tester à la manette) ; musique et boss à l'écoute.

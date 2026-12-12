@@ -49,7 +49,7 @@ func _play(path: String) -> Dictionary:
 	var player: CharacterBody2D = level.get_node("Player")
 	var ground: TileMapLayer = level.get_node("Ground")
 	var ev := {"falls": 0, "hits": 0, "pops": 0, "end": "timeout", "fall_at": [], "hit_at": []}
-	player.respawned.connect(func() -> void:
+	player.fell.connect(func() -> void:
 		ev["falls"] += 1
 		ev["fall_at"].append(int(player.global_position.x)))
 	player.hurt.connect(func() -> void:

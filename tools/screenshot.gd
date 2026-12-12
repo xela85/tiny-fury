@@ -1,0 +1,99 @@
+extends SceneTree
+## Takes in-game screenshots for visual QA (needs a real renderer, not --headless):
+##   xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 \
+##       -s res://tools/screenshot.gd -- [options]
+## Options (all optional):
+##   --scene=res://scenes/main.tscn   scene to load
+##   --frames=30,240,480              frames (process frames) at which to capture
+##   --right                          hold "move_right" the whole time
+##   --jump                           tap "jump" regularly (every JUMP_EVERY frames)
+##   --prefix=main                    PNG file name prefix
+## PNGs are written to build/screenshots/<prefix>_<frame>.png.
+
+const Actions := preload("res://scripts/autoload/input_setup.gd")
+
+const OUT_DIR := "res://build/screenshots"
+const JUMP_EVERY := 45
+const JUMP_HOLD := 15
+
+var _scene_path := "res://scenes/main.tscn"
+var _frames: Array[int] = [30]
+var _hold_right := false
+var _jump := false
+var _prefix := ""
+
+
+func _initialize() -> void:
+	_parse_args(OS.get_cmdline_user_args())
+	_run.call_deferred()
+
+
+func _parse_args(args: PackedStringArray) -> void:
+	for arg in args:
+		if arg.begins_with("--scene="):
+			_scene_path = arg.trim_prefix("--scene=")
+		elif arg.begins_with("--frames="):
+			_frames.clear()
+			for f in arg.trim_prefix("--frames=").split(",", false):
+				_frames.append(int(f))
+			_frames.sort()
+		elif arg == "--right":
+			_hold_right = true
+		elif arg == "--jump":
+			_jump = true
+		elif arg.begins_with("--prefix="):
+			_prefix = arg.trim_prefix("--prefix=")
+		else:
+			push_warning("screenshot.gd: unknown argument %s" % arg)
+	if _prefix.is_empty():
+		_prefix = _scene_path.get_file().get_basename()
+
+
+func _run() -> void:
+	# Autoloads are not guaranteed to run with -s: register input actions here.
+	Actions.register_actions()
+	var packed := load(_scene_path) as PackedScene
+	if packed == null:
+		printerr("screenshot.gd: cannot load scene %s" % _scene_path)
+		quit(1)
+		return
+	root.add_child(packed.instantiate())
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+
+	var last: int = _frames.back() if not _frames.is_empty() else 0
+	var saved := 0
+	for frame in range(1, last + 1):
+		_drive_input(frame)
+		await process_frame
+		if frame in _frames:
+			await RenderingServer.frame_post_draw
+			if _save(frame):
+				saved += 1
+	Input.action_release(Actions.MOVE_RIGHT)
+	Input.action_release(Actions.JUMP)
+	quit(0 if saved == _frames.size() else 1)
+
+
+func _drive_input(frame: int) -> void:
+	if _hold_right:
+		Input.action_press(Actions.MOVE_RIGHT)
+	if _jump:
+		var phase := frame % JUMP_EVERY
+		if phase == 1:
+			Input.action_press(Actions.JUMP)
+		elif phase == 1 + JUMP_HOLD:
+			Input.action_release(Actions.JUMP)
+
+
+func _save(frame: int) -> bool:
+	var image := root.get_texture().get_image()
+	if image == null or image.is_empty():
+		printerr("screenshot.gd: empty image at frame %d (running --headless?)" % frame)
+		return false
+	var path := "%s/%s_%04d.png" % [OUT_DIR, _prefix, frame]
+	var err := image.save_png(ProjectSettings.globalize_path(path))
+	if err != OK:
+		printerr("screenshot.gd: failed to save %s (%s)" % [path, error_string(err)])
+		return false
+	print("saved %s" % ProjectSettings.globalize_path(path))
+	return true

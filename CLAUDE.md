@@ -28,7 +28,16 @@ godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 - New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, then add its path to `SUITES` in `tests/run_tests.gd`.
+- Test methods may `await` (e.g. `await tree.physics_frame`) for multi-frame tests; see `tests/test_autoplay.gd` (scripted playthrough with `Input.action_press`).
 - CI (`.github/workflows/ci.yml`) also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
+
+## Screenshots (visual QA)
+```sh
+xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/screenshot.gd -- \
+    --scene=res://scenes/main.tscn --frames=30,240,480 --right --jump
+```
+- Writes `build/screenshots/<scene>_<frame>.png` (git-ignored). `--right` holds right, `--jump` taps jump regularly; all options are optional.
+- Needs a real renderer (not `--headless`). Look at the PNGs with the Read tool. CI uploads them as the `screenshots` artifact.
 
 ## Workflow
 - The team of agents and the issue → PR → review → merge cycle are described in `docs/SOFTWARE_FACTORY.md`. Agent roles live in `.claude/agents/`.

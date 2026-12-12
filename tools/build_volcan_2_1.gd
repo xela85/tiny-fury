@@ -105,7 +105,8 @@ const DECOR: Array = [
 	["rock", 109.0, GY - 1, true], ["dino_bones", 122.0, GY - 1, false], ["rock", 130.0, GY, false],
 	["dino_bones", 138.0, GY, true], ["rock", 147.0, GY, false],
 ]
-const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_palms", 0.6]]
+const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_spires", 0.6]]
+const BG_DIR := "res://assets/sprites/tiles/volcano/painted/"
 
 
 func _initialize() -> void:
@@ -127,7 +128,7 @@ func _build() -> void:
 		parallax.repeat_times = 3
 		_add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
-		sprite.texture = load(DIR + "bg/%s.svg" % layer[0])
+		sprite.texture = load(BG_DIR + "%s.png" % layer[0])
 		sprite.centered = false
 		# Bottom of the picture on the bottom of the level.
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
@@ -145,7 +146,6 @@ func _build() -> void:
 		sprite.flip_h = d[3]
 		_add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
 
-	background.modulate = WARM
 	decor.modulate = WARM
 	var lava := ColorRect.new()
 	lava.color = LAVA_COLOR

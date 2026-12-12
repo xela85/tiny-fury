@@ -26,7 +26,7 @@ def ridge_mask(w, h, prof):
     return np.clip(y - prof[None, :] + 0.5, 0, 1)
 
 
-def cloud(c: Canvas, cx, cy, size, seed):
+def cloud(c: Canvas, cx, cy, size, seed, lit="#fffaf0", mid="#f3efe9", dark="#b9c3dc", rim="#fff1c9", opacity=0.95):
     rng = np.random.default_rng(seed)
     blobs = []
     for _ in range(14):
@@ -44,14 +44,12 @@ def cloud(c: Canvas, cx, cy, size, seed):
     m = np.clip((m - 0.15) * 1.4, 0, 1)
     top = cy - size * 0.6
     t = 1 - vgrad(H, W, top, base_y + size * 0.15)
-    lit = hex_rgb("#fffaf0")
-    mid = hex_rgb("#f3efe9")
-    dark = hex_rgb("#b9c3dc")
+    lit, mid, dark = hex_rgb(lit), hex_rgb(mid), hex_rgb(dark)
     col = mix(dark, mix(mid, lit, np.clip(t * 2 - 1, 0, 1)[..., None]), np.clip(t * 2, 0, 1)[..., None])
     # warm sunlit rim on the sun side
     sun = np.maximum(radial(H, W, SUN[0], SUN[1], 900), radial(H, W, SUN[0] - W, SUN[1], 900))[..., None]
-    col = mix(col, hex_rgb("#fff1c9"), sun * 0.35)
-    c.over(painterly(col, seed, 0.04, 24), m * 0.95)
+    col = mix(col, hex_rgb(rim), sun * 0.35)
+    c.over(painterly(col, seed, 0.04, 24), m * opacity)
 
 
 def paint_sky():

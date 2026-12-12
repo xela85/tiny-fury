@@ -1,0 +1,82 @@
+shader_type canvas_item;
+// Full-screen watercolor / painted look (post-process on everything drawn below it):
+// paper grain, slightly wobbly pigment edges, darker pigment pooling at colour edges,
+// soft blotchy colour variation and a touch of granulation. Cheap: 5 screen taps + value noise.
+
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float intensity : hint_range(0.0, 1.0) = 1.0;
+uniform vec2 view_size = vec2(1920.0, 1080.0);
+// Canvas transform of the level camera, so pigment blotches stick to the world.
+uniform vec2 world_origin = vec2(0.0);
+uniform float world_scale = 1.0;
+uniform vec3 paper_color : source_color = vec3(0.98, 0.95, 0.88);
+uniform float wobble_px = 2.2;
+uniform float edge_darkening = 0.35;
+uniform float blotch_strength = 0.16;
+uniform float grain_strength = 0.10;
+uniform float paper_mix = 0.10;
+// Keep colours vivid for kids: paper and pooling slightly dull them.
+uniform float saturation = 1.12;
+
+float hash(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+			mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int k = 0; k < 4; k++) {
+		v += a * vnoise(p);
+		p = p * 2.03 + vec2(17.1, 9.7);
+		a *= 0.5;
+	}
+	return v;
+}
+
+float luma(vec3 c) {
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+
+void fragment() {
+	vec2 px = SCREEN_UV * view_size;
+	vec2 world = (px - world_origin) / max(world_scale, 0.001);
+
+	// Wobbly pigment: warp the lookup a little with world-space noise.
+	vec2 warp = vec2(fbm(world * 0.03), fbm(world * 0.03 + vec2(31.0, 7.0))) - 0.5;
+	vec2 uv = SCREEN_UV + warp * 2.0 * wobble_px * intensity / view_size;
+	vec3 col = textureLod(screen_tex, uv, 0.0).rgb;
+
+	// Pigment pools at the borders of colour areas: darken where colour changes.
+	vec2 d = 2.0 / view_size;
+	vec3 cx = textureLod(screen_tex, uv + vec2(d.x, 0.0), 0.0).rgb - textureLod(screen_tex, uv - vec2(d.x, 0.0), 0.0).rgb;
+	vec3 cy = textureLod(screen_tex, uv + vec2(0.0, d.y), 0.0).rgb - textureLod(screen_tex, uv - vec2(0.0, d.y), 0.0).rgb;
+	float edge = clamp(length(cx) + length(cy), 0.0, 1.0);
+	// Leave the existing dark ink outlines alone, pool only on mid/light colours.
+	edge *= smoothstep(0.12, 0.35, luma(col));
+	col *= 1.0 - edge * edge_darkening * intensity;
+
+	// Uneven wash: large soft blotches (world space) + granulation.
+	float blotch = fbm(world * 0.006) - 0.5;
+	float gran = vnoise(world * 0.35) - 0.5;
+	col *= 1.0 + (blotch * 2.0 * blotch_strength + gran * 0.05) * intensity;
+
+	// Paper: fibres + grain in screen space (the paper does not move).
+	float fibres = fbm(px * vec2(0.9, 0.25)) - 0.5;
+	float grain = hash(floor(px)) - 0.5;
+	float paper = fibres * 0.6 + grain * 0.4;
+	col *= 1.0 + paper * 2.0 * grain_strength * intensity;
+	col = mix(col, col * paper_color + (1.0 - col) * paper_color * 0.15, paper_mix * intensity);
+
+	col = mix(vec3(luma(col)), col, mix(1.0, saturation, intensity));
+	COLOR = vec4(clamp(col, 0.0, 1.0), 1.0);
+}

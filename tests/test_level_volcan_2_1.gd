@@ -42,7 +42,7 @@ func test_layout_gaps_and_steps_are_small() -> void:
 
 func test_content_and_links() -> void:
 	var level: Node = load(SCENE).instantiate()
-	assert_eq(level.get_node("Checkpoints").get_child_count(), 2, "checkpoints:")
+	assert_true(level.get_node("Checkpoints").get_child_count() >= 4, "a flag every ~30 columns")
 	assert_eq(level.get_node("Hazards").get_child_count(), 5, "bushes + geysers:")
 	assert_true(level.get_node("EnemyMarkers").get_child_count() >= 8, "enough enemies")
 	assert_true(level.get_node("Finish") != null, "finish flag")
@@ -54,3 +54,20 @@ func test_content_and_links() -> void:
 
 func test_geyser_launches_higher_than_a_jump() -> void:
 	assert_true(Geyser.launch_velocity() < Player.JUMP_VELOCITY, "geyser stronger than a jump")
+
+
+## A child may jump OVER a geyser: there must be solid ground where she lands.
+func test_no_pit_right_after_a_geyser() -> void:
+	var level: Node = load(SCENE).instantiate()
+	var ground: TileMapLayer = level.get_node("Ground")
+	for geyser in level.get_node("Hazards").get_children():
+		if not String(geyser.name).begins_with("Geyser"):
+			continue
+		var col := int(floor((geyser as Node2D).position.x / 64.0))
+		for c in range(col - 2, col + 6):
+			var solid := false
+			for row in range(8, 16):
+				if ground.get_cell_source_id(Vector2i(c, row)) != -1:
+					solid = true
+			assert_true(solid, "pit at column %d next to %s" % [c, geyser.name])
+	level.free()

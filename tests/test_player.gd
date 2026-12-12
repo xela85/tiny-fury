@@ -59,3 +59,11 @@ func test_big_landing_only_after_big_fall() -> void:
 	# A normal jump on flat ground lands at -JUMP_VELOCITY: no shake.
 	assert_false(Player.is_big_landing(-Player.JUMP_VELOCITY), "flat jump should not shake")
 	assert_true(Player.is_big_landing(Player.MAX_FALL_SPEED), "max-speed fall should shake")
+
+
+func test_knockback_never_pushes_into_a_pit() -> void:
+	var push := Player.knockback_velocity(Vector2(100, 0), Vector2(50, 0))
+	assert_eq(Player.safe_knockback(push, true), push, "pushed away when there is ground:")
+	var safe := Player.safe_knockback(push, false)
+	assert_eq(safe.x, 0.0, "no sideways push over a pit:")
+	assert_true(safe.y < 0.0, "still hops")

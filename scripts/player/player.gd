@@ -62,6 +62,10 @@ const BIG_LANDING_SHAKE_TIME := 0.2
 const KNOCKBACK_SPEED := 300.0
 const KNOCKBACK_LIFT := -420.0
 const KNOCKBACK_TIME := 0.25
+## Ground is looked for this far behind her before a knockback (px): a hit
+## must never push her into a pit (she just hops in place instead).
+const KNOCKBACK_SAFE_DISTANCE := 140.0
+const KNOCKBACK_GROUND_PROBE := 260.0
 const HIT_SHAKE := 6.0
 const HIT_SHAKE_TIME := 0.2
 const BLINK_ALPHA := 0.3
@@ -216,7 +220,8 @@ func take_hit(from_position: Vector2, amount := 1) -> bool:
 	if health.is_dead():
 		_die()
 	else:
-		velocity = knockback_velocity(from_position, global_position)
+		var push := knockback_velocity(from_position, global_position)
+		velocity = safe_knockback(push, _has_ground_at(signf(push.x) * KNOCKBACK_SAFE_DISTANCE))
 		_knockback_timer = KNOCKBACK_TIME
 	return true
 
@@ -390,6 +395,20 @@ func _start_respawn() -> void:
 	_respawn_timer = RESPAWN_DELAY
 	velocity = Vector2.ZERO
 	visible = false
+
+
+## Pure: no sideways push when there is no ground behind her (pit, lava).
+static func safe_knockback(push: Vector2, ground_behind: bool) -> Vector2:
+	return push if ground_behind else Vector2(0.0, push.y)
+
+
+## Is there something to stand on below the point `offset_x` px beside her?
+func _has_ground_at(offset_x: float) -> bool:
+	if not is_inside_tree():
+		return true
+	var from := global_position + Vector2(offset_x, 0.0)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0.0, KNOCKBACK_GROUND_PROBE), collision_mask, [get_rid()])
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Pure: pushed away horizontally from the source, with a small hop.

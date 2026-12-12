@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Loop: IDLE -> SCRATCH (1 s of scratching the ground, the warning) ->
 ## CHARGE (slow run towards the heroine until he bonks into the arena wall)
-## -> DIZZY (3 s, the only time he can be hit) -> IDLE -> ROAR (a wave that
+## -> DIZZY (4.5 s, the only time he can be hit) -> IDLE -> ROAR (a wave that
 ## only pushes her back) -> IDLE -> SCRATCH... The fight starts with a roar.
 ## A hit (jump on his head or sonic scream while he is dizzy) -> HURT; after
 ## MAX_HITS hits he is CALM: the doudou falls from the sky and he hugs it.
@@ -27,7 +27,7 @@ const SCRATCH_TIME := 1.0
 const CHARGE_SPEED := 330.0
 ## Safety: a charge never lasts longer than this (s).
 const CHARGE_MAX_TIME := 8.0
-const DIZZY_TIME := 3.0
+const DIZZY_TIME := 4.5
 ## Flashing after a hit: he cannot be hit again during it.
 const HURT_TIME := 0.9
 ## Roar: mouth opens, the wave leaves after ROAR_WAVE_AT s.

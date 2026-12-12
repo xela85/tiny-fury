@@ -33,6 +33,10 @@ const HIT_HITSTOP := 0.08
 const SCRATCH_WOBBLE := 4.0
 ## Where his mouth is, relative to his feet when facing left.
 const MOUTH := Vector2(-70, -130)
+## While he is dizzy, a big bouncing arrow over his head says "jump here!".
+const HINT_ARROW_Y := -BODY_SIZE.y - 70.0
+const HINT_ARROW_BOB := 14.0
+const HINT_TEXT := "Saute sur sa tête !"
 
 var brain := Brain.new()
 var _player: CharacterBody2D
@@ -76,6 +80,24 @@ func _physics_process(delta: float) -> void:
 	_visual.position.x = scratch_wobble(_wobble_time) if brain.state == Brain.State.SCRATCH else 0.0
 	_check_player_contact()
 	_update_sprite()
+	queue_redraw()
+
+
+## Pure: show the "jump on his head" arrow? Only while he can be hit.
+static func shows_hint(vulnerable: bool, calm: bool) -> bool:
+	return vulnerable and not calm
+
+
+func _draw() -> void:
+	if not shows_hint(brain.is_vulnerable(), brain.is_calm()):
+		return
+	var y := HINT_ARROW_Y + HINT_ARROW_BOB * sin(_wobble_time * 8.0)
+	var arrow := PackedVector2Array([
+		Vector2(-18, y - 60), Vector2(18, y - 60), Vector2(18, y - 24),
+		Vector2(40, y - 24), Vector2(0, y + 16), Vector2(-40, y - 24), Vector2(-18, y - 24)])
+	draw_colored_polygon(arrow, Color("#ffd93b"))
+	arrow.append(arrow[0])
+	draw_polyline(arrow, Color("#5a2a14"), 5.0, true)
 
 
 # --- Enemy contract (sonic scream) -------------------------------------------
@@ -185,6 +207,7 @@ func _handle(events: Array[StringName]) -> void:
 				Fx.shake(BONK_SHAKE, 0.4)
 				Fx.sparkle(global_position + Vector2(0, -BODY_SIZE.y - 20))
 				Fx.pop_text(global_position + Vector2(0, -BODY_SIZE.y - 60), "BONK !", Color("#3bd1ff"))
+				Fx.pop_text(global_position + Vector2(0, -BODY_SIZE.y - 200), HINT_TEXT, Color("#ffd93b"))
 				_squash(Vector2(0.8, 1.15))
 				_sfx("land", 0.5)
 			Brain.EV_ROAR:

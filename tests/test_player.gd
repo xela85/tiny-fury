@@ -1,0 +1,49 @@
+extends "res://tests/test_case.gd"
+
+const Player := preload("res://scripts/player/player.gd")
+
+
+func test_accelerates_toward_run_speed() -> void:
+	var vx := Player.step_horizontal(0.0, 1.0, 0.1)
+	assert_true(vx > 0.0, "should move right")
+	assert_true(vx <= Player.RUN_SPEED, "should not exceed run speed")
+
+
+func test_reaches_run_speed_and_caps() -> void:
+	var vx := 0.0
+	for i in 100:
+		vx = Player.step_horizontal(vx, 1.0, 1.0 / 60.0)
+	assert_almost_eq(vx, Player.RUN_SPEED)
+
+
+func test_friction_stops_player() -> void:
+	var vx := Player.RUN_SPEED
+	for i in 100:
+		vx = Player.step_horizontal(vx, 0.0, 1.0 / 60.0)
+	assert_almost_eq(vx, 0.0)
+
+
+func test_gravity_is_capped() -> void:
+	assert_almost_eq(Player.apply_gravity(Player.MAX_FALL_SPEED, 1.0), Player.MAX_FALL_SPEED)
+
+
+func test_can_jump_from_floor_with_buffer() -> void:
+	assert_true(Player.can_jump(true, 0.0, 0.1))
+
+
+func test_coyote_time_allows_late_jump() -> void:
+	assert_true(Player.can_jump(false, 0.05, 0.1))
+
+
+func test_no_jump_in_mid_air() -> void:
+	assert_false(Player.can_jump(false, 0.0, 0.1))
+
+
+func test_no_jump_without_press() -> void:
+	assert_false(Player.can_jump(true, 0.1, 0.0))
+
+
+func test_jump_is_high_enough_for_platforms() -> void:
+	# Peak height = v^2 / (2g). Must clear the 140px-high test platforms easily.
+	var peak := Player.JUMP_VELOCITY * Player.JUMP_VELOCITY / (2.0 * Player.GRAVITY)
+	assert_true(peak > 180.0, "jump peak %s too low" % peak)

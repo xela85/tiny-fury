@@ -1,0 +1,35 @@
+# Tiny Fury — instructions for agents
+
+2D platformer for a 6-year-old, built with **Godot 4.7** and **GDScript**. Target: Windows PC, gamepad first.
+Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gameplay.
+
+## Golden rules
+- **Fun over challenge.** No game over, generous checkpoints, forgiving controls. A 6-year-old must be able to finish every level.
+- **Gamepad first.** Every action must work with an Xbox/PlayStation pad. Register new inputs in `scripts/autoload/input_setup.gd`, never by hand in `project.godot`. Use the action constants from that file.
+- **Juice everything.** Hits, jumps, landings and powers get particles, screen shake or sound. Prefer `GPUParticles2D`/`CPUParticles2D`, `Tween` and shaders.
+- **Kind tone.** The heroine is angry but never mean; enemies are cartoonish and "pop" rather than die. No blood, no scary content.
+
+## Code conventions
+- GDScript with static typing (`var x := ...`, typed params and returns). Tabs for indentation.
+- Files `snake_case.gd`; nodes `PascalCase`. One script per scene root.
+- Load other scripts with `preload` into a `const` (do not shadow autoload names).
+- Keep game rules in **static, pure functions** where possible so they can be unit-tested (see `scripts/player/player.gd`).
+- Placeholder art is drawn in code (`_draw`, `Polygon2D`) until real assets exist. Only CC0 / self-made assets; record each asset's source and license in `assets/CREDITS.md`.
+
+## Layout
+- `scenes/` — `.tscn` scenes (`main.tscn` is the entry point)
+- `scripts/autoload/` — singletons registered in `project.godot`
+- `scripts/player/`, `scripts/level/`, `scripts/enemies/`, `scripts/fx/` — gameplay code
+- `tests/` — headless unit and smoke tests
+
+## Tests (must pass before any PR)
+```sh
+godot --headless --path . --import
+godot --headless --path . -s res://tests/run_tests.gd
+```
+- New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, then add its path to `SUITES` in `tests/run_tests.gd`.
+- CI (`.github/workflows/ci.yml`) also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
+
+## Workflow
+- One branch and one PR per issue; small PRs. Never push to `main` directly.
+- PR description: what changed, how to test it with a gamepad, screenshots/GIF when visual.

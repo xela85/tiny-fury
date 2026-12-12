@@ -598,20 +598,13 @@ def main() -> int:
 		if not args.check:
 			write_wav(os.path.join(SFX_DIR, name + ".wav"), x)
 
-	tracks = {"jungle_loop": music_jungle_seamless()}
 	for name, fn in SFX_EXTRA.items():
 		x = fade(normalise(fn()) * SFX_GAIN.get(name, 1.0))
 		print(stats(name, x))
 		if not args.check:
 			write_wav(os.path.join(SFX_DIR, name + ".wav"), x)
-	tracks["volcano_loop"] = music_volcano()
-	tracks["beach_loop"] = music_beach()
-	tracks["ice_loop"] = music_ice()
-	tracks["nuages_loop"] = music_clouds()
-	for name, music in tracks.items():
-		print(stats(name, music))
-		if not args.check:
-			write_music(name, music)
+	# Music is now composed by tools/music/compose.py (MIDI + SoundFont); the old
+	# chiptune generators above are kept for reference but no longer write the OGGs.
 	return 0
 
 

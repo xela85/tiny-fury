@@ -466,6 +466,33 @@ def music_volcano() -> np.ndarray:
 	return music_jungle_seamless(full, VOLCANO_BPM)
 
 
+# Clouds: floaty, dreamy major (F lydian-ish), slower, soft triangle-ish lead.
+CLOUD_BPM = 112
+CLOUD_CHORDS = [
+	(53, [60, 65, 69]),  # F
+	(48, [60, 64, 67]),  # C
+	(50, [62, 65, 69]),  # Dm
+	(46, [62, 65, 70]),  # Bb
+]
+CLOUD_A = [
+	(0, 77, 4), (4, 81, 2), (6, 84, 2), (8, 81, 4), (12, 77, 4),
+	(16, 79, 4), (20, 76, 2), (22, 79, 2), (24, 84, 8),
+	(32, 81, 2), (34, 77, 2), (36, 74, 4), (40, 77, 4), (44, 81, 4),
+	(48, 82, 4), (52, 79, 2), (54, 77, 2), (56, 77, 8),
+]
+CLOUD_B = [
+	(0, 84, 4), (4, 88, 2), (6, 86, 2), (8, 84, 4), (12, 81, 4),
+	(16, 79, 2), (18, 83, 2), (20, 84, 4), (24, 79, 4), (28, 76, 4),
+	(32, 77, 2), (34, 81, 2), (36, 86, 4), (40, 84, 4), (44, 81, 4),
+	(48, 82, 2), (50, 81, 2), (52, 79, 2), (54, 74, 2), (56, 77, 8),
+]
+
+
+def music_clouds() -> np.ndarray:
+	full = music_jungle(CLOUD_CHORDS, CLOUD_A, CLOUD_B, CLOUD_BPM, lead_duty=0.25)
+	return music_jungle_seamless(full, CLOUD_BPM)
+
+
 def sfx_roar() -> np.ndarray:
 	# Cartoon T-Rex "ROOOAR": growly low sweep + rumbling noise, more silly than scary.
 	n = 0.8
@@ -580,6 +607,7 @@ def main() -> int:
 	tracks["volcano_loop"] = music_volcano()
 	tracks["beach_loop"] = music_beach()
 	tracks["ice_loop"] = music_ice()
+	tracks["nuages_loop"] = music_clouds()
 	for name, music in tracks.items():
 		print(stats(name, music))
 		if not args.check:

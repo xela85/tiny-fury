@@ -1,0 +1,54 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/nuagosaure/dizzy.svg" id="1_dui2r"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/nuagosaure/hug.svg" id="2_uf13l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/nuagosaure/idle.svg" id="3_aoyg1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/nuagosaure/roar.svg" id="4_4aiky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/nuagosaure/walk_1.svg" id="5_4e64j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/nuagosaure/walk_2.svg" id="6_6i1e1"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_dui2r")
+}],
+"loop": 1,
+"name": &"dizzy",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_uf13l")
+}],
+"loop": 1,
+"name": &"hug",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_aoyg1")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_4aiky")
+}],
+"loop": 0,
+"name": &"roar",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_4e64j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_6i1e1")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 4.0
+}]

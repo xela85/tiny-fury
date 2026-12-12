@@ -46,7 +46,7 @@ const GROUND: Array = [
 	[122, 132, GY],     # H: bouncy cloud
 	[134, 142, GY - 1], # I: foot of the lift
 	[147, 156, GY - 6], # J: top of the lift (high island)
-	[159, 182, GY - 1], # K: the castle road, finish flag
+	[159, 213, GY - 1], # K: the castle road, then the boss arena, finish flag
 ]
 const PLATFORMS: Array = [
 	[67, 69, GY - 3],
@@ -67,8 +67,13 @@ const MOVING: Array = [
 ]
 
 const SPAWN_COL := 3
-const CHECKPOINT_COLS: Array = [[22, GY], [41, GY], [56, GY - 1], [80, GY - 1], [96, GY], [110, GY], [128, GY], [137, GY - 1], [150, GY - 6], [163, GY - 1]]
-const FINISH_COL := 178
+const CHECKPOINT_COLS: Array = [[22, GY], [41, GY], [56, GY - 1], [80, GY - 1], [96, GY], [110, GY], [128, GY], [137, GY - 1], [150, GY - 6], [163, GY - 1], [180, GY - 1]]
+const FINISH_COL := 210
+const ARENA_COL := 184
+const ARENA_TILES := 30
+const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
+const BOSS_SCENE := "res://scenes/enemies/nuagosaure_boss.tscn"
+const NEXT_LEVEL := "res://scenes/ui/ending.tscn"
 ## Extra star arcs: [centre col, surface row, count, width tiles, height px].
 const STAR_ARCS: Array = [
 	[32.5, GY, 3, 3.0, 150.0], [66.5, GY - 1, 5, 5.0, 150.0], [68.0, GY - 3, 3, 2.4, 30.0],
@@ -94,6 +99,8 @@ func _build() -> void:
 	root.name = "Nuages_5_1"
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
+	root.set(&"music", &"nuages_loop")
+	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
@@ -146,6 +153,13 @@ func _build() -> void:
 	finish.set_script(load(FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY - 1)
 	_add(root, root, finish, "Finish")
+
+	var arena := Node2D.new()
+	arena.set_script(load(ARENA_SCRIPT))
+	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY - 1))
+	arena.set(&"width", float(ARENA_TILES * TILE))
+	arena.set(&"boss_scene", load(BOSS_SCENE))
+	_add(root, root, arena, "BossArena")
 
 	var hazards := _add(root, root, Node2D.new(), "Hazards")
 	for i in BOUNCE_COLS.size():

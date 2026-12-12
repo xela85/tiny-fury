@@ -31,6 +31,13 @@ static func _run(brain: Brain, seconds: float, player_x: float) -> Array[StringN
 	return events
 
 
+## Hits freeze time for a few ms (hitstop): never leave it to the next suite.
+func _wait_hitstop_end() -> void:
+	var fx := _tree.root.get_node_or_null(^"Fx")
+	while fx != null and fx.is_hitstop_active():
+		await _tree.process_frame
+
+
 # --- State machine ------------------------------------------------------------
 
 func test_waits_until_started_then_roars() -> void:
@@ -247,6 +254,7 @@ func test_fight_in_jungle_1_1() -> void:
 	assert_eq(finished.size(), 1, "level finished at the flag:")
 	level.queue_free()
 	await _tree.process_frame
+	await _wait_hitstop_end()
 
 
 func test_charge_hurts_but_landing_on_his_head_does_not() -> void:
@@ -278,3 +286,4 @@ func test_charge_hurts_but_landing_on_his_head_does_not() -> void:
 	assert_eq(player.health.current, hearts - 1, "bumping him costs one heart:")
 	level.queue_free()
 	await _tree.process_frame
+	await _wait_hitstop_end()

@@ -94,7 +94,9 @@ const BOLTS: Array = [
 ## Enemy markers. Raptors: [column, surface row] (marker on the ground, at
 ## their feet). Pterodactyls: [column, row] (marker at the centre of flight).
 const RAPTORS: Array = [[28, GY], [42, GY], [69, GY], [87, GY - 1], [97, GY], [118, GY]]
-const PTERODACTYLS: Array = [[47, GY - 5], [70, GY - 6], [116, GY - 6]]
+## All fly 7 rows up: a jump from the ground or a raptor stomp bounce never
+## bumps into them (very easy), a jump from a platform or the stairs can.
+const PTERODACTYLS: Array = [[47, GY - 7], [70, GY - 7], [116, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
 	["flower_pink", 1.5, GY, false], ["bush", 5.0, GY, false], ["flower_yellow", 11.0, GY, false],

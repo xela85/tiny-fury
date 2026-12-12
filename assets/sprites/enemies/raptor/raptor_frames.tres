@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/raptor/squashed.svg" id="1_dmrnr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/raptor/walk_1.svg" id="2_pfgmk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/raptor/walk_2.svg" id="3_oxrtp"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_dmrnr")
+}],
+"loop": 0,
+"name": &"squashed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_pfgmk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_oxrtp")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 6.0
+}]

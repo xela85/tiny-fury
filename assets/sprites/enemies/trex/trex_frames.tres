@@ -1,0 +1,54 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/trex/dizzy.svg" id="1_eaeg1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/trex/hug.svg" id="2_3ni0k"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/trex/idle.svg" id="3_pm1i7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/trex/roar.svg" id="4_my7xa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/trex/walk_1.svg" id="5_u868t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/trex/walk_2.svg" id="6_0kdf3"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_eaeg1")
+}],
+"loop": 1,
+"name": &"dizzy",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_3ni0k")
+}],
+"loop": 1,
+"name": &"hug",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_pm1i7")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_my7xa")
+}],
+"loop": 0,
+"name": &"roar",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_u868t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_0kdf3")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 4.0
+}]

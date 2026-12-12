@@ -89,6 +89,8 @@ const POWER_POSE_TIME := 0.45
 ## Super fury aura: ellipse radius and centre (relative to the body centre).
 const AURA_RADIUS := Vector2(80, 100)
 const AURA_OFFSET := Vector2(0, -12)
+## Where the won hat sits (on her head, in Visual space).
+const HAT_OFFSET := Vector2(0, -102)
 ## Bounce after stomping an enemy (higher while jump is held).
 const STOMP_BOUNCE_VELOCITY := -750.0
 const STOMP_BOUNCE_HELD_VELOCITY := -1000.0
@@ -111,6 +113,7 @@ var _respawn_timer := 0.0
 var _respawning := false
 var fury := Fury.new()
 var stars := 0
+var hat: StarHat
 var _aura: FuryAura
 var _hurt_timer := 0.0
 ## True while the "power" pose is shown (see POWER_POSE_TIME).
@@ -266,8 +269,28 @@ static func stomp_bounce_velocity(hold_jump: bool) -> float:
 
 
 func add_star(amount := 1) -> void:
+	var had_hat := StarHat.is_unlocked(stars)
 	stars += amount
 	stars_changed.emit(stars)
+	if not had_hat and StarHat.is_unlocked(stars):
+		_win_hat()
+
+
+## Puts the hat on with a little party (once; stars are kept after a respawn).
+func _win_hat() -> void:
+	if hat != null:
+		return
+	hat = StarHat.new()
+	hat.name = "Hat"
+	hat.position = HAT_OFFSET
+	hat.z_index = 1
+	_visual.add_child(hat)
+	hat.scale = Vector2(0.2, 0.2)
+	create_tween().tween_property(hat, "scale", Vector2.ONE, 0.4) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Fx.confetti(global_position + HAT_OFFSET)
+	Fx.pop_text(global_position + Vector2(0, -150), "★ Chapeau ! ★")
+	Sfx.play("victory", 0.0)
 
 
 ## Full meter: starts the super fury. Returns true if it started.

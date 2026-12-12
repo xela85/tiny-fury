@@ -1,0 +1,71 @@
+extends "res://tests/test_case.gd"
+## Each boss has its own trick (rocks, ice, waves, sky). Pure rules + smoke.
+
+const Brain := preload("res://scripts/enemies/trex_brain.gd")
+const Rock := preload("res://scripts/enemies/falling_rock.gd")
+const Ankylo := preload("res://scripts/enemies/ankylosaure_boss.gd")
+
+var _tree: SceneTree
+
+
+func setup(tree: SceneTree) -> void:
+	_tree = tree
+
+
+func test_brain_stun_only_while_on_the_move() -> void:
+	var brain := Brain.new(1000.0, 100.0, 1800.0)
+	assert_true(not brain.stun(), "no stun while waiting")
+	brain.start()
+	assert_true(not brain.stun(), "no stun during the roar")
+	brain.state = Brain.State.CHARGE
+	assert_true(brain.stun(6.0), "stun while charging")
+	assert_eq(brain.state, Brain.State.DIZZY)
+	assert_eq(brain.time_left, 6.0)
+	assert_true(not brain.stun(), "already dizzy")
+
+
+func test_charge_speed_is_adjustable() -> void:
+	var brain := Brain.new(1000.0, 100.0, 1800.0)
+	brain.state = Brain.State.CHARGE
+	brain.facing = 1
+	brain.charge_speed = 100.0
+	brain.tick(1.0, 0.0)
+	assert_eq(brain.x, 1100.0)
+
+
+func test_rock_height_and_hit_zone() -> void:
+	assert_eq(Rock.height_at(0.5, 1.0, 0.25, 700.0), 700.0, "waits in the sky:")
+	assert_eq(Rock.height_at(1.25, 1.0, 0.25, 700.0), 0.0, "on the ground:")
+	assert_true(Rock.height_at(1.1, 1.0, 0.25, 700.0) < 700.0, "falling")
+	assert_true(Rock.is_under(100.0, 150.0, 0.0, 0.0, 90.0), "standing under it")
+	assert_true(not Rock.is_under(100.0, 300.0, 0.0, 0.0, 90.0), "stepped aside")
+	assert_true(not Rock.is_under(100.0, 100.0, -300.0, 0.0, 90.0), "jumping over it")
+
+
+func test_ankylosaure_boulder_limit() -> void:
+	assert_eq(Ankylo.boulder_limit(500.0, 1, 1000.0, 110.0), 890.0, "stops before it:")
+	assert_eq(Ankylo.boulder_limit(1500.0, -1, 1000.0, 110.0), 1110.0, "from the right:")
+	assert_true(is_nan(Ankylo.boulder_limit(500.0, 1, 300.0, 110.0)), "boulder behind him")
+	assert_true(is_nan(Ankylo.boulder_limit(500.0, 1, 560.0, 110.0)), "too close")
+
+
+func test_ankylosaure_charge_bumps_into_the_boulder() -> void:
+	var boss := (load("res://scenes/enemies/ankylosaure_boss.tscn") as PackedScene).instantiate() as Ankylo
+	_tree.root.add_child(boss)
+	boss.position = Vector2(300, 0)
+	boss.setup(null, 100.0, 1800.0)
+	var rock := Rock.new()
+	_tree.root.add_child(rock)
+	rock.position = Vector2(1000, 0)
+	boss._boulder = rock
+	boss.brain.facing = 1
+	boss.brain.state = Brain.State.CHARGE
+	boss.brain.x = 300.0
+	boss._handle([Brain.EV_CHARGE] as Array[StringName])
+	assert_eq(boss.brain.max_x, 890.0, "charge stops at the boulder:")
+	for i in 140:
+		await _tree.physics_frame
+	assert_eq(boss.brain.state, Brain.State.DIZZY, "bumped, dizzy:")
+	assert_eq(boss.brain.max_x, 1800.0, "limits restored:")
+	assert_true(boss.brain.time_left > Brain.DIZZY_TIME - 1.0, "dizzy longer:")
+	boss.queue_free()

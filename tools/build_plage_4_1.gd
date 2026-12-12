@@ -22,7 +22,7 @@ const TILESET := "res://assets/sprites/tiles/beach/beach_tileset.tres"
 const OUT := "res://scenes/levels/plage_4_1.tscn"
 const DIR := "res://assets/sprites/tiles/jungle/"
 const SHELL_SCRIPT := "res://scripts/hazards/bouncy_shell.gd"
-const NEXT_LEVEL := ""
+const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
 const SEA_COLOR := Color("#3fb6d8")
 const SEA_SHADER := "res://scripts/fx/sea.gdshader"
 
@@ -138,6 +138,7 @@ func _build() -> void:
 	root.name = "Plage_4_1"
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"music", &"jungle_loop")
+	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:

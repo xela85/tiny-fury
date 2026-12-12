@@ -1,10 +1,10 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/level/level.gd" id="1_s4rvt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_1_sky.svg" id="2_1yjpu"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_2_hills.svg" id="3_co306"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_3_palms.svg" id="4_rvqha"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/decor/rock.svg" id="5_56krn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/volcano/painted/bg_1_sky.png" id="2_1yjpu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/volcano/painted/bg_2_hills.png" id="3_co306"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/volcano/painted/bg_3_spires.png" id="4_rvqha"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/rock.png" id="5_56krn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/decor/dino_bones.svg" id="6_qidlo"]
 [ext_resource type="TileSet" path="res://assets/sprites/tiles/jungle/jungle_tileset.tres" id="7_47dsi"]
 [ext_resource type="Script" path="res://scripts/level/checkpoint.gd" id="8_0f5ie"]
@@ -20,7 +20,6 @@
 script = ExtResource("1_s4rvt")
 
 [node name="Background" type="Node2D" parent="." unique_id=1955673850]
-modulate = Color(1, 0.72, 0.6, 1)
 
 [node name="Bg1Sky" type="Parallax2D" parent="Background" unique_id=1717002011]
 scroll_scale = Vector2(0.1, 1)

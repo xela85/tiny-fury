@@ -9,7 +9,18 @@ extends SceneTree
 ## strip at the top so the heroine can jump up through them.
 
 const DIR := "res://assets/sprites/tiles/jungle/"
-const ATLAS := DIR + "jungle_atlas.svg"
+const ATLAS := DIR + "painted/jungle_atlas.png"
+var _materials := {}
+
+
+## Painted ground material; soil_top = local y where soil (with pebbles) starts, -1 = none.
+func _ground_material(soil_top: float) -> ShaderMaterial:
+	if not _materials.has(soil_top):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://scripts/fx/painted_ground.gdshader")
+		mat.set_shader_parameter("soil_top", soil_top)
+		_materials[soil_top] = mat
+	return _materials[soil_top]
 const OUT := DIR + "jungle_tileset.tres"
 const TILE := 64
 const SOURCE_ID := 0
@@ -87,3 +98,5 @@ func _add_tile(source: TileSetAtlasSource, coords: Vector2i, rect: Rect2, one_wa
 		Vector2(rect.position.x, rect.end.y),
 	]))
 	data.set_collision_polygon_one_way(0, 0, one_way)
+	# Painted look: world-space pigment blotches hide the 64px repetition.
+	data.material = _ground_material(26.0 if coords.y == 0 and coords.x < 3 else (0.0 if coords.y == 1 and coords.x < 3 else -1.0))

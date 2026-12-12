@@ -69,3 +69,25 @@ func test_ankylosaure_charge_bumps_into_the_boulder() -> void:
 	assert_eq(boss.brain.max_x, 1800.0, "limits restored:")
 	assert_true(boss.brain.time_left > Brain.DIZZY_TIME - 1.0, "dizzy longer:")
 	boss.queue_free()
+
+
+func test_glacier_slides_back_once_then_dizzy() -> void:
+	var Glacier := load("res://scripts/enemies/glacier_boss.gd")
+	assert_true(Glacier.should_ricochet(1, 0), "one bounce left")
+	assert_true(not Glacier.should_ricochet(0, 0), "none left")
+	var boss := (load("res://scenes/enemies/glacier_boss.tscn") as PackedScene).instantiate()
+	_tree.root.add_child(boss)
+	boss.position = Vector2(1500, 0)
+	boss.setup(null, 100.0, 1800.0)
+	boss.brain.facing = 1
+	boss.brain.state = Brain.State.CHARGE
+	boss.brain.x = 1790.0
+	for i in 20:
+		await _tree.physics_frame
+	assert_eq(boss.brain.facing, -1, "bounced off the right wall:")
+	assert_eq(boss.brain.state, Brain.State.CHARGE, "still sliding:")
+	boss.brain.x = 120.0
+	for i in 20:
+		await _tree.physics_frame
+	assert_eq(boss.brain.state, Brain.State.DIZZY, "second wall: dizzy")
+	boss.queue_free()

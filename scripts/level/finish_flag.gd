@@ -16,6 +16,9 @@ const PARTY_AMOUNT := 120
 const PARTY_SPREAD := Vector2(260, 120)
 
 var done := false
+## Locked (hidden, cannot be touched) until a boss is beaten: see
+## boss_arena.gd, which calls `lock()` and later `unlock()`.
+var locked := false
 var _flag: Sprite2D
 
 
@@ -34,6 +37,7 @@ func _ready() -> void:
 	_flag.centered = false
 	_flag.offset = Vector2(-TEX.get_width() / 2.0, -TEX.get_height())
 	add_child(_flag)
+	_flag.visible = not locked
 	body_entered.connect(_on_body_entered)
 	# Gentle sway so it catches the eye from afar.
 	var sway := create_tween().set_loops()
@@ -49,8 +53,32 @@ static func burst_offset(index: int) -> Vector2:
 	return Vector2(side * PARTY_SPREAD.x * (0.4 + 0.6 * t), -150.0 - PARTY_SPREAD.y * t)
 
 
+## Hides the flag until `unlock()`.
+func lock() -> void:
+	locked = true
+	if _flag != null:
+		_flag.visible = false
+
+
+## The flag drops in from the sky with a bounce. If the heroine already
+## stands on it, the party starts right away.
+func unlock() -> void:
+	if not locked:
+		return
+	locked = false
+	_flag.visible = true
+	_flag.position = Vector2(0, -500)
+	var drop := create_tween()
+	drop.tween_property(_flag, "position", Vector2.ZERO, 0.5) \
+		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	Fx.sparkle(global_position + Vector2(0, -120))
+	Fx.pop_text(global_position + Vector2(0, -320), "Le drapeau !", Color("#ffd93b"))
+	for body in get_overlapping_bodies():
+		_on_body_entered(body)
+
+
 func _on_body_entered(body: Node2D) -> void:
-	if done or not body.has_method(&"add_star"):
+	if done or locked or not body.has_method(&"add_star"):
 		return
 	celebrate(body)
 

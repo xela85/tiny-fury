@@ -45,7 +45,7 @@ const GROUND: Array = [
 	[63, 75, GY],    # D: after the bridge
 	[79, 89, GY - 1], # E: a step up after a 3-tile gap, checkpoint 2
 	[92, 107, GY],   # F: two-level platforms
-	[110, 131, GY],  # G: small stone hill, finish flag, room for the party
+	[110, 139, GY],  # G: the T-Rex arena (one flat screen), finish flag
 ]
 ## Thin one-way platforms: [first column, last column, row].
 const PLATFORMS: Array = [
@@ -59,12 +59,16 @@ const BRIDGES: Array = [[58, 62, GY]]
 ## Stone blocks: [column, top row] (stacked down to the ground).
 const STONES: Array = [
 	[49, GY - 1], [50, GY - 2], [51, GY - 2], [52, GY - 2], [53, GY - 2], [54, GY - 1],
-	[113, GY - 1], [114, GY - 2], [115, GY - 1],
 ]
 
 const SPAWN_COL := 3
 const CHECKPOINT_COLS: Array = [[45, GY], [83, GY - 1]]
-const FINISH_COL := 121
+## The finish flag is locked (hidden) until the T-Rex boss is calm.
+const FINISH_COL := 136
+## Boss arena (issue #14): left edge column and width in tiles (one screen).
+const ARENA_COL := 110
+const ARENA_TILES := 30
+const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 ## Spiky bushes are drawn a bit bigger than default so they are easy to spot.
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[38, GY], [72, GY], [104, GY]]
@@ -101,6 +105,7 @@ const DECOR: Array = [
 	["flower_pink", 102.0, GY, true], ["rock", 106.5, GY, false], ["rock", 111.0, GY, false],
 	["flower_yellow", 118.0, GY, false], ["flower_pink", 123.0, GY, true], ["dino_bones", 63.8, GY, false],
 	["bush", 126.5, GY, false], ["flower_yellow", 129.0, GY, true], ["rock", 130.5, GY, false],
+	["dino_bones", 133.0, GY, true], ["flower_pink", 138.0, GY, false],
 ]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_palms", 0.6]]
 
@@ -162,6 +167,12 @@ func _build() -> void:
 	finish.set_script(load(FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
 	_add(root, root, finish, "Finish")
+
+	var arena := Node2D.new()
+	arena.set_script(load(ARENA_SCRIPT))
+	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
+	arena.set(&"width", float(ARENA_TILES * TILE))
+	_add(root, root, arena, "BossArena")
 
 	var hazards := _add(root, root, Node2D.new(), "Hazards")
 	for i in BUSH_COLS.size():

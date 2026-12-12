@@ -1,8 +1,9 @@
 extends "res://tests/test_case.gd"
 ## Scripted playthrough of jungle 1-1 with a simple "child-like" bot: it holds
 ## right and jumps (full jump) only when blocked by a wall, at the edge of a
-## pit, or in front of a spiky bush. It must reach the finish flag without
-## ever falling into a pit, which proves every jump is doable.
+## pit, or in front of a spiky bush. It must reach the T-Rex arena at the end
+## (the fight starts) without ever falling into a pit, which proves every jump
+## is doable. The fight itself is covered by tests/test_trex_boss.gd.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
@@ -50,7 +51,7 @@ func _should_jump(level: Node, player: CharacterBody2D, ground: TileMapLayer) ->
 	return false
 
 
-func test_bot_reaches_the_finish_flag() -> void:
+func test_bot_reaches_the_boss_arena() -> void:
 	Actions.register_actions()
 	var level: Node = load(SCENE).instantiate()
 	level.restart_delay = 100.0 # stay at the flag for the asserts
@@ -64,7 +65,8 @@ func test_bot_reaches_the_finish_flag() -> void:
 	player.hurt.connect(func() -> void:
 		events["hits"] += 1
 		print("     bot hurt at %s" % player.global_position))
-	level.finished.connect(func() -> void: events["finished_frame"] = Engine.get_physics_frames())
+	level.get_node("BossArena").fight_started.connect(func() -> void:
+		events["finished_frame"] = Engine.get_physics_frames())
 	var start_frame := Engine.get_physics_frames()
 	var hold := 0
 	var furthest_x := player.global_position.x
@@ -86,7 +88,7 @@ func test_bot_reaches_the_finish_flag() -> void:
 	Input.action_release(Actions.JUMP)
 
 	var finished_frame: int = events["finished_frame"]
-	assert_true(finished_frame != -1, "finish flag not reached (furthest x=%.0f, falls=%d)"
+	assert_true(finished_frame != -1, "boss arena not reached (furthest x=%.0f, falls=%d)"
 			% [furthest_x, events["falls"]])
 	assert_eq(events["falls"], 0, "fell into a pit / respawned:")
 	assert_eq(events["hits"], 0, "hurt by a bush:")

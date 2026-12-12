@@ -205,6 +205,13 @@ func test_finish_flag_party_stops_the_heroine_then_restarts() -> void:
 	var finished: Array[bool] = []
 	level.finished.connect(func() -> void: finished.append(true))
 	await _frames(5)
+	assert_true(finish.locked, "flag locked until the T-Rex is calm")
+	player.global_position = finish.global_position + Vector2(-20, -70)
+	await _frames(4)
+	assert_eq(finished.size(), 0, "a locked flag does nothing:")
+	player.global_position = level.spawn_point()
+	await _frames(2)
+	finish.unlock()
 	player.global_position = finish.global_position + Vector2(-20, -70)
 	await _frames(4)
 	assert_eq(finished.size(), 1, "finished emitted once:")

@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/pickups/bolt.gd" id="1_script"]
+
+[sub_resource type="CapsuleShape2D" id="Shape_1"]
+radius = 20.0
+height = 70.0
+
+[node name="Bolt" type="Area2D"]
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_1")
+
+[node name="Visual" type="Node2D" parent="."]

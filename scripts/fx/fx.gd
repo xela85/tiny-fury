@@ -20,6 +20,7 @@ const CONFETTI_COLORS: Array[Color] = [
 	Color("#3bd16f"), # green
 	Color("#ff6fd8"), # pink
 ]
+const SPARKLE_LIFETIME := 0.5
 const POP_TEXT_RISE := 90.0
 const POP_TEXT_DURATION := 0.8
 
@@ -267,6 +268,42 @@ func pop_text(position: Vector2, text: String, color := Color("#ffd93b")) -> Nod
 	tween.chain().tween_callback(root.queue_free)
 	root.set_meta(&"fx_tween", tween)
 	return root
+
+
+# --- Sparkle ----------------------------------------------------------------
+
+## Small burst of glittering sparks (pickups). Frees itself.
+func sparkle(position: Vector2, color := Color("#fff27a"), amount := 18) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.name = "Sparkle"
+	p.z_index = 50
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.amount = clampi(amount, 1, CONFETTI_MAX)
+	p.lifetime = SPARKLE_LIFETIME
+	p.texture = _get_confetti_texture()
+	p.direction = Vector2.UP
+	p.spread = 180.0
+	p.initial_velocity_min = 160.0
+	p.initial_velocity_max = 340.0
+	p.gravity = Vector2.ZERO
+	p.damping_min = 300.0
+	p.damping_max = 500.0
+	p.angle_min = 0.0
+	p.angle_max = 360.0
+	p.angular_velocity_min = -540.0
+	p.angular_velocity_max = 540.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.0
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.6, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, color, Color(color, 0.0)])
+	p.color_ramp = fade
+	_fx_parent().add_child(p)
+	p.global_position = position
+	p.emitting = true
+	_free_after(p, SPARKLE_LIFETIME + 0.1)
+	return p
 
 
 # --- Helpers ----------------------------------------------------------------

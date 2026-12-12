@@ -6,6 +6,8 @@ extends CharacterBody2D
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const Health := preload("res://scripts/player/health.gd")
+const Fury := preload("res://scripts/player/fury.gd")
+const FuryAura := preload("res://scripts/fx/fury_aura.gd")
 
 ## Hearts changed (hit or refill). Hook for the HUD.
 signal health_changed(current: int, max_hearts: int)
@@ -15,10 +17,24 @@ signal died
 signal respawned
 ## Left the ground with a jump. Hook for sounds / FX.
 signal jumped
-## Touched the ground after being airborne; `fall_speed` is the vertical speed (px/s) at impact.
+## Touched the ground after a real fall (`fall_speed` > LAND_MIN_SPEED px/s at
+## impact, so tiny drops stay quiet). Hook for sounds / FX.
 signal landed(fall_speed: float)
 ## A hit landed (heart lost). Hook for sounds / FX.
 signal hurt
+## Fury meter changed (0..max_value). Hook for the HUD gauge.
+signal fury_changed(value: int, max_value: int)
+## The fury meter just became full ("press POWER!"). Hook for sounds / FX.
+signal fury_full
+## POWER was pressed but the meter is not full yet. Hook for a "not yet" wobble.
+signal fury_not_ready
+## Super fury started / ended (full meter + POWER).
+signal super_fury_started
+signal super_fury_ended
+## Star count changed. Hook for the HUD counter.
+signal stars_changed(count: int)
+## An enemy was popped by the heroine (enemies call `on_enemy_popped`).
+signal enemy_popped(at: Vector2)
 
 ## Collision box (must match the CollisionShape2D in player.tscn). Origin is
 ## its centre; the sprite's feet sit on its bottom edge.
@@ -55,6 +71,13 @@ const JUMP_STRETCH := Vector2(0.8, 1.2)
 const LAND_SQUASH := Vector2(1.3, 0.7)
 const SQUASH_IN_TIME := 0.05
 const SQUASH_OUT_TIME := 0.2
+## Landings slower than this (tiny drops, steps) get no squash and no `landed`.
+const LAND_MIN_SPEED := 200.0
+## The "power" pose is held this long when the super fury starts.
+const POWER_POSE_TIME := 0.45
+## Super fury aura: ellipse radius and centre (relative to the body centre).
+const AURA_RADIUS := Vector2(80, 100)
+const AURA_OFFSET := Vector2(0, -12)
 
 var facing := 1
 var _coyote_timer := 0.0
@@ -67,9 +90,13 @@ var _respawn_point_set := false
 var _knockback_timer := 0.0
 var _respawn_timer := 0.0
 var _respawning := false
+var fury := Fury.new()
+var stars := 0
+var _aura: FuryAura
 var _hurt_timer := 0.0
-## Set by future powers to show the "power" pose.
+## True while the "power" pose is shown (see POWER_POSE_TIME).
 var powering := false
+var _power_timer := 0.0
 var _squash_tween: Tween
 
 @onready var _visual: Node2D = $Visual
@@ -79,10 +106,20 @@ var _squash_tween: Tween
 func _ready() -> void:
 	_dust = _make_dust()
 	add_child(_dust)
+	# Outside Visual (squash must not distort it) and first child, so it is
+	# drawn behind the sprite.
+	_aura = FuryAura.new()
+	_aura.name = "FuryAura"
+	_aura.radius = AURA_RADIUS
+	_aura.position = AURA_OFFSET
+	add_child(_aura)
+	move_child(_aura, 0)
 	if not _respawn_point_set:
 		respawn_point = global_position
 		_respawn_point_set = true
 	health_changed.emit.call_deferred(health.current, health.max_hearts)
+	fury_changed.emit.call_deferred(fury.value, Fury.MAX)
+	stars_changed.emit.call_deferred(stars)
 
 
 func set_respawn_point(point: Vector2) -> void:
@@ -100,10 +137,11 @@ func _physics_process(delta: float) -> void:
 	modulate.a = 1.0 if Health.blink_visible(health.invincible_left) else BLINK_ALPHA
 	_knockback_timer -= delta
 	_hurt_timer -= delta
+	_update_fury(delta)
 
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
 	if _knockback_timer <= 0.0:
-		velocity.x = step_horizontal(velocity.x, dir, delta)
+		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier())
 
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
@@ -130,7 +168,7 @@ func _physics_process(delta: float) -> void:
 	var was_on_floor := is_on_floor()
 	var fall_speed := velocity.y
 	move_and_slide()
-	if not was_on_floor and is_on_floor():
+	if not was_on_floor and is_on_floor() and is_real_landing(fall_speed):
 		_puff()
 		_squash(LAND_SQUASH)
 		landed.emit(fall_speed)
@@ -145,9 +183,10 @@ func _physics_process(delta: float) -> void:
 ## Hurts the heroine (1 heart) from a hazard/enemy at `from_position`.
 ## Ignored while invincible or respawning. Returns true if the hit landed.
 func take_hit(from_position: Vector2, amount := 1) -> bool:
-	if _respawning or not health.hit(amount):
+	if _respawning or is_super_furious() or not health.hit(amount):
 		return false
 	health_changed.emit(health.current, health.max_hearts)
+	add_fury(Fury.GAIN_HIT)
 	_hurt_timer = HURT_ANIM_TIME
 	hurt.emit()
 	Fx.flash(_sprite)
@@ -158,6 +197,63 @@ func take_hit(from_position: Vector2, amount := 1) -> bool:
 		velocity = knockback_velocity(from_position, global_position)
 		_knockback_timer = KNOCKBACK_TIME
 	return true
+
+
+# --- Fury, stars (issue #10) --------------------------------------------------
+
+## True during the 6 s super fury: invincible, faster, and every enemy or
+## hazard she touches should pop. Enemies check this on contact.
+func is_super_furious() -> bool:
+	return fury.is_super()
+
+
+## Adds fury (bolts +20, popped enemy +10, hit +15). Ignored in super fury.
+func add_fury(amount: int) -> void:
+	var was_full := fury.is_full()
+	if fury.add(amount) != 0:
+		fury_changed.emit(fury.value, Fury.MAX)
+		if not was_full and fury.is_full():
+			fury_full.emit()
+
+
+## Enemies call this when the heroine pops them: +10 fury and a juice hook.
+func on_enemy_popped(at: Vector2) -> void:
+	add_fury(Fury.GAIN_ENEMY_POPPED)
+	enemy_popped.emit(at)
+
+
+func add_star(amount := 1) -> void:
+	stars += amount
+	stars_changed.emit(stars)
+
+
+## Full meter: starts the super fury. Returns true if it started.
+func start_super_fury() -> bool:
+	if _respawning or not fury.activate():
+		return false
+	fury_changed.emit(fury.value, Fury.MAX)
+	_aura.set_active(true)
+	powering = true
+	_power_timer = POWER_POSE_TIME
+	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
+	Fx.confetti(global_position, 40)
+	super_fury_started.emit()
+	return true
+
+
+func _update_fury(delta: float) -> void:
+	if Input.is_action_just_pressed(Actions.POWER):
+		if fury.can_activate():
+			start_super_fury()
+		elif not fury.is_super():
+			fury_not_ready.emit()
+	if powering:
+		_power_timer -= delta
+		if _power_timer <= 0.0:
+			powering = false
+	if fury.tick(delta):
+		_aura.set_active(false)
+		super_fury_ended.emit()
 
 
 ## Fell out of the level: reappear at `respawn_point` after a short delay.
@@ -178,6 +274,8 @@ func respawn() -> void:
 	_respawn_timer = 0.0
 	_knockback_timer = 0.0
 	_hurt_timer = 0.0
+	_power_timer = 0.0
+	powering = false
 	global_position = respawn_point
 	velocity = Vector2.ZERO
 	visible = true
@@ -214,14 +312,19 @@ static func knockback_velocity(from_position: Vector2, player_position: Vector2)
 
 
 ## Pure movement helpers: keep them static so they can be unit-tested.
-static func step_horizontal(vx: float, dir: float, delta: float) -> float:
+static func step_horizontal(vx: float, dir: float, delta: float, speed_scale := 1.0) -> float:
 	if dir != 0.0:
-		return move_toward(vx, dir * RUN_SPEED, ACCEL * delta)
+		return move_toward(vx, dir * RUN_SPEED * speed_scale, ACCEL * delta)
 	return move_toward(vx, 0.0, FRICTION * delta)
 
 
 static func apply_gravity(vy: float, delta: float) -> float:
 	return minf(vy + GRAVITY * delta, MAX_FALL_SPEED)
+
+
+## Pure: is this landing worth a squash, dust and the `landed` signal?
+static func is_real_landing(fall_speed: float) -> bool:
+	return fall_speed > LAND_MIN_SPEED
 
 
 static func is_big_landing(fall_speed: float) -> bool:

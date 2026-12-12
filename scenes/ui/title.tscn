@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/ui/title.gd" id="1_title"]
 [ext_resource type="Script" path="res://scripts/ui/menu_icon.gd" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_1_sky.svg" id="3_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_2_hills.svg" id="4_hills"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_3_palms.svg" id="5_palms"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/bg_1_sky.png" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/bg_2_hills.png" id="4_hills"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/bg_3_palms.png" id="5_palms"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/heroine/heroine_frames.tres" id="6_frames"]
 
 [node name="Title" type="Control"]

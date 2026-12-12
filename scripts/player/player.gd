@@ -151,6 +151,9 @@ func _ready() -> void:
 	health_changed.emit.call_deferred(health.current, health.max_hearts)
 	fury_changed.emit.call_deferred(fury.value, Fury.MAX)
 	stars_changed.emit.call_deferred(stars)
+	# A hat won in an earlier level (or game) is simply worn again.
+	if StarHat.load_won():
+		_win_hat(false)
 
 
 func set_respawn_point(point: Vector2) -> void:
@@ -276,15 +279,20 @@ func add_star(amount := 1) -> void:
 		_win_hat()
 
 
-## Puts the hat on with a little party (once; stars are kept after a respawn).
-func _win_hat() -> void:
+## Puts the hat on, with a little party when it was just won (once; stars are
+## kept after a respawn). The hat is remembered for later levels and games.
+func _win_hat(party := true) -> void:
 	if hat != null:
 		return
+	if party:
+		StarHat.save_won()
 	hat = StarHat.new()
 	hat.name = "Hat"
 	hat.position = HAT_OFFSET
 	hat.z_index = 1
 	_visual.add_child(hat)
+	if not party:
+		return
 	hat.scale = Vector2(0.2, 0.2)
 	create_tween().tween_property(hat, "scale", Vector2.ONE, 0.4) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

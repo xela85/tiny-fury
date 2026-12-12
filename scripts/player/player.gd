@@ -15,6 +15,11 @@ const JUMP_VELOCITY := -980.0
 const JUMP_CUT := 0.5
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER_TIME := 0.15
+## Landing faster than this (a "big fall", e.g. from a high platform) shakes
+## the screen a little. A normal jump on flat ground lands at ~980 px/s.
+const BIG_LANDING_SPEED := 1100.0
+const BIG_LANDING_SHAKE := 4.0
+const BIG_LANDING_SHAKE_TIME := 0.2
 
 var facing := 1
 var _coyote_timer := 0.0
@@ -57,9 +62,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y *= JUMP_CUT
 
 	var was_on_floor := is_on_floor()
+	var fall_speed := velocity.y
 	move_and_slide()
 	if not was_on_floor and is_on_floor():
 		_puff()
+		if is_big_landing(fall_speed):
+			Fx.shake(BIG_LANDING_SHAKE, BIG_LANDING_SHAKE_TIME)
 
 	if dir != 0.0 and int(signf(dir)) != facing:
 		facing = int(signf(dir))
@@ -75,6 +83,10 @@ static func step_horizontal(vx: float, dir: float, delta: float) -> float:
 
 static func apply_gravity(vy: float, delta: float) -> float:
 	return minf(vy + GRAVITY * delta, MAX_FALL_SPEED)
+
+
+static func is_big_landing(fall_speed: float) -> bool:
+	return fall_speed >= BIG_LANDING_SPEED
 
 
 static func can_jump(on_floor: bool, coyote_timer: float, jump_buffer_timer: float) -> bool:

@@ -8,6 +8,7 @@ const SUITES: Array[String] = [
 	"res://tests/test_player.gd",
 	"res://tests/test_main_scene.gd",
 	"res://tests/test_autoplay.gd",
+	"res://tests/test_fx.gd",
 ]
 
 

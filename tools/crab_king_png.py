@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 S = 4  # supersampling
 W = 256
-INK = (70, 28, 30, 255)
+INK = (92, 36, 52, 255)  # soft plum, thin painted line
 RED = (240, 90, 70, 255)
 DARK = (205, 62, 52, 255)
 LIGHT = (255, 150, 120, 255)
@@ -21,12 +21,33 @@ PINK = (255, 111, 216, 255)
 OUT = Path("assets/sprites/enemies/crab_king")
 
 
+def paint_volume(im: Image.Image) -> Image.Image:
+	"""Light from the top-right like the painted decor: warm highlight, cool shadow on the far side
+	(same idea as tools/paint/svg_volume.py), applied to coloured pixels only (not ink or white)."""
+	import numpy as np
+	a = np.asarray(im).astype(np.float32) / 255.0
+	h, w = a.shape[:2]
+	ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+	k = ((xs / w) * 0.6 - (ys / h) * 0.9)  # high = top-right
+	k = (k - k.min()) / (k.max() - k.min())
+	rgb = a[..., :3]
+	lum = rgb.mean(axis=2)
+	sat = rgb.max(axis=2) - rgb.min(axis=2)
+	mask = ((sat > 0.18) & (lum > 0.3))[..., None]
+	warm = np.array([1.0, 0.93, 0.8], np.float32)
+	cool = np.array([0.78, 0.62, 0.8], np.float32)
+	t = k[..., None]
+	shade = cool + (warm - cool) * t * 1.0
+	a[..., :3] = np.where(mask, np.clip(rgb * shade * 1.08, 0, 1), rgb)
+	return Image.fromarray((a * 255).astype(np.uint8), "RGBA")
+
+
 def king(name: str, step: int = 0, pose: str = "idle") -> None:
 	im = Image.new("RGBA", (W * S, W * S), (0, 0, 0, 0))
 	d = ImageDraw.Draw(im)
 
 	def ell(box, fill, width=3):
-		d.ellipse([v * S for v in box], fill=fill, outline=INK, width=width * S)
+		d.ellipse([v * S for v in box], fill=fill, outline=INK, width=max(1, int(round(width * 0.5 * S))) if width else 0)
 
 	def line(pts, width=4, fill=INK):
 		d.line([(x * S, y * S) for x, y in pts], fill=fill, width=width * S, joint="curve")
@@ -37,7 +58,7 @@ def king(name: str, step: int = 0, pose: str = "idle") -> None:
 		for side in (-1, 1):
 			x = 128 + side * (50 + i * 14)
 			lift = 8 if (i + step) % 2 and pose in ("walk", "idle") else 0
-			line([(128 + side * (30 + i * 10), 190), (x, 216 - lift), (x + side * 6, 248 - lift)], 9)
+			line([(128 + side * (30 + i * 10), 190), (x, 216 - lift), (x + side * 6, 248 - lift)], 7)
 			line([(128 + side * (30 + i * 10), 190), (x, 216 - lift), (x + side * 6, 248 - lift)], 5, RED)
 	# claws
 	up = pose in ("roar",)
@@ -52,7 +73,7 @@ def king(name: str, step: int = 0, pose: str = "idle") -> None:
 			base, tip = (128 + side * 70, 180), (128 + side * 92, 228)
 		else:
 			base, tip = (128 + side * 70, 160), (128 + side * 92, 108 + step * 6)
-		line([base, tip], 16)
+		line([base, tip], 13)
 		line([base, tip], 10, RED)
 		cx, cy = tip
 		ell((cx - 30, cy - 30, cx + 30, cy + 30), RED, 4)
@@ -73,14 +94,14 @@ def king(name: str, step: int = 0, pose: str = "idle") -> None:
 	# eyes on stalks
 	for side in (-1, 1):
 		ex = 128 + side * 34
-		line([(ex, 112), (ex, 78)], 10)
+		line([(ex, 112), (ex, 78)], 8)
 		line([(ex, 112), (ex, 78)], 6, RED)
 		ell((ex - 22, 36, ex + 22, 82), WHITE, 4)
 		if pose == "dizzy":
 			pts = [(ex + math.cos(t / 2) * t * 0.9 * 0.9, 59 + math.sin(t / 2) * t * 0.9) for t in range(0, 36, 2)]
 			line(pts, 2)
 		elif pose == "hug":
-			d.arc([(ex - 12) * S, 52 * S, (ex + 12) * S, 70 * S], 200, 340, fill=INK, width=3 * S)
+			d.arc([(ex - 12) * S, 52 * S, (ex + 12) * S, 70 * S], 200, 340, fill=INK, width=2 * S)
 		else:
 			ell((ex - 11 - 3, 48, ex + 7 - 3, 70), INK, 0)
 			ell((ex - 8, 50, ex - 3, 56), WHITE, 0)
@@ -89,19 +110,19 @@ def king(name: str, step: int = 0, pose: str = "idle") -> None:
 		ell((100, 150, 156, 192), INK, 3)
 		ell((112, 172, 144, 190), PINK, 0)
 	elif pose == "dizzy":
-		d.arc([104 * S, 156 * S, 152 * S, 184 * S], 200, 340, fill=INK, width=4 * S)
+		d.arc([104 * S, 156 * S, 152 * S, 184 * S], 200, 340, fill=INK, width=2 * S)
 	elif pose == "hug":
-		d.arc([100 * S, 150 * S, 156 * S, 190 * S], 20, 160, fill=INK, width=4 * S)
+		d.arc([100 * S, 150 * S, 156 * S, 190 * S], 20, 160, fill=INK, width=2 * S)
 	else:  # grumpy but cute: small flat mouth, angry brows
-		d.arc([108 * S, 156 * S, 148 * S, 180 * S], 200, 340, fill=INK, width=4 * S)
+		d.arc([108 * S, 156 * S, 148 * S, 180 * S], 200, 340, fill=INK, width=2 * S)
 		for side in (-1, 1):
 			ex = 128 + side * 34
-			line([(ex - side * 20, 30), (ex + side * 18, 40)], 5)
+			line([(ex - side * 20, 30), (ex + side * 18, 40)], 3)
 	for side in (-1, 1):
 		ell((128 + side * 52 - 9, 150, 128 + side * 52 + 9, 164), (255, 120, 140, 200), 0)
 	# crown
 	crown = [(100, 40), (104, 10), (116, 28), (128, 4), (140, 28), (152, 10), (156, 40)]
-	d.polygon([(x * S, y * S) for x, y in crown], fill=GOLD, outline=INK, width=4 * S)
+	d.polygon([(x * S, y * S) for x, y in crown], fill=GOLD, outline=INK, width=2 * S)
 	ell((124, 12, 132, 20), PINK, 2)
 	if pose == "dizzy":  # little stars going round
 		for k in range(3):
@@ -109,7 +130,8 @@ def king(name: str, step: int = 0, pose: str = "idle") -> None:
 			cx, cy = 128 + math.cos(a) * 60, 12 + math.sin(a) * 8
 			ell((cx - 6, cy - 6, cx + 6, cy + 6), GOLD, 2)
 	OUT.mkdir(parents=True, exist_ok=True)
-	im.resize((W, W), Image.LANCZOS).save(OUT / f"{name}.png")
+	im = im.resize((W, W), Image.LANCZOS)
+	paint_volume(im).save(OUT / f"{name}.png")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ extends Node2D
 ## Real levels will be authored as scenes (TileMapLayer) in step 3.
 
 const Player := preload("res://scripts/player/player.gd")
+const PlayerScene := preload("res://scenes/player/player.tscn")
 const SpikyBush := preload("res://scripts/hazards/spiky_bush.gd")
 
 const SPAWN := Vector2(120, 480)
@@ -28,7 +29,7 @@ var player: Player
 func _ready() -> void:
 	for rect in PLATFORMS:
 		add_child(_make_platform(rect))
-	player = Player.new()
+	player = PlayerScene.instantiate() as Player
 	player.name = "Player"
 	player.position = SPAWN
 	add_child(player)

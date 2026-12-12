@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 
 const Brain := preload("res://scripts/enemies/trex_brain.gd")
 const Rock := preload("res://scripts/enemies/falling_rock.gd")
+const WaveScript := preload("res://scripts/enemies/tidal_wave.gd")
 const Ankylo := preload("res://scripts/enemies/ankylosaure_boss.gd")
 
 var _tree: SceneTree
@@ -90,4 +91,39 @@ func test_glacier_slides_back_once_then_dizzy() -> void:
 	for i in 20:
 		await _tree.physics_frame
 	assert_eq(boss.brain.state, Brain.State.DIZZY, "second wall: dizzy")
+	boss.queue_free()
+
+
+func test_wave_rules() -> void:
+	var Wave := WaveScript
+	assert_eq(Wave.wave_x(0.5, 1.4, 500.0), 0.0, "warning first:")
+	assert_eq(Wave.wave_x(2.4, 1.4, 500.0), 500.0, "then it rolls:")
+	assert_true(Wave.catches(500.0, 560.0, 0.0), "on the sand: caught")
+	assert_true(not Wave.catches(500.0, 560.0, 200.0), "jumping over it")
+	assert_true(not Wave.catches(500.0, 900.0, 0.0), "far away")
+
+
+func test_crab_shakes_off_bumps_and_is_washed_by_waves() -> void:
+	var boss := (load("res://scenes/enemies/crab_king_boss.tscn") as PackedScene).instantiate()
+	_tree.root.add_child(boss)
+	boss.position = Vector2(1500, 0)
+	boss.setup(null, 100.0, 1800.0)
+	boss.brain.facing = 1
+	boss.brain.state = Brain.State.CHARGE
+	boss.brain.x = 1795.0
+	for i in 10:
+		await _tree.physics_frame
+	assert_eq(boss.brain.state, Brain.State.IDLE, "wall bump: not dizzy")
+	var wave := WaveScript.new()
+	wave.direction = -1
+	wave.length = 1700.0
+	wave.warn_time = 0.0
+	wave.speed = 2000.0
+	wave.boss = boss
+	_tree.root.add_child(wave)
+	wave.global_position = Vector2(1800, 0)
+	boss.brain.state = Brain.State.SCRATCH
+	for i in 60:
+		await _tree.physics_frame
+	assert_eq(boss.brain.state, Brain.State.DIZZY, "washed by the wave:")
 	boss.queue_free()

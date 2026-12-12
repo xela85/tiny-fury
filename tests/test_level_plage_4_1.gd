@@ -87,3 +87,16 @@ func test_ice_floe_leads_to_the_beach() -> void:
 	var ice: Node = load("res://scenes/levels/banquise_3_1.tscn").instantiate()
 	assert_eq(ice.get("next_level"), SCENE, "the ice floe leads to the beach:")
 	ice.free()
+
+
+func test_beach_ends_with_the_crab_king_arena() -> void:
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	var arena: Node2D = level.get_node("BossArena")
+	assert_eq(arena.boss.name, "CrabKingBoss", "the beach boss:")
+	var finish: Node = level.get_node("Finish")
+	assert_true(finish.global_position.x > arena.global_position.x, "flag inside the arena")
+	assert_true(finish.global_position.x < arena.global_position.x + arena.width, "flag inside the arena")
+	assert_eq(level.get(&"music"), &"beach_loop", "beach music")
+	level.queue_free()
+	await _tree.process_frame

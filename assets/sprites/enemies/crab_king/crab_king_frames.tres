@@ -1,0 +1,54 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/crab_king/dizzy.png" id="1_0sac4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/crab_king/hug.png" id="2_m5n4b"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/crab_king/idle.png" id="3_cigqm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/crab_king/roar.png" id="4_v40yl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/crab_king/walk_1.png" id="5_xkenv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/crab_king/walk_2.png" id="6_bky23"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_0sac4")
+}],
+"loop": 1,
+"name": &"dizzy",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_m5n4b")
+}],
+"loop": 1,
+"name": &"hug",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_cigqm")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_v40yl")
+}],
+"loop": 0,
+"name": &"roar",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_xkenv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_bky23")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 4.0
+}]

@@ -54,7 +54,8 @@ const GROUND: Array = [
 	[128, 140, GY],   # J: crab and a bolt
 	[143, 150, GY - 1], # K: step up, checkpoint, high platform
 	[153, 164, GY],   # L: shell to the high stars
-	[167, 195, GY],   # M: last crabs, finish flag
+	[167, 180, GY],   # M: last crabs
+	[184, 213, GY],   # N: Crab King arena (one screen), finish flag
 ]
 const PLATFORMS: Array = [
 	[24, 26, GY - 2],
@@ -74,7 +75,11 @@ const STONES: Array = [
 const SPAWN_COL := 3
 ## A flag every ~30 columns: a fall never costs more than a few seconds.
 const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1], [144, GY - 1], [170, GY]]
-const FINISH_COL := 190
+const FINISH_COL := 210
+const ARENA_COL := 184
+const ARENA_TILES := 30
+const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
+const BOSS_SCENE := "res://scenes/enemies/crab_king_boss.tscn"
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[37, GY], [85, GY], [120, GY - 1]]
 ## Bouncy shells (trampolines): [column, surface row]. All gaps stay jumpable
@@ -104,13 +109,12 @@ const STAR_ARCS: Array = [
 	[165.5, GY, 3, 2.4, 150.0],
 	[174.0, GY - 2, 3, 2.4, 40.0],
 	[182.0, GY, 3, 3.0, 150.0],
-	[191.0, GY, 5, 5.0, 40.0],
 ]
 const BOLTS: Array = [
 	[12, GY, 60], [30, GY, 60], [72, GY - 4, 60], [89, GY - 2, 60], [116, GY - 3, 60],
 	[137, GY, 60], [158, GY - 5, 60],
 ]
-const CRABS: Array = [[28, GY], [44, GY], [75, GY], [90, GY], [112, GY - 1], [136, GY], [173, GY], [179, GY], [185, GY]]
+const CRABS: Array = [[28, GY], [44, GY], [75, GY], [90, GY], [112, GY - 1], [136, GY], [173, GY], [179, GY]]
 const PTERODACTYLS: Array = [[93, GY - 7], [118, GY - 8], [176, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
@@ -121,7 +125,7 @@ const DECOR: Array = [
 	["rock", 109.0, GY - 1, true], ["bush", 122.0, GY - 1, false], ["rock", 130.0, GY, false],
 	["bush", 138.0, GY, true], ["rock", 146.0, GY - 1, false], ["bush", 160.0, GY, false],
 	["rock", 169.0, GY, true], ["bush", 177.0, GY, true], ["rock", 183.0, GY, false],
-	["bush", 193.0, GY, false],
+	["bush", 196.0, GY, false], ["rock", 203.0, GY, true],
 ]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_islands", 0.35]]
 const BG_DIR := "res://assets/sprites/tiles/beach/painted/"
@@ -137,7 +141,7 @@ func _build() -> void:
 	var root := Node2D.new()
 	root.name = "Plage_4_1"
 	root.set_script(load(LEVEL_SCRIPT))
-	root.set(&"music", &"jungle_loop")
+	root.set(&"music", &"beach_loop")
 	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
@@ -169,7 +173,7 @@ func _build() -> void:
 	var sea := ColorRect.new()
 	sea.color = SEA_COLOR
 	sea.position = Vector2(-64, GY * TILE + 40)
-	sea.size = Vector2(216 * TILE, 6 * TILE)
+	sea.size = Vector2(240 * TILE, 6 * TILE)
 	var sea_material := ShaderMaterial.new()
 	sea_material.shader = load(SEA_SHADER)
 	sea_material.set_shader_parameter(&"rect_size", sea.size)
@@ -180,8 +184,8 @@ func _build() -> void:
 	spray.lifetime = 2.0
 	spray.preprocess = 2.0
 	spray.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	spray.emission_rect_extents = Vector2(108 * TILE, 20)
-	spray.position = Vector2(108 * TILE, GY * TILE + 40)
+	spray.emission_rect_extents = Vector2(120 * TILE, 20)
+	spray.position = Vector2(120 * TILE, GY * TILE + 40)
 	spray.direction = Vector2.UP
 	spray.spread = 25.0
 	spray.initial_velocity_min = 60.0
@@ -196,6 +200,13 @@ func _build() -> void:
 	ground.tile_set = load(TILESET)
 	_paint(ground)
 	_add(root, root, ground, "Ground")
+
+	var arena := Node2D.new()
+	arena.set_script(load(ARENA_SCRIPT))
+	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
+	arena.set(&"width", float(ARENA_TILES * TILE))
+	arena.set(&"boss_scene", load(BOSS_SCENE))
+	_add(root, root, arena, "BossArena")
 
 	var spawn := Marker2D.new()
 	spawn.position = _feet(SPAWN_COL, GY)

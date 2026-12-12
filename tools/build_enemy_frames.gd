@@ -25,6 +25,13 @@ const ENEMIES := {
 		"dizzy": [["dizzy"], 5.0, true],
 		"hug": [["hug"], 5.0, true],
 	},
+	"crab_king": {
+		"idle": [["idle"], 5.0, true],
+		"walk": [["walk_1", "walk_2"], 4.0, true],
+		"roar": [["roar"], 5.0, false],
+		"dizzy": [["dizzy"], 5.0, true],
+		"hug": [["hug"], 5.0, true],
+	},
 	"trex": {
 		"idle": [["idle"], 5.0, true],
 		"walk": [["walk_1", "walk_2"], 4.0, true],
@@ -52,6 +59,8 @@ func _build(enemy: String, animations: Dictionary) -> bool:
 		frames.set_animation_loop(anim_name, spec[2])
 		for file: String in spec[0]:
 			var path := "%s%s/%s.svg" % [DIR, enemy, file]
+			if ResourceLoader.exists("%s%s/%s.png" % [DIR, enemy, file]):
+				path = "%s%s/%s.png" % [DIR, enemy, file]
 			var tex: Texture2D = load(path)
 			if tex == null:
 				push_error("missing texture %s" % path)

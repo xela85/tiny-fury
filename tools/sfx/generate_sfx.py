@@ -433,6 +433,34 @@ VOLCANO_B = [
 ]
 
 
+# Beach: sunny "island" swing in G major (I - vi - IV - V), a little slower
+# than the jungle, with a soft round lead. Happy and relaxed.
+BEACH_BPM = 112
+BEACH_CHORDS = [
+	(43, [59, 62, 67]),  # G
+	(40, [59, 64, 67]),  # Em
+	(48, [60, 64, 67]),  # C
+	(50, [62, 66, 69]),  # D
+]
+BEACH_A = [
+	(0, 79, 3), (3, 83, 1), (4, 86, 4), (8, 83, 2), (10, 79, 2), (12, 76, 4),
+	(16, 79, 3), (19, 76, 1), (20, 71, 4), (24, 76, 4), (28, 79, 4),
+	(32, 84, 3), (35, 81, 1), (36, 79, 4), (40, 76, 2), (42, 79, 2), (44, 84, 4),
+	(48, 83, 2), (50, 81, 2), (52, 78, 2), (54, 81, 2), (56, 79, 8),
+]
+BEACH_B = [
+	(0, 86, 2), (2, 83, 2), (4, 79, 4), (8, 83, 2), (10, 86, 2), (12, 88, 4),
+	(16, 88, 3), (19, 84, 1), (20, 79, 4), (24, 84, 4), (28, 88, 4),
+	(32, 84, 2), (34, 86, 2), (36, 88, 4), (40, 86, 2), (42, 84, 2), (44, 81, 4),
+	(48, 81, 2), (50, 83, 2), (52, 85, 2), (54, 86, 2), (56, 86, 8),
+]
+
+
+def music_beach() -> np.ndarray:
+	full = music_jungle(BEACH_CHORDS, BEACH_A, BEACH_B, BEACH_BPM, lead_duty=0.25)
+	return music_jungle_seamless(full, BEACH_BPM)
+
+
 def music_volcano() -> np.ndarray:
 	full = music_jungle(VOLCANO_CHORDS, VOLCANO_A, VOLCANO_B, VOLCANO_BPM, lead_duty=0.5)
 	return music_jungle_seamless(full, VOLCANO_BPM)
@@ -522,6 +550,7 @@ def main() -> int:
 		if not args.check:
 			write_wav(os.path.join(SFX_DIR, name + ".wav"), x)
 	tracks["volcano_loop"] = music_volcano()
+	tracks["beach_loop"] = music_beach()
 	for name, music in tracks.items():
 		print(stats(name, music))
 		if not args.check:

@@ -26,6 +26,8 @@ func _ground_material(soil_top: float) -> ShaderMaterial:
 const OUT := DIR + "jungle_tileset.tres"
 const VOLCANO_ATLAS := "res://assets/sprites/tiles/volcano/painted/volcano_atlas.png"
 const VOLCANO_OUT := "res://assets/sprites/tiles/volcano/volcano_tileset.tres"
+const NUAGES_ATLAS := "res://assets/sprites/tiles/nuages/painted/nuages_atlas.png"
+const NUAGES_OUT := "res://assets/sprites/tiles/nuages/nuages_tileset.tres"
 const TILE := 64
 const SOURCE_ID := 0
 
@@ -65,6 +67,9 @@ func _init() -> void:
 	if "--volcano" in OS.get_cmdline_user_args():
 		atlas = VOLCANO_ATLAS
 		out = VOLCANO_OUT
+	elif "--nuages" in OS.get_cmdline_user_args():
+		atlas = NUAGES_ATLAS
+		out = NUAGES_OUT
 	var tex: Texture2D = load(atlas)
 	if tex == null:
 		push_error("missing atlas %s (run the import first)" % atlas)

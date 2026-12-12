@@ -49,6 +49,12 @@ func test_jump_is_high_enough_for_platforms() -> void:
 	assert_true(peak > 180.0, "jump peak %s too low" % peak)
 
 
+func test_tiny_drops_are_not_landings() -> void:
+	assert_false(Player.is_real_landing(0.0), "standing still is not a landing")
+	assert_false(Player.is_real_landing(Player.LAND_MIN_SPEED), "tiny drop: no squash")
+	assert_true(Player.is_real_landing(-Player.JUMP_VELOCITY), "normal jump lands")
+
+
 func test_big_landing_only_after_big_fall() -> void:
 	# A normal jump on flat ground lands at -JUMP_VELOCITY: no shake.
 	assert_false(Player.is_big_landing(-Player.JUMP_VELOCITY), "flat jump should not shake")

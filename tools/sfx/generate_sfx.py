@@ -245,6 +245,21 @@ def sfx_fury_full() -> np.ndarray:
 	return lowpass(np.concatenate([sweep * 0.7, ding]), 7000)
 
 
+def sfx_respawn() -> np.ndarray:
+	# Heroine pops back in: soft "bloop" up then a twinkly sine arpeggio
+	# (distinct from the star coin chime). No noise, so the rng order is kept.
+	bloop = tone(220, 660, 0.12, "triangle") * adsr(int(0.12 * SR), 0.004, 0.08, 0.5, 0.03)
+	twinkle = arpeggio([79, 83, 86, 91], 0.06, "sine", decay=0.9)
+	return lowpass(np.concatenate([bloop, twinkle]), 7000)
+
+
+def sfx_not_ready() -> np.ndarray:
+	# Fury pressed too early: quiet, low two-note "boop-boop" going down. Not a buzzer.
+	a = tone(330, 300, 0.07, "triangle") * adsr(int(0.07 * SR), 0.003, 0.05, 0.3, 0.02)
+	b = tone(250, 220, 0.1, "triangle") * adsr(int(0.1 * SR), 0.003, 0.07, 0.2, 0.03)
+	return lowpass(np.concatenate([a, np.zeros(int(0.03 * SR)), b]), 2500)
+
+
 SFX = {
 	"jump": sfx_jump,
 	"land": sfx_land,
@@ -256,10 +271,12 @@ SFX = {
 	"checkpoint": sfx_checkpoint,
 	"victory": sfx_victory,
 	"fury_full": sfx_fury_full,
+	"respawn": sfx_respawn,
+	"not_ready": sfx_not_ready,
 }
 
 # Landing and thumps are naturally quieter; per-sound loudness trim.
-SFX_GAIN = {"land": 0.8, "scream": 0.9}
+SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45}
 
 
 # --- Music -------------------------------------------------------------------

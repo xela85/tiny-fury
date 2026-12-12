@@ -82,24 +82,101 @@ func test_jittered_pitch() -> void:
 	assert_almost_eq(SfxScript.jittered_pitch(1.0, 5.0), 1.5, 0.001, "jitter is clamped")
 
 
-func test_is_hurt() -> void:
-	assert_true(SfxScript.is_hurt(3, 2))
-	assert_false(SfxScript.is_hurt(-1, 3), "first update is not a hit")
-	assert_false(SfxScript.is_hurt(1, 3), "refill is not a hit")
-	assert_false(SfxScript.is_hurt(3, 3))
+func test_went_up() -> void:
+	assert_true(SfxScript.went_up(0, 1))
+	assert_false(SfxScript.went_up(-1, 0), "first update is silent")
+	assert_false(SfxScript.went_up(3, 0), "reset is silent")
+	assert_false(SfxScript.went_up(2, 2))
 
 
-func test_watch_player_plays_hurt_on_hit() -> void:
+func test_history_is_a_ring_buffer() -> void:
+	var sfx := _make_sfx()
+	assert_eq(sfx.last_played(), "")
+	for i in SfxScript.HISTORY_SIZE + 5:
+		sfx.play("pop")
+	sfx.play("jump")
+	assert_eq(sfx.history.size(), SfxScript.HISTORY_SIZE)
+	assert_eq(sfx.last_played(), "jump")
+	sfx.play("does_not_exist")
+	assert_eq(sfx.last_played(), "jump", "unknown sounds are not recorded")
+	sfx.free()
+
+
+func test_sounds_are_preloaded() -> void:
+	var sfx := _make_sfx()
+	for sound_name in SfxScript.SOUNDS:
+		assert_true(sfx._streams.has(sound_name), "'%s' not preloaded" % sound_name)
+	sfx.free()
+
+
+## Each player signal plays exactly its sound (and only once).
+func test_watch_player_hooks() -> void:
 	var sfx := _make_sfx()
 	var player: Player = Player.new()
-	_tree.root.add_child(player)
 	sfx.watch_player(player)
+	var cases: Array = [
+		[&"jumped", [], "jump"],
+		[&"landed", [600.0], "land"],
+		[&"hurt", [], "hurt"],
+		[&"fury_full", [], "fury_full"],
+		[&"fury_not_ready", [], "not_ready"],
+		[&"super_fury_started", [], "scream"],
+		[&"enemy_popped", [Vector2.ZERO], "pop"],
+		[&"respawned", [], "respawn"],
+	]
+	for c: Array in cases:
+		sfx.clear_history()
+		player.callv(&"emit_signal", [c[0]] + c[1])
+		assert_eq(sfx.history.size(), 1, "%s should play once: %s" % [c[0], sfx.history])
+		assert_eq(sfx.last_played(), c[2], "%s ->" % c[0])
+	sfx.clear_history()
 	player.health_changed.emit(3, 3)
-	assert_false(_any_playing(sfx), "first health update should be silent")
 	player.health_changed.emit(2, 3)
-	assert_true(_any_playing(sfx), "a hit should play 'hurt'")
+	assert_eq(sfx.history.size(), 0, "hearts alone play nothing: 'hurt' comes from the hurt signal")
 	player.free()
 	sfx.free()
+
+
+func test_star_sound_only_when_count_goes_up() -> void:
+	var sfx := _make_sfx()
+	var player: Player = Player.new()
+	sfx.watch_player(player)
+	player.stars_changed.emit(0)
+	assert_eq(sfx.history.size(), 0, "spawn stars_changed(0) is silent")
+	player.stars_changed.emit(1)
+	assert_eq(sfx.last_played(), "star")
+	sfx.clear_history()
+	player.stars_changed.emit(1)
+	player.stars_changed.emit(0)
+	assert_eq(sfx.history.size(), 0, "no chime without a gain")
+	player.free()
+	sfx.free()
+
+
+## Real pickups in the level: star chime and bolt lightning, via the autoload.
+func test_pickups_play_star_and_lightning() -> void:
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	_tree.root.add_child(main)
+	var player: CharacterBody2D = main.get_node("Player")
+	var sfx: Node = _tree.root.get_node("Sfx")
+	for i in 5:
+		await _tree.physics_frame
+	sfx.clear_history()
+	var star: Node2D = main.get_node("Star0")
+	player.global_position = Vector2(star.global_position.x, 540)
+	for i in 4:
+		await _tree.physics_frame
+	assert_true(sfx.history.has("star"), "star pickup chime: %s" % [sfx.history])
+	sfx.clear_history()
+	var bolt: Node2D = main.get_node("Bolt0")
+	player.global_position = Vector2(bolt.global_position.x, 540)
+	for i in 4:
+		await _tree.physics_frame
+	assert_true(sfx.history.has("lightning"), "bolt lightning: %s" % [sfx.history])
+	assert_false(sfx.history.has("star"), "bolt is not a star: %s" % [sfx.history])
+	sfx.stop_all()
+	main.queue_free()
+	await _tree.process_frame
 
 
 func test_signal_arg_count() -> void:
@@ -108,9 +185,3 @@ func test_signal_arg_count() -> void:
 	assert_eq(SfxScript.signal_arg_count(player, &"respawned"), 0)
 	player.free()
 
-
-func _any_playing(sfx: Node) -> bool:
-	for child in sfx.get_children():
-		if child is AudioStreamPlayer and child.name != "Music" and (child as AudioStreamPlayer).playing:
-			return true
-	return false

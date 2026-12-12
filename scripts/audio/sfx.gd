@@ -13,24 +13,34 @@ const MUSIC_BUS := &"Music"
 ## Every effect the game may ask for (one `<name>.wav` each).
 const SOUNDS: Array[String] = [
 	"jump", "land", "pop", "star", "lightning", "hurt", "scream",
-	"checkpoint", "victory", "fury_full",
+	"checkpoint", "victory", "fury_full", "respawn", "not_ready",
 ]
 const MUSIC: Array[String] = ["jungle_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
+## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
 	&"jumped": "jump",
 	&"landed": "land",
+	&"hurt": "hurt",
 	&"fury_full": "fury_full",
+	&"fury_not_ready": "not_ready",
+	&"super_fury_started": "scream",
+	&"enemy_popped": "pop",
+	&"respawned": "respawn",
 }
 ## Simultaneous effects; the oldest one is cut when all are busy.
 const POOL_SIZE := 8
 const DEFAULT_PITCH_JITTER := 0.08
+## How many recent sound names `history` keeps (debug / tests).
+const HISTORY_SIZE := 16
 
 var _streams: Dictionary[String, AudioStream] = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var _music_name := ""
+## Names of the last HISTORY_SIZE effects played, oldest first (debug ring buffer).
+var history: Array[String] = []
 
 
 func _ready() -> void:
@@ -46,6 +56,9 @@ func _ready() -> void:
 	_music.name = "Music"
 	_music.bus = bus_or_master(MUSIC_BUS)
 	add_child(_music)
+	# Load every effect now so the first play never stutters.
+	for sound_name in SOUNDS:
+		get_stream(sound_name)
 
 
 ## Silences every effect and the music (e.g. before quitting: the
@@ -66,7 +79,23 @@ func play(sound_name: String, pitch_jitter := DEFAULT_PITCH_JITTER) -> AudioStre
 	p.stream = stream
 	p.pitch_scale = jittered_pitch(randf_range(-1.0, 1.0), pitch_jitter)
 	p.play()
+	_record(sound_name)
 	return p
+
+
+## Name of the last effect played ("" if none yet).
+func last_played() -> String:
+	return history.back() if not history.is_empty() else ""
+
+
+func clear_history() -> void:
+	history.clear()
+
+
+func _record(sound_name: String) -> void:
+	history.append(sound_name)
+	if history.size() > HISTORY_SIZE:
+		history.pop_front()
 
 
 ## Starts a looping music track (no restart if it's already playing).
@@ -145,23 +174,23 @@ static func bus_or_master(bus: StringName) -> StringName:
 # --- Hooks on gameplay signals ----------------------------------------------
 
 ## Plays the heroine's sounds from her signals, so player.gd needs no audio
-## code: "hurt" when hearts go down, "star" sparkle when she respawns.
-## Jump / land / fury sounds hook up by themselves once player.gd emits the
-## signals listed in PLAYER_SIGNAL_SOUNDS.
+## code: every signal of PLAYER_SIGNAL_SOUNDS that exists is connected, plus
+## the "star" chime when her star count goes up (stars_changed(0) at spawn
+## stays silent). Bolt pickups play "lightning" themselves (bolt.gd).
 func watch_player(player: Node) -> void:
-	var hearts := [-1] # boxed so the lambda can update it
-	player.connect(&"health_changed", func(current: int, _max_hearts: int) -> void:
-		if is_hurt(hearts[0], current):
-			play("hurt")
-		hearts[0] = current
-	)
-	player.connect(&"respawned", func() -> void: play("star"))
-	# Future signals (not in player.gd yet): wired automatically once they exist.
 	for sig: StringName in PLAYER_SIGNAL_SOUNDS:
 		if player.has_signal(sig):
 			var sound: String = PLAYER_SIGNAL_SOUNDS[sig]
 			var cb := func() -> void: play(sound)
-			player.connect(sig, cb.unbind(signal_arg_count(player, sig)))
+			var arg_count := signal_arg_count(player, sig)
+			player.connect(sig, cb.unbind(arg_count) if arg_count > 0 else cb)
+	if player.has_signal(&"stars_changed"):
+		var stars := [-1] # boxed so the lambda can update it
+		player.connect(&"stars_changed", func(count: int) -> void:
+			if went_up(stars[0], count):
+				play("star")
+			stars[0] = count
+		)
 
 
 ## Number of arguments `sig` passes, so any signature can be connected.
@@ -172,7 +201,7 @@ static func signal_arg_count(obj: Object, sig: StringName) -> int:
 	return 0
 
 
-## Pure: hearts went from `previous` to `current` because of a hit
+## Pure: a counter went from `previous` to `current` and grew
 ## (previous < 0 means unknown, e.g. the first update).
-static func is_hurt(previous: int, current: int) -> bool:
-	return previous >= 0 and current < previous
+static func went_up(previous: int, current: int) -> bool:
+	return previous >= 0 and current > previous

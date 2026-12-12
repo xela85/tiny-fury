@@ -43,6 +43,7 @@ func _on_body_entered(body: Node2D) -> void:
 	_taken = true
 	body.call(&"add_fury", Fury.GAIN_BOLT)
 	Fx.sparkle(global_position, Color("#ff6f3b"), 24)
+	Sfx.play("lightning")
 	collected.emit()
 	set_deferred(&"monitoring", false)
 	var tween := create_tween().set_parallel(true)

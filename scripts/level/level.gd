@@ -32,6 +32,8 @@ const TITLE_SCENE := "res://scenes/ui/title.tscn"
 @export var camera_zoom := Vector2.ONE
 ## Falling this far below the bottom of the tiles counts as falling out.
 @export var fall_margin := 160.0
+## Scene loaded after the finish flag (empty = the level just restarts).
+@export_file("*.tscn") var next_level := ""
 ## Seconds of party at the finish flag before the level restarts.
 @export var restart_delay := 3.0
 
@@ -204,7 +206,16 @@ func _on_finish_reached(_who: Node2D) -> void:
 	finished.emit()
 	var tween := create_tween()
 	tween.tween_interval(restart_delay)
-	tween.tween_callback(restart)
+	tween.tween_callback(go_next)
+
+
+## After the party: the next level if there is one, else a restart.
+func go_next() -> void:
+	var current := get_tree().current_scene
+	if next_level != "" and current != null and current == self:
+		get_tree().change_scene_to_file(next_level)
+	else:
+		restart()
 
 
 ## Back to the title screen (from the pause menu). A level that is not the

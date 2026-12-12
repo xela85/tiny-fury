@@ -3,10 +3,12 @@ extends Node2D
 ## Real levels will be authored as scenes (TileMapLayer) in step 3.
 
 const Player := preload("res://scripts/player/player.gd")
+const PlayerScene := preload("res://scenes/player/player.tscn")
 const SpikyBush := preload("res://scripts/hazards/spiky_bush.gd")
 const StarScene := preload("res://scenes/pickups/star.tscn")
 const BoltScene := preload("res://scenes/pickups/bolt.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
+const Hud := preload("res://scripts/ui/hud.gd")
 
 const SPAWN := Vector2(120, 480)
 const PLATFORMS: Array[Rect2] = [
@@ -42,7 +44,7 @@ var player: Player
 func _ready() -> void:
 	for rect in PLATFORMS:
 		add_child(_make_platform(rect))
-	player = Player.new()
+	player = PlayerScene.instantiate() as Player
 	player.name = "Player"
 	player.position = SPAWN
 	add_child(player)
@@ -56,7 +58,7 @@ func _ready() -> void:
 	cam.position_smoothing_speed = 6.0
 	player.add_child(cam)
 	_spawn_pickups()
-	var hud := HudScene.instantiate()
+	var hud := HudScene.instantiate() as Hud
 	hud.name = "HUD"
 	add_child(hud)
 	hud.bind_player(player)

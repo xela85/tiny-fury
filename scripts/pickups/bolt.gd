@@ -10,7 +10,7 @@ const BOB_HEIGHT := 8.0
 const BOB_SPEED := 4.0
 const FILL := Color("#ffe14d")
 const OUTLINE := Color("#ff6f3b")
-const SHAPE := [
+const SHAPE: Array[Vector2] = [
 	Vector2(6, -34), Vector2(-16, 4), Vector2(-2, 4),
 	Vector2(-8, 34), Vector2(16, -6), Vector2(2, -6), Vector2(10, -34),
 ]

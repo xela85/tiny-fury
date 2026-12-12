@@ -1,6 +1,7 @@
 extends CharacterBody2D
-## The heroine. Placeholder visuals are drawn in code until real art lands.
-## Movement is deliberately forgiving for a 6-year-old: coyote time,
+## The heroine (scene: res://scenes/player/player.tscn). Sprites come from
+## heroine_frames.tres; squash & stretch is tweened on the `Visual` pivot node
+## (at her feet), never on the body itself. Movement is deliberately forgiving for a 6-year-old: coyote time,
 ## jump buffering and variable jump height.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
@@ -14,8 +15,19 @@ signal health_changed(current: int, max_hearts: int)
 signal died
 ## Back at `respawn_point` with full hearts (after dying or falling).
 signal respawned
+## Left the ground with a jump. Hook for sounds / FX.
+signal jumped
+## Touched the ground after a real fall (`fall_speed` > LAND_MIN_SPEED px/s at
+## impact, so tiny drops stay quiet). Hook for sounds / FX.
+signal landed(fall_speed: float)
+## A hit landed (heart lost). Hook for sounds / FX.
+signal hurt
 ## Fury meter changed (0..max_value). Hook for the HUD gauge.
 signal fury_changed(value: int, max_value: int)
+## The fury meter just became full ("press POWER!"). Hook for sounds / FX.
+signal fury_full
+## POWER was pressed but the meter is not full yet. Hook for a "not yet" wobble.
+signal fury_not_ready
 ## Super fury started / ended (full meter + POWER).
 signal super_fury_started
 signal super_fury_ended
@@ -24,7 +36,9 @@ signal stars_changed(count: int)
 ## An enemy was popped by the heroine (enemies call `on_enemy_popped`).
 signal enemy_popped(at: Vector2)
 
-const SIZE := Vector2(48, 80)
+## Collision box (must match the CollisionShape2D in player.tscn). Origin is
+## its centre; the sprite's feet sit on its bottom edge.
+const SIZE := Vector2(56, 120)
 const RUN_SPEED := 420.0
 const ACCEL := 3000.0
 const FRICTION := 2600.0
@@ -48,6 +62,22 @@ const HIT_SHAKE_TIME := 0.2
 const BLINK_ALPHA := 0.3
 ## Delay before reappearing after 0 hearts or a fall.
 const RESPAWN_DELAY := 0.5
+## Animation: below this horizontal speed (px/s) on the floor she is idle.
+const RUN_ANIM_MIN_SPEED := 30.0
+## The "hurt" pose is held a little longer than the knockback itself.
+const HURT_ANIM_TIME := 0.4
+## Squash & stretch (scale of the Visual pivot), then springs back to 1.
+const JUMP_STRETCH := Vector2(0.8, 1.2)
+const LAND_SQUASH := Vector2(1.3, 0.7)
+const SQUASH_IN_TIME := 0.05
+const SQUASH_OUT_TIME := 0.2
+## Landings slower than this (tiny drops, steps) get no squash and no `landed`.
+const LAND_MIN_SPEED := 200.0
+## The "power" pose is held this long when the super fury starts.
+const POWER_POSE_TIME := 0.45
+## Super fury aura: ellipse radius and centre (relative to the body centre).
+const AURA_RADIUS := Vector2(80, 100)
+const AURA_OFFSET := Vector2(0, -12)
 
 var facing := 1
 var _coyote_timer := 0.0
@@ -63,19 +93,27 @@ var _respawning := false
 var fury := Fury.new()
 var stars := 0
 var _aura: FuryAura
+var _hurt_timer := 0.0
+## True while the "power" pose is shown (see POWER_POSE_TIME).
+var powering := false
+var _power_timer := 0.0
+var _squash_tween: Tween
+
+@onready var _visual: Node2D = $Visual
+@onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
 
 
 func _ready() -> void:
-	var shape := RectangleShape2D.new()
-	shape.size = SIZE
-	var collision := CollisionShape2D.new()
-	collision.shape = shape
-	add_child(collision)
 	_dust = _make_dust()
 	add_child(_dust)
+	# Outside Visual (squash must not distort it) and first child, so it is
+	# drawn behind the sprite.
 	_aura = FuryAura.new()
 	_aura.name = "FuryAura"
+	_aura.radius = AURA_RADIUS
+	_aura.position = AURA_OFFSET
 	add_child(_aura)
+	move_child(_aura, 0)
 	if not _respawn_point_set:
 		respawn_point = global_position
 		_respawn_point_set = true
@@ -98,6 +136,7 @@ func _physics_process(delta: float) -> void:
 	health.tick(delta)
 	modulate.a = 1.0 if Health.blink_visible(health.invincible_left) else BLINK_ALPHA
 	_knockback_timer -= delta
+	_hurt_timer -= delta
 	_update_fury(delta)
 
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
@@ -120,6 +159,8 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		_puff()
+		_squash(JUMP_STRETCH)
+		jumped.emit()
 
 	if Input.is_action_just_released(Actions.JUMP) and velocity.y < 0.0:
 		velocity.y *= JUMP_CUT
@@ -127,14 +168,16 @@ func _physics_process(delta: float) -> void:
 	var was_on_floor := is_on_floor()
 	var fall_speed := velocity.y
 	move_and_slide()
-	if not was_on_floor and is_on_floor():
+	if not was_on_floor and is_on_floor() and is_real_landing(fall_speed):
 		_puff()
+		_squash(LAND_SQUASH)
+		landed.emit(fall_speed)
 		if is_big_landing(fall_speed):
 			Fx.shake(BIG_LANDING_SHAKE, BIG_LANDING_SHAKE_TIME)
 
 	if dir != 0.0 and int(signf(dir)) != facing:
 		facing = int(signf(dir))
-		queue_redraw()
+	_update_sprite()
 
 
 ## Hurts the heroine (1 heart) from a hazard/enemy at `from_position`.
@@ -144,7 +187,9 @@ func take_hit(from_position: Vector2, amount := 1) -> bool:
 		return false
 	health_changed.emit(health.current, health.max_hearts)
 	add_fury(Fury.GAIN_HIT)
-	Fx.flash(self)
+	_hurt_timer = HURT_ANIM_TIME
+	hurt.emit()
+	Fx.flash(_sprite)
 	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
 	if health.is_dead():
 		_die()
@@ -164,8 +209,11 @@ func is_super_furious() -> bool:
 
 ## Adds fury (bolts +20, popped enemy +10, hit +15). Ignored in super fury.
 func add_fury(amount: int) -> void:
+	var was_full := fury.is_full()
 	if fury.add(amount) != 0:
 		fury_changed.emit(fury.value, Fury.MAX)
+		if not was_full and fury.is_full():
+			fury_full.emit()
 
 
 ## Enemies call this when the heroine pops them: +10 fury and a juice hook.
@@ -185,6 +233,8 @@ func start_super_fury() -> bool:
 		return false
 	fury_changed.emit(fury.value, Fury.MAX)
 	_aura.set_active(true)
+	powering = true
+	_power_timer = POWER_POSE_TIME
 	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
 	Fx.confetti(global_position, 40)
 	super_fury_started.emit()
@@ -192,8 +242,15 @@ func start_super_fury() -> bool:
 
 
 func _update_fury(delta: float) -> void:
-	if Input.is_action_just_pressed(Actions.POWER) and fury.can_activate():
-		start_super_fury()
+	if Input.is_action_just_pressed(Actions.POWER):
+		if fury.can_activate():
+			start_super_fury()
+		elif not fury.is_super():
+			fury_not_ready.emit()
+	if powering:
+		_power_timer -= delta
+		if _power_timer <= 0.0:
+			powering = false
 	if fury.tick(delta):
 		_aura.set_active(false)
 		super_fury_ended.emit()
@@ -216,6 +273,9 @@ func respawn() -> void:
 	_respawning = false
 	_respawn_timer = 0.0
 	_knockback_timer = 0.0
+	_hurt_timer = 0.0
+	_power_timer = 0.0
+	powering = false
 	global_position = respawn_point
 	velocity = Vector2.ZERO
 	visible = true
@@ -224,6 +284,8 @@ func respawn() -> void:
 	health_changed.emit(health.current, health.max_hearts)
 	respawned.emit()
 	_puff()
+	_squash(LAND_SQUASH)
+	_update_sprite()
 
 
 func _die() -> void:
@@ -260,12 +322,49 @@ static func apply_gravity(vy: float, delta: float) -> float:
 	return minf(vy + GRAVITY * delta, MAX_FALL_SPEED)
 
 
+## Pure: is this landing worth a squash, dust and the `landed` signal?
+static func is_real_landing(fall_speed: float) -> bool:
+	return fall_speed > LAND_MIN_SPEED
+
+
 static func is_big_landing(fall_speed: float) -> bool:
 	return fall_speed >= BIG_LANDING_SPEED
 
 
 static func can_jump(on_floor: bool, coyote_timer: float, jump_buffer_timer: float) -> bool:
 	return jump_buffer_timer > 0.0 and (on_floor or coyote_timer > 0.0)
+
+
+## Pure: which heroine animation to show. Hurt wins over everything, then a
+## power, then airborne (rising = jump, else fall), then run/idle on the floor.
+static func animation_for(on_floor: bool, vel: Vector2, is_hurt: bool, is_powering := false) -> StringName:
+	if is_hurt:
+		return &"hurt"
+	if is_powering:
+		return &"power"
+	if not on_floor:
+		return &"jump" if vel.y < 0.0 else &"fall"
+	if absf(vel.x) >= RUN_ANIM_MIN_SPEED:
+		return &"run"
+	return &"idle"
+
+
+func _update_sprite() -> void:
+	_sprite.flip_h = facing < 0
+	var anim := animation_for(is_on_floor(), velocity, _hurt_timer > 0.0, powering)
+	if _sprite.animation != anim:
+		_sprite.play(anim)
+
+
+## Snaps the Visual pivot to `target` scale, then springs back to normal.
+func _squash(target: Vector2) -> void:
+	if _squash_tween != null and _squash_tween.is_valid():
+		_squash_tween.kill()
+	_squash_tween = create_tween()
+	_squash_tween.tween_property(_visual, "scale", target, SQUASH_IN_TIME) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_squash_tween.tween_property(_visual, "scale", Vector2.ONE, SQUASH_OUT_TIME) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _puff() -> void:
@@ -291,24 +390,3 @@ func _make_dust() -> CPUParticles2D:
 	p.color = Color(1, 1, 1, 0.8)
 	return p
 
-
-func _draw() -> void:
-	var half := SIZE / 2
-	# Body (dress)
-	draw_rect(Rect2(-half.x, -half.y + 34, SIZE.x, SIZE.y - 34), Color("#7b4dff"))
-	# Head
-	draw_circle(Vector2(0, -half.y + 20), 22.0, Color("#ffd2b0"))
-	# Spiky angry hair
-	var hair := PackedVector2Array([
-		Vector2(-24, -half.y + 14), Vector2(-18, -half.y - 10), Vector2(-8, -half.y + 2),
-		Vector2(0, -half.y - 16), Vector2(8, -half.y + 2), Vector2(18, -half.y - 10),
-		Vector2(24, -half.y + 14),
-	])
-	draw_colored_polygon(hair, Color("#e8442e"))
-	# Angry eyebrows + eyes, looking where she faces
-	var f := float(facing)
-	var eye_y := -half.y + 22
-	draw_line(Vector2(-14 + 4 * f, eye_y - 10), Vector2(-4 + 4 * f, eye_y - 6), Color.BLACK, 3.0)
-	draw_line(Vector2(14 + 4 * f, eye_y - 10), Vector2(4 + 4 * f, eye_y - 6), Color.BLACK, 3.0)
-	draw_circle(Vector2(-8 + 4 * f, eye_y), 3.0, Color.BLACK)
-	draw_circle(Vector2(8 + 4 * f, eye_y), 3.0, Color.BLACK)

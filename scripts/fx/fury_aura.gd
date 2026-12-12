@@ -1,26 +1,28 @@
 extends Node2D
-## Red, pulsing "super fury" aura drawn behind its parent (the heroine),
-## with rising embers. Hidden until `set_active(true)`.
+## Red, pulsing "super fury" aura with rising embers. Hidden until
+## `set_active(true)`. The heroine adds it as her first child so it is drawn
+## behind her sprite.
 
-const RADIUS := Vector2(58, 72)
+const RADIUS := Vector2(80, 100)
 const PULSE_SPEED := 10.0
 const COLOR_OUTER := Color(1.0, 0.15, 0.1, 0.4)
 const COLOR_INNER := Color(1.0, 0.45, 0.1, 0.45)
 
+## Ellipse radius (x, y). The heroine sets it to fit her hitbox.
+var radius := RADIUS
 var _time := 0.0
 var _embers: CPUParticles2D
 
 
 func _ready() -> void:
-	show_behind_parent = true
 	visible = false
 	_embers = CPUParticles2D.new()
 	_embers.name = "Embers"
 	_embers.emitting = false
 	_embers.amount = 40
 	_embers.lifetime = 0.7
-	_embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	_embers.emission_sphere_radius = 36.0
+	_embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_embers.emission_rect_extents = radius * 0.6
 	_embers.direction = Vector2.UP
 	_embers.spread = 30.0
 	_embers.gravity = Vector2(0, -260)
@@ -59,6 +61,6 @@ static func pulse(time: float) -> float:
 
 func _draw() -> void:
 	var s := pulse(_time)
-	draw_set_transform(Vector2.ZERO, 0.0, RADIUS * s / RADIUS.x)
-	draw_circle(Vector2.ZERO, RADIUS.x, COLOR_OUTER)
-	draw_circle(Vector2.ZERO, RADIUS.x * 0.75, COLOR_INNER)
+	draw_set_transform(Vector2.ZERO, 0.0, radius * s / radius.x)
+	draw_circle(Vector2.ZERO, radius.x, COLOR_OUTER)
+	draw_circle(Vector2.ZERO, radius.x * 0.75, COLOR_INNER)

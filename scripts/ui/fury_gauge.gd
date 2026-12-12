@@ -8,6 +8,10 @@ const FILL_LOW := Color("#ffb13b")
 const FILL_HIGH := Color("#ff3b3b")
 const FLASH := Color("#fff27a")
 const FLASH_PERIOD := 0.3
+## "Not yet!" wobble when POWER is pressed with a non-full meter.
+const WOBBLE_AMPLITUDE := 10.0
+const WOBBLE_TIME := 0.35
+const WOBBLE_SHAKES := 3.0
 
 var ratio := 0.0:
 	set(v):
@@ -16,6 +20,7 @@ var ratio := 0.0:
 var full := false
 var super_active := false
 var _time := 0.0
+var _wobble_left := 0.0
 
 
 func _ready() -> void:
@@ -25,8 +30,29 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if full or super_active:
+	if _wobble_left > 0.0:
+		_wobble_left = maxf(_wobble_left - delta, 0.0)
 		queue_redraw()
+	elif full or super_active:
+		queue_redraw()
+
+
+## Small sideways shake: "not full yet". Restarts if already wobbling.
+func wobble() -> void:
+	_wobble_left = WOBBLE_TIME
+	queue_redraw()
+
+
+func is_wobbling() -> bool:
+	return _wobble_left > 0.0
+
+
+## Pure: horizontal wobble offset with `left` seconds remaining (decays to 0).
+static func wobble_offset(left: float) -> float:
+	if left <= 0.0:
+		return 0.0
+	var t := 1.0 - left / WOBBLE_TIME
+	return sin(t * TAU * WOBBLE_SHAKES) * WOBBLE_AMPLITUDE * (left / WOBBLE_TIME)
 
 
 ## Pure: is the "full" flash lit at `time`? Blinks every FLASH_PERIOD.
@@ -40,6 +66,7 @@ static func fill_color(fill_ratio: float) -> Color:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(wobble_offset(_wobble_left), 0.0))
 	var rect := Rect2(Vector2.ZERO, size)
 	var radius := size.y / 2
 	var bg := StyleBoxFlat.new()

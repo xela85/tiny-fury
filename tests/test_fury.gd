@@ -102,3 +102,10 @@ func test_aura_pulse_stays_close_to_one() -> void:
 	for i in 20:
 		var s := FuryAura.pulse(i * 0.13)
 		assert_true(s >= 0.9 and s <= 1.1, "pulse %s" % s)
+
+
+func test_gauge_wobble_is_small_and_settles() -> void:
+	assert_eq(FuryGauge.wobble_offset(0.0), 0.0, "no wobble when idle:")
+	for i in 10:
+		var o := FuryGauge.wobble_offset(FuryGauge.WOBBLE_TIME * i / 10.0)
+		assert_true(absf(o) <= FuryGauge.WOBBLE_AMPLITUDE, "wobble %s" % o)

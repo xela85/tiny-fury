@@ -17,7 +17,7 @@ Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gamep
 - Placeholder art is drawn in code (`_draw`, `Polygon2D`) until real assets exist. Only CC0 / self-made assets; record each asset's source and license in `assets/CREDITS.md`.
 
 ## Layout
-- `scenes/` — `.tscn` scenes (`main.tscn` is the entry point)
+- `scenes/` — `.tscn` scenes (`ui/title.tscn` is the entry point and leads to `main.tscn`, the first level)
 - `scripts/autoload/` — singletons registered in `project.godot`
 - `scripts/player/`, `scripts/level/`, `scripts/enemies/`, `scripts/fx/` — gameplay code
 - `tests/` — headless unit and smoke tests

@@ -17,6 +17,11 @@ const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
 const Hud := preload("res://scripts/ui/hud.gd")
 const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
+const PauseMenuScene := preload("res://scenes/ui/pause_menu.tscn")
+const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
+## Where "Menu" in the pause menu goes (a path, not a preload: the title
+## screen itself leads back here).
+const TITLE_SCENE := "res://scenes/ui/title.tscn"
 
 ## Music played through the optional `Sfx` autoload.
 @export var music := &"jungle_loop"
@@ -30,6 +35,7 @@ const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
 var player: Player
 var camera: Camera2D
 var hud: Hud
+var pause_menu: PauseMenu
 ## Level bounds in pixels (from the Ground tiles).
 var bounds := Rect2()
 ## Below this y the heroine has fallen out and reappears at the last flag.
@@ -49,6 +55,11 @@ func _ready() -> void:
 	hud.name = "HUD"
 	add_child(hud)
 	hud.bind_player(player)
+	pause_menu = PauseMenuScene.instantiate() as PauseMenu
+	pause_menu.name = "PauseMenu"
+	add_child(pause_menu)
+	pause_menu.restart_requested.connect(restart)
+	pause_menu.menu_requested.connect(go_to_title)
 	var finish := get_node_or_null(^"Finish")
 	if finish != null and finish.has_signal(&"reached"):
 		finish.connect(&"reached", _on_finish_reached)
@@ -169,6 +180,15 @@ func _on_finish_reached(_who: Node2D) -> void:
 	tween.tween_callback(restart)
 
 
+## Back to the title screen (from the pause menu). A level that is not the
+## current scene (tests) stays where it is.
+func go_to_title() -> void:
+	get_tree().paused = false
+	var current := get_tree().current_scene
+	if current != null and current == self:
+		get_tree().change_scene_to_file(TITLE_SCENE)
+
+
 ## Back to the start. The main scene is simply reloaded; a level that is not
 ## the current scene (tests) only puts the heroine back at the spawn.
 func restart() -> void:
@@ -176,6 +196,7 @@ func restart() -> void:
 	if current != null and current == self:
 		get_tree().reload_current_scene()
 		return
+	get_tree().paused = false
 	is_finished = false
 	player.controls_enabled = true
 	player.set_respawn_point(spawn_point())

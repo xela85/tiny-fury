@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Multi-frame: pickups, fury gains, super fury and the HUD in the main scene.
+## Multi-frame: pickups, fury gains, super fury and the HUD in the test level (scenes/levels/test_level.tscn).
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const Fury := preload("res://scripts/player/fury.gd")
@@ -20,7 +20,7 @@ func _frames(n: int) -> void:
 
 
 func _spawn_main() -> Node:
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	var main: Node = load("res://scenes/levels/test_level.tscn").instantiate()
 	_tree.root.add_child(main)
 	return main
 

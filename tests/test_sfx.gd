@@ -155,7 +155,7 @@ func test_star_sound_only_when_count_goes_up() -> void:
 
 ## Real pickups in the level: star chime and bolt lightning, via the autoload.
 func test_pickups_play_star_and_lightning() -> void:
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	var main: Node = load("res://scenes/levels/test_level.tscn").instantiate()
 	_tree.root.add_child(main)
 	var player: CharacterBody2D = main.get_node("Player")
 	var sfx: Node = _tree.root.get_node("Sfx")

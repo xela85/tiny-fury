@@ -1,0 +1,182 @@
+extends Node2D
+## Base script for every level scene (e.g. scenes/levels/jungle_1_1.tscn).
+##
+## Expected children (all optional except Ground and PlayerSpawn):
+## - `Ground` (TileMapLayer): the level tiles. Its used rect gives the camera
+##   limits, the invisible side walls and the fall limit.
+## - `PlayerSpawn` (Marker2D): where the heroine's FEET stand at the start.
+## - `Checkpoints/*` (checkpoint.gd) and `Finish` (finish_flag.gd).
+## - `EnemyMarkers/*` (Marker2D): enemy spawn spots, see `enemy_markers()`.
+## The heroine, her camera and the HUD are created here at runtime.
+
+## The finish flag was reached (party started). Hook for menus / next level.
+signal finished
+
+const Player := preload("res://scripts/player/player.gd")
+const PlayerScene := preload("res://scenes/player/player.tscn")
+const HudScene := preload("res://scenes/ui/hud.tscn")
+const Hud := preload("res://scripts/ui/hud.gd")
+const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
+
+## Music played through the optional `Sfx` autoload.
+@export var music := &"jungle_loop"
+## World zoom. 1.0 shows 30 x 17 tiles at 1080p; the heroine is ~140 px tall.
+@export var camera_zoom := Vector2.ONE
+## Falling this far below the bottom of the tiles counts as falling out.
+@export var fall_margin := 160.0
+## Seconds of party at the finish flag before the level restarts.
+@export var restart_delay := 3.0
+
+var player: Player
+var camera: Camera2D
+var hud: Hud
+## Level bounds in pixels (from the Ground tiles).
+var bounds := Rect2()
+## Below this y the heroine has fallen out and reappears at the last flag.
+var fall_limit_y := 0.0
+var is_finished := false
+
+@onready var ground: TileMapLayer = $Ground
+
+
+func _ready() -> void:
+	bounds = tiles_bounds(ground)
+	fall_limit_y = bounds.end.y + fall_margin
+	_add_side_walls()
+	_spawn_player()
+	_setup_camera()
+	hud = HudScene.instantiate() as Hud
+	hud.name = "HUD"
+	add_child(hud)
+	hud.bind_player(player)
+	var finish := get_node_or_null(^"Finish")
+	if finish != null and finish.has_signal(&"reached"):
+		finish.connect(&"reached", _on_finish_reached)
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null:
+		if sfx.has_method(&"play_music"):
+			sfx.call(&"play_music", music)
+		if sfx.has_method(&"watch_player"):
+			sfx.call(&"watch_player", player)
+
+
+func _physics_process(_delta: float) -> void:
+	if is_instance_valid(player) and player.global_position.y > fall_limit_y:
+		player.fall_out()
+
+
+## Pure-ish: the pixel rectangle covered by a TileMapLayer's tiles.
+static func tiles_bounds(layer: TileMapLayer) -> Rect2:
+	var used := layer.get_used_rect()
+	var tile := Vector2(layer.tile_set.tile_size)
+	var top_left := layer.to_global(Vector2(used.position) * tile)
+	return Rect2(top_left, Vector2(used.size) * tile)
+
+
+## Pure: camera limits (left, top, right, bottom) for a level of `level_rect`
+## seen through a viewport of `view_size` world pixels. Short levels get their
+## top limit raised so the bottom of the level stays at the bottom of the screen.
+static func camera_limits(level_rect: Rect2, view_size: Vector2) -> Rect2i:
+	var top := minf(level_rect.position.y, level_rect.end.y - view_size.y)
+	var right := maxf(level_rect.end.x, level_rect.position.x + view_size.x)
+	return Rect2i(Vector2i(int(level_rect.position.x), int(top)),
+			Vector2i(int(right - level_rect.position.x), int(level_rect.end.y - top)))
+
+
+## Pure: body centre for feet standing at `feet` (marker / flag positions).
+static func body_position_for_feet(feet: Vector2) -> Vector2:
+	return CheckpointScript.respawn_point_for(feet)
+
+
+## Enemy spawn markers: children of `EnemyMarkers` whose name starts with
+## `prefix` ("Raptor", "Pterodactyl"...). Sorted left to right.
+func enemy_markers(prefix := "") -> Array[Marker2D]:
+	var markers: Array[Marker2D] = []
+	var root := get_node_or_null(^"EnemyMarkers")
+	if root == null:
+		return markers
+	for child in root.get_children():
+		if child is Marker2D and String(child.name).begins_with(prefix):
+			markers.append(child)
+	markers.sort_custom(func(a: Marker2D, b: Marker2D) -> bool:
+		return a.global_position.x < b.global_position.x)
+	return markers
+
+
+func spawn_point() -> Vector2:
+	var marker := get_node_or_null(^"PlayerSpawn") as Node2D
+	var feet := marker.global_position if marker != null else Vector2(bounds.position.x + 128, 0)
+	return body_position_for_feet(feet)
+
+
+func _spawn_player() -> void:
+	player = PlayerScene.instantiate() as Player
+	player.name = "Player"
+	player.position = spawn_point()
+	add_child(player)
+	player.set_respawn_point(player.position)
+	player.respawned.connect(_on_player_respawned)
+
+
+func _setup_camera() -> void:
+	camera = Camera2D.new()
+	camera.name = "Camera2D"
+	camera.zoom = camera_zoom
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 6.0
+	# Look a little ahead. A position (not `offset`) so the limits still apply.
+	camera.position = Vector2(160, -40)
+	camera.drag_horizontal_enabled = false
+	var view := get_viewport_rect().size / camera_zoom
+	var limits := camera_limits(bounds, view)
+	camera.limit_left = limits.position.x
+	camera.limit_top = limits.position.y
+	camera.limit_right = limits.end.x
+	camera.limit_bottom = limits.end.y
+	camera.limit_smoothed = true
+	player.add_child(camera)
+	camera.reset_smoothing.call_deferred()
+
+
+## Invisible walls at both ends so she never walks out of the level.
+func _add_side_walls() -> void:
+	var walls := StaticBody2D.new()
+	walls.name = "SideWalls"
+	var height := bounds.size.y + 4000.0
+	for x in [bounds.position.x - 16.0, bounds.end.x + 16.0]:
+		var shape := RectangleShape2D.new()
+		shape.size = Vector2(32, height)
+		var collision := CollisionShape2D.new()
+		collision.shape = shape
+		collision.position = Vector2(x, bounds.end.y - height / 2.0)
+		walls.add_child(collision)
+	add_child(walls)
+
+
+func _on_player_respawned() -> void:
+	if camera != null:
+		camera.reset_smoothing()
+
+
+func _on_finish_reached(_who: Node2D) -> void:
+	if is_finished:
+		return
+	is_finished = true
+	player.controls_enabled = false
+	finished.emit()
+	var tween := create_tween()
+	tween.tween_interval(restart_delay)
+	tween.tween_callback(restart)
+
+
+## Back to the start. The main scene is simply reloaded; a level that is not
+## the current scene (tests) only puts the heroine back at the spawn.
+func restart() -> void:
+	var current := get_tree().current_scene
+	if current != null and current == self:
+		get_tree().reload_current_scene()
+		return
+	is_finished = false
+	player.controls_enabled = true
+	player.set_respawn_point(spawn_point())
+	player.respawn()

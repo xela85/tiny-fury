@@ -63,7 +63,7 @@ func test_scene_layout() -> void:
 
 func test_jump_and_land_signals_squash_and_flip() -> void:
 	Actions.register_actions()
-	var main: Node = load("res://scenes/main.tscn").instantiate()
+	var main: Node = load("res://scenes/levels/test_level.tscn").instantiate()
 	_tree.root.add_child(main)
 	var player: CharacterBody2D = main.get_node("Player")
 	var sprite: AnimatedSprite2D = player.get_node("Visual/AnimatedSprite2D")

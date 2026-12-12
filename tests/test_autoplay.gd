@@ -1,7 +1,9 @@
 extends "res://tests/test_case.gd"
-## Scripted playthrough ("partie automatique"): holds right on the main scene,
-## jumping regularly like a child mashing A, and checks the heroine keeps
-## moving right without getting stuck or falling out of the world.
+## Scripted playthrough ("partie automatique"): holds right on the main scene
+## (jungle 1-1), jumping regularly like a child mashing A, and checks the
+## heroine keeps moving right without getting stuck or falling out of the world
+## during the first 6 s (two pits). The full level, with a smarter bot that
+## reaches the finish flag, is in test_playthrough_jungle_1_1.gd.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
@@ -11,6 +13,7 @@ const JUMP_HOLD := 30 ## frames the jump button stays pressed
 const WINDOW := 120 ## stuck check: progress measured over 1 s windows
 const MIN_PROGRESS_PER_WINDOW := 150.0
 const MIN_TOTAL_PROGRESS := 1800.0
+## Ground surface of jungle 1-1 is at y = 774: below 900 she fell into a pit.
 const KILL_Y := 900.0
 
 var _tree: SceneTree

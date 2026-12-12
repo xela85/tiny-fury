@@ -11,6 +11,11 @@ const BODY := Color("#ff5fa2")
 const STRIPE := Color("#ffd93b")
 const OUTLINE := Color("#7a1f55")
 
+## Once won, the hat is kept from level to level and after closing the game.
+## Tests switch `persist` off (or point `save_path` to a temp file).
+static var persist := true
+static var save_path := "user://progress.cfg"
+
 var _wobble := 0.0
 
 
@@ -22,6 +27,24 @@ static func is_unlocked(star_count: int) -> bool:
 ## Pure: stars still missing (0 when unlocked), for tests / HUD hints.
 static func stars_missing(star_count: int) -> int:
 	return maxi(STARS_NEEDED - star_count, 0)
+
+
+## True if a previous game already won the hat.
+static func load_won() -> bool:
+	if not persist:
+		return false
+	var cfg := ConfigFile.new()
+	return cfg.load(save_path) == OK and bool(cfg.get_value("hat", "won", false))
+
+
+## Remembers the hat on disk (no-op when `persist` is off).
+static func save_won() -> void:
+	if not persist:
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	cfg.set_value("hat", "won", true)
+	cfg.save(save_path)
 
 
 func _process(delta: float) -> void:

@@ -31,6 +31,7 @@ shader_parameter/crust = null
 script = ExtResource("1_rvqha")
 music = &"volcano_loop"
 raptor_hue_shift = 0.72
+next_level = "res://scenes/levels/banquise_3_1.tscn"
 
 [node name="Background" type="Node2D" parent="." unique_id=1219087019]
 

@@ -45,6 +45,8 @@ var min_x := 0.0
 var max_x := 0.0
 ## The attack after the next IDLE: SCRATCH (-> charge) or ROAR.
 var next_attack := State.SCRATCH
+## Charge speed (px/s): bosses with their own mechanic may change it.
+var charge_speed := CHARGE_SPEED
 var _roar_waved := false
 
 
@@ -79,6 +81,16 @@ func is_calm() -> bool:
 	return state == State.CALM
 
 
+## Knocked silly by the level itself (a boulder, a wave...): dizzy at once.
+## Only while he is on the move (idle, scratching, charging). True if it worked.
+func stun(seconds := DIZZY_TIME) -> bool:
+	if state not in [State.IDLE, State.SCRATCH, State.CHARGE]:
+		return false
+	_enter(State.DIZZY)
+	time_left = seconds
+	return true
+
+
 ## Hit by a stomp or a scream. Returns true if it counted (only while dizzy).
 func hit() -> bool:
 	if not is_vulnerable():
@@ -99,7 +111,7 @@ func tick(delta: float, player_x: float) -> Array[StringName]:
 		State.WAITING, State.CALM:
 			return events
 		State.CHARGE:
-			x += facing * CHARGE_SPEED * delta
+			x += facing * charge_speed * delta
 			time_left -= delta
 			if x <= min_x or x >= max_x or time_left <= 0.0:
 				x = clampf(x, min_x, max_x)

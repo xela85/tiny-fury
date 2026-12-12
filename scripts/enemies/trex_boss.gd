@@ -116,6 +116,19 @@ func pop(_from_position: Vector2 = Vector2.ZERO) -> void:
 	take_hit()
 
 
+## The level knocks him silly (boulder, wave...): dizzy now. True if it worked.
+func stun_now(seconds := Brain.DIZZY_TIME) -> bool:
+	if not brain.stun(seconds):
+		return false
+	_dust.emitting = false
+	Fx.shake(BONK_SHAKE, 0.4)
+	Fx.sparkle(global_position + Vector2(0, -BODY_SIZE.y - 20))
+	Fx.pop_text(global_position + Vector2(0, -BODY_SIZE.y - 200), HINT_TEXT, Color("#ffd93b"))
+	_squash(Vector2(0.8, 1.15))
+	_sfx("land", 0.5)
+	return true
+
+
 ## A hit (stomp or scream). Returns true if it counted.
 func take_hit() -> bool:
 	if not brain.hit():

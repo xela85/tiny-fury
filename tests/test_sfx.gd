@@ -27,12 +27,12 @@ func test_every_sound_loads() -> void:
 			assert_true(length > 0.05 and length < 2.0, "'%s' should be short, is %.2fs" % [sound_name, length])
 
 
-func test_music_loads_and_lasts_30_to_35_seconds() -> void:
+func test_music_loads_and_is_a_long_theme() -> void:
 	for track in SfxScript.MUSIC:
 		var stream := SfxScript.load_stream(SfxScript.MUSIC_DIR, track)
 		assert_true(stream != null, "missing music '%s'" % track)
 		if stream != null:
-			assert_almost_eq(stream.get_length(), 32.5, 3.0)
+			assert_true(stream.get_length() > 90.0 and stream.get_length() < 240.0, "theme length %.0fs" % stream.get_length())
 
 
 func test_bus_layout_has_music_and_sfx() -> void:

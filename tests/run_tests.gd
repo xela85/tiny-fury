@@ -32,7 +32,7 @@ func _run_all() -> void:
 	# Autoloads are not guaranteed with -s: make sure input actions exist.
 	preload("res://scripts/autoload/input_setup.gd").register_actions()
 	# Tests must never read or write the real save file.
-	StarHat.persist = false
+	GameProgress.persist = false
 	var total := 0
 	var failures := 0
 	for path in discover_suites():

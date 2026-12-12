@@ -32,25 +32,22 @@ func test_player_wins_hat() -> void:
 
 
 func test_hat_is_kept_between_levels() -> void:
-	var path := "user://test_progress.cfg"
-	DirAccess.remove_absolute(path)
-	Hat.persist = true
-	Hat.save_path = path
+	GameProgress.reset_all()
 	var first: Node = load("res://scenes/player/player.tscn").instantiate()
 	_tree.root.add_child(first)
 	await _tree.process_frame
 	assert_true(first.hat == null, "no hat in a fresh game")
 	first.add_star(Hat.STARS_NEEDED)
 	assert_true(first.hat != null, "hat won")
+	GameProgress.bank_level("jungle", first.stars, true)
 	first.queue_free()
 	await _tree.process_frame
-	# "Next level" (or the game restarted): a new heroine wears it already, no stars needed.
+	# Next level: a new heroine wears it already, no stars needed.
 	var second: Node = load("res://scenes/player/player.tscn").instantiate()
 	_tree.root.add_child(second)
 	await _tree.process_frame
-	assert_true(second.hat != null, "hat kept")
+	assert_true(second.hat != null, "hat worn again")
 	assert_eq(second.stars, 0, "stars start again:")
 	second.queue_free()
 	await _tree.process_frame
-	Hat.persist = false
-	DirAccess.remove_absolute(path)
+	GameProgress.reset_all()

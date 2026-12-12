@@ -40,6 +40,8 @@ signal super_fury_ended
 signal screamed
 ## Star count changed. Hook for the HUD counter.
 signal stars_changed(count: int)
+## A star reward was just won (id from GameProgress.REWARDS).
+signal reward_won(id: String)
 ## An enemy was popped by the heroine (enemies call `on_enemy_popped`).
 signal enemy_popped(at: Vector2)
 
@@ -94,6 +96,7 @@ const AURA_RADIUS := Vector2(80, 100)
 const AURA_OFFSET := Vector2(0, -12)
 ## Where the won hat sits (on her head, in Visual space).
 const HAT_OFFSET := Vector2(0, -102)
+const CAPE_OFFSET := Vector2(-4, -64)
 ## Bounce after stomping an enemy (higher while jump is held).
 const STOMP_BOUNCE_VELOCITY := -750.0
 const STOMP_BOUNCE_HELD_VELOCITY := -1000.0
@@ -116,7 +119,13 @@ var _respawn_timer := 0.0
 var _respawning := false
 var fury := Fury.new()
 var stars := 0
-var hat: StarHat
+var hat: Node2D
+var cape: HeroCape
+## Rewards: total stars = `reward_other` (banked in other levels) + the best of
+## `reward_best` (banked here before) and the stars of this run.
+var reward_other := 0
+var reward_best := 0
+var _rewards_given := {}
 var _aura: FuryAura
 var _hurt_timer := 0.0
 ## True while the "power" pose is shown (see POWER_POSE_TIME).
@@ -154,9 +163,9 @@ func _ready() -> void:
 	health_changed.emit.call_deferred(health.current, health.max_hearts)
 	fury_changed.emit.call_deferred(fury.value, Fury.MAX)
 	stars_changed.emit.call_deferred(stars)
-	# A hat won in an earlier level (or game) is simply worn again.
-	if StarHat.load_won():
-		_win_hat(false)
+	# Rewards won in earlier levels (or games) are simply worn again.
+	reward_other = GameProgress.total_stars()
+	apply_rewards(false)
 
 
 func set_respawn_point(point: Vector2) -> void:
@@ -275,33 +284,62 @@ static func stomp_bounce_velocity(hold_jump: bool) -> float:
 
 
 func add_star(amount := 1) -> void:
-	var had_hat := StarHat.is_unlocked(stars)
 	stars += amount
 	stars_changed.emit(stars)
-	if not had_hat and StarHat.is_unlocked(stars):
-		_win_hat()
+	apply_rewards(true)
 
 
-## Puts the hat on, with a little party when it was just won (once; stars are
-## kept after a respawn). The hat is remembered for later levels and games.
-func _win_hat(party := true) -> void:
-	if hat != null:
-		return
-	if party:
-		StarHat.save_won()
-	hat = StarHat.new()
-	hat.name = "Hat"
-	hat.position = HAT_OFFSET
-	hat.z_index = 1
-	_visual.add_child(hat)
-	if not party:
-		return
-	hat.scale = Vector2(0.2, 0.2)
-	create_tween().tween_property(hat, "scale", Vector2.ONE, 0.4) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+## Total stars counting for the rewards (see `reward_other`).
+func reward_total() -> int:
+	return reward_other + maxi(reward_best, stars)
+
+
+## Gives every reward the star total allows and not yet given. With `party`,
+## each new one gets confetti and a pop-up. Called again when the level sets
+## `reward_other` / `reward_best`.
+func apply_rewards(party: bool) -> void:
+	for reward in GameProgress.rewards_for(reward_total()):
+		var id: String = reward["id"]
+		if _rewards_given.has(id):
+			continue
+		_rewards_given[id] = true
+		match id:
+			"hat":
+				if hat == null:
+					hat = StarHat.new()
+					_wear(hat, HAT_OFFSET, 1)
+			"cape":
+				cape = HeroCape.new()
+				_wear(cape, CAPE_OFFSET, -1)
+			"scream":
+				scream.range_mult = GameProgress.SCREAM_RANGE_MULTIPLIER
+			"fury":
+				fury.gain_mult = GameProgress.FURY_GAIN_MULTIPLIER
+			"crown":
+				if hat != null:
+					hat.queue_free()
+				hat = HeroCrown.new()
+				_wear(hat, HAT_OFFSET, 1)
+		if party:
+			_reward_party(reward)
+
+
+func _wear(item: Node2D, offset: Vector2, z: int) -> void:
+	item.name = item.get_class() if item.get_script() == null else String(item.get_script().get_global_name())
+	item.position = offset
+	item.z_index = z
+	_visual.add_child(item)
+
+
+func _reward_party(reward: Dictionary) -> void:
+	if hat != null and reward["id"] in ["hat", "crown"]:
+		hat.scale = Vector2(0.2, 0.2)
+		create_tween().tween_property(hat, "scale", Vector2.ONE, 0.4) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Fx.confetti(global_position + HAT_OFFSET)
-	Fx.pop_text(global_position + Vector2(0, -150), "★ Chapeau ! ★")
+	Fx.pop_text(global_position + Vector2(0, -150), "★ %s ! ★" % reward["name"])
 	Sfx.play("victory", 0.0)
+	reward_won.emit(String(reward["id"]))
 
 
 ## Full meter: starts the super fury. Returns true if it started.
@@ -350,7 +388,7 @@ func start_scream() -> bool:
 	var wave := ScreamWave.new()
 	wave.name = "ScreamWave"
 	wave.facing = facing
-	wave.reach = Scream.RANGE
+	wave.reach = Scream.RANGE * scream.range_mult
 	var parent := get_parent() if get_parent() != null else self
 	parent.add_child(wave)
 	wave.global_position = mouth
@@ -511,6 +549,10 @@ static func animation_for(on_floor: bool, vel: Vector2, is_hurt: bool, is_poweri
 
 func _update_sprite() -> void:
 	_sprite.flip_h = facing < 0
+	if cape != null:
+		cape.scale.x = float(facing)
+		cape.position.x = CAPE_OFFSET.x * facing
+		cape.speed_ratio = clampf(absf(velocity.x) / RUN_SPEED, 0.0, 1.0)
 	var anim := animation_for(is_on_floor(), velocity, _hurt_timer > 0.0, powering)
 	if _sprite.animation != anim:
 		_sprite.play(anim)

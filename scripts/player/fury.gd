@@ -13,6 +13,8 @@ const SUPER_TIME := 6.0
 const SUPER_SPEED_MULTIPLIER := 1.3
 
 var value := 0
+## 1.0 normally; the "fast fury" reward fills the meter faster.
+var gain_mult := 1.0
 var super_left := 0.0
 
 
@@ -21,7 +23,7 @@ func add(amount: int) -> int:
 	if is_super():
 		return 0
 	var before := value
-	value = filled(value, amount)
+	value = filled(value, roundi(amount * gain_mult))
 	return value - before
 
 

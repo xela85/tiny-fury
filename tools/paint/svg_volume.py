@@ -42,7 +42,7 @@ def shade_of(c):
     # shift hue slightly toward violet/blue for cool shadows, darker, a bit more saturated
     target = 0.72
     dh = ((target - h + 0.5) % 1.0) - 0.5
-    return colorsys.hls_to_rgb((h + dh * 0.12) % 1.0, l * 0.62, min(1.0, s * 1.1))
+    return colorsys.hls_to_rgb((h + dh * 0.1) % 1.0, l * (0.6 + 0.22 * l), min(1.0, s * 1.05))
 
 
 def process(text: str) -> str:

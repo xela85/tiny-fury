@@ -29,6 +29,11 @@ BOLT = "#ffd23f"
 BLUSH = "#ff8f8f"
 STEAM = "#ffffff"
 SPARK = "#ffe14d"
+IRIS = "#3f9a66"
+IRIS_DARK = "#1f5e3c"
+HAIR_DARK = "#a8202a"
+COLLAR = "#fff6ea"
+FRECKLE = "#e0926c"
 
 OUT = 4.0  # main outline width
 HIP = (48.0, 72.0)
@@ -100,6 +105,16 @@ def dress(flare: float, hem_wave: float) -> str:
 		f(top_l + 1), f(bl + 4), f(bl + 5), DRESS_DARK)
 	s += '<path d="M%s 54 Q%s 62 %s 68" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" opacity="0.9"/>' % (
 		f(top_r - 2), f(top_r + 3), f(br - 4), DRESS_LIGHT)
+	# Hem trim and folds.
+	trim = "M%s %s %s" % (f(br - 1), f(bot_y - 3), " ".join(
+		"Q%s %s %s %s" % (f((br - (br - bl) * i / n + br - (br - bl) * (i + 1) / n) / 2), f(bot_y + 1 + hem_wave * (1 if i % 2 else -1)), f(br - (br - bl) * (i + 1) / n + 1), f(bot_y - 3))
+		for i in range(n)))
+	s += '<path d="%s" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>' % (trim, DRESS_LIGHT)
+	for fx0, fx1 in ((44, 41), (52, 55)):
+		s += '<path d="M%s 61 Q%s 67 %s %s" fill="none" stroke="%s" stroke-width="1" stroke-linecap="round" opacity="0.7"/>' % (
+			f(fx0), f((fx0 + fx1) / 2 + 1), f(fx1), f(bot_y - 2), DRESS_DARK)
+	# Round white collar.
+	s += '<path d="M40 50.5 Q44 55 48 51 Q52 55 56 50.5 Q52 48.5 48 49 Q44 48.5 40 50.5 Z" fill="%s" stroke="%s" stroke-width="1.6" stroke-linejoin="round"/>' % (COLLAR, INK)
 	# Lightning bolt badge.
 	s += '<path d="M51 54 L45 63 L49 63 L46 70 L54 60 L50 60 L53 54 Z" fill="%s" stroke="%s" stroke-width="1.8" stroke-linejoin="round"/>' % (BOLT, INK)
 	return s
@@ -126,8 +141,19 @@ def hair_back(cx: float, cy: float, wind: float) -> str:
 	# Close the shape around the back of the neck.
 	points.append((cx - 14, cy + 14))
 	points.append((cx - 20, cy + 6))
-	return '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (
+	s = '<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"/>' % (
 		pts(points), HAIR, INK, f(OUT))
+	# Strands: soft darker and lighter curves from the crown toward each long spike.
+	for i, (ang, r) in enumerate(HAIR_SPIKES):
+		if r < 28:
+			continue
+		a = math.radians(-ang)
+		tx, ty = cx + math.cos(a) * (r - 6), cy + math.sin(a) * (r - 6) - (wind if r > 28 else 0)
+		mx, my = cx + math.cos(a + 0.25) * r * 0.55, cy + math.sin(a + 0.25) * r * 0.55
+		col = HAIR_DARK if i % 2 else HAIR_LIGHT
+		s += '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="%s" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>' % (
+			f(cx + math.cos(a) * 12), f(cy + math.sin(a) * 12), f(mx), f(my), f(tx), f(ty), col)
+	return s
 
 
 def hair_front(cx: float, cy: float) -> str:
@@ -146,6 +172,11 @@ def hair_front(cx: float, cy: float) -> str:
 		pts(points), HAIR, INK)
 	s += '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="%s" stroke-width="2.6" stroke-linecap="round"/>' % (
 		f(cx - 11), f(cy - 11), f(cx - 5), f(cy - 18), f(cx + 4), f(cy - 17), HAIR_LIGHT)
+	for x0, x1 in ((-8, -11), (0, -2), (8, 7), (14, 15)):
+		s += '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="%s" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>' % (
+			f(cx + x0 * 0.6), f(cy - 17), f(cx + x0), f(cy - 12), f(cx + x1), f(cy - 5), HAIR_DARK)
+	s += '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="#ffd0b0" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>' % (
+		f(cx + 6), f(cy - 18.5), f(cx + 11), f(cy - 17), f(cx + 15), f(cy - 13))
 	return s
 
 
@@ -170,9 +201,18 @@ def eyes(cx: float, cy: float, kind: str) -> str:
 			f(x), f(ey), f(rx - (0.4 if i == 0 else 0)), f(ry), INK)
 		px = x + 1.4
 		py = ey + (1.0 if kind != "up" else -1.6)
-		pr = 2.9 if kind != "wide" else 2.4
-		s += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (f(px), f(py), f(pr), INK)
-		s += '<circle cx="%s" cy="%s" r="1.1" fill="#ffffff"/>' % (f(px + 0.9), f(py - 1.2))
+		pr = 3.3 if kind != "wide" else 2.8
+		# Green iris with a darker rim, pupil and two catch-lights.
+		s += '<circle cx="%s" cy="%s" r="%s" fill="%s" stroke="%s" stroke-width="0.7"/>' % (f(px), f(py), f(pr), IRIS, IRIS_DARK)
+		s += '<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (f(px + 0.2), f(py + 0.2), f(pr * 0.5), INK)
+		s += '<circle cx="%s" cy="%s" r="1.15" fill="#ffffff"/>' % (f(px + 1.0), f(py - 1.3))
+		s += '<circle cx="%s" cy="%s" r="0.55" fill="#ffffff"/>' % (f(px - 1.1), f(py + 1.2))
+		# Upper lid line and two little lashes.
+		top = ey - ry
+		s += '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="%s" stroke-width="1.6" stroke-linecap="round"/>' % (
+			f(x - rx), f(ey - ry * 0.35), f(x), f(top - 1.2), f(x + rx), f(ey - ry * 0.35), INK)
+		s += '<path d="M%s %s l1.6 -1.8 M%s %s l1.9 -1.2" fill="none" stroke="%s" stroke-width="1" stroke-linecap="round"/>' % (
+			f(x + rx * 0.55), f(top + 0.6), f(x + rx * 0.9), f(ey - ry * 0.5), INK)
 	return s
 
 
@@ -183,8 +223,9 @@ def brows(cx: float, cy: float, anger: float) -> str:
 	right = (cx + 12.0, y + anger * 0.6, cx + 20.5, y - 1.5 - anger * 0.3)
 	s = ""
 	for x0, y0, x1, y1 in (left, right):
-		s += '<path d="M%s %s L%s %s" stroke="%s" stroke-width="3.4" stroke-linecap="round"/>' % (
-			f(x0), f(y0), f(x1), f(y1), INK)
+		# Tapered brow: thick at the inner (frowning) end.
+		s += '<path d="M%s %s Q%s %s %s %s" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % (
+			f(x0), f(y0), f((x0 + x1) / 2), f(min(y0, y1) - 1.2), f(x1), f(y1), "#5a1418")
 	return s
 
 
@@ -240,6 +281,8 @@ def head(cx: float, cy: float, eye: str, anger: float, mouth_kind: str, wind: fl
 	# Blush on the cheek.
 	s += '<ellipse cx="%s" cy="%s" rx="3.8" ry="2.4" fill="%s" opacity="0.75"/>' % (f(cx + 2), f(cy + 10), BLUSH)
 	s += '<ellipse cx="%s" cy="%s" rx="2.4" ry="2" fill="%s" opacity="0.6"/>' % (f(cx + 19), f(cy + 10), BLUSH)
+	for fx, fy in ((-0.5, 7.5), (1.8, 8.6), (4.0, 7.6)):
+		s += '<circle cx="%s" cy="%s" r="0.55" fill="%s"/>' % (f(cx + fx), f(cy + fy), FRECKLE)
 	s += eyes(cx, cy, eye)
 	if eye != "squeeze":
 		s += brows(cx, cy, anger)

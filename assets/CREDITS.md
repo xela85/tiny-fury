@@ -37,6 +37,6 @@ Every asset in the game, its source and its license. Only CC0 or self-made asset
 | Ice atlas + backgrounds `assets/sprites/tiles/ice/painted/` (recoloured jungle atlas / volcano backgrounds) | Made by Claude with `tools/paint/ice_tiles.py` | CC0 |
 | `assets/sprites/enemies/crab_king/*.png` + `crab_king_frames.tres` (beach boss) | Self-made for Tiny Fury, drawn with `tools/crab_king_png.py` (Pillow) | CC0 1.0 |
 | `assets/sprites/tiles/ice/painted/{rock,crystals,pine}.png` | Painted by Claude with `tools/paint/ice_decor.py` (numpy + Pillow) | CC0 |
-| `assets/sprites/enemies/glacier/*.svg` + `glacier_frames.tres` (ice boss) | Self-made for Tiny Fury, drawn with `tools/glacier_svg.py` (T-Rex rig) | CC0 1.0 |
+| `assets/sprites/enemies/glacier/*.svg` + `glacier_frames.tres` (ice boss, mammoth) | Self-made for Tiny Fury, drawn with `tools/glacier_svg.py` (own mammoth rig) | CC0 1.0 |
 | `assets/audio/music/{jungle,volcano,ice,beach,nuages}_loop.ogg` (2-3 min orchestrated themes, one per world) | Composed by Claude with `tools/music/compose.py` (generated MIDI rendered by FluidSynth, encoded with ffmpeg). Compositions CC0 1.0 | CC0 1.0 |
 | Instrument samples used to render the music: `FluidR3_GM.sf2` (Debian/Ubuntu package `fluid-soundfont-gm`, not shipped in the repo) | Frank Wen, FluidR3 GM SoundFont, MIT-style permissive licence allowing use and redistribution of rendered audio | MIT-style |

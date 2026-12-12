@@ -5,6 +5,8 @@ extends CharacterBody2D
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const Health := preload("res://scripts/player/health.gd")
+const Fury := preload("res://scripts/player/fury.gd")
+const FuryAura := preload("res://scripts/fx/fury_aura.gd")
 
 ## Hearts changed (hit or refill). Hook for the HUD.
 signal health_changed(current: int, max_hearts: int)
@@ -12,6 +14,15 @@ signal health_changed(current: int, max_hearts: int)
 signal died
 ## Back at `respawn_point` with full hearts (after dying or falling).
 signal respawned
+## Fury meter changed (0..max_value). Hook for the HUD gauge.
+signal fury_changed(value: int, max_value: int)
+## Super fury started / ended (full meter + POWER).
+signal super_fury_started
+signal super_fury_ended
+## Star count changed. Hook for the HUD counter.
+signal stars_changed(count: int)
+## An enemy was popped by the heroine (enemies call `on_enemy_popped`).
+signal enemy_popped(at: Vector2)
 
 const SIZE := Vector2(48, 80)
 const RUN_SPEED := 420.0
@@ -49,6 +60,9 @@ var _respawn_point_set := false
 var _knockback_timer := 0.0
 var _respawn_timer := 0.0
 var _respawning := false
+var fury := Fury.new()
+var stars := 0
+var _aura: FuryAura
 
 
 func _ready() -> void:
@@ -59,10 +73,15 @@ func _ready() -> void:
 	add_child(collision)
 	_dust = _make_dust()
 	add_child(_dust)
+	_aura = FuryAura.new()
+	_aura.name = "FuryAura"
+	add_child(_aura)
 	if not _respawn_point_set:
 		respawn_point = global_position
 		_respawn_point_set = true
 	health_changed.emit.call_deferred(health.current, health.max_hearts)
+	fury_changed.emit.call_deferred(fury.value, Fury.MAX)
+	stars_changed.emit.call_deferred(stars)
 
 
 func set_respawn_point(point: Vector2) -> void:
@@ -79,10 +98,11 @@ func _physics_process(delta: float) -> void:
 	health.tick(delta)
 	modulate.a = 1.0 if Health.blink_visible(health.invincible_left) else BLINK_ALPHA
 	_knockback_timer -= delta
+	_update_fury(delta)
 
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
 	if _knockback_timer <= 0.0:
-		velocity.x = step_horizontal(velocity.x, dir, delta)
+		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier())
 
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
@@ -120,9 +140,10 @@ func _physics_process(delta: float) -> void:
 ## Hurts the heroine (1 heart) from a hazard/enemy at `from_position`.
 ## Ignored while invincible or respawning. Returns true if the hit landed.
 func take_hit(from_position: Vector2, amount := 1) -> bool:
-	if _respawning or not health.hit(amount):
+	if _respawning or is_super_furious() or not health.hit(amount):
 		return false
 	health_changed.emit(health.current, health.max_hearts)
+	add_fury(Fury.GAIN_HIT)
 	Fx.flash(self)
 	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
 	if health.is_dead():
@@ -131,6 +152,51 @@ func take_hit(from_position: Vector2, amount := 1) -> bool:
 		velocity = knockback_velocity(from_position, global_position)
 		_knockback_timer = KNOCKBACK_TIME
 	return true
+
+
+# --- Fury, stars (issue #10) --------------------------------------------------
+
+## True during the 6 s super fury: invincible, faster, and every enemy or
+## hazard she touches should pop. Enemies check this on contact.
+func is_super_furious() -> bool:
+	return fury.is_super()
+
+
+## Adds fury (bolts +20, popped enemy +10, hit +15). Ignored in super fury.
+func add_fury(amount: int) -> void:
+	if fury.add(amount) != 0:
+		fury_changed.emit(fury.value, Fury.MAX)
+
+
+## Enemies call this when the heroine pops them: +10 fury and a juice hook.
+func on_enemy_popped(at: Vector2) -> void:
+	add_fury(Fury.GAIN_ENEMY_POPPED)
+	enemy_popped.emit(at)
+
+
+func add_star(amount := 1) -> void:
+	stars += amount
+	stars_changed.emit(stars)
+
+
+## Full meter: starts the super fury. Returns true if it started.
+func start_super_fury() -> bool:
+	if _respawning or not fury.activate():
+		return false
+	fury_changed.emit(fury.value, Fury.MAX)
+	_aura.set_active(true)
+	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
+	Fx.confetti(global_position, 40)
+	super_fury_started.emit()
+	return true
+
+
+func _update_fury(delta: float) -> void:
+	if Input.is_action_just_pressed(Actions.POWER) and fury.can_activate():
+		start_super_fury()
+	if fury.tick(delta):
+		_aura.set_active(false)
+		super_fury_ended.emit()
 
 
 ## Fell out of the level: reappear at `respawn_point` after a short delay.
@@ -184,9 +250,9 @@ static func knockback_velocity(from_position: Vector2, player_position: Vector2)
 
 
 ## Pure movement helpers: keep them static so they can be unit-tested.
-static func step_horizontal(vx: float, dir: float, delta: float) -> float:
+static func step_horizontal(vx: float, dir: float, delta: float, speed_scale := 1.0) -> float:
 	if dir != 0.0:
-		return move_toward(vx, dir * RUN_SPEED, ACCEL * delta)
+		return move_toward(vx, dir * RUN_SPEED * speed_scale, ACCEL * delta)
 	return move_toward(vx, 0.0, FRICTION * delta)
 
 

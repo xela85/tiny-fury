@@ -4,6 +4,9 @@ extends Node2D
 
 const Player := preload("res://scripts/player/player.gd")
 const SpikyBush := preload("res://scripts/hazards/spiky_bush.gd")
+const StarScene := preload("res://scenes/pickups/star.tscn")
+const BoltScene := preload("res://scenes/pickups/bolt.tscn")
+const HudScene := preload("res://scenes/ui/hud.tscn")
 
 const SPAWN := Vector2(120, 480)
 const PLATFORMS: Array[Rect2] = [
@@ -18,6 +21,17 @@ const PLATFORMS: Array[Rect2] = [
 
 ## Left of the spawn so the autoplay run (going right) never touches it.
 const BUSH_POSITION := Vector2(-180, 600)
+
+## Pickups along the autoplay path (right of the spawn, at running/jump height).
+const STAR_POSITIONS: Array[Vector2] = [
+	Vector2(320, 550), Vector2(420, 550), Vector2(580, 410), Vector2(680, 410),
+	Vector2(1150, 550), Vector2(1250, 550), Vector2(1350, 550),
+	Vector2(2300, 550), Vector2(2400, 550), Vector2(2500, 550),
+]
+const BOLT_POSITIONS: Array[Vector2] = [
+	Vector2(800, 545), Vector2(1500, 545), Vector2(1900, 330), Vector2(2700, 545),
+	Vector2(3000, 545),
+]
 
 ## Below this the heroine has fallen out of the level and respawns.
 @export var fall_limit_y := 1400.0
@@ -41,6 +55,24 @@ func _ready() -> void:
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
 	player.add_child(cam)
+	_spawn_pickups()
+	var hud := HudScene.instantiate()
+	hud.name = "HUD"
+	add_child(hud)
+	hud.bind_player(player)
+
+
+func _spawn_pickups() -> void:
+	for i in STAR_POSITIONS.size():
+		var star := StarScene.instantiate()
+		star.name = "Star%d" % i
+		star.position = STAR_POSITIONS[i]
+		add_child(star)
+	for i in BOLT_POSITIONS.size():
+		var bolt := BoltScene.instantiate()
+		bolt.name = "Bolt%d" % i
+		bolt.position = BOLT_POSITIONS[i]
+		add_child(bolt)
 
 
 func _physics_process(_delta: float) -> void:

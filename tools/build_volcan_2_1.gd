@@ -59,7 +59,7 @@ const GROUND: Array = [
 	[143, 150, GY - 1], # K: step up, checkpoint, high platform
 	[153, 164, GY],   # L: geyser to the high stars
 	[167, 180, GY],   # M: two raptors, stone steps
-	[184, 206, GY],   # N: victory lap, finish flag
+	[184, 213, GY],   # N: Ankylosaure arena (one screen), finish flag
 ]
 const PLATFORMS: Array = [
 	[24, 26, GY - 2],
@@ -79,7 +79,11 @@ const STONES: Array = [
 const SPAWN_COL := 3
 ## A flag every ~30 columns: a fall never costs more than a few seconds.
 const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1], [144, GY - 1], [169, GY]]
-const FINISH_COL := 198
+const FINISH_COL := 210
+const ARENA_COL := 184
+const ARENA_TILES := 30
+const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
+const BOSS_SCENE := "res://scenes/enemies/ankylosaure_boss.tscn"
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[37, GY], [85, GY], [120, GY - 1]]
 ## Geysers (trampolines): [column, surface row]. All gaps stay jumpable
@@ -219,6 +223,13 @@ func _build() -> void:
 	finish.set_script(load(FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
 	_add(root, root, finish, "Finish")
+
+	var arena := Node2D.new()
+	arena.set_script(load(ARENA_SCRIPT))
+	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
+	arena.set(&"width", float(ARENA_TILES * TILE))
+	arena.set(&"boss_scene", load(BOSS_SCENE))
+	_add(root, root, arena, "BossArena")
 
 	var hazards := _add(root, root, Node2D.new(), "Hazards")
 	for i in BUSH_COLS.size():

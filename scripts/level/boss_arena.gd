@@ -17,6 +17,8 @@ signal fight_started
 ## The doudou is back, the finish flag is open.
 signal won
 
+## Which boss lives here (default: the T-Rex; the volcano has its own).
+@export var boss_scene: PackedScene = BossScene
 @export var width := 1920.0
 ## The T-Rex starts this far from the left edge (px).
 @export var boss_start := 1500.0
@@ -41,8 +43,8 @@ var _wall: StaticBody2D
 
 
 func _ready() -> void:
-	boss = BossScene.instantiate() as Boss
-	boss.name = "TRexBoss"
+	boss = (boss_scene if boss_scene != null else BossScene).instantiate() as Boss
+	boss.name = (boss.name if boss.name != &"" else &"Boss")
 	boss.position = Vector2(boss_start, 0)
 	add_child(boss)
 	boss.calmed.connect(_on_boss_calmed)

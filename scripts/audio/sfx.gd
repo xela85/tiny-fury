@@ -24,7 +24,8 @@ const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
 	&"hurt": "hurt",
 	&"fury_full": "fury_full",
 	&"fury_not_ready": "not_ready",
-	&"super_fury_started": "scream",
+	&"screamed": "scream",
+	&"super_fury_started": "lightning",
 	&"enemy_popped": "pop",
 	&"respawned": "respawn",
 }

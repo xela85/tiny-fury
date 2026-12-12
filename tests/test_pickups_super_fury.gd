@@ -92,12 +92,15 @@ func test_super_fury_with_power_button() -> void:
 	player.fury_full.connect(func() -> void: events.append("full"))
 	await _frames(5)
 
-	# Not full: POWER does nothing but wobbles the gauge ("not yet!").
+	# Not full: POWER is a sonic scream (issue #11), not the super fury.
+	var screams := [0]
+	player.screamed.connect(func() -> void: screams[0] += 1)
 	Input.action_press(Actions.POWER)
 	await _frames(2)
 	Input.action_release(Actions.POWER)
 	assert_false(player.is_super_furious(), "needs a full meter")
-	assert_true(gauge.is_wobbling(), "gauge wobbles when POWER is pressed too early")
+	assert_eq(screams[0], 1, "POWER with a non-full meter screams:")
+	assert_false(gauge.is_wobbling(), "no 'not yet' wobble: the scream is the feedback")
 
 	player.add_fury(Fury.MAX)
 	player.add_fury(Fury.GAIN_BOLT)

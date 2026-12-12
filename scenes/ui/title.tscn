@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title.gd" id="1_title"]
+[ext_resource type="Script" path="res://scripts/ui/menu_icon.gd" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_1_sky.svg" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_2_hills.svg" id="4_hills"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/bg/bg_3_palms.svg" id="5_palms"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/heroine/heroine_frames.tres" id="6_frames"]
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="Node2D" parent="."]
+
+[node name="Bg1Sky" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(1920, 0)
+autoscroll = Vector2(-12, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky"]
+texture = ExtResource("3_sky")
+centered = false
+
+[node name="Bg2Hills" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(1920, 0)
+autoscroll = Vector2(-40, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Hills"]
+texture = ExtResource("4_hills")
+centered = false
+
+[node name="Bg3Palms" type="Parallax2D" parent="Background"]
+repeat_size = Vector2(1920, 0)
+autoscroll = Vector2(-90, 0)
+repeat_times = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="Background/Bg3Palms"]
+texture = ExtResource("5_palms")
+centered = false
+
+[node name="Heroine" type="AnimatedSprite2D" parent="."]
+position = Vector2(960, 850)
+scale = Vector2(3.5, 3.5)
+sprite_frames = ExtResource("6_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -47)
+z_index = 1
+
+[node name="Logo" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 40.0
+offset_bottom = 460.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = -40
+alignment = 1
+
+[node name="Prompt" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -180.0
+offset_right = 360.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Prompt"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PadA" type="Control" parent="Prompt/Row"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_icon")
+kind = 4
+
+[node name="Label" type="Label" parent="Prompt/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.101961, 0.290196, 1)
+theme_override_constants/outline_size = 28
+theme_override_font_sizes/font_size = 84
+text = "Appuie sur A !"
+vertical_alignment = 1

@@ -13,6 +13,13 @@ const MOVE_DOWN := &"move_down"
 const JUMP := &"jump"
 const POWER := &"power"
 const PAUSE := &"pause"
+## Godot's built-in menu actions, extended below so menus work with a pad.
+const UI_ACCEPT := &"ui_accept"
+const UI_CANCEL := &"ui_cancel"
+const UI_UP := &"ui_up"
+const UI_DOWN := &"ui_down"
+const UI_LEFT := &"ui_left"
+const UI_RIGHT := &"ui_right"
 
 
 func _ready() -> void:
@@ -41,6 +48,18 @@ static func register_actions() -> void:
 	# X (Xbox) / Square (PlayStation)
 	_add_action(POWER, [_key(KEY_J), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_X)])
 	_add_action(PAUSE, [_key(KEY_ESCAPE), _key(KEY_P), _joy_button(JOY_BUTTON_START)])
+	# Menus (title screen, pause): A validates, B goes back, d-pad AND left
+	# stick move the focus.
+	_add_action(UI_ACCEPT, [_key(KEY_ENTER), _key(KEY_SPACE), _joy_button(JOY_BUTTON_A)])
+	_add_action(UI_CANCEL, [_key(KEY_ESCAPE), _joy_button(JOY_BUTTON_B)])
+	_add_action(UI_UP, [_key(KEY_UP), _joy_button(JOY_BUTTON_DPAD_UP),
+		_joy_axis(JOY_AXIS_LEFT_Y, -1.0)])
+	_add_action(UI_DOWN, [_key(KEY_DOWN), _joy_button(JOY_BUTTON_DPAD_DOWN),
+		_joy_axis(JOY_AXIS_LEFT_Y, 1.0)])
+	_add_action(UI_LEFT, [_key(KEY_LEFT), _joy_button(JOY_BUTTON_DPAD_LEFT),
+		_joy_axis(JOY_AXIS_LEFT_X, -1.0)])
+	_add_action(UI_RIGHT, [_key(KEY_RIGHT), _joy_button(JOY_BUTTON_DPAD_RIGHT),
+		_joy_axis(JOY_AXIS_LEFT_X, 1.0)])
 
 
 static func _add_action(action: StringName, events: Array) -> void:

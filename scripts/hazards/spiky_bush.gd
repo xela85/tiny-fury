@@ -1,7 +1,8 @@
 extends Area2D
 ## Static "spiky bush" hazard: touching it costs the heroine one heart
-## (knockback + invincibility handled by the player). Placeholder drawn in code.
+## (knockback + invincibility handled by the player). Painted sprite (tools/paint/pickups_hazards.py).
 
+const TEXTURE := preload("res://assets/sprites/tiles/jungle/painted/spiky_bush.png")
 const SIZE := Vector2(72, 44)
 const INK := Color("#2b1a12")
 
@@ -26,33 +27,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var w := SIZE.x / 2
-	var h := SIZE.y
-	# Thorns
-	var spikes := PackedVector2Array()
-	var count := 7
-	for i in count + 1:
-		var x := -w + SIZE.x * i / count
-		spikes.append(Vector2(x, -h * 0.55))
-		if i < count:
-			spikes.append(Vector2(x + SIZE.x / count / 2, -h - 6))
-	spikes.append(Vector2(w, 0))
-	spikes.append(Vector2(-w, 0))
-	# Dark cartoon outline (same ink as the jungle tiles) so it reads as a
-	# hazard against the green background, then the shapes on top.
-	var outline := spikes.duplicate()
-	outline.append(spikes[0])
-	draw_colored_polygon(spikes, Color("#e3ef7a"))
-	draw_polyline(outline, INK, 4.0, true)
-	draw_circle(Vector2(-18, -14), 18.0 + 3.0, INK)
-	draw_circle(Vector2(18, -14), 18.0 + 3.0, INK)
-	draw_circle(Vector2(0, -22), 20.0 + 3.0, INK)
-	# Round leafy body
-	draw_circle(Vector2(-18, -14), 18.0, Color("#3fa34d"))
-	draw_circle(Vector2(18, -14), 18.0, Color("#3fa34d"))
-	draw_circle(Vector2(0, -22), 20.0, Color("#4cbb5a"))
-	# Grumpy cartoon eyes
-	draw_circle(Vector2(-8, -24), 3.0, Color.BLACK)
-	draw_circle(Vector2(8, -24), 3.0, Color.BLACK)
-	draw_line(Vector2(-14, -32), Vector2(-4, -29), Color.BLACK, 2.0)
-	draw_line(Vector2(14, -32), Vector2(4, -29), Color.BLACK, 2.0)
+	# Painted bush with big pink thorns, standing on y = 0, plus grumpy eyes.
+	var size := TEXTURE.get_size()
+	draw_texture(TEXTURE, Vector2(-size.x / 2.0, -size.y))
+	for side in [-1.0, 1.0]:
+		draw_circle(Vector2(side * 10, -30), 6.0, Color.WHITE)
+		draw_circle(Vector2(side * 9, -29), 3.0, INK)
+		draw_line(Vector2(side * 18, -40), Vector2(side * 4, -36), INK, 3.0, true)

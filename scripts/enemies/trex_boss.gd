@@ -125,7 +125,7 @@ func take_hit() -> bool:
 	Fx.hitstop(HIT_HITSTOP)
 	Fx.confetti(global_position + Vector2(0, -BODY_SIZE.y), 40)
 	Fx.pop_text(global_position + Vector2(0, -BODY_SIZE.y - 80), "BOING !", Color("#ffd93b"))
-	_sfx("pop", 0.7)
+	_sfx("boss_hit", 1.0)
 	if is_instance_valid(_player) and _player.has_method(&"on_enemy_popped"):
 		_player.call(&"on_enemy_popped", global_position)
 	hit_taken.emit(brain.hits)
@@ -228,7 +228,7 @@ func _roar_wave() -> void:
 		wave.global_position = mouth
 	Fx.shake(8.0, 0.5)
 	Fx.pop_text(mouth + Vector2(0, -60), "ROAAAR !", Color("#ff9f3b"))
-	_sfx("scream", 0.5)
+	_sfx("roar", 1.0)
 	if is_instance_valid(_player):
 		var push := Brain.roar_push(global_position.x, _player.global_position.x, ROAR_REACH, ROAR_PUSH)
 		if push != Vector2.ZERO:

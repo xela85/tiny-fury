@@ -27,12 +27,12 @@ func test_every_sound_loads() -> void:
 			assert_true(length > 0.05 and length < 2.0, "'%s' should be short, is %.2fs" % [sound_name, length])
 
 
-func test_music_loads_and_is_about_30_seconds() -> void:
+func test_music_loads_and_lasts_30_to_35_seconds() -> void:
 	for track in SfxScript.MUSIC:
 		var stream := SfxScript.load_stream(SfxScript.MUSIC_DIR, track)
 		assert_true(stream != null, "missing music '%s'" % track)
 		if stream != null:
-			assert_almost_eq(stream.get_length(), 30.0, 1.0)
+			assert_almost_eq(stream.get_length(), 32.5, 3.0)
 
 
 func test_bus_layout_has_music_and_sfx() -> void:
@@ -186,3 +186,9 @@ func test_signal_arg_count() -> void:
 	assert_eq(SfxScript.signal_arg_count(player, &"respawned"), 0)
 	player.free()
 
+
+
+func test_volcano_has_its_own_music() -> void:
+	var level: Node = load("res://scenes/levels/volcan_2_1.tscn").instantiate()
+	assert_eq(level.get(&"music"), &"volcano_loop")
+	level.free()

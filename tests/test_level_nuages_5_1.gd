@@ -97,3 +97,9 @@ func test_level_loads_in_the_tree() -> void:
 	assert_true(level.get("player") != null, "heroine spawned")
 	level.queue_free()
 	await _tree.process_frame
+
+
+func test_beach_leads_to_the_clouds() -> void:
+	var beach: Node = load("res://scenes/levels/plage_4_1.tscn").instantiate()
+	assert_eq(beach.get("next_level"), SCENE, "the beach leads to the clouds:")
+	beach.free()

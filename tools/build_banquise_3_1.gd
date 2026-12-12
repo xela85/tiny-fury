@@ -18,7 +18,7 @@ const OUT := "res://scenes/levels/banquise_3_1.tscn"
 const DIR := "res://assets/sprites/tiles/jungle/"
 const BG_DIR := "res://assets/sprites/tiles/ice/painted/"
 ## Scene loaded after the finish flag (empty = the level restarts). Hook for level 4.
-const NEXT_LEVEL := ""
+const NEXT_LEVEL := "res://scenes/levels/plage_4_1.tscn"
 const WATER_COLOR := Color("#7ec8ec")
 ## Green jungle raptors turn icy blue.
 const RAPTOR_HUE_SHIFT := 0.18

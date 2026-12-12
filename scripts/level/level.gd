@@ -21,6 +21,7 @@ const Hud := preload("res://scripts/ui/hud.gd")
 const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
 const RaptorScene := preload("res://scenes/enemies/raptor.tscn")
 const PterodactylScene := preload("res://scenes/enemies/pterodactyl.tscn")
+const CrabScene := preload("res://scenes/enemies/crab.tscn")
 const PauseMenuScene := preload("res://scenes/ui/pause_menu.tscn")
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 ## Where "Menu" in the pause menu goes (a path, not a preload: the title
@@ -139,7 +140,7 @@ func _spawn_player() -> void:
 	player.respawned.connect(_on_player_respawned)
 
 
-## One enemy per marker: "Raptor*" markers (at its feet) and
+## One enemy per marker: "Raptor*" and "Crab*" markers (at their feet) and
 ## "Pterodactyl*" markers (centre of its flight), under an `Enemies` node.
 func _spawn_enemies() -> void:
 	var markers := enemy_markers()
@@ -154,6 +155,8 @@ func _spawn_enemies() -> void:
 			scene = RaptorScene
 		elif String(marker.name).begins_with("Pterodactyl"):
 			scene = PterodactylScene
+		elif String(marker.name).begins_with("Crab"):
+			scene = CrabScene
 		if scene == null:
 			continue
 		var enemy := scene.instantiate() as Node2D

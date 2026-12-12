@@ -27,7 +27,7 @@ Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gamep
 godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
 ```
-- New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, then add its path to `SUITES` in `tests/run_tests.gd`.
+- New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, in a file named `tests/test_*.gd` (discovered automatically).
 - Test methods may `await` (e.g. `await tree.physics_frame`) for multi-frame tests; see `tests/test_autoplay.gd` (scripted playthrough with `Input.action_press`).
 - CI (`.github/workflows/ci.yml`) also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
 

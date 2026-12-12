@@ -1,15 +1,17 @@
 extends SceneTree
 ## Headless test runner:
 ##   godot --headless --path . -s res://tests/run_tests.gd
-## Exits with code 1 if any test fails. Add new suites to SUITES.
+## Exits with code 1 if any test fails. New suites are discovered automatically (tests/test_*.gd).
 
-const SUITES: Array[String] = [
-	"res://tests/test_input_setup.gd",
-	"res://tests/test_player.gd",
-	"res://tests/test_main_scene.gd",
-	"res://tests/test_autoplay.gd",
-	"res://tests/test_fx.gd",
-]
+## Every `tests/test_*.gd` file (except the base class) is a suite:
+## no list to maintain, so parallel PRs don't conflict here.
+static func discover_suites() -> Array[String]:
+	var suites: Array[String] = []
+	for file in DirAccess.get_files_at("res://tests"):
+		if file.begins_with("test_") and file.ends_with(".gd") and file != "test_case.gd":
+			suites.append("res://tests/" + file)
+	suites.sort()
+	return suites
 
 
 var _started := false
@@ -31,7 +33,7 @@ func _run_all() -> void:
 	preload("res://scripts/autoload/input_setup.gd").register_actions()
 	var total := 0
 	var failures := 0
-	for path in SUITES:
+	for path in discover_suites():
 		var script: GDScript = load(path)
 		if script == null:
 			print("FAIL %s (could not load suite)" % path)

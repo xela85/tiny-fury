@@ -1,0 +1,75 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/fall.svg" id="1_ti2w8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/hurt.svg" id="2_a8inh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/idle_1.svg" id="3_x24tu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/idle_2.svg" id="4_3clhs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/jump.svg" id="5_5irph"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/power.svg" id="6_oxntm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/run_1.svg" id="7_bm0d6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/run_2.svg" id="8_r2tss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/run_3.svg" id="9_uhkvs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/run_4.svg" id="10_b1grs"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ti2w8")
+}],
+"loop": 1,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_a8inh")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_x24tu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_3clhs")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_5irph")
+}],
+"loop": 1,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_oxntm")
+}],
+"loop": 1,
+"name": &"power",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_bm0d6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_r2tss")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_uhkvs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_b1grs")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 10.0
+}]

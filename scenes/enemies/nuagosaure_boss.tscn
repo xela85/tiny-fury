@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/enemies/trex_boss.gd" id="1_trex"]
+[ext_resource type="Script" path="res://scripts/enemies/nuagosaure_boss.gd" id="1_trex"]
 [ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/nuagosaure/nuagosaure_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]

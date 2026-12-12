@@ -127,3 +127,24 @@ func test_crab_shakes_off_bumps_and_is_washed_by_waves() -> void:
 		await _tree.physics_frame
 	assert_eq(boss.brain.state, Brain.State.DIZZY, "washed by the wave:")
 	boss.queue_free()
+
+
+func test_nuagosaure_flies_and_comes_down_when_dizzy() -> void:
+	var Nuago := load("res://scripts/enemies/nuagosaure_boss.gd")
+	assert_eq(Nuago.hover_target(Brain.State.CHARGE), Nuago.HOVER_HIGH, "high while charging:")
+	assert_eq(Nuago.hover_target(Brain.State.DIZZY), Nuago.HOVER_DIZZY, "low when dizzy:")
+	assert_eq(Nuago.hover_target(Brain.State.CALM), 0.0, "on the ground when calm:")
+	assert_true(Nuago.is_airborne(Nuago.HOVER_HIGH), "airborne up there")
+	assert_true(not Nuago.is_airborne(Nuago.HOVER_DIZZY), "reachable when dizzy")
+	var boss := (load("res://scenes/enemies/nuagosaure_boss.tscn") as PackedScene).instantiate()
+	_tree.root.add_child(boss)
+	boss.position = Vector2(1500, 0)
+	boss.setup(null, 100.0, 1800.0)
+	boss.brain.facing = 1
+	boss.brain.state = Brain.State.CHARGE
+	boss.brain.x = 1795.0
+	for i in 120:
+		await _tree.physics_frame
+	assert_eq(boss.brain.state, Brain.State.DIZZY, "bumped the wall")
+	assert_true(boss.position.y < 0.0 and boss.position.y > -Nuago.HOVER_HIGH, "coming down:")
+	boss.queue_free()

@@ -23,6 +23,7 @@ Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gamep
 - `tests/` — headless unit and smoke tests
 
 ## Tests (must pass before any PR)
+Agents: run `tools/test.sh` (same two commands, prints only failures + summary).
 ```sh
 godot --headless --path . --import
 godot --headless --path . -s res://tests/run_tests.gd
@@ -42,4 +43,5 @@ xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/scr
 ## Workflow
 - The team of agents and the issue → PR → review → merge cycle are described in `docs/SOFTWARE_FACTORY.md`. Agent roles live in `.claude/agents/`.
 - One branch and one PR per issue; small PRs. Never push to `main` directly.
+- **Save tokens** (rules in `docs/SOFTWARE_FACTORY.md`): one short session per issue, no subagent unless needed, rely on CI instead of re-running checks, screenshots only for visual work.
 - PR description: what changed, how to test it with a gamepad, screenshots/GIF when visual.

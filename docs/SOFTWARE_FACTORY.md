@@ -1,38 +1,49 @@
 # Software factory multi-agents
 
-Le jeu est fabriqué par une équipe d'agents Claude spécialisés, coordonnés par un agent **orchestrateur** (la session Claude principale). Tout passe par GitHub : issues, branches, pull requests, CI.
+Le jeu est fabriqué par une équipe d'agents Claude spécialisés, coordonnés par une session Claude courte par issue. Tout passe par GitHub : issues, branches, pull requests, CI.
 
 ## Les rôles
 
 | Agent | Fichier | Rôle |
 |---|---|---|
-| Orchestrateur | (session principale) | Choisit les issues, lance les agents en parallèle, fusionne les PR |
+| Session d'issue | (session Claude dédiée) | Prend une issue, la code, ouvre la PR, fusionne quand la CI est verte |
 | Game designer | `.claude/agents/game-designer.md` | Transforme les idées et retours en issues précises |
 | Dev gameplay | `.claude/agents/gameplay-dev.md` | Héroïne, ennemis, pouvoirs, niveaux, tests |
 | Dev effets & sons | `.claude/agents/fx-audio-dev.md` | Explosions, confettis, secousses, sons et musiques générés |
 | Artiste | `.claude/agents/artist.md` | Sprites et décors en SVG dessinés à la main |
 | Testeur | `.claude/agents/qa-tester.md` | Tests auto, captures d'écran, difficulté, export Windows |
-| Relecteur | `.claude/agents/reviewer.md` | Relit chaque PR et donne un verdict avant fusion |
+| Relecteur | `.claude/agents/reviewer.md` | Relit les PR à risque et donne un verdict avant fusion |
 
-## Le cycle d'une issue
+## Le cycle d'une issue (mode économe, par défaut)
+
+Une issue = **une session Claude courte**, ouverte pour cette issue seulement, puis fermée. Pas de long fil orchestrateur qui grossit à chaque vague : c'est ce qui a coûté le plus cher au jalon M1.
 
 ```
 idée / retour de jeu
-   └─> game-designer : issue avec critères d'acceptation + label role:*
-         └─> orchestrateur : lance l'agent du rôle dans un worktree git isolé
-               └─> agent : branche <n°>-<slug>, code + tests, commit
-                     └─> orchestrateur : push + PR « Closes #n »
-                           └─> CI GitHub (import Godot + tests)
-                                 └─> reviewer : APPROVE ou CHANGES_REQUESTED
-                                       ├─ changes → l'agent corrige, on reboucle
-                                       └─ approve + CI verte → fusion (squash)
+   └─> game-designer : issue courte et autosuffisante + label role:*
+         └─> session dédiée à l'issue : la session code elle-même
+               (branche <n°>-<slug>, code + tests, tools/test.sh)
+                     └─> PR « Closes #n »
+                           └─> CI GitHub (import Godot + tests + captures)
+                                 ├─ PR à risque → reviewer (Haiku), une passe
+                                 └─ CI verte → fusion (squash), fin de session
 ```
 
-## Règles d'orchestration
-- **Parallélisme** : jusqu'à 3 agents à la fois, sur des issues qui ne touchent pas les mêmes fichiers. Chaque agent travaille dans son propre worktree (`isolation: worktree`).
-- **Dépendances** : une issue bloquée par une autre l'indique dans son corps (`Dépend de #n`) ; l'orchestrateur ne la lance qu'après la fusion de la dépendance.
+## Règles d'économie de tokens
+- **Pas de sous-agent par défaut.** La session de l'issue fait le travail elle-même : un sous-agent repart de zéro et relit tout. On lance un sous-agent de rôle seulement pour un travail spécialisé et isolé (ex. un lot de SVG), avec le modèle prévu dans son fichier (`model: sonnet`, relecteur `model: haiku`).
+- **Un agent à la fois.** Au plus 2 en parallèle, et seulement sur des fichiers disjoints. Plus de vague de 3 agents + relecteur.
+- **Brief court** (≤ 10 lignes) : numéro d'issue, branche, fichiers à toucher, commande de test. L'issue contient le reste ; ne pas recopier `CLAUDE.md` ni la fiche de jeu.
+- **Relecture légère.** Le relecteur ne passe que sur une PR à risque : plus de ~300 lignes, ou qui touche `scripts/player/`, `scripts/autoload/`, `project.godot` ou la CI. Il lit le diff, ne relance pas les tests. Sinon la CI verte suffit pour fusionner.
+- **La CI vérifie, pas l'agent.** En local, un seul `tools/test.sh` (sortie filtrée : échecs + résumé) avant le push. Ne pas relancer la suite complète pour revérifier ; attendre la CI via l'abonnement aux événements de la PR, sans boucle d'attente.
+- **Captures avec parcimonie.** Seulement si l'issue est visuelle : 2-3 images max, lues une fois. Pour le reste, les captures de la CI (artefact `screenshots`) suffisent.
+- **Lire peu.** `Grep` avant `Read`, lire les fichiers touchés et leurs appelants directs, jamais de logs complets.
+- **Rapports courts** : 5 lignes (quoi, comment tester à la manette, reste à faire).
+- **Choisir le bon modèle pour la session** : Sonnet suffit pour la plupart des issues ; garder Opus pour un problème difficile (boss, physique délicate, bug introuvable).
+
+## Règles de travail
+- **Dépendances** : une issue bloquée par une autre l'indique dans son corps (`Dépend de #n`) ; on ne la lance qu'après la fusion de la dépendance.
 - **Petites PR** : une issue = une PR, idéalement moins de 400 lignes.
-- **Qualité** : pas de fusion sans CI verte et verdict `APPROVE` du relecteur.
+- **Qualité** : pas de fusion sans CI verte (plus le verdict `APPROVE` du relecteur pour une PR à risque).
 - **Jalons** : chaque jalon (milestone GitHub) se termine par une passe du testeur et un exécutable Windows téléchargeable depuis les artefacts de la CI.
 
 ## Labels

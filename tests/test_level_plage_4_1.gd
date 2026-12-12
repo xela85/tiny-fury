@@ -81,3 +81,9 @@ func test_crab_walks_and_pops() -> void:
 	assert_true(crab.has_method(&"pop"), "crab can pop")
 	crab.queue_free()
 	await _tree.process_frame
+
+
+func test_ice_floe_leads_to_the_beach() -> void:
+	var ice: Node = load("res://scenes/levels/banquise_3_1.tscn").instantiate()
+	assert_eq(ice.get("next_level"), SCENE, "the ice floe leads to the beach:")
+	ice.free()

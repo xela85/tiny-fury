@@ -34,3 +34,4 @@ Every asset in the game, its source and its license. Only CC0 or self-made asset
 | `assets/sprites/tiles/beach/painted/*.png` (sky + sea, islands, sand atlas), `beach_tileset.tres` | Procedurally painted by Claude with `tools/paint/beach_bg.py` / `tools/paint/beach_tiles.py` (numpy + Pillow); the palms layer reuses the jungle one | CC0 |
 | `assets/sprites/enemies/crab/*.png` + `crab_frames.tres` | Self-made for Tiny Fury, drawn with `tools/crab_png.py` (Pillow) | CC0 1.0 |
 | `scripts/fx/sea.gdshader`, `scripts/hazards/bouncy_shell.gd` | Written for Tiny Fury | CC0 |
+| Ice atlas + backgrounds `assets/sprites/tiles/ice/painted/` (recoloured jungle atlas / volcano backgrounds) | Made by Claude with `tools/paint/ice_tiles.py` | CC0 |

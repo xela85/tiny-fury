@@ -49,6 +49,9 @@ const SIZE := Vector2(56, 120)
 const RUN_SPEED := 420.0
 const ACCEL := 3000.0
 const FRICTION := 2600.0
+## On ice (tile custom data "slippery") she speeds up and stops more slowly.
+const ICE_ACCEL_SCALE := 0.4
+const ICE_FRICTION_SCALE := 0.1
 const GRAVITY := 2200.0
 const MAX_FALL_SPEED := 1400.0
 const JUMP_VELOCITY := -980.0
@@ -175,7 +178,7 @@ func _physics_process(delta: float) -> void:
 
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT) if controls_enabled else 0.0
 	if _knockback_timer <= 0.0:
-		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier())
+		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier(), is_on_floor() and _standing_on_ice())
 
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
@@ -454,10 +457,25 @@ static func knockback_velocity(from_position: Vector2, player_position: Vector2)
 
 
 ## Pure movement helpers: keep them static so they can be unit-tested.
-static func step_horizontal(vx: float, dir: float, delta: float, speed_scale := 1.0) -> float:
+static func step_horizontal(vx: float, dir: float, delta: float, speed_scale := 1.0, on_ice := false) -> float:
+	var accel := ACCEL * (ICE_ACCEL_SCALE if on_ice else 1.0)
+	var friction := FRICTION * (ICE_FRICTION_SCALE if on_ice else 1.0)
 	if dir != 0.0:
-		return move_toward(vx, dir * RUN_SPEED * speed_scale, ACCEL * delta)
-	return move_toward(vx, 0.0, FRICTION * delta)
+		return move_toward(vx, dir * RUN_SPEED * speed_scale, accel * delta)
+	return move_toward(vx, 0.0, friction * delta)
+
+
+## True when the floor she stood on at the last move is a "slippery" tile.
+func _standing_on_ice() -> bool:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var layer := hit.get_collider() as TileMapLayer
+		if layer == null or hit.get_normal().y > -0.7 or layer.tile_set.get_custom_data_layer_by_name("slippery") < 0:
+			continue
+		var data := layer.get_cell_tile_data(layer.get_coords_for_body_rid(hit.get_collider_rid()))
+		if data != null and data.get_custom_data("slippery"):
+			return true
+	return false
 
 
 static func apply_gravity(vy: float, delta: float) -> float:

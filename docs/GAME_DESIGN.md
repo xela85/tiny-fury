@@ -1,0 +1,58 @@
+# Tiny Fury — fiche de jeu
+
+> Document vivant : à modifier au fil des retours de la joueuse.
+
+## En une phrase
+Un jeu de plateforme à défilement horizontal où une petite fille de 6 ans, pleine d'énergie et facilement en colère, transforme sa colère en super pouvoirs pour faire « pop » des dinosaures et des ennemis farfelus.
+
+## Public et principes
+- **Joueuse** : 6 ans, sur PC avec une manette.
+- **Pas de game over.** Quand l'héroïne est touchée, elle recule et clignote ; si elle tombe, elle réapparaît au dernier drapeau, sans rien perdre.
+- **Peu de boutons** : bouger, sauter (A), pouvoir (X). Pause (Start).
+- **Effets partout** : explosions de confettis, secousses d'écran, étoiles, sons rigolos. Chaque action doit être satisfaisante.
+- **Niveaux courts** (2 à 4 minutes), un drapeau de checkpoint au milieu.
+- **Ton** : drôle et bienveillant. Sa colère est sa force, jamais un défaut ; les ennemis sont des cartoons qui éclatent en confettis.
+
+## L'héroïne
+- 6 ans, cheveux rouges en pétard, sourcils froncés, robe violette (formes provisoires dessinées en code).
+- Toujours en mouvement : animation d'attente qui trépigne, tape du pied, souffle sur sa mèche.
+- **Jauge de colère** : se remplit quand elle saute sur des ennemis, ramasse des éclairs ou se fait toucher. Pleine, elle déclenche une **super colère** (quelques secondes d'invincibilité, tout explose à son contact).
+- Nom : *à choisir* (pourquoi pas le prénom de votre enfant ?).
+
+## Pouvoirs (débloqués au fil des mondes)
+| Pouvoir | Bouton | Effet |
+|---|---|---|
+| Saut rebond | A sur un ennemi | Écrase l'ennemi, rebondit plus haut |
+| Hurlement sonique | X | Onde de choc devant elle qui repousse et fait éclater les ennemis |
+| Piétinement furieux | Bas + A en l'air | Plonge au sol, onde de choc et secousse d'écran |
+| Tornade de colère | X maintenu | Tourne sur elle-même, plane un peu et renvoie les projectiles |
+
+## Mondes et ennemis
+1. **Jungle des dinos** : bébés raptors qui trottinent, ptérodactyles qui planent, tricératops qui chargent. Boss : T-Rex grognon qui a perdu son doudou.
+2. **Volcan rigolo** : dinos de lave, rochers qui roulent, geysers qui servent de tremplins. Boss : Ankylosaure-volcan.
+3. **Chambre des jouets en folie** : robots, petites voitures, peluches grincheuses. Boss : Méga-réveil qui veut l'envoyer au lit.
+4. **Espace** : dinos astronautes, aliens gélatineux, gravité réduite. Boss : Dino-ovni.
+
+## Objets
+- **Étoiles** à ramasser (100 = une vie de bonus… qui ne sert à rien puisqu'on ne perd pas, donc plutôt un costume ou un chapeau à débloquer).
+- **Éclairs** : remplissent la jauge de colère.
+- **Cœurs** : 3 cœurs ; à zéro, retour au drapeau.
+
+## Commandes
+| Action | Manette | Clavier |
+|---|---|---|
+| Bouger | Stick gauche / croix | Flèches / WASD |
+| Sauter | A (Croix PS) | Espace |
+| Pouvoir | X (Carré PS) | J / Maj |
+| Pause | Start | Échap / P |
+
+## Technique
+- Godot 4.7, GDScript, rendu Forward+, 1920×1080, physique à 120 Hz.
+- Graphismes : formes dessinées en code au début, puis assets libres CC0 ou générés, crédités dans `assets/CREDITS.md`.
+- Export Windows (.exe) à partir de l'étape 3.
+
+## Feuille de route
+1. ✅ Fondations : repo, projet Godot, manette, tests, CI.
+2. Software factory multi-agents (rôles, issues, PR).
+3. Premier niveau jouable de la jungle des dinos avec effets et sons, exécutable Windows.
+4. Itérations selon les retours de la joueuse.

@@ -3,3 +3,4 @@
 [ext_resource type="PackedScene" path="res://scenes/levels/jungle_1_1.tscn" id="1_level"]
 
 [node name="Main" instance=ExtResource("1_level")]
+next_level = "res://scenes/levels/volcan_2_1.tscn"

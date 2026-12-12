@@ -10,7 +10,19 @@ const SUITES: Array[String] = [
 ]
 
 
-func _initialize() -> void:
+var _started := false
+
+
+## Tests run on the first frame, once the root viewport is ready, so that
+## nodes added to the tree get their _ready() callbacks.
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		_run_all()
+	return false
+
+
+func _run_all() -> void:
 	var total := 0
 	var failures := 0
 	for path in SUITES:

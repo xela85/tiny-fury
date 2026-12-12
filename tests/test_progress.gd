@@ -109,3 +109,25 @@ func test_map_scene_runs() -> void:
 	assert_eq(chosen, [0], "level 0 chosen:")
 	map.queue_free()
 	await _tree.process_frame
+
+
+func test_trails() -> void:
+	GameProgress.reset_all()
+	assert_eq(GameProgress.trails_for(49).size(), 0, "none below 50:")
+	assert_eq(GameProgress.trails_for(75).size(), 2, "two at 75:")
+	assert_eq(GameProgress.cycle_trail("", 75, 1), "trail_hearts", "first:")
+	assert_eq(GameProgress.cycle_trail("trail_rainbow", 75, 1), "", "wraps to none:")
+	assert_eq(GameProgress.cycle_trail("", 75, -1), "trail_rainbow", "back:")
+	GameProgress.bank_level("jungle", 60, true)
+	GameProgress.set_chosen_trail("trail_hearts")
+	assert_eq(GameProgress.chosen_trail(), "trail_hearts", "saved:")
+	GameProgress.set_chosen_trail("trail_stars")
+	assert_eq(GameProgress.chosen_trail(), "", "not won yet:")
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	GameProgress.set_chosen_trail("trail_hearts")
+	_tree.root.add_child(player)
+	await _tree.process_frame
+	assert_true(player.get_node_or_null("Trail") != null, "trail worn")
+	player.queue_free()
+	await _tree.process_frame
+	GameProgress.reset_all()

@@ -30,11 +30,13 @@ var _done := {}
 var _total := 0
 var _heroine: AnimatedSprite2D
 var _move_tween: Tween
+var _trail := ""
 
 
 func _ready() -> void:
 	_done = GameProgress.done_map()
 	_total = GameProgress.total_stars()
+	_trail = GameProgress.chosen_trail()
 	selected = GameProgress.current_index(_done)
 	if GameProgress.just_finished >= 0:
 		selected = mini(GameProgress.just_finished + 1, GameProgress.LEVELS.size() - 1)
@@ -63,6 +65,13 @@ func _celebrate() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	queue_redraw()
+
+
+## A little preview burst of the chosen trail on the heroine.
+func _trail_fx() -> void:
+	var fx := get_node_or_null(^"/root/Fx")
+	if fx != null and fx.has_method(&"sparkle"):
+		fx.call(&"sparkle", _heroine.global_position)
 
 
 # --- Pure helpers ------------------------------------------------------------
@@ -112,6 +121,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		select(move_selection(selected, -1, _done))
 	elif event.is_action_pressed(Actions.UI_RIGHT) or event.is_action_pressed(Actions.MOVE_RIGHT):
 		select(move_selection(selected, 1, _done))
+	elif event.is_action_pressed(Actions.UI_UP) or event.is_action_pressed(Actions.UI_DOWN):
+		var step := 1 if event.is_action_pressed(Actions.UI_DOWN) else -1
+		_trail = GameProgress.cycle_trail(_trail, _total, step)
+		GameProgress.set_chosen_trail(_trail)
+		_trail_fx()
 	elif is_accept_event(event):
 		get_viewport().set_input_as_handled()
 		play_selected()
@@ -179,6 +193,7 @@ func _draw() -> void:
 	for i in GameProgress.LEVELS.size():
 		_draw_level(i, view, font)
 	_draw_total(view, font)
+	_draw_trail_choice(view, font)
 	_draw_rewards(view, font)
 
 
@@ -213,9 +228,24 @@ func _draw_total(view: Vector2, font: Font) -> void:
 	_text(font, str(_total), box.position + Vector2(240, 82), 72, GOLD, 10)
 
 
+func _draw_trail_choice(view: Vector2, font: Font) -> void:
+	if GameProgress.trails_for(_total).is_empty():
+		return
+	var name := "aucune"
+	if _trail != "":
+		for reward in GameProgress.REWARDS:
+			if reward["id"] == _trail:
+				name = String(reward["name"])
+	_text(font, "↑↓ Traînée : %s" % name, Vector2(view.x - 330, 80), 36, Color.WHITE, 8)
+	if _trail != "":
+		var colors: Array = GameProgress.TRAILS[_trail]
+		for i in colors.size():
+			draw_circle(Vector2(view.x - 450 + i * 40, 130), 14.0, colors[i])
+
+
 func _draw_rewards(view: Vector2, font: Font) -> void:
 	var count := GameProgress.REWARDS.size()
-	var slot := 150.0
+	var slot := 132.0
 	var x0 := view.x / 2 - slot * count / 2.0
 	var y := view.y - 92.0
 	var panel := Rect2(x0 - 20, y - 74, slot * count + 40, 150)
@@ -248,6 +278,10 @@ func _draw_reward_icon(icon: String, c: Vector2, won: bool) -> void:
 				draw_arc(c + Vector2(-14, 0), 12.0 + k * 9.0, -0.7, 0.7, 10, Color("#ff6fd8") * tint, 5.0)
 		"fury":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(4, -26), c + Vector2(-14, 4), c + Vector2(-1, 4), c + Vector2(-6, 26), c + Vector2(16, -6), c + Vector2(2, -6)]), Color("#ffe14d") * tint)
+		"hearts", "rainbow", "stars":
+			var colors: Array = GameProgress.TRAILS["trail_" + icon]
+			for k in colors.size():
+				draw_circle(c + Vector2(-24 + k * (48.0 / colors.size()), 14 - k * 7), 8.0, (colors[k] as Color) * tint)
 		"crown":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-22, 16), c + Vector2(-24, -14), c + Vector2(-10, 0), c + Vector2(0, -22), c + Vector2(10, 0), c + Vector2(24, -14), c + Vector2(22, 16)]), Color("#ffc928") * tint)
 

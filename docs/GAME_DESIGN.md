@@ -47,10 +47,14 @@ Un jeu de plateforme à défilement horizontal où une petite fille de 6 ans, pl
   |---|---|---|
   | 15 | Chapeau étoilé | visible sur l'héroïne |
   | 35 | Cape de super-héroïne | visible, flotte plus vite quand elle court |
+  | 50 | Traînée de cœurs | traînée de particules derrière elle |
   | 60 | Hurlement géant | l'onde porte 1,5× plus loin |
+  | 75 | Traînée arc-en-ciel | idem |
   | 90 | Colère express | la jauge de colère se remplit 1,5× plus vite |
+  | 105 | Traînée d'étoiles | idem |
   | 120 | Couronne en or | remplace le chapeau |
-- À venir : niveaux bonus, costumes supplémentaires.
+- Sur la carte, haut/bas choisit la traînée portée (aucune, cœurs, arc-en-ciel, étoiles).
+- À venir : niveaux bonus.
 
 ## Commandes
 | Action | Manette | Clavier |

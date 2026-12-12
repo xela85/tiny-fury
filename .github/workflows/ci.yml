@@ -40,9 +40,28 @@ jobs:
           set -o pipefail
           ~/godot/godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
 
+      - name: Install xvfb and Mesa (software OpenGL)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1
+
+      - name: Take screenshots
+        run: |
+          set -o pipefail
+          xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 \
+            -s res://tools/screenshot.gd -- --frames=30,240,480 --right --jump 2>&1 | tee screenshot.log
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: build/screenshots/
+          if-no-files-found: warn
+
       - name: Fail on script errors
         run: |
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log test.log; then
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log test.log screenshot.log; then
             echo "::error::GDScript errors found in logs"
             exit 1
           fi

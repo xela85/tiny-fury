@@ -31,5 +31,6 @@ godot --headless --path . -s res://tests/run_tests.gd
 - CI (`.github/workflows/ci.yml`) also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
 
 ## Workflow
+- The team of agents and the issue → PR → review → merge cycle are described in `docs/SOFTWARE_FACTORY.md`. Agent roles live in `.claude/agents/`.
 - One branch and one PR per issue; small PRs. Never push to `main` directly.
 - PR description: what changed, how to test it with a gamepad, screenshots/GIF when visual.

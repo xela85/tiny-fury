@@ -35,7 +35,7 @@ func test_main_scene_loads_jungle_1_1() -> void:
 		if node is Parallax2D:
 			parallax += 1
 	assert_eq(parallax, 3, "parallax layers:")
-	assert_eq(main.get_node("Checkpoints").get_child_count(), 2, "checkpoints:")
+	assert_true(main.get_node("Checkpoints").get_child_count() >= 4, "a flag every ~30 columns")
 	assert_true(main.get_node_or_null("Finish") is Area2D, "finish flag")
 	assert_true(main.get_node_or_null("PlayerSpawn") is Marker2D, "spawn marker")
 	main.free()

@@ -71,3 +71,10 @@ func _draw() -> void:
 		Vector2(-w, 0), Vector2(-w * 0.6, -SIZE.y * pulse),
 		Vector2(w * 0.6, -SIZE.y * pulse), Vector2(w, 0)]), ink, 4.0, true)
 	draw_circle(Vector2(0, -SIZE.y * pulse), 16.0, Color("#ffcf4a"))
+	# Friendly "jump on me!" chevrons bobbing above it (it is a trampoline).
+	var bob := 8.0 * sin(_puff_time * 5.0)
+	for i in 2:
+		var y := -SIZE.y - 50.0 - i * 26.0 + bob
+		var chevron := PackedVector2Array([Vector2(-22, y + 12), Vector2(0, y - 8), Vector2(22, y + 12)])
+		draw_polyline(chevron, ink, 11.0, true)
+		draw_polyline(chevron, Color("#ffe27a"), 6.0, true)

@@ -49,7 +49,7 @@ const GROUND: Array = [
 	[51, 60, GY - 1], # D: step up, checkpoint 1
 	[64, 78, GY],     # E: geyser, platforms
 	[82, 95, GY],     # F: raptors
-	[99, 104, GY],    # G: tiny island between two lava gaps
+	[99, 106, GY],    # G: geyser island, solid ground on both sides (no trap behind it)
 	[107, 124, GY - 1], # H: checkpoint 2, bush
 	[128, 150, GY],   # I: victory lap, finish flag
 ]
@@ -66,7 +66,8 @@ const STONES: Array = [
 ]
 
 const SPAWN_COL := 3
-const CHECKPOINT_COLS: Array = [[54, GY - 1], [110, GY - 1]]
+## A flag every ~30 columns: a fall never costs more than a few seconds.
+const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1]]
 const FINISH_COL := 142
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[37, GY], [85, GY], [120, GY - 1]]
@@ -138,7 +139,7 @@ func _build() -> void:
 	for i in DECOR.size():
 		var d: Array = DECOR[i]
 		var sprite := Sprite2D.new()
-		sprite.texture = load(DIR + "decor/%s.svg" % d[0])
+		sprite.texture = load(_decor_path(d[0]))
 		sprite.centered = false
 		sprite.offset = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		# Tucked a few px behind the grass so it looks planted.
@@ -288,3 +289,9 @@ func _paint(layer: TileMapLayer) -> void:
 	for s: Array in STONES:
 		for r in range(s[1], GY):
 			layer.set_cell(Vector2i(s[0], r), 0, STONE)
+
+
+## Painted decor (PR 37) when it exists, else the SVG.
+static func _decor_path(decor_name: String) -> String:
+	var painted := DIR + "painted/%s.png" % decor_name
+	return painted if ResourceLoader.exists(painted) else DIR + "decor/%s.svg" % decor_name

@@ -84,13 +84,13 @@ func test_charge_is_slow_and_ends_dizzy_at_the_wall() -> void:
 	assert_false(brain.is_dangerous(), "harmless while dizzy")
 
 
-func test_dizzy_lasts_three_seconds_then_roar() -> void:
+func test_dizzy_lasts_long_enough_then_roar() -> void:
 	var brain := Brain.new(500.0, 100.0, 1800.0)
 	brain.state = Brain.State.DIZZY
 	brain.time_left = Brain.DIZZY_TIME
-	assert_almost_eq(Brain.DIZZY_TIME, 3.0)
-	_run(brain, 2.9, 0.0)
-	assert_eq(brain.state, Brain.State.DIZZY, "still dizzy at 2.9 s:")
+	assert_almost_eq(Brain.DIZZY_TIME, 4.5)
+	_run(brain, 4.4, 0.0)
+	assert_eq(brain.state, Brain.State.DIZZY, "still dizzy at 4.4 s:")
 	var events := _run(brain, 0.2, 0.0)
 	assert_true(events.has(Brain.EV_RECOVERED), "recovers")
 	assert_eq(brain.next_attack, Brain.State.ROAR, "next attack is a roar:")
@@ -287,3 +287,9 @@ func test_charge_hurts_but_landing_on_his_head_does_not() -> void:
 	level.queue_free()
 	await _tree.process_frame
 	await _wait_hitstop_end()
+
+
+func test_hint_arrow_only_while_he_can_be_hit() -> void:
+	assert_true(Boss.shows_hint(true, false), "arrow while dizzy")
+	assert_false(Boss.shows_hint(false, false), "no arrow while dangerous")
+	assert_false(Boss.shows_hint(true, true), "no arrow once calm")

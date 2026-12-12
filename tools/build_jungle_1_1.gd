@@ -62,7 +62,8 @@ const STONES: Array = [
 ]
 
 const SPAWN_COL := 3
-const CHECKPOINT_COLS: Array = [[45, GY], [83, GY - 1]]
+## A flag every ~30 columns: a fall never costs more than a few seconds.
+const CHECKPOINT_COLS: Array = [[13, GY], [45, GY], [64, GY], [83, GY - 1]]
 ## The finish flag is locked (hidden) until the T-Rex boss is calm.
 const FINISH_COL := 136
 ## Boss arena (issue #14): left edge column and width in tiles (one screen).
@@ -131,7 +132,7 @@ func _build() -> void:
 		parallax.repeat_times = 3
 		_add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
-		sprite.texture = load(DIR + "bg/%s.svg" % layer[0])
+		sprite.texture = load(DIR + "painted/%s.png" % layer[0])
 		sprite.centered = false
 		# Bottom of the picture on the bottom of the level.
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
@@ -141,7 +142,7 @@ func _build() -> void:
 	for i in DECOR.size():
 		var d: Array = DECOR[i]
 		var sprite := Sprite2D.new()
-		sprite.texture = load(DIR + "decor/%s.svg" % d[0])
+		sprite.texture = load(_decor_path(d[0]))
 		sprite.centered = false
 		sprite.offset = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		# Tucked a few px behind the grass so it looks planted.
@@ -267,3 +268,9 @@ func _paint(layer: TileMapLayer) -> void:
 	for s: Array in STONES:
 		for r in range(s[1], GY):
 			layer.set_cell(Vector2i(s[0], r), 0, STONE)
+
+
+## Painted decor (PR 37) when it exists, else the SVG.
+static func _decor_path(decor_name: String) -> String:
+	var painted := DIR + "painted/%s.png" % decor_name
+	return painted if ResourceLoader.exists(painted) else DIR + "decor/%s.svg" % decor_name

@@ -55,4 +55,11 @@ func _run_all() -> void:
 			else:
 				print("ok   %s::%s" % [path.get_file(), test_name])
 	print("\n%d tests, %d failed" % [total, failures])
+	# Let the AudioServer release playbacks (looping music) before quitting,
+	# or they are reported as leaked at exit.
+	var sfx := root.get_node_or_null("Sfx")
+	if sfx != null:
+		sfx.call("stop_all")
+	for i in 5:
+		await process_frame
 	quit(1 if failures > 0 or total == 0 else 0)

@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/pterodactyl/fly_1.svg" id="1_p4qcn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/pterodactyl/fly_2.svg" id="2_tv4rh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/pterodactyl/squashed.svg" id="3_yu2a4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_p4qcn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_tv4rh")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_yu2a4")
+}],
+"loop": 0,
+"name": &"squashed",
+"speed": 5.0
+}]

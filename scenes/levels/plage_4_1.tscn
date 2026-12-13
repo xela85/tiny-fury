@@ -27,6 +27,7 @@ shader_parameter/foam = null
 
 [node name="Plage_4_1" type="Node2D" unique_id=1113265468]
 script = ExtResource("1_8dpps")
+level_id = "plage"
 music = &"beach_loop"
 next_level = "res://scenes/levels/nuages_5_1.tscn"
 

@@ -91,6 +91,7 @@ func _build() -> void:
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"music", &"ice_loop")
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
+	root.set(&"level_id", "banquise")
 	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")

@@ -76,15 +76,26 @@ func _move(delta: float) -> void:
 	direction = step[1]
 	_push_offset += knockback * delta
 	var x := home.x + _x_offset + _push_offset.x
-	var y := home.y + wave_offset(_time) + _push_offset.y
+	var y := home.y + _wave(_time) + _push_offset.y
 	var ground := _ground_y_under(x)
 	if ground.x > 0.0 and not _home_lifted:
 		# Spawned too low: raise the whole flight so the wave stays above.
 		_home_lifted = true
 		home.y = lift_home(home.y, ground.y)
-		y = home.y + wave_offset(_time) + _push_offset.y
+		y = home.y + _wave(_time) + _push_offset.y
 	global_position = Vector2(x, clamp_altitude(y, ground.y, ground.x > 0.0))
 	_sprite.flip_h = direction > 0
+
+
+## Height offset of the flight at `time` (subclasses fly other shapes, but
+## must stay within ±AMPLITUDE so the altitude rule still holds).
+func _wave(time: float) -> float:
+	return wave_offset(time)
+
+
+## Feather colours of the pop burst.
+func _feather_colors() -> Array[Color]:
+	return FEATHER_COLORS
 
 
 ## Returns Vector2(1, ground y) or Vector2(0, 0) when there is no ground.
@@ -131,7 +142,7 @@ func _pop_fx() -> void:
 	var colors := Gradient.new()
 	colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	colors.offsets = PackedFloat32Array([0.0, 0.34, 0.67])
-	colors.colors = PackedColorArray(FEATHER_COLORS)
+	colors.colors = PackedColorArray(_feather_colors())
 	p.color_initial_ramp = colors
 	var fade := Gradient.new()
 	fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0)])

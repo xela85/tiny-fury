@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bodybuilder_boss.gd" id="1_trex"]
+[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/bodybuilder_boss/bodybuilder_boss_frames.tres" id="2_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(150, 250)
+
+[node name="BodybuilderBoss" type="Node2D"]
+script = ExtResource("1_trex")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+scale = Vector2(1.25, 1.25)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0, -126)
+
+[node name="Hurtbox" type="Area2D" parent="."]
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -125)
+shape = SubResource("RectangleShape2D_body")

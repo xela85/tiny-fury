@@ -89,11 +89,11 @@ func test_ice_floe_leads_to_the_beach() -> void:
 	ice.free()
 
 
-func test_beach_ends_with_the_crab_king_arena() -> void:
+func test_beach_ends_with_the_champion_arena() -> void:
 	var level: Node = load(SCENE).instantiate()
 	_tree.root.add_child(level)
 	var arena: Node2D = level.get_node("BossArena")
-	assert_eq(arena.boss.name, "CrabKingBoss", "the beach boss:")
+	assert_eq(arena.boss.name, "BodybuilderBoss", "the beach boss:")
 	var finish: Node = level.get_node("Finish")
 	assert_true(finish.global_position.x > arena.global_position.x, "flag inside the arena")
 	assert_true(finish.global_position.x < arena.global_position.x + arena.width, "flag inside the arena")

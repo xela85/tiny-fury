@@ -85,7 +85,7 @@ const FINISH_COL := 210
 const ARENA_COL := 184
 const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
-const BOSS_SCENE := "res://scenes/enemies/crab_king_boss.tscn"
+const BOSS_SCENE := "res://scenes/enemies/bodybuilder_boss.tscn"
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[18, GY], [26, GY - 1], [118, GY - 1], [138, GY - 1], [165, GY - 1]]
 ## Bouncy shells (trampolines): [column, surface row]. All gaps stay jumpable
@@ -125,6 +125,8 @@ const BOLTS: Array = [
 ]
 const CRABS: Array = [[29, GY - 1], [40, GY - 1], [56, GY], [78, GY - 1], [110, GY], [134, GY - 1], [157, GY], [172, GY], [178, GY]]
 const PTERODACTYLS: Array = [[62, GY - 7], [116, GY - 8], [145, GY - 7]]
+## Friendly bodybuilders: walk, then stop to flex (easy to stomp).
+const BODYBUILDERS: Array = [[52, GY], [115, GY - 1], [143, GY], [162, GY - 1]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
 	["rock", 2.0, GY, false], ["bush", 5.0, GY, false], ["rock", 13.0, GY, true],
@@ -151,8 +153,8 @@ func _build() -> void:
 	var root := Node2D.new()
 	root.name = "Plage_4_1"
 	root.set_script(load(LEVEL_SCRIPT))
-	root.set(&"music", &"beach_loop")
 	root.set(&"level_id", "plage")
+	root.set(&"music", &"beach_loop")
 	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
@@ -269,6 +271,10 @@ func _build() -> void:
 		var m := Marker2D.new()
 		m.position = _feet(CRABS[i][0], CRABS[i][1])
 		_add(root, markers, m, "Crab%d" % (i + 1))
+	for i in BODYBUILDERS.size():
+		var m := Marker2D.new()
+		m.position = _feet(BODYBUILDERS[i][0], BODYBUILDERS[i][1])
+		_add(root, markers, m, "Bodybuilder%d" % (i + 1))
 	for i in PTERODACTYLS.size():
 		var m := Marker2D.new()
 		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)

@@ -14,7 +14,8 @@ const MUSIC_BUS := &"Music"
 const SOUNDS: Array[String] = [
 	"jump", "land", "pop", "star", "lightning", "hurt", "scream",
 	"checkpoint", "victory", "fury_full", "respawn", "not_ready",
-	"roar", "boss_hit", "geyser", "splash",
+	"roar", "boss_hit", "geyser", "splash", "bark", "krakoukass", "flex",
+	"stretch", "snap",
 ]
 const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.

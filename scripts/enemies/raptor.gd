@@ -69,7 +69,7 @@ func _move(delta: float) -> void:
 		or hazard_ahead(direction, global_position, _hazard_positions())
 	direction = next_direction(direction, is_on_floor(), wall_ahead, _ledge_ray.is_colliding())
 
-	velocity.x = direction * SPEED + knockback.x
+	velocity.x = direction * _speed() + knockback.x
 	if is_on_floor():
 		if knockback.y < 0.0:
 			velocity.y = knockback.y * 0.5
@@ -92,6 +92,11 @@ func _hazard_positions() -> Array[Vector2]:
 		if node is Node2D:
 			positions.append((node as Node2D).global_position)
 	return positions
+
+
+## Walking speed this frame (px/s). Subclasses pause or dash by overriding it.
+func _speed() -> float:
+	return SPEED
 
 
 func _place_ray() -> void:

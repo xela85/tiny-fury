@@ -119,7 +119,9 @@ const BOLTS: Array = [
 	[12, GY, 60], [30, GY, 60], [72, GY - 4, 60], [89, GY - 2, 60], [116, GY - 3, 60],
 	[137, GY, 60], [158, GY - 5, 60],
 ]
-const RAPTORS: Array = [[27, GY], [44, GY], [75, GY], [90, GY], [112, GY - 1], [136, GY], [171, GY], [178, GY], [189, GY]]
+const RAPTORS: Array = [[27, GY], [75, GY], [112, GY - 1], [171, GY], [189, GY]]
+## Sausage dogs: bark, dash a little, then pant (easy to stomp).
+const SAUSAGE_DOGS: Array = [[44, GY], [90, GY], [136, GY], [178, GY]]
 const PTERODACTYLS: Array = [[46, GY - 7], [93, GY - 7], [118, GY - 8], [131, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
@@ -146,9 +148,9 @@ func _build() -> void:
 	var root := Node2D.new()
 	root.name = "Volcan_2_1"
 	root.set_script(load(LEVEL_SCRIPT))
+	root.set(&"level_id", "volcan")
 	root.set(&"music", &"volcano_loop")
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
-	root.set(&"level_id", "volcan")
 	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
@@ -266,6 +268,10 @@ func _build() -> void:
 		var m := Marker2D.new()
 		m.position = _feet(RAPTORS[i][0], RAPTORS[i][1])
 		_add(root, markers, m, "Raptor%d" % (i + 1))
+	for i in SAUSAGE_DOGS.size():
+		var m := Marker2D.new()
+		m.position = _feet(SAUSAGE_DOGS[i][0], SAUSAGE_DOGS[i][1])
+		_add(root, markers, m, "SausageDog%d" % (i + 1))
 	for i in PTERODACTYLS.size():
 		var m := Marker2D.new()
 		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)

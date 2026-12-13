@@ -140,6 +140,9 @@ var _scream_hits: Array[Node] = []
 ## False while a cutscene plays (e.g. the finish flag party): move and jump
 ## inputs are ignored, she slows to a stop but gravity still applies.
 var controls_enabled := true
+## Set by a swinging vine (scripts/level/vine.gd) while she hangs from it: the
+## vine moves her and her own movement is skipped until it lets her go.
+var hanging_on: Node2D = null
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
@@ -185,6 +188,11 @@ func _physics_process(delta: float) -> void:
 	_knockback_timer -= delta
 	_hurt_timer -= delta
 	_update_fury(delta)
+	if is_instance_valid(hanging_on):
+		_coyote_timer = 0.0
+		_update_sprite()
+		return
+	hanging_on = null
 
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT) if controls_enabled else 0.0
 	if _knockback_timer <= 0.0:
@@ -496,6 +504,7 @@ func _die() -> void:
 
 func _start_respawn() -> void:
 	_respawning = true
+	hanging_on = null
 	_respawn_timer = RESPAWN_DELAY
 	velocity = Vector2.ZERO
 	visible = false

@@ -8,7 +8,7 @@ extends RefCounted
 ## The world map order. `scene` is loaded from the map, `stars` is the number
 ## of stars hidden in the level (for the "x / y" counter on the map).
 const LEVELS: Array[Dictionary] = [
-	{"id": "jungle", "name": "Jungle", "scene": "res://scenes/levels/jungle_1_1.tscn", "stars": 30, "color": Color("#4cc35a")},
+	{"id": "jungle", "name": "Jungle", "scene": "res://scenes/levels/jungle_1_1.tscn", "stars": 58, "color": Color("#4cc35a")},
 	{"id": "volcan", "name": "Volcan", "scene": "res://scenes/levels/volcan_2_1.tscn", "stars": 30, "color": Color("#ff7a2f")},
 	{"id": "banquise", "name": "Banquise", "scene": "res://scenes/levels/banquise_3_1.tscn", "stars": 30, "color": Color("#7fd6ff")},
 	{"id": "plage", "name": "Plage", "scene": "res://scenes/levels/plage_4_1.tscn", "stars": 30, "color": Color("#ffd36b")},

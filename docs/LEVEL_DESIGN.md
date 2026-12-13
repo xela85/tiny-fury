@@ -54,6 +54,8 @@ Réglages : radeau 3 cases, 90 px/s, aller-retour, départ et arrivée collés a
 | Ten | 120-190 | **la cheminée** : montée verticale (≈ 30 lignes) en geysers rythmés et petites corniches, caméra qui monte, drapeau tous les 2 paliers | sommet fumant |
 | Ketsu | 190-230 + arène | descente rapide en toboggan de roche, puis Ankylosaure (pluie de rochers) | |
 Secrets : grande étoile dans une grotte derrière la chute de lave (mur secret), une au-dessus de la cheminée (geyser optionnel), une sur un radeau qui part dans l'autre sens.
+Fait (PR Volcan) : les radeaux **attendent l'héroïne** au bord et ne partent que quand elle monte dessus (jamais de trou de lave à attendre), puis reviennent seuls ; relais = le 1er radeau l'amène au 2e qui attend au milieu. Geysers rythmés 1,5 s / 1,5 s avec 1 s de bouillonnement. Cheminée : 30 lignes, 4 geysers-ascenseurs (5 lignes) + sauts de 2 lignes en zigzag, drapeau tous les 2 paliers, ciel de nuit au-dessus du décor peint. Toboggan de 10 marches. Secrets : grotte derrière la chute de lave (au sol, traînée d'étoiles qui y entre), nid au-dessus de la cheminée (corniche à gauche du sommet + geyser), îlot à gauche du départ (radeau qui part vers la gauche).
+Bilan : 52 étoiles + 3 grandes (max 67), 14 drapeaux (≤ 25 colonnes d'écart), ~224 colonnes. Le bot qualité ne sait pas encore attendre un radeau ni un geyser (il tient droite) : à apprendre.
 
 ### Monde 3 — Banquise : **blocs de glace cassables** et grande glissade
 Mécanique : blocs de glace fissurés qui éclatent au **hurlement (X)** ou en sautant dessus par le dessous ; ils bloquent des passages, des ponts de glace, des secrets. La glace qui glisse reste le fond du monde.

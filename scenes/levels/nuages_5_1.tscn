@@ -1,9 +1,9 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/level/level.gd" id="1_rgom0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_1_sky.png" id="2_cw6dp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_2_clouds.png" id="3_la0en"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_3_puffs.png" id="4_4qt54"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/nuages_far.jpg" id="2_cw6dp"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/nuages_mid.png" id="3_la0en"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/nuages_near.png" id="4_4qt54"]
 [ext_resource type="Script" path="res://scripts/level/sky_landmark.gd" id="5_ug6n4"]
 [ext_resource type="Script" path="res://scripts/level/updraft.gd" id="6_vgb2n"]
 [ext_resource type="TileSet" path="res://assets/sprites/tiles/nuages/nuages_tileset.tres" id="7_yu8gq"]
@@ -41,37 +41,40 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.44313726, 0.7176471, 0.95686275, 1)
+color = Color(0.41960785, 0.63529414, 0.78431374, 1)
 
 [node name="Background" type="Node2D" parent="." unique_id=869071111]
 
 [node name="Bg1Sky" type="Parallax2D" parent="Background" unique_id=2040477770]
 scroll_scale = Vector2(0.1, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky" unique_id=583560106]
 position = Vector2(0, -120)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("2_cw6dp")
 centered = false
 
 [node name="Bg2Clouds" type="Parallax2D" parent="Background" unique_id=810580979]
 scroll_scale = Vector2(0.3, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Clouds" unique_id=1040927278]
 position = Vector2(0, -120)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("3_la0en")
 centered = false
 
 [node name="Bg3Puffs" type="Parallax2D" parent="Background" unique_id=1294420477]
 scroll_scale = Vector2(0.55, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg3Puffs" unique_id=457642322]
 position = Vector2(0, -120)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("4_4qt54")
 centered = false
 

@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/krakoukass.gd" id="1_script"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/krakoukass/krakoukass_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/ai/krakoukass/krakoukass_ai_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(64, 60)
@@ -21,7 +21,7 @@ shape = SubResource("RectangleShape2D_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
-scale = Vector2(1.7, 1.7)
+scale = Vector2(0.33, 0.33)
 sprite_frames = ExtResource("2_frames")
 animation = &"fly"
 autoplay = "fly"

@@ -10,7 +10,7 @@ extends RefCounted
 const LEVELS: Array[Dictionary] = [
 	{"id": "jungle", "name": "Jungle", "scene": "res://scenes/levels/jungle_1_1.tscn", "stars": 58, "color": Color("#4cc35a")},
 	{"id": "volcan", "name": "Volcan", "scene": "res://scenes/levels/volcan_2_1.tscn", "stars": 30, "color": Color("#ff7a2f")},
-	{"id": "banquise", "name": "Banquise", "scene": "res://scenes/levels/banquise_3_1.tscn", "stars": 30, "color": Color("#7fd6ff")},
+	{"id": "banquise", "name": "Banquise", "scene": "res://scenes/levels/banquise_3_1.tscn", "stars": 70, "color": Color("#7fd6ff")},
 	{"id": "plage", "name": "Plage", "scene": "res://scenes/levels/plage_4_1.tscn", "stars": 30, "color": Color("#ffd36b")},
 	{"id": "nuages", "name": "Nuages", "scene": "res://scenes/levels/nuages_5_1.tscn", "stars": 30, "color": Color("#c9b8ff")},
 ]

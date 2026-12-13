@@ -44,7 +44,7 @@ idée / retour de jeu
 - **Dépendances** : une issue bloquée par une autre l'indique dans son corps (`Dépend de #n`) ; on ne la lance qu'après la fusion de la dépendance.
 - **Petites PR** : une issue = une PR, idéalement moins de 400 lignes.
 - **Qualité** : pas de fusion sans CI verte (plus le verdict `APPROVE` du relecteur pour une PR à risque).
-- **Jalons** : chaque jalon (milestone GitHub) se termine par une passe du testeur et un exécutable Windows téléchargeable depuis les artefacts de la CI.
+- **Jalons** : chaque jalon (milestone GitHub) se termine par une passe du testeur et un exécutable Windows téléchargeable depuis la release GitHub `latest` (republiée par la CI à chaque push sur `main`).
 
 ## Labels
 - Rôle : `role:design`, `role:gameplay`, `role:fx-audio`, `role:art`, `role:qa`

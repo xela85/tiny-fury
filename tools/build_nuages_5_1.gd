@@ -16,8 +16,8 @@ extends SceneTree
 ## climbs. Sho 59-128 (balloon): currents over pits, a moving cloud, two
 ## currents in a row. Ten 129-171 (castle): the sky tower, a staircase of
 ## currents with helpful gusts. Ketsu 172-231: the finale, a descent through a
-## small medley of the other worlds (a vine, a geyser, an ice slab, a bouncy
-## shell, their critters), then the Nuagosaure (232-261) and the BRAVO screen.
+## small medley of the other worlds (a vine, a geyser, an ice slab, a buoy and
+## a conch, their critters), then the Nuagosaure (232-261) and the BRAVO screen.
 
 const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
@@ -31,7 +31,8 @@ const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const CARRIER_SCRIPT := "res://scripts/level/carried_star.gd"
 const LANDMARK_SCRIPT := "res://scripts/level/sky_landmark.gd"
 const GEYSER_SCRIPT := "res://scripts/hazards/geyser.gd"
-const SHELL_SCRIPT := "res://scripts/hazards/bouncy_shell.gd"
+const BUOY_SCRIPT := "res://scripts/level/buoy.gd"
+const TIDE_SHELL_SCRIPT := "res://scripts/level/tide_shell.gd"
 const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/nuages/nuages_tileset.tres"
@@ -74,7 +75,7 @@ const GROUND: Array = [
 	[172, 190, GY - 17, 2], # Ketsu: summit (castle gate, a jungle vine)
 	[191, 198, GY - 13, 2], # Ketsu: volcano step (geyser)
 	[199, 208, GY - 9, 2],  # Ketsu: ice step (slippery slab)
-	[209, 216, GY - 5, 2],  # Ketsu: beach step (bouncy shell)
+	[209, 216, GY - 5, 2],  # Ketsu: beach step (buoy, conch)
 	[217, 261, GY, 3],      # Ketsu: way to the arena (232-261)
 ]
 ## Solid cloud blocks: [first column, last column, first row, last row].
@@ -114,9 +115,12 @@ const GUSTS: Array = [
 const MOVING: Array = [[84.5, GY - 1, 6.0, 0.0, 6.0, 0.0]]
 ## Finale medley: a vine (jungle) [hook column, hook row, length, phase].
 const VINES: Array = [[182.5, GY - 24, 224.0, 0.0]]
-## Geysers (volcano) and shells (beach): [column, surface row].
+## Geysers (volcano): [column, surface row].
 const GEYSERS: Array = [[194, GY - 13]]
-const SHELLS: Array = [[212, GY - 5]]
+## Beach: a buoy as a stepping stone (no tide here: it stays put), [left
+## column, top row], and a conch on the sand, [column, surface row].
+const BUOYS: Array = [[211, GY - 7]]
+const TIDE_SHELLS: Array = [[215, GY - 5]]
 
 const SPAWN_COL := 3
 ## A flag at the start of each act and before each new idea (<= 25 columns).
@@ -159,7 +163,7 @@ const STAR_TRAILS: Array = [
 	[160.5, GY - 10, GY - 13, 2],
 	[169.5, GY - 14, GY - 18, 2],
 	[194.0, GY - 15, GY - 19, 3], # geyser
-	[212.0, GY - 7, GY - 11, 3],  # shell
+	[212.0, GY - 8, GY - 10, 3],  # above the buoy
 ]
 ## Single stars: [column (float), row (float)]. Two lead into the cloud room.
 const STAR_POINTS: Array = [[168.3, GY - 19.5], [167.6, GY - 19.5]]
@@ -315,11 +319,17 @@ func _build() -> void:
 		geyser.set_script(load(GEYSER_SCRIPT))
 		geyser.position = _feet(GEYSERS[i][0], GEYSERS[i][1])
 		_add(root, medley, geyser, "Geyser%d" % (i + 1))
-	for i in SHELLS.size():
-		var shell := Area2D.new()
-		shell.set_script(load(SHELL_SCRIPT))
-		shell.position = _feet(SHELLS[i][0], SHELLS[i][1])
-		_add(root, medley, shell, "Shell%d" % (i + 1))
+	for i in BUOYS.size():
+		var buoy := AnimatableBody2D.new()
+		buoy.set_script(load(BUOY_SCRIPT))
+		buoy.set(&"tiles", 2)
+		buoy.position = Vector2((int(BUOYS[i][0]) + 1) * TILE, _feet_y(BUOYS[i][1]))
+		_add(root, medley, buoy, "Buoy%d" % (i + 1))
+	for i in TIDE_SHELLS.size():
+		var conch := Node2D.new()
+		conch.set_script(load(TIDE_SHELL_SCRIPT))
+		conch.position = _feet(TIDE_SHELLS[i][0], TIDE_SHELLS[i][1])
+		_add(root, medley, conch, "Conch%d" % (i + 1))
 
 	var signs := _add(root, root, Node2D.new(), "Signs")
 	for i in SIGNS.size():

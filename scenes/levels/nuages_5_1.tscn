@@ -1,97 +1,98 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://scripts/level/level.gd" id="1_phxbc"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_1_sky.png" id="2_rgom0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_2_clouds.png" id="3_cw6dp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_3_puffs.png" id="4_la0en"]
-[ext_resource type="Script" path="res://scripts/level/sky_landmark.gd" id="5_4qt54"]
-[ext_resource type="Script" path="res://scripts/level/updraft.gd" id="6_ug6n4"]
-[ext_resource type="TileSet" path="res://assets/sprites/tiles/nuages/nuages_tileset.tres" id="7_vgb2n"]
-[ext_resource type="TileSet" path="res://assets/sprites/tiles/ice/ice_tileset.tres" id="8_yu8gq"]
-[ext_resource type="Script" path="res://scripts/level/secret_area.gd" id="9_e3t5f"]
-[ext_resource type="Script" path="res://scripts/level/gust.gd" id="10_bljp7"]
-[ext_resource type="Script" path="res://scripts/level/vine.gd" id="11_r44ul"]
-[ext_resource type="Script" path="res://scripts/hazards/geyser.gd" id="12_4kln1"]
-[ext_resource type="Script" path="res://scripts/hazards/bouncy_shell.gd" id="13_ahubh"]
-[ext_resource type="Script" path="res://scripts/level/hint_sign.gd" id="14_070mt"]
-[ext_resource type="Script" path="res://scripts/level/checkpoint.gd" id="15_7aswk"]
-[ext_resource type="Script" path="res://scripts/level/finish_flag.gd" id="16_flch1"]
-[ext_resource type="Script" path="res://scripts/level/boss_arena.gd" id="17_vm6gp"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/nuagosaure_boss.tscn" id="18_ncpo4"]
-[ext_resource type="Script" path="res://scripts/level/moving_cloud.gd" id="19_taeih"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/star.tscn" id="20_ndl5o"]
-[ext_resource type="Script" path="res://scripts/pickups/star.gd" id="21_wpvs8"]
-[ext_resource type="PackedScene" path="res://scenes/pickups/bolt.tscn" id="22_3uxeu"]
-[ext_resource type="Script" path="res://scripts/pickups/bolt.gd" id="23_2rkc0"]
-[ext_resource type="Script" path="res://scripts/level/carried_star.gd" id="24_abjpi"]
+[ext_resource type="Script" path="res://scripts/level/level.gd" id="1_rgom0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_1_sky.png" id="2_cw6dp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_2_clouds.png" id="3_la0en"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/nuages/painted/bg_3_puffs.png" id="4_4qt54"]
+[ext_resource type="Script" path="res://scripts/level/sky_landmark.gd" id="5_ug6n4"]
+[ext_resource type="Script" path="res://scripts/level/updraft.gd" id="6_vgb2n"]
+[ext_resource type="TileSet" path="res://assets/sprites/tiles/nuages/nuages_tileset.tres" id="7_yu8gq"]
+[ext_resource type="TileSet" path="res://assets/sprites/tiles/ice/ice_tileset.tres" id="8_e3t5f"]
+[ext_resource type="Script" path="res://scripts/level/secret_area.gd" id="9_bljp7"]
+[ext_resource type="Script" path="res://scripts/level/gust.gd" id="10_r44ul"]
+[ext_resource type="Script" path="res://scripts/level/vine.gd" id="11_4kln1"]
+[ext_resource type="Script" path="res://scripts/hazards/geyser.gd" id="12_ahubh"]
+[ext_resource type="Script" path="res://scripts/level/buoy.gd" id="13_070mt"]
+[ext_resource type="Script" path="res://scripts/level/tide_shell.gd" id="14_7aswk"]
+[ext_resource type="Script" path="res://scripts/level/hint_sign.gd" id="15_flch1"]
+[ext_resource type="Script" path="res://scripts/level/checkpoint.gd" id="16_vm6gp"]
+[ext_resource type="Script" path="res://scripts/level/finish_flag.gd" id="17_ncpo4"]
+[ext_resource type="Script" path="res://scripts/level/boss_arena.gd" id="18_taeih"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/nuagosaure_boss.tscn" id="19_ndl5o"]
+[ext_resource type="Script" path="res://scripts/level/moving_cloud.gd" id="20_wpvs8"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/star.tscn" id="21_3uxeu"]
+[ext_resource type="Script" path="res://scripts/pickups/star.gd" id="22_2rkc0"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/bolt.tscn" id="23_abjpi"]
+[ext_resource type="Script" path="res://scripts/pickups/bolt.gd" id="24_n6rw5"]
+[ext_resource type="Script" path="res://scripts/level/carried_star.gd" id="25_m3tl2"]
 
-[node name="Nuages_5_1" type="Node2D" unique_id=507367847]
-script = ExtResource("1_phxbc")
+[node name="Nuages_5_1" type="Node2D" unique_id=656659368]
+script = ExtResource("1_rgom0")
 music = &"nuages_loop"
 level_id = "nuages"
 next_level = "res://scenes/ui/ending.tscn"
 raptor_hue_shift = 0.55
 
-[node name="Sky" type="CanvasLayer" parent="." unique_id=879911386]
+[node name="Sky" type="CanvasLayer" parent="." unique_id=251922908]
 layer = -100
 
-[node name="SkyColor" type="ColorRect" parent="Sky" unique_id=1286669773]
+[node name="SkyColor" type="ColorRect" parent="Sky" unique_id=842298712]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.44313726, 0.7176471, 0.95686275, 1)
 
-[node name="Background" type="Node2D" parent="." unique_id=473630460]
+[node name="Background" type="Node2D" parent="." unique_id=869071111]
 
-[node name="Bg1Sky" type="Parallax2D" parent="Background" unique_id=42967181]
+[node name="Bg1Sky" type="Parallax2D" parent="Background" unique_id=2040477770]
 scroll_scale = Vector2(0.1, 1)
 repeat_size = Vector2(1920, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky" unique_id=174803596]
+[node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky" unique_id=583560106]
 position = Vector2(0, -120)
-texture = ExtResource("2_rgom0")
+texture = ExtResource("2_cw6dp")
 centered = false
 
-[node name="Bg2Clouds" type="Parallax2D" parent="Background" unique_id=148027969]
+[node name="Bg2Clouds" type="Parallax2D" parent="Background" unique_id=810580979]
 scroll_scale = Vector2(0.3, 1)
 repeat_size = Vector2(1920, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Clouds" unique_id=774750061]
+[node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Clouds" unique_id=1040927278]
 position = Vector2(0, -120)
-texture = ExtResource("3_cw6dp")
+texture = ExtResource("3_la0en")
 centered = false
 
-[node name="Bg3Puffs" type="Parallax2D" parent="Background" unique_id=640796243]
+[node name="Bg3Puffs" type="Parallax2D" parent="Background" unique_id=1294420477]
 scroll_scale = Vector2(0.55, 1)
 repeat_size = Vector2(1920, 0)
 repeat_times = 3
 
-[node name="Sprite2D" type="Sprite2D" parent="Background/Bg3Puffs" unique_id=31654251]
+[node name="Sprite2D" type="Sprite2D" parent="Background/Bg3Puffs" unique_id=457642322]
 position = Vector2(0, -120)
-texture = ExtResource("4_la0en")
+texture = ExtResource("4_4qt54")
 centered = false
 
-[node name="Landmarks" type="Node2D" parent="." unique_id=1491673935]
+[node name="Landmarks" type="Node2D" parent="." unique_id=1475540262]
 
-[node name="Rainbow" type="Node2D" parent="Landmarks" unique_id=1267160946]
+[node name="Rainbow" type="Node2D" parent="Landmarks" unique_id=1523523800]
 position = Vector2(928, 784)
-script = ExtResource("5_4qt54")
+script = ExtResource("5_ug6n4")
 
-[node name="Balloon" type="Node2D" parent="Landmarks" unique_id=133834884]
+[node name="Balloon" type="Node2D" parent="Landmarks" unique_id=762092144]
 position = Vector2(6176, 720)
-script = ExtResource("5_4qt54")
+script = ExtResource("5_ug6n4")
 kind = "balloon"
 
-[node name="Castle" type="Node2D" parent="Landmarks" unique_id=851316209]
+[node name="Castle" type="Node2D" parent="Landmarks" unique_id=503252710]
 position = Vector2(11552, -304)
-script = ExtResource("5_4qt54")
+script = ExtResource("5_ug6n4")
 kind = "castle"
 height = 576.0
 
-[node name="Drift" type="CPUParticles2D" parent="." unique_id=1127834030]
+[node name="Drift" type="CPUParticles2D" parent="." unique_id=95935179]
 position = Vector2(8384, 128)
 amount = 120
 lifetime = 5.0
@@ -107,546 +108,550 @@ scale_amount_min = 2.0
 scale_amount_max = 5.0
 color = Color(1, 1, 1, 0.6)
 
-[node name="Updrafts" type="Node2D" parent="." unique_id=1308818555]
+[node name="Updrafts" type="Node2D" parent="." unique_id=1428861127]
 
-[node name="Updraft1" type="Area2D" parent="Updrafts" unique_id=1113186338]
+[node name="Updraft1" type="Area2D" parent="Updrafts" unique_id=1872829789]
 position = Vector2(0, 64)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(128, 704)
 faint = true
 
-[node name="Updraft2" type="Area2D" parent="Updrafts" unique_id=1554641908]
+[node name="Updraft2" type="Area2D" parent="Updrafts" unique_id=1225120896]
 position = Vector2(768, 384)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 384)
 
-[node name="Updraft3" type="Area2D" parent="Updrafts" unique_id=281794570]
+[node name="Updraft3" type="Area2D" parent="Updrafts" unique_id=1919780536]
 position = Vector2(2624, 448)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 320)
 
-[node name="Updraft4" type="Area2D" parent="Updrafts" unique_id=1710761078]
+[node name="Updraft4" type="Area2D" parent="Updrafts" unique_id=398156104]
 position = Vector2(4288, 448)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(384, 512)
 
-[node name="Updraft5" type="Area2D" parent="Updrafts" unique_id=1753275941]
+[node name="Updraft5" type="Area2D" parent="Updrafts" unique_id=1048312403]
 position = Vector2(6464, 384)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(384, 576)
 
-[node name="Updraft6" type="Area2D" parent="Updrafts" unique_id=1772374442]
+[node name="Updraft6" type="Area2D" parent="Updrafts" unique_id=1105630664]
 position = Vector2(7616, 320)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 640)
 
-[node name="Updraft7" type="Area2D" parent="Updrafts" unique_id=458169300]
+[node name="Updraft7" type="Area2D" parent="Updrafts" unique_id=1448748182]
 position = Vector2(8000, 384)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 576)
 
-[node name="Updraft8" type="Area2D" parent="Updrafts" unique_id=153631263]
+[node name="Updraft8" type="Area2D" parent="Updrafts" unique_id=1637934697]
 position = Vector2(9024, 384)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 576)
 
-[node name="Updraft9" type="Area2D" parent="Updrafts" unique_id=1143006140]
+[node name="Updraft9" type="Area2D" parent="Updrafts" unique_id=1890875899]
 position = Vector2(9600, 128)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 832)
 
-[node name="Updraft10" type="Area2D" parent="Updrafts" unique_id=1518706088]
+[node name="Updraft10" type="Area2D" parent="Updrafts" unique_id=1281672036]
 position = Vector2(10176, -128)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 1088)
 
-[node name="Updraft11" type="Area2D" parent="Updrafts" unique_id=231406362]
+[node name="Updraft11" type="Area2D" parent="Updrafts" unique_id=860596082]
 position = Vector2(10752, -448)
-script = ExtResource("6_ug6n4")
+script = ExtResource("6_vgb2n")
 size = Vector2(256, 1408)
 
-[node name="Ground" type="TileMapLayer" parent="." unique_id=1674492521]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1284265928]
 tile_map_data = PackedByteArray("AAAAAAwAAAAAAAAAAAAAAA0AAAAAAAEAAAAAAA4AAAAAAAEAAAABAAwAAAABAAAAAAABAA0AAAABAAEAAAABAA4AAAABAAEAAAACAAwAAAABAAAAAAACAA0AAAABAAEAAAACAA4AAAABAAEAAAADAAwAAAABAAAAAAADAA0AAAABAAEAAAADAA4AAAABAAEAAAAEAAwAAAABAAAAAAAEAA0AAAABAAEAAAAEAA4AAAABAAEAAAAFAAwAAAABAAAAAAAFAA0AAAABAAEAAAAFAA4AAAABAAEAAAAGAAwAAAABAAAAAAAGAA0AAAABAAEAAAAGAA4AAAABAAEAAAAHAAwAAAABAAAAAAAHAA0AAAABAAEAAAAHAA4AAAABAAEAAAAIAAwAAAABAAAAAAAIAA0AAAABAAEAAAAIAA4AAAABAAEAAAAJAAwAAAABAAAAAAAJAA0AAAABAAEAAAAJAA4AAAABAAEAAAAKAAwAAAABAAAAAAAKAA0AAAABAAEAAAAKAA4AAAABAAEAAAALAAwAAAABAAAAAAALAA0AAAABAAEAAAALAA4AAAABAAEAAAAMAAwAAAABAAAAAAAMAA0AAAABAAEAAAAMAA4AAAABAAEAAAANAAwAAAABAAAAAAANAA0AAAABAAEAAAANAA4AAAABAAEAAAAOAAwAAAABAAAAAAAOAA0AAAABAAEAAAAOAA4AAAABAAEAAAAPAAwAAAABAAAAAAAPAA0AAAABAAEAAAAPAA4AAAABAAEAAAAQAAwAAAABAAAAAAAQAA0AAAABAAEAAAAQAA4AAAABAAEAAAARAAwAAAABAAAAAAARAA0AAAABAAEAAAARAA4AAAABAAEAAAASAAwAAAABAAAAAAASAA0AAAABAAEAAAASAA4AAAABAAEAAAATAAwAAAABAAAAAAATAA0AAAABAAEAAAATAA4AAAABAAEAAAAUAAwAAAABAAAAAAAUAA0AAAABAAEAAAAUAA4AAAABAAEAAAAVAAwAAAABAAAAAAAVAA0AAAABAAEAAAAVAA4AAAABAAEAAAAWAAwAAAABAAAAAAAWAA0AAAABAAEAAAAWAA4AAAABAAEAAAAXAAwAAAABAAAAAAAXAA0AAAABAAEAAAAXAA4AAAABAAEAAAAYAAwAAAABAAAAAAAYAA0AAAABAAEAAAAYAA4AAAABAAEAAAAZAAwAAAABAAAAAAAZAA0AAAABAAEAAAAZAA4AAAABAAEAAAAaAAwAAAABAAAAAAAaAA0AAAABAAEAAAAaAA4AAAABAAEAAAAbAAwAAAABAAAAAAAbAA0AAAABAAEAAAAbAA4AAAABAAEAAAAcAAwAAAABAAAAAAAcAA0AAAABAAEAAAAcAA4AAAABAAEAAAAdAAwAAAABAAAAAAAdAA0AAAABAAEAAAAdAA4AAAABAAEAAAAeAAwAAAABAAAAAAAeAA0AAAABAAEAAAAeAA4AAAABAAEAAAAfAAwAAAABAAAAAAAfAA0AAAABAAEAAAAfAA4AAAABAAEAAAAgAAwAAAABAAAAAAAgAA0AAAABAAEAAAAgAA4AAAABAAEAAAAhAAwAAAABAAAAAAAhAA0AAAABAAEAAAAhAA4AAAABAAEAAAAiAAwAAAABAAAAAAAiAA0AAAABAAEAAAAiAA4AAAABAAEAAAAjAAwAAAABAAAAAAAjAA0AAAABAAEAAAAjAA4AAAABAAEAAAAkAAwAAAABAAAAAAAkAA0AAAABAAEAAAAkAA4AAAABAAEAAAAlAAwAAAABAAAAAAAlAA0AAAABAAEAAAAlAA4AAAABAAEAAAAmAAwAAAABAAAAAAAmAA0AAAABAAEAAAAmAA4AAAABAAEAAAAnAAwAAAABAAAAAAAnAA0AAAABAAEAAAAnAA4AAAABAAEAAAAoAAwAAAABAAAAAAAoAA0AAAABAAEAAAAoAA4AAAABAAEAAAApAAwAAAABAAAAAAApAA0AAAABAAEAAAApAA4AAAABAAEAAAAqAAwAAAABAAAAAAAqAA0AAAABAAEAAAAqAA4AAAABAAEAAAArAAwAAAABAAAAAAArAA0AAAABAAEAAAArAA4AAAABAAEAAAAsAAwAAAACAAAAAAAsAA0AAAACAAEAAAAsAA4AAAACAAEAAAACAAIAAAAAAAAAAAADAAIAAAABAAAAAAAEAAIAAAABAAAAAAAFAAIAAAACAAAAAAAtAAgAAAAAAAAAAAAtAAkAAAAAAAEAAAAtAAoAAAAAAAEAAAAtAAsAAAAAAAEAAAAtAAwAAAAAAAEAAAAtAA0AAAAAAAEAAAAtAA4AAAAAAAEAAAAuAAgAAAABAAAAAAAuAAkAAAABAAEAAAAuAAoAAAABAAEAAAAuAAsAAAABAAEAAAAuAAwAAAABAAEAAAAuAA0AAAABAAEAAAAuAA4AAAABAAEAAAAvAAgAAAABAAAAAAAvAAkAAAABAAEAAAAvAAoAAAABAAEAAAAvAAsAAAABAAEAAAAvAAwAAAABAAEAAAAvAA0AAAABAAEAAAAvAA4AAAABAAEAAAAwAAgAAAABAAAAAAAwAAkAAAABAAEAAAAwAAoAAAABAAEAAAAwAAsAAAABAAEAAAAwAAwAAAABAAEAAAAwAA0AAAABAAEAAAAwAA4AAAABAAEAAAAxAAgAAAABAAAAAAAxAAkAAAABAAEAAAAxAAoAAAABAAEAAAAxAAsAAAABAAEAAAAxAAwAAAABAAEAAAAxAA0AAAABAAEAAAAxAA4AAAABAAEAAAAyAAgAAAABAAAAAAAyAAkAAAABAAEAAAAyAAoAAAABAAEAAAAyAAsAAAABAAEAAAAyAAwAAAABAAEAAAAyAA0AAAABAAEAAAAyAA4AAAABAAEAAAAzAAgAAAABAAAAAAAzAAkAAAABAAEAAAAzAAoAAAABAAEAAAAzAAsAAAABAAEAAAAzAAwAAAABAAEAAAAzAA0AAAABAAEAAAAzAA4AAAABAAEAAAA0AAgAAAABAAAAAAA0AAkAAAABAAEAAAA0AAoAAAABAAEAAAA0AAsAAAABAAEAAAA0AAwAAAABAAEAAAA0AA0AAAABAAEAAAA0AA4AAAABAAEAAAA1AAgAAAABAAAAAAA1AAkAAAABAAEAAAA1AAoAAAABAAEAAAA1AAsAAAABAAEAAAA1AAwAAAABAAEAAAA1AA0AAAABAAEAAAA1AA4AAAABAAEAAAA2AAgAAAABAAAAAAA2AAkAAAABAAEAAAA2AAoAAAABAAEAAAA2AAsAAAABAAEAAAA2AAwAAAABAAEAAAA2AA0AAAABAAEAAAA2AA4AAAABAAEAAAA3AAgAAAABAAAAAAA3AAkAAAABAAEAAAA3AAoAAAABAAEAAAA3AAsAAAABAAEAAAA3AAwAAAABAAEAAAA3AA0AAAABAAEAAAA3AA4AAAABAAEAAAA4AAgAAAACAAAAAAA4AAkAAAACAAEAAAA4AAoAAAACAAEAAAA4AAsAAAACAAEAAAA4AAwAAAACAAEAAAA4AA0AAAACAAEAAAA4AA4AAAACAAEAAAA5AAwAAAAAAAAAAAA5AA0AAAAAAAEAAAA5AA4AAAAAAAEAAAA6AAwAAAABAAAAAAA6AA0AAAABAAEAAAA6AA4AAAABAAEAAAA7AAwAAAABAAAAAAA7AA0AAAABAAEAAAA7AA4AAAABAAEAAAA8AAwAAAABAAAAAAA8AA0AAAABAAEAAAA8AA4AAAABAAEAAAA9AAwAAAABAAAAAAA9AA0AAAABAAEAAAA9AA4AAAABAAEAAAA+AAwAAAABAAAAAAA+AA0AAAABAAEAAAA+AA4AAAABAAEAAAA/AAwAAAABAAAAAAA/AA0AAAABAAEAAAA/AA4AAAABAAEAAABAAAwAAAABAAAAAABAAA0AAAABAAEAAABAAA4AAAABAAEAAABBAAwAAAABAAAAAABBAA0AAAABAAEAAABBAA4AAAABAAEAAABCAAwAAAACAAAAAABCAA0AAAACAAEAAABCAA4AAAACAAEAAABJAAsAAAAAAAAAAABJAAwAAAAAAAEAAABJAA0AAAAAAAEAAABKAAsAAAABAAAAAABKAAwAAAABAAEAAABKAA0AAAABAAEAAABLAAsAAAABAAAAAABLAAwAAAABAAEAAABLAA0AAAABAAEAAABMAAsAAAABAAAAAABMAAwAAAABAAEAAABMAA0AAAABAAEAAABNAAsAAAABAAAAAABNAAwAAAABAAEAAABNAA0AAAABAAEAAABOAAsAAAABAAAAAABOAAwAAAABAAEAAABOAA0AAAABAAEAAABPAAsAAAABAAAAAABPAAwAAAABAAEAAABPAA0AAAABAAEAAABQAAsAAAABAAAAAABQAAwAAAABAAEAAABQAA0AAAABAAEAAABRAAsAAAABAAAAAABRAAwAAAABAAEAAABRAA0AAAABAAEAAABSAAsAAAACAAAAAABSAAwAAAACAAEAAABSAA0AAAACAAEAAABbAAsAAAAAAAAAAABbAAwAAAAAAAEAAABbAA0AAAAAAAEAAABcAAsAAAABAAAAAABcAAwAAAABAAEAAABcAA0AAAABAAEAAABdAAsAAAABAAAAAABdAAwAAAABAAEAAABdAA0AAAABAAEAAABeAAsAAAABAAAAAABeAAwAAAABAAEAAABeAA0AAAABAAEAAABfAAsAAAABAAAAAABfAAwAAAABAAEAAABfAA0AAAABAAEAAABgAAsAAAABAAAAAABgAAwAAAABAAEAAABgAA0AAAABAAEAAABhAAsAAAABAAAAAABhAAwAAAABAAEAAABhAA0AAAABAAEAAABiAAsAAAABAAAAAABiAAwAAAABAAEAAABiAA0AAAABAAEAAABjAAsAAAABAAAAAABjAAwAAAABAAEAAABjAA0AAAABAAEAAABkAAsAAAACAAAAAABkAAwAAAACAAEAAABkAA0AAAACAAEAAABrAAkAAAAAAAAAAABrAAoAAAAAAAEAAABrAAsAAAAAAAEAAABsAAkAAAABAAAAAABsAAoAAAABAAEAAABsAAsAAAABAAEAAABtAAkAAAABAAAAAABtAAoAAAABAAEAAABtAAsAAAABAAEAAABuAAkAAAABAAAAAABuAAoAAAABAAEAAABuAAsAAAABAAEAAABvAAkAAAABAAAAAABvAAoAAAABAAEAAABvAAsAAAABAAEAAABwAAkAAAABAAAAAABwAAoAAAABAAEAAABwAAsAAAABAAEAAABxAAkAAAABAAAAAABxAAoAAAABAAEAAABxAAsAAAABAAEAAAByAAkAAAABAAAAAAByAAoAAAABAAEAAAByAAsAAAABAAEAAABzAAkAAAABAAAAAABzAAoAAAABAAEAAABzAAsAAAABAAEAAAB0AAkAAAABAAAAAAB0AAoAAAABAAEAAAB0AAsAAAABAAEAAAB1AAkAAAABAAAAAAB1AAoAAAABAAEAAAB1AAsAAAABAAEAAAB2AAkAAAACAAAAAAB2AAoAAAACAAEAAAB2AAsAAAACAAEAAAB7AAgAAAAAAAAAAAB7AAkAAAAAAAEAAAB8AAgAAAACAAAAAAB8AAkAAAACAAEAAACBAAsAAAAAAAAAAACBAAwAAAAAAAEAAACBAA0AAAAAAAEAAACCAAsAAAABAAAAAACCAAwAAAABAAEAAACCAA0AAAABAAEAAACDAAsAAAABAAAAAACDAAwAAAABAAEAAACDAA0AAAABAAEAAACEAAsAAAABAAAAAACEAAwAAAABAAEAAACEAA0AAAABAAEAAACFAAsAAAABAAAAAACFAAwAAAABAAEAAACFAA0AAAABAAEAAACGAAsAAAABAAAAAACGAAwAAAABAAEAAACGAA0AAAABAAEAAACHAAsAAAABAAAAAACHAAwAAAABAAEAAACHAA0AAAABAAEAAACIAAsAAAABAAAAAACIAAwAAAABAAEAAACIAA0AAAABAAEAAACJAAsAAAABAAAAAACJAAwAAAABAAEAAACJAA0AAAABAAEAAACKAAsAAAABAAAAAACKAAwAAAABAAEAAACKAA0AAAABAAEAAACLAAsAAAABAAAAAACLAAwAAAABAAEAAACLAA0AAAABAAEAAACMAAsAAAACAAAAAACMAAwAAAACAAEAAACMAA0AAAACAAEAAACRAAcAAAAAAAAAAACRAAgAAAAAAAEAAACSAAcAAAABAAAAAACSAAgAAAABAAEAAACTAAcAAAABAAAAAACTAAgAAAABAAEAAACUAAcAAAABAAAAAACUAAgAAAABAAEAAACVAAcAAAACAAAAAACVAAgAAAACAAEAAACaAAMAAAAAAAAAAACaAAQAAAAAAAEAAACbAAMAAAABAAAAAACbAAQAAAABAAEAAACcAAMAAAABAAAAAACcAAQAAAABAAEAAACdAAMAAAABAAAAAACdAAQAAAABAAEAAACeAAMAAAACAAAAAACeAAQAAAACAAEAAACjAP//AAAAAAAAAACjAAAAAAAAAAEAAACkAP//AAABAAAAAACkAAAAAAABAAEAAAClAP//AAABAAAAAAClAAAAAAABAAEAAACmAP//AAABAAAAAACmAAAAAAABAAEAAACnAP//AAACAAAAAACnAAAAAAACAAEAAAChAPr/AAAAAAAAAAChAPv/AAAAAAEAAACiAPr/AAABAAAAAACiAPv/AAABAAEAAACjAPr/AAABAAAAAACjAPv/AAABAAEAAACkAPr/AAABAAAAAACkAPv/AAABAAEAAAClAPr/AAABAAAAAAClAPv/AAABAAEAAACmAPr/AAABAAAAAACmAPv/AAABAAEAAACnAPr/AAACAAAAAACnAPv/AAACAAEAAAChAPf/AAAAAAAAAACiAPf/AAABAAAAAACjAPf/AAABAAAAAACkAPf/AAABAAAAAAClAPf/AAABAAAAAACmAPf/AAABAAAAAACnAPf/AAACAAAAAACsAPv/AAAAAAAAAACsAPz/AAAAAAEAAACtAPv/AAABAAAAAACtAPz/AAABAAEAAACuAPv/AAABAAAAAACuAPz/AAABAAEAAACvAPv/AAABAAAAAACvAPz/AAABAAEAAACwAPv/AAABAAAAAACwAPz/AAABAAEAAACxAPv/AAABAAAAAACxAPz/AAABAAEAAACyAPv/AAABAAAAAACyAPz/AAABAAEAAACzAPv/AAABAAAAAACzAPz/AAABAAEAAAC0APv/AAABAAAAAAC0APz/AAABAAEAAAC1APv/AAABAAAAAAC1APz/AAABAAEAAAC2APv/AAABAAAAAAC2APz/AAABAAEAAAC3APv/AAABAAAAAAC3APz/AAABAAEAAAC4APv/AAABAAAAAAC4APz/AAABAAEAAAC5APv/AAABAAAAAAC5APz/AAABAAEAAAC6APv/AAABAAAAAAC6APz/AAABAAEAAAC7APv/AAABAAAAAAC7APz/AAABAAEAAAC8APv/AAABAAAAAAC8APz/AAABAAEAAAC9APv/AAABAAAAAAC9APz/AAABAAEAAAC+APv/AAACAAAAAAC+APz/AAACAAEAAAC/AP//AAAAAAAAAAC/AAAAAAAAAAEAAADAAP//AAABAAAAAADAAAAAAAABAAEAAADBAP//AAABAAAAAADBAAAAAAABAAEAAADCAP//AAABAAAAAADCAAAAAAABAAEAAADDAP//AAABAAAAAADDAAAAAAABAAEAAADEAP//AAABAAAAAADEAAAAAAABAAEAAADFAP//AAABAAAAAADFAAAAAAABAAEAAADGAP//AAACAAAAAADGAAAAAAACAAEAAADHAAMAAAAAAAAAAADHAAQAAAAAAAEAAADIAAMA///////////IAAQAAAABAAEAAADJAAMA///////////JAAQAAAABAAEAAADKAAMA///////////KAAQAAAABAAEAAADLAAMA///////////LAAQAAAABAAEAAADMAAMA///////////MAAQAAAABAAEAAADNAAMA///////////NAAQAAAABAAEAAADOAAMA///////////OAAQAAAABAAEAAADPAAMA///////////PAAQAAAABAAEAAADQAAMAAAACAAAAAADQAAQAAAACAAEAAADRAAcAAAAAAAAAAADRAAgAAAAAAAEAAADSAAcAAAABAAAAAADSAAgAAAABAAEAAADTAAcAAAABAAAAAADTAAgAAAABAAEAAADUAAcAAAABAAAAAADUAAgAAAABAAEAAADVAAcAAAABAAAAAADVAAgAAAABAAEAAADWAAcAAAABAAAAAADWAAgAAAABAAEAAADXAAcAAAABAAAAAADXAAgAAAABAAEAAADYAAcAAAACAAAAAADYAAgAAAACAAEAAADZAAwAAAAAAAAAAADZAA0AAAAAAAEAAADZAA4AAAAAAAEAAADaAAwAAAABAAAAAADaAA0AAAABAAEAAADaAA4AAAABAAEAAADbAAwAAAABAAAAAADbAA0AAAABAAEAAADbAA4AAAABAAEAAADcAAwAAAABAAAAAADcAA0AAAABAAEAAADcAA4AAAABAAEAAADdAAwAAAABAAAAAADdAA0AAAABAAEAAADdAA4AAAABAAEAAADeAAwAAAABAAAAAADeAA0AAAABAAEAAADeAA4AAAABAAEAAADfAAwAAAABAAAAAADfAA0AAAABAAEAAADfAA4AAAABAAEAAADgAAwAAAABAAAAAADgAA0AAAABAAEAAADgAA4AAAABAAEAAADhAAwAAAABAAAAAADhAA0AAAABAAEAAADhAA4AAAABAAEAAADiAAwAAAABAAAAAADiAA0AAAABAAEAAADiAA4AAAABAAEAAADjAAwAAAABAAAAAADjAA0AAAABAAEAAADjAA4AAAABAAEAAADkAAwAAAABAAAAAADkAA0AAAABAAEAAADkAA4AAAABAAEAAADlAAwAAAABAAAAAADlAA0AAAABAAEAAADlAA4AAAABAAEAAADmAAwAAAABAAAAAADmAA0AAAABAAEAAADmAA4AAAABAAEAAADnAAwAAAABAAAAAADnAA0AAAABAAEAAADnAA4AAAABAAEAAADoAAwAAAABAAAAAADoAA0AAAABAAEAAADoAA4AAAABAAEAAADpAAwAAAABAAAAAADpAA0AAAABAAEAAADpAA4AAAABAAEAAADqAAwAAAABAAAAAADqAA0AAAABAAEAAADqAA4AAAABAAEAAADrAAwAAAABAAAAAADrAA0AAAABAAEAAADrAA4AAAABAAEAAADsAAwAAAABAAAAAADsAA0AAAABAAEAAADsAA4AAAABAAEAAADtAAwAAAABAAAAAADtAA0AAAABAAEAAADtAA4AAAABAAEAAADuAAwAAAABAAAAAADuAA0AAAABAAEAAADuAA4AAAABAAEAAADvAAwAAAABAAAAAADvAA0AAAABAAEAAADvAA4AAAABAAEAAADwAAwAAAABAAAAAADwAA0AAAABAAEAAADwAA4AAAABAAEAAADxAAwAAAABAAAAAADxAA0AAAABAAEAAADxAA4AAAABAAEAAADyAAwAAAABAAAAAADyAA0AAAABAAEAAADyAA4AAAABAAEAAADzAAwAAAABAAAAAADzAA0AAAABAAEAAADzAA4AAAABAAEAAAD0AAwAAAABAAAAAAD0AA0AAAABAAEAAAD0AA4AAAABAAEAAAD1AAwAAAABAAAAAAD1AA0AAAABAAEAAAD1AA4AAAABAAEAAAD2AAwAAAABAAAAAAD2AA0AAAABAAEAAAD2AA4AAAABAAEAAAD3AAwAAAABAAAAAAD3AA0AAAABAAEAAAD3AA4AAAABAAEAAAD4AAwAAAABAAAAAAD4AA0AAAABAAEAAAD4AA4AAAABAAEAAAD5AAwAAAABAAAAAAD5AA0AAAABAAEAAAD5AA4AAAABAAEAAAD6AAwAAAABAAAAAAD6AA0AAAABAAEAAAD6AA4AAAABAAEAAAD7AAwAAAABAAAAAAD7AA0AAAABAAEAAAD7AA4AAAABAAEAAAD8AAwAAAABAAAAAAD8AA0AAAABAAEAAAD8AA4AAAABAAEAAAD9AAwAAAABAAAAAAD9AA0AAAABAAEAAAD9AA4AAAABAAEAAAD+AAwAAAABAAAAAAD+AA0AAAABAAEAAAD+AA4AAAABAAEAAAD/AAwAAAABAAAAAAD/AA0AAAABAAEAAAD/AA4AAAABAAEAAAAAAQwAAAABAAAAAAAAAQ0AAAABAAEAAAAAAQ4AAAABAAEAAAABAQwAAAABAAAAAAABAQ0AAAABAAEAAAABAQ4AAAABAAEAAAACAQwAAAABAAAAAAACAQ0AAAABAAEAAAACAQ4AAAABAAEAAAADAQwAAAABAAAAAAADAQ0AAAABAAEAAAADAQ4AAAABAAEAAAAEAQwAAAABAAAAAAAEAQ0AAAABAAEAAAAEAQ4AAAABAAEAAAAFAQwAAAACAAAAAAAFAQ0AAAACAAEAAAAFAQ4AAAACAAEAAAChAPj/AAABAAEAAAChAPn/AAABAAEAAAAQAAcAAAAAAAIAAAARAAcAAAABAAIAAAASAAcAAAABAAIAAAATAAcAAAACAAIAAAA=")
-tile_set = ExtResource("7_vgb2n")
+tile_set = ExtResource("7_yu8gq")
 
-[node name="Ice" type="TileMapLayer" parent="." unique_id=1738315165]
+[node name="Ice" type="TileMapLayer" parent="." unique_id=558690850]
 tile_map_data = PackedByteArray("AADIAAMAAAAAAAMAAADJAAMAAAABAAMAAADKAAMAAAABAAMAAADLAAMAAAABAAMAAADMAAMAAAABAAMAAADNAAMAAAABAAMAAADOAAMAAAABAAMAAADPAAMAAAACAAMAAAA=")
-tile_set = ExtResource("8_yu8gq")
+tile_set = ExtResource("8_e3t5f")
 
-[node name="Foreground" type="TileMapLayer" parent="." unique_id=281208574]
+[node name="Foreground" type="TileMapLayer" parent="." unique_id=675209139]
 z_index = 5
 tile_map_data = PackedByteArray("AACiAPj/AAABAAEAAACiAPn/AAABAAEAAACjAPj/AAABAAEAAACjAPn/AAABAAEAAACkAPj/AAABAAEAAACkAPn/AAABAAEAAAClAPj/AAABAAEAAAClAPn/AAABAAEAAACmAPj/AAABAAEAAACmAPn/AAABAAEAAACnAPj/AAABAAEAAACnAPn/AAABAAEAAAA=")
-tile_set = ExtResource("7_vgb2n")
+tile_set = ExtResource("7_yu8gq")
 collision_enabled = false
 
-[node name="Secrets" type="Node2D" parent="." unique_id=1795000302]
+[node name="Secrets" type="Node2D" parent="." unique_id=1860569665]
 
-[node name="CloudRoom" type="Area2D" parent="Secrets" unique_id=703455522]
+[node name="CloudRoom" type="Area2D" parent="Secrets" unique_id=1548038780]
 position = Vector2(10368, -512)
-script = ExtResource("9_e3t5f")
+script = ExtResource("9_bljp7")
 cover_path = NodePath("../../Foreground")
 size = Vector2(384, 128)
 
-[node name="Gusts" type="Node2D" parent="." unique_id=1531874942]
+[node name="Gusts" type="Node2D" parent="." unique_id=624603961]
 
-[node name="Gust1" type="Area2D" parent="Gusts" unique_id=1493811189]
+[node name="Gust1" type="Area2D" parent="Gusts" unique_id=2083619656]
 position = Vector2(9280, 320)
-script = ExtResource("10_bljp7")
+script = ExtResource("10_r44ul")
 size = Vector2(320, 134)
 
-[node name="Gust2" type="Area2D" parent="Gusts" unique_id=1219351938]
+[node name="Gust2" type="Area2D" parent="Gusts" unique_id=967670783]
 position = Vector2(9856, 64)
-script = ExtResource("10_bljp7")
+script = ExtResource("10_r44ul")
 size = Vector2(320, 134)
 offset = 1.5
 
-[node name="Gust3" type="Area2D" parent="Gusts" unique_id=1862403502]
+[node name="Gust3" type="Area2D" parent="Gusts" unique_id=1815118288]
 position = Vector2(10432, -192)
-script = ExtResource("10_bljp7")
+script = ExtResource("10_r44ul")
 size = Vector2(320, 134)
 offset = 3.0
 
-[node name="Gust4" type="Area2D" parent="Gusts" unique_id=53085765]
+[node name="Gust4" type="Area2D" parent="Gusts" unique_id=1718250610]
 position = Vector2(11072, -448)
-script = ExtResource("10_bljp7")
+script = ExtResource("10_r44ul")
 size = Vector2(512, 134)
 offset = 0.5
 
-[node name="Vines" type="Node2D" parent="." unique_id=1740556380]
+[node name="Vines" type="Node2D" parent="." unique_id=1757675501]
 
-[node name="Vine1" type="Node2D" parent="Vines" unique_id=2023983173]
+[node name="Vine1" type="Node2D" parent="Vines" unique_id=1213355084]
 position = Vector2(11712, -768)
-script = ExtResource("11_r44ul")
+script = ExtResource("11_4kln1")
 
-[node name="Medley" type="Node2D" parent="." unique_id=453150599]
+[node name="Medley" type="Node2D" parent="." unique_id=1436587870]
 
-[node name="Geyser1" type="Area2D" parent="Medley" unique_id=515261645]
+[node name="Geyser1" type="Area2D" parent="Medley" unique_id=1523183754]
 position = Vector2(12448, -58)
-script = ExtResource("12_4kln1")
+script = ExtResource("12_ahubh")
 
-[node name="Shell1" type="Area2D" parent="Medley" unique_id=2037236348]
-position = Vector2(13600, 454)
-script = ExtResource("13_ahubh")
+[node name="Buoy1" type="AnimatableBody2D" parent="Medley" unique_id=640584372]
+position = Vector2(13568, 326)
+script = ExtResource("13_070mt")
 
-[node name="Signs" type="Node2D" parent="." unique_id=1612489155]
+[node name="Conch1" type="Node2D" parent="Medley" unique_id=1760822307]
+position = Vector2(13792, 454)
+script = ExtResource("14_7aswk")
 
-[node name="HintSign1" type="Node2D" parent="Signs" unique_id=1362736677]
+[node name="Signs" type="Node2D" parent="." unique_id=871726379]
+
+[node name="HintSign1" type="Node2D" parent="Signs" unique_id=951460166]
 position = Vector2(544, 774)
-script = ExtResource("14_070mt")
+script = ExtResource("15_flch1")
 arrow = "up"
 
-[node name="HintSign2" type="Node2D" parent="Signs" unique_id=983136969]
+[node name="HintSign2" type="Node2D" parent="Signs" unique_id=558862317]
 position = Vector2(7136, 582)
-script = ExtResource("14_070mt")
+script = ExtResource("15_flch1")
 button = "X"
 arrow = "up"
 
-[node name="HintSign3" type="Node2D" parent="Signs" unique_id=1650735577]
+[node name="HintSign3" type="Node2D" parent="Signs" unique_id=728856033]
 position = Vector2(8736, 710)
-script = ExtResource("14_070mt")
+script = ExtResource("15_flch1")
 arrow = "up"
 
-[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=509985197]
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1867358263]
 position = Vector2(224, 774)
 
-[node name="Checkpoints" type="Node2D" parent="." unique_id=153865701]
+[node name="Checkpoints" type="Node2D" parent="." unique_id=1064881734]
 
-[node name="Checkpoint1" type="Area2D" parent="Checkpoints" unique_id=539445068]
+[node name="Checkpoint1" type="Area2D" parent="Checkpoints" unique_id=1297997922]
 position = Vector2(1248, 774)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint2" type="Area2D" parent="Checkpoints" unique_id=868908424]
+[node name="Checkpoint2" type="Area2D" parent="Checkpoints" unique_id=1729091958]
 position = Vector2(1888, 774)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint3" type="Area2D" parent="Checkpoints" unique_id=1466305875]
+[node name="Checkpoint3" type="Area2D" parent="Checkpoints" unique_id=1220015968]
 position = Vector2(3040, 518)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint4" type="Area2D" parent="Checkpoints" unique_id=1609524934]
+[node name="Checkpoint4" type="Area2D" parent="Checkpoints" unique_id=2051435981]
 position = Vector2(3808, 774)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint5" type="Area2D" parent="Checkpoints" unique_id=335909773]
+[node name="Checkpoint5" type="Area2D" parent="Checkpoints" unique_id=1494384906]
 position = Vector2(4768, 710)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint6" type="Area2D" parent="Checkpoints" unique_id=1877406468]
+[node name="Checkpoint6" type="Area2D" parent="Checkpoints" unique_id=970000052]
 position = Vector2(5920, 710)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint7" type="Area2D" parent="Checkpoints" unique_id=2099289384]
+[node name="Checkpoint7" type="Area2D" parent="Checkpoints" unique_id=1017498443]
 position = Vector2(6944, 582)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint8" type="Area2D" parent="Checkpoints" unique_id=2021861920]
+[node name="Checkpoint8" type="Area2D" parent="Checkpoints" unique_id=1855993231]
 position = Vector2(8352, 710)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint9" type="Area2D" parent="Checkpoints" unique_id=1872119441]
+[node name="Checkpoint9" type="Area2D" parent="Checkpoints" unique_id=576922613]
 position = Vector2(9376, 454)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint10" type="Area2D" parent="Checkpoints" unique_id=1972658481]
+[node name="Checkpoint10" type="Area2D" parent="Checkpoints" unique_id=1287403968]
 position = Vector2(9952, 198)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint11" type="Area2D" parent="Checkpoints" unique_id=296844900]
+[node name="Checkpoint11" type="Area2D" parent="Checkpoints" unique_id=532433904]
 position = Vector2(10528, -58)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint12" type="Area2D" parent="Checkpoints" unique_id=1333494155]
+[node name="Checkpoint12" type="Area2D" parent="Checkpoints" unique_id=1890372070]
 position = Vector2(11104, -314)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint13" type="Area2D" parent="Checkpoints" unique_id=1466259185]
+[node name="Checkpoint13" type="Area2D" parent="Checkpoints" unique_id=1361134797]
 position = Vector2(12320, -58)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint14" type="Area2D" parent="Checkpoints" unique_id=1406652081]
+[node name="Checkpoint14" type="Area2D" parent="Checkpoints" unique_id=1734139389]
 position = Vector2(12832, 198)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint15" type="Area2D" parent="Checkpoints" unique_id=385025504]
+[node name="Checkpoint15" type="Area2D" parent="Checkpoints" unique_id=143628260]
 position = Vector2(13472, 454)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Checkpoint16" type="Area2D" parent="Checkpoints" unique_id=626055768]
+[node name="Checkpoint16" type="Area2D" parent="Checkpoints" unique_id=2096114452]
 position = Vector2(13984, 774)
-script = ExtResource("15_7aswk")
+script = ExtResource("16_vm6gp")
 
-[node name="Finish" type="Area2D" parent="." unique_id=360372450]
+[node name="Finish" type="Area2D" parent="." unique_id=425367366]
 position = Vector2(16544, 774)
-script = ExtResource("16_flch1")
+script = ExtResource("17_ncpo4")
 
-[node name="BossArena" type="Node2D" parent="." unique_id=795448366]
+[node name="BossArena" type="Node2D" parent="." unique_id=1582338217]
 position = Vector2(14848, 774)
-script = ExtResource("17_vm6gp")
-boss_scene = ExtResource("18_ncpo4")
+script = ExtResource("18_taeih")
+boss_scene = ExtResource("19_ndl5o")
 
-[node name="MovingClouds" type="Node2D" parent="." unique_id=2016460630]
+[node name="MovingClouds" type="Node2D" parent="." unique_id=1503019907]
 
-[node name="MovingCloud1" type="AnimatableBody2D" parent="MovingClouds" unique_id=1760582853]
+[node name="MovingCloud1" type="AnimatableBody2D" parent="MovingClouds" unique_id=1571292958]
 position = Vector2(5408, 710)
-script = ExtResource("19_taeih")
+script = ExtResource("20_wpvs8")
 travel = Vector2(384, 0)
 
-[node name="Pickups" type="Node2D" parent="." unique_id=2135053678]
+[node name="Pickups" type="Node2D" parent="." unique_id=438850267]
 
-[node name="Star0" type="Area2D" parent="Pickups" unique_id=1146409866 instance=ExtResource("20_ndl5o")]
+[node name="Star0" type="Area2D" parent="Pickups" unique_id=2019896450 instance=ExtResource("21_3uxeu")]
 position = Vector2(1075.2, 394)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star1" type="Area2D" parent="Pickups" unique_id=753557627 instance=ExtResource("20_ndl5o")]
+[node name="Star1" type="Area2D" parent="Pickups" unique_id=2077356433 instance=ExtResource("21_3uxeu")]
 position = Vector2(1152, 364)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star2" type="Area2D" parent="Pickups" unique_id=783395013 instance=ExtResource("20_ndl5o")]
+[node name="Star2" type="Area2D" parent="Pickups" unique_id=1265715533 instance=ExtResource("21_3uxeu")]
 position = Vector2(1228.8, 394)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star3" type="Area2D" parent="Pickups" unique_id=797888335 instance=ExtResource("20_ndl5o")]
+[node name="Star3" type="Area2D" parent="Pickups" unique_id=528556843 instance=ExtResource("21_3uxeu")]
 position = Vector2(1600, 714)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star4" type="Area2D" parent="Pickups" unique_id=614462063 instance=ExtResource("20_ndl5o")]
+[node name="Star4" type="Area2D" parent="Pickups" unique_id=1863410278 instance=ExtResource("21_3uxeu")]
 position = Vector2(1696, 594)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star5" type="Area2D" parent="Pickups" unique_id=2048253898 instance=ExtResource("20_ndl5o")]
+[node name="Star5" type="Area2D" parent="Pickups" unique_id=317346331 instance=ExtResource("21_3uxeu")]
 position = Vector2(1792, 714)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star6" type="Area2D" parent="Pickups" unique_id=1817942115 instance=ExtResource("20_ndl5o")]
+[node name="Star6" type="Area2D" parent="Pickups" unique_id=946432320 instance=ExtResource("21_3uxeu")]
 position = Vector2(3072, 458)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star7" type="Area2D" parent="Pickups" unique_id=1752745299 instance=ExtResource("20_ndl5o")]
+[node name="Star7" type="Area2D" parent="Pickups" unique_id=491576383 instance=ExtResource("21_3uxeu")]
 position = Vector2(3200, 423.35898)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star8" type="Area2D" parent="Pickups" unique_id=976380375 instance=ExtResource("20_ndl5o")]
+[node name="Star8" type="Area2D" parent="Pickups" unique_id=966717315 instance=ExtResource("21_3uxeu")]
 position = Vector2(3328, 423.35898)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star9" type="Area2D" parent="Pickups" unique_id=1139745782 instance=ExtResource("20_ndl5o")]
+[node name="Star9" type="Area2D" parent="Pickups" unique_id=1111862836 instance=ExtResource("21_3uxeu")]
 position = Vector2(3456, 458)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star10" type="Area2D" parent="Pickups" unique_id=341792698 instance=ExtResource("20_ndl5o")]
+[node name="Star10" type="Area2D" parent="Pickups" unique_id=1400293184 instance=ExtResource("21_3uxeu")]
 position = Vector2(5472, 650)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star11" type="Area2D" parent="Pickups" unique_id=522521787 instance=ExtResource("20_ndl5o")]
+[node name="Star11" type="Area2D" parent="Pickups" unique_id=1811329729 instance=ExtResource("21_3uxeu")]
 position = Vector2(5600, 530)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star12" type="Area2D" parent="Pickups" unique_id=1413452093 instance=ExtResource("20_ndl5o")]
+[node name="Star12" type="Area2D" parent="Pickups" unique_id=433434404 instance=ExtResource("21_3uxeu")]
 position = Vector2(5728, 650)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star13" type="Area2D" parent="Pickups" unique_id=1042950914 instance=ExtResource("20_ndl5o")]
+[node name="Star13" type="Area2D" parent="Pickups" unique_id=2106071243 instance=ExtResource("21_3uxeu")]
 position = Vector2(7072, 522)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star14" type="Area2D" parent="Pickups" unique_id=1069973772 instance=ExtResource("20_ndl5o")]
+[node name="Star14" type="Area2D" parent="Pickups" unique_id=1260343146 instance=ExtResource("21_3uxeu")]
 position = Vector2(7200, 482)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star15" type="Area2D" parent="Pickups" unique_id=373403809 instance=ExtResource("20_ndl5o")]
+[node name="Star15" type="Area2D" parent="Pickups" unique_id=178863461 instance=ExtResource("21_3uxeu")]
 position = Vector2(7328, 522)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star16" type="Area2D" parent="Pickups" unique_id=450185277 instance=ExtResource("20_ndl5o")]
+[node name="Star16" type="Area2D" parent="Pickups" unique_id=1443788382 instance=ExtResource("21_3uxeu")]
 position = Vector2(9344, 394)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star17" type="Area2D" parent="Pickups" unique_id=425249096 instance=ExtResource("20_ndl5o")]
+[node name="Star17" type="Area2D" parent="Pickups" unique_id=1613630011 instance=ExtResource("21_3uxeu")]
 position = Vector2(9440, 364)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star18" type="Area2D" parent="Pickups" unique_id=1907270131 instance=ExtResource("20_ndl5o")]
+[node name="Star18" type="Area2D" parent="Pickups" unique_id=469279212 instance=ExtResource("21_3uxeu")]
 position = Vector2(9536, 394)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star19" type="Area2D" parent="Pickups" unique_id=912047653 instance=ExtResource("20_ndl5o")]
+[node name="Star19" type="Area2D" parent="Pickups" unique_id=1304116245 instance=ExtResource("21_3uxeu")]
 position = Vector2(9920, 138)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star20" type="Area2D" parent="Pickups" unique_id=1605914095 instance=ExtResource("20_ndl5o")]
+[node name="Star20" type="Area2D" parent="Pickups" unique_id=1965591389 instance=ExtResource("21_3uxeu")]
 position = Vector2(10016, 108)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star21" type="Area2D" parent="Pickups" unique_id=2041739723 instance=ExtResource("20_ndl5o")]
+[node name="Star21" type="Area2D" parent="Pickups" unique_id=849924227 instance=ExtResource("21_3uxeu")]
 position = Vector2(10112, 138)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star22" type="Area2D" parent="Pickups" unique_id=1697395894 instance=ExtResource("20_ndl5o")]
+[node name="Star22" type="Area2D" parent="Pickups" unique_id=1103280421 instance=ExtResource("21_3uxeu")]
 position = Vector2(10496, -118)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star23" type="Area2D" parent="Pickups" unique_id=1330633768 instance=ExtResource("20_ndl5o")]
+[node name="Star23" type="Area2D" parent="Pickups" unique_id=892531580 instance=ExtResource("21_3uxeu")]
 position = Vector2(10592, -148)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star24" type="Area2D" parent="Pickups" unique_id=2132594038 instance=ExtResource("20_ndl5o")]
+[node name="Star24" type="Area2D" parent="Pickups" unique_id=1952391069 instance=ExtResource("21_3uxeu")]
 position = Vector2(10688, -118)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star25" type="Area2D" parent="Pickups" unique_id=374861461 instance=ExtResource("20_ndl5o")]
+[node name="Star25" type="Area2D" parent="Pickups" unique_id=867586311 instance=ExtResource("21_3uxeu")]
 position = Vector2(11552, -374)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star26" type="Area2D" parent="Pickups" unique_id=799630883 instance=ExtResource("20_ndl5o")]
+[node name="Star26" type="Area2D" parent="Pickups" unique_id=1984343151 instance=ExtResource("21_3uxeu")]
 position = Vector2(11632, -423.49747)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star27" type="Area2D" parent="Pickups" unique_id=1757362023 instance=ExtResource("20_ndl5o")]
+[node name="Star27" type="Area2D" parent="Pickups" unique_id=661459490 instance=ExtResource("21_3uxeu")]
 position = Vector2(11712, -444)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star28" type="Area2D" parent="Pickups" unique_id=821943213 instance=ExtResource("20_ndl5o")]
+[node name="Star28" type="Area2D" parent="Pickups" unique_id=2084594804 instance=ExtResource("21_3uxeu")]
 position = Vector2(11792, -423.49747)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star29" type="Area2D" parent="Pickups" unique_id=1020129625 instance=ExtResource("20_ndl5o")]
+[node name="Star29" type="Area2D" parent="Pickups" unique_id=989548556 instance=ExtResource("21_3uxeu")]
 position = Vector2(11872, -374)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star30" type="Area2D" parent="Pickups" unique_id=105390909 instance=ExtResource("20_ndl5o")]
+[node name="Star30" type="Area2D" parent="Pickups" unique_id=1350739345 instance=ExtResource("21_3uxeu")]
 position = Vector2(12832, 138)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star31" type="Area2D" parent="Pickups" unique_id=790762282 instance=ExtResource("20_ndl5o")]
+[node name="Star31" type="Area2D" parent="Pickups" unique_id=1482425982 instance=ExtResource("21_3uxeu")]
 position = Vector2(12944, 109.71573)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star32" type="Area2D" parent="Pickups" unique_id=296300249 instance=ExtResource("20_ndl5o")]
+[node name="Star32" type="Area2D" parent="Pickups" unique_id=1435402575 instance=ExtResource("21_3uxeu")]
 position = Vector2(13056, 98)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star33" type="Area2D" parent="Pickups" unique_id=628909789 instance=ExtResource("20_ndl5o")]
+[node name="Star33" type="Area2D" parent="Pickups" unique_id=1173278813 instance=ExtResource("21_3uxeu")]
 position = Vector2(13168, 109.71573)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star34" type="Area2D" parent="Pickups" unique_id=1008875821 instance=ExtResource("20_ndl5o")]
+[node name="Star34" type="Area2D" parent="Pickups" unique_id=372281360 instance=ExtResource("21_3uxeu")]
 position = Vector2(13280, 138)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star35" type="Area2D" parent="Pickups" unique_id=1954054426 instance=ExtResource("20_ndl5o")]
+[node name="Star35" type="Area2D" parent="Pickups" unique_id=1179397725 instance=ExtResource("21_3uxeu")]
 position = Vector2(64, 640)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star36" type="Area2D" parent="Pickups" unique_id=2132693558 instance=ExtResource("20_ndl5o")]
+[node name="Star36" type="Area2D" parent="Pickups" unique_id=402977895 instance=ExtResource("21_3uxeu")]
 position = Vector2(64, 416)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star37" type="Area2D" parent="Pickups" unique_id=39339111 instance=ExtResource("20_ndl5o")]
+[node name="Star37" type="Area2D" parent="Pickups" unique_id=299524206 instance=ExtResource("21_3uxeu")]
 position = Vector2(64, 192)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star38" type="Area2D" parent="Pickups" unique_id=1375482467 instance=ExtResource("20_ndl5o")]
+[node name="Star38" type="Area2D" parent="Pickups" unique_id=615974548 instance=ExtResource("21_3uxeu")]
 position = Vector2(896, 704)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star39" type="Area2D" parent="Pickups" unique_id=1302908958 instance=ExtResource("20_ndl5o")]
+[node name="Star39" type="Area2D" parent="Pickups" unique_id=1849643753 instance=ExtResource("21_3uxeu")]
 position = Vector2(896, 576)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star40" type="Area2D" parent="Pickups" unique_id=1512113759 instance=ExtResource("20_ndl5o")]
+[node name="Star40" type="Area2D" parent="Pickups" unique_id=518318890 instance=ExtResource("21_3uxeu")]
 position = Vector2(896, 448)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star41" type="Area2D" parent="Pickups" unique_id=1553194029 instance=ExtResource("20_ndl5o")]
+[node name="Star41" type="Area2D" parent="Pickups" unique_id=410404115 instance=ExtResource("21_3uxeu")]
 position = Vector2(4480, 640)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star42" type="Area2D" parent="Pickups" unique_id=1036694820 instance=ExtResource("20_ndl5o")]
+[node name="Star42" type="Area2D" parent="Pickups" unique_id=725703999 instance=ExtResource("21_3uxeu")]
 position = Vector2(4480, 448)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star43" type="Area2D" parent="Pickups" unique_id=787508697 instance=ExtResource("20_ndl5o")]
+[node name="Star43" type="Area2D" parent="Pickups" unique_id=1022789403 instance=ExtResource("21_3uxeu")]
 position = Vector2(9152, 640)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star44" type="Area2D" parent="Pickups" unique_id=2143604467 instance=ExtResource("20_ndl5o")]
+[node name="Star44" type="Area2D" parent="Pickups" unique_id=2137174526 instance=ExtResource("21_3uxeu")]
 position = Vector2(9152, 448)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star45" type="Area2D" parent="Pickups" unique_id=254073563 instance=ExtResource("20_ndl5o")]
+[node name="Star45" type="Area2D" parent="Pickups" unique_id=1395596722 instance=ExtResource("21_3uxeu")]
 position = Vector2(9728, 384)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star46" type="Area2D" parent="Pickups" unique_id=1323361714 instance=ExtResource("20_ndl5o")]
+[node name="Star46" type="Area2D" parent="Pickups" unique_id=1623755933 instance=ExtResource("21_3uxeu")]
 position = Vector2(9728, 192)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star47" type="Area2D" parent="Pickups" unique_id=340667200 instance=ExtResource("20_ndl5o")]
+[node name="Star47" type="Area2D" parent="Pickups" unique_id=983598945 instance=ExtResource("21_3uxeu")]
 position = Vector2(10304, 128)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star48" type="Area2D" parent="Pickups" unique_id=2112167710 instance=ExtResource("20_ndl5o")]
+[node name="Star48" type="Area2D" parent="Pickups" unique_id=1505614217 instance=ExtResource("21_3uxeu")]
 position = Vector2(10304, -64)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star49" type="Area2D" parent="Pickups" unique_id=633271964 instance=ExtResource("20_ndl5o")]
+[node name="Star49" type="Area2D" parent="Pickups" unique_id=746690336 instance=ExtResource("21_3uxeu")]
 position = Vector2(10880, -128)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star50" type="Area2D" parent="Pickups" unique_id=321601788 instance=ExtResource("20_ndl5o")]
+[node name="Star50" type="Area2D" parent="Pickups" unique_id=764377158 instance=ExtResource("21_3uxeu")]
 position = Vector2(10880, -384)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star51" type="Area2D" parent="Pickups" unique_id=1848484666 instance=ExtResource("20_ndl5o")]
+[node name="Star51" type="Area2D" parent="Pickups" unique_id=911752673 instance=ExtResource("21_3uxeu")]
 position = Vector2(12448, -192)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star52" type="Area2D" parent="Pickups" unique_id=1871410248 instance=ExtResource("20_ndl5o")]
+[node name="Star52" type="Area2D" parent="Pickups" unique_id=582059054 instance=ExtResource("21_3uxeu")]
 position = Vector2(12448, -320)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star53" type="Area2D" parent="Pickups" unique_id=38868779 instance=ExtResource("20_ndl5o")]
+[node name="Star53" type="Area2D" parent="Pickups" unique_id=1117230788 instance=ExtResource("21_3uxeu")]
 position = Vector2(12448, -448)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star54" type="Area2D" parent="Pickups" unique_id=1705990922 instance=ExtResource("20_ndl5o")]
-position = Vector2(13600, 320)
-script = ExtResource("21_wpvs8")
+[node name="Star54" type="Area2D" parent="Pickups" unique_id=630160043 instance=ExtResource("21_3uxeu")]
+position = Vector2(13600, 256)
+script = ExtResource("22_2rkc0")
 
-[node name="Star55" type="Area2D" parent="Pickups" unique_id=1369240553 instance=ExtResource("20_ndl5o")]
+[node name="Star55" type="Area2D" parent="Pickups" unique_id=1544518318 instance=ExtResource("21_3uxeu")]
 position = Vector2(13600, 192)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star56" type="Area2D" parent="Pickups" unique_id=601719660 instance=ExtResource("20_ndl5o")]
-position = Vector2(13600, 64)
-script = ExtResource("21_wpvs8")
+[node name="Star56" type="Area2D" parent="Pickups" unique_id=2066962499 instance=ExtResource("21_3uxeu")]
+position = Vector2(13600, 128)
+script = ExtResource("22_2rkc0")
 
-[node name="Star57" type="Area2D" parent="Pickups" unique_id=1458882868 instance=ExtResource("20_ndl5o")]
+[node name="Star57" type="Area2D" parent="Pickups" unique_id=1890111132 instance=ExtResource("21_3uxeu")]
 position = Vector2(10803.2, -480)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="Star58" type="Area2D" parent="Pickups" unique_id=762247249 instance=ExtResource("20_ndl5o")]
+[node name="Star58" type="Area2D" parent="Pickups" unique_id=669456531 instance=ExtResource("21_3uxeu")]
 position = Vector2(10758.4, -480)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 
-[node name="BigStar1" type="Area2D" parent="Pickups" unique_id=2089301596 instance=ExtResource("20_ndl5o")]
+[node name="BigStar1" type="Area2D" parent="Pickups" unique_id=568159534 instance=ExtResource("21_3uxeu")]
 position = Vector2(288, 64)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 value = 5
 
-[node name="BigStar2" type="Area2D" parent="Pickups" unique_id=1986603043 instance=ExtResource("20_ndl5o")]
+[node name="BigStar2" type="Area2D" parent="Pickups" unique_id=345776846 instance=ExtResource("21_3uxeu")]
 position = Vector2(10528, -480)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 value = 5
 
-[node name="BigStar3" type="Area2D" parent="Pickups" unique_id=1749394930 instance=ExtResource("20_ndl5o")]
+[node name="BigStar3" type="Area2D" parent="Pickups" unique_id=1116003526 instance=ExtResource("21_3uxeu")]
 position = Vector2(7264, 448)
-script = ExtResource("21_wpvs8")
+script = ExtResource("22_2rkc0")
 value = 5
 
-[node name="Bolt0" type="Area2D" parent="Pickups" unique_id=2103165933 instance=ExtResource("22_3uxeu")]
+[node name="Bolt0" type="Area2D" parent="Pickups" unique_id=586230992 instance=ExtResource("23_abjpi")]
 position = Vector2(672, 714)
-script = ExtResource("23_2rkc0")
+script = ExtResource("24_n6rw5")
 
-[node name="Bolt1" type="Area2D" parent="Pickups" unique_id=211227487 instance=ExtResource("22_3uxeu")]
+[node name="Bolt1" type="Area2D" parent="Pickups" unique_id=1938519701 instance=ExtResource("23_abjpi")]
 position = Vector2(3232, 458)
-script = ExtResource("23_2rkc0")
+script = ExtResource("24_n6rw5")
 
-[node name="Bolt2" type="Area2D" parent="Pickups" unique_id=113500929 instance=ExtResource("22_3uxeu")]
+[node name="Bolt2" type="Area2D" parent="Pickups" unique_id=1096220709 instance=ExtResource("23_abjpi")]
 position = Vector2(6176, 650)
-script = ExtResource("23_2rkc0")
+script = ExtResource("24_n6rw5")
 
-[node name="Bolt3" type="Area2D" parent="Pickups" unique_id=1991227951 instance=ExtResource("22_3uxeu")]
+[node name="Bolt3" type="Area2D" parent="Pickups" unique_id=268112845 instance=ExtResource("23_abjpi")]
 position = Vector2(8608, 650)
-script = ExtResource("23_2rkc0")
+script = ExtResource("24_n6rw5")
 
-[node name="Bolt4" type="Area2D" parent="Pickups" unique_id=1933977862 instance=ExtResource("22_3uxeu")]
+[node name="Bolt4" type="Area2D" parent="Pickups" unique_id=771835210 instance=ExtResource("23_abjpi")]
 position = Vector2(11424, -374)
-script = ExtResource("23_2rkc0")
+script = ExtResource("24_n6rw5")
 
-[node name="Bolt5" type="Area2D" parent="Pickups" unique_id=390048121 instance=ExtResource("22_3uxeu")]
+[node name="Bolt5" type="Area2D" parent="Pickups" unique_id=811246370 instance=ExtResource("23_abjpi")]
 position = Vector2(14112, 714)
-script = ExtResource("23_2rkc0")
+script = ExtResource("24_n6rw5")
 
-[node name="StarCarrier" type="Node2D" parent="." unique_id=2028883002]
-script = ExtResource("24_abjpi")
+[node name="StarCarrier" type="Node2D" parent="." unique_id=84143564]
+script = ExtResource("25_m3tl2")
 enemy_name = "Krakoukass3"
 star_path = NodePath("../Pickups/BigStar3")
 
-[node name="EnemyMarkers" type="Node2D" parent="." unique_id=1652545228]
+[node name="EnemyMarkers" type="Node2D" parent="." unique_id=56054108]
 
-[node name="Raptor1" type="Marker2D" parent="EnemyMarkers" unique_id=1257030476]
+[node name="Raptor1" type="Marker2D" parent="EnemyMarkers" unique_id=2073067183]
 position = Vector2(1440, 774)
 
-[node name="Raptor2" type="Marker2D" parent="EnemyMarkers" unique_id=1425766424]
+[node name="Raptor2" type="Marker2D" parent="EnemyMarkers" unique_id=1442452846]
 position = Vector2(4000, 774)
 
-[node name="Raptor3" type="Marker2D" parent="EnemyMarkers" unique_id=1022672633]
+[node name="Raptor3" type="Marker2D" parent="EnemyMarkers" unique_id=1541001225]
 position = Vector2(5088, 710)
 
-[node name="Raptor4" type="Marker2D" parent="EnemyMarkers" unique_id=1582531206]
+[node name="Raptor4" type="Marker2D" parent="EnemyMarkers" unique_id=468031110]
 position = Vector2(6176, 710)
 
-[node name="Raptor5" type="Marker2D" parent="EnemyMarkers" unique_id=1330622071]
+[node name="Raptor5" type="Marker2D" parent="EnemyMarkers" unique_id=558914079]
 position = Vector2(8544, 710)
 
-[node name="Raptor6" type="Marker2D" parent="EnemyMarkers" unique_id=152129411]
+[node name="Raptor6" type="Marker2D" parent="EnemyMarkers" unique_id=795501719]
 position = Vector2(12064, -314)
 
-[node name="SausageDog1" type="Marker2D" parent="EnemyMarkers" unique_id=1626139054]
+[node name="SausageDog1" type="Marker2D" parent="EnemyMarkers" unique_id=382787049]
 position = Vector2(12640, -58)
 
-[node name="Bodybuilder1" type="Marker2D" parent="EnemyMarkers" unique_id=1141011936]
+[node name="Bodybuilder1" type="Marker2D" parent="EnemyMarkers" unique_id=1513482690]
 position = Vector2(14304, 774)
 
-[node name="Krakoukass1" type="Marker2D" parent="EnemyMarkers" unique_id=1921538636]
+[node name="Krakoukass1" type="Marker2D" parent="EnemyMarkers" unique_id=2060792783]
 position = Vector2(2336, 384)
 
-[node name="Krakoukass2" type="Marker2D" parent="EnemyMarkers" unique_id=2075130175]
+[node name="Krakoukass2" type="Marker2D" parent="EnemyMarkers" unique_id=759105206]
 position = Vector2(5024, 320)
 
-[node name="Krakoukass3" type="Marker2D" parent="EnemyMarkers" unique_id=76417880]
+[node name="Krakoukass3" type="Marker2D" parent="EnemyMarkers" unique_id=515066862]
 position = Vector2(7264, 320)
 
-[node name="Krakoukass4" type="Marker2D" parent="EnemyMarkers" unique_id=176432646]
+[node name="Krakoukass4" type="Marker2D" parent="EnemyMarkers" unique_id=155980221]
 position = Vector2(14496, 384)

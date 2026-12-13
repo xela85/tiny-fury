@@ -84,7 +84,7 @@ func test_four_acts_of_wind_and_a_medley_finale() -> void:
 	assert_true(level.get_node("Gusts").get_child_count() >= 3, "helpful gusts in the tower")
 	assert_true(level.get_node("Vines").get_child_count() >= 1, "medley: a jungle vine")
 	assert_true(level.get_node("Medley/Geyser1") != null, "medley: a volcano geyser")
-	assert_true(level.get_node("Medley/Shell1") != null, "medley: a beach shell")
+	assert_true(level.get_node("Medley/Buoy1") != null, "medley: a beach buoy")
 	assert_true((level.get_node("Ice") as TileMapLayer).get_used_cells().size() >= 4, "medley: an ice slab")
 	var markers := level.get_node("EnemyMarkers")
 	for prefix in ["Raptor", "Krakoukass", "SausageDog", "Bodybuilder"]:

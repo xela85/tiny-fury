@@ -19,8 +19,8 @@
 [ext_resource type="Script" path="res://scripts/pickups/bolt.gd" id="17_upv0i"]
 
 [node name="Banquise_3_1" type="Node2D" unique_id=1616733599]
-level_id = "banquise"
 script = ExtResource("1_ruanu")
+level_id = "banquise"
 music = &"ice_loop"
 next_level = "res://scenes/levels/plage_4_1.tscn"
 raptor_hue_shift = 0.18

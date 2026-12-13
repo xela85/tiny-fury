@@ -20,8 +20,8 @@
 [ext_resource type="Script" path="res://scripts/pickups/bolt.gd" id="18_u8nyq"]
 
 [node name="Jungle_1_1" type="Node2D" unique_id=323182900]
-level_id = "jungle"
 script = ExtResource("1_ry7in")
+level_id = "jungle"
 
 [node name="Background" type="Node2D" parent="." unique_id=1446215724]
 

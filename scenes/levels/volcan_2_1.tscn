@@ -28,8 +28,8 @@ shader_parameter/deep = null
 shader_parameter/crust = null
 
 [node name="Volcan_2_1" type="Node2D" unique_id=1803596978]
-level_id = "volcan"
 script = ExtResource("1_rvqha")
+level_id = "volcan"
 music = &"volcano_loop"
 raptor_hue_shift = 0.72
 next_level = "res://scenes/levels/banquise_3_1.tscn"

@@ -4,6 +4,14 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/build_volcan_2_1.gd
 ## Re-run after editing the layout; the scene file is fully regenerated.
 ##
+## Layout: 4 acts around the signature mechanics, the LAVA RAFTS and the
+## rhythmic GEYSERS (docs/LEVEL_DESIGN.md): Ki 0-62 (first raft over a wide
+## lava pit, first sausage dog), Sho 63-136 (rafts in relay, geysers as lifts
+## to stars), Ten 137-152 (the CHIMNEY: a tall climb on rhythmic geysers,
+## the camera follows up to row -21), Ketsu 153-262 (rock slide down, an
+## honour raft, then the Ankylosaure arena 228-257). Pits wider than 3 tiles
+## always have a raft (see RAFT_PITS); the layout test skips those columns.
+##
 ## Units: tile columns / rows of 64 px. The main ground surface is row GY
 ## (feet at y = GY * 64 + GRASS_TOP). Jump budget of the heroine: ~3.4 tiles
 ## high and ~5.8 tiles long, so every gap is <= 3 tiles and every step up
@@ -46,94 +54,129 @@ const THIN := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 
 ## Ground pieces: [first column, last column, surface row].
 const GROUND: Array = [
-	[0, 16, GY],      # A: gentle start
-	[20, 31, GY],     # B: after a 3-tile lava gap
-	[34, 48, GY],     # C: bush (only a 2-tile gap after the raptor)
-	[51, 60, GY - 1], # D: step up, checkpoint 1
-	[64, 78, GY],     # E: geyser, platforms
-	[82, 95, GY],     # F: raptors
-	[99, 106, GY],    # G: geyser island, solid ground on both sides (no trap behind it)
-	[107, 124, GY - 1], # H: checkpoint 2, bush
-	# Second half (added after the review: the level was too short).
-	[128, 140, GY],   # J: a raptor and a bolt
-	[143, 150, GY - 1], # K: step up, checkpoint, high platform
-	[153, 164, GY],   # L: geyser to the high stars
-	[167, 180, GY],   # M: two raptors, stone steps
-	[184, 213, GY],   # N: Ankylosaure arena (one screen), finish flag
+	[0, 26, GY],       # Ki: gentle start, first sausage dog alone
+	[38, 62, GY],      # Ki: after the first raft; hidden cellar at 48-53
+	[71, 75, GY],      # Sho: island between two rafts
+	[85, 112, GY],     # Sho: geysers as lifts to stars
+	[119, 152, GY],    # Ten: rest, then the chimney floor (140-149)
+	[195, 212, GY],    # Ketsu: flat run after the rock slide
+	[223, 262, GY],    # Ketsu: after the honour raft, boss arena 228-257
 ]
+## The rock slide: a staircase of 2 columns per row going down from the top
+## of the chimney: first column, row of the first step, number of steps.
+const SLIDE := [153, -9, 21]
+## Chimney (Ten): columns 140-149 inside, walls on both sides.
+const CHIMNEY_LEFT_WALL: Array = [137, 139, -21, 8]   # columns, top row, last row (door below)
+const CHIMNEY_RIGHT_WALL: Array = [150, 152, -10, GY - 1]
+## Thin one-way platforms: [first column, last column, row].
 const PLATFORMS: Array = [
-	[24, 26, GY - 2],
-	[56, 58, GY - 3],
-	[70, 72, GY - 4],
-	[88, 90, GY - 2],
-	[114, 116, GY - 3],
-	[147, 149, GY - 4],
-	[156, 159, GY - 5],
+	[95, 98, GY - 5],    # Sho: reached by the first geyser lift
+	[104, 107, GY - 5],  # Sho: reached by the second geyser lift
+	[145, 149, GY - 5],  # chimney ledges, zig-zag up
+	[140, 144, 2],
+	[145, 149, -3],
+	[140, 144, -8],
+	[145, 149, -13],     # the top of the chimney
 ]
 const BRIDGES: Array = []
-const STONES: Array = [
-	[40, GY - 1], [41, GY - 2], [42, GY - 2], [43, GY - 1],
-	[173, GY - 1], [174, GY - 2], [175, GY - 1],
+const STONES: Array = []
+## Hidden cellar behind the lava fall: [first column, last column, floor row].
+const CELLAR: Array = [48, 53, GY + 2]
+## Lava pits crossed by a raft: [first lava column, last lava column, phase].
+## The raft starts flush with the bank on the left and ends flush with the
+## bank on the right.
+const RAFT_PITS: Array = [
+	[27, 37, 0.0],     # Ki: very wide, a bank on each side
+	[63, 70, 0.0],     # Sho: relay 1
+	[76, 84, 0.0],     # Sho: relay 2 (the secret raft passes above it)
+	[113, 118, 0.0],   # Sho: short one
+	[213, 222, 0.0],   # Ketsu: honour raft
 ]
+const RAFT_TILES := 3
+## The secret raft goes the other way, 2.7 tiles above the relay-2 raft.
+const SECRET_RAFT_PIT := 2
+const SECRET_RAFT_TILES := 4
+const SECRET_RAFT_LIFT := 175.0
+const RAFT_SCRIPT := "res://scripts/level/lava_raft.gd"
+const SECRET_SCRIPT := "res://scripts/level/secret_area.gd"
+const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
+## Rhythm of all geysers: 3 s cycle, active 1.5 s, warning the last 1 s of the rest.
+const GEYSER_PERIOD := 3.0
+const GEYSER_ACTIVE := 1.5
+const GEYSER_WARNING := 1.0
 
 const SPAWN_COL := 3
-## A flag every ~30 columns: a fall never costs more than a few seconds.
-const CHECKPOINT_COLS: Array = [[22, GY], [54, GY - 1], [94, GY], [110, GY - 1], [144, GY - 1], [169, GY]]
-const FINISH_COL := 210
-const ARENA_COL := 184
+## A flag at the start of each act and before each new idea (<= 25 columns).
+const CHECKPOINT_COLS: Array = [[22, GY], [41, GY], [60, GY], [73, GY], [88, GY], [108, GY],
+		[122, GY], [135, GY], [140, 2], [140, -8], [145, -13], [169, -1], [189, 9], [200, GY],
+		[210, GY], [225, GY]]
+const FINISH_COL := 255
+const ARENA_COL := 228
 const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/ankylosaure_boss.tscn"
 const BUSH_SCALE := 1.3
-const BUSH_COLS: Array = [[37, GY], [85, GY], [120, GY - 1]]
-## Geysers (trampolines): [column, surface row]. All gaps stay jumpable
-## without them; geysers only give access to high stars.
-const GEYSER_COLS: Array = [[67, GY], [101, GY], [156, GY]]
+const BUSH_COLS: Array = [[59, GY], [107, GY], [125, GY], [205, GY]]
+## Geysers: [column, surface row, phase 0..1]. All rhythmic (they launch only
+## while erupting). Every pit has a raft: geysers only lift to stars and up
+## the chimney.
+const GEYSER_COLS: Array = [
+	[92, GY, 0.0], [101, GY, 0.5],
+	[143, GY, 0.0], [146, GY - 5, 0.4], [144, 2, 0.8], [146, -3, 0.2], [144, -8, 0.6],
+	[148, -13, 0.0],   # optional: lifts to the big star above the chimney
+]
+## Wordless hint signs: [column, surface row, button, arrow].
+const SIGNS: Array = [
+	[24, GY, "A", "right"], [74, GY, "A", "up"], [89, GY, "A", "up"], [141, GY, "A", "up"],
+	[149, -13, "A", "up"],
+]
 
+## Star arcs: [centre column (float), surface row under the arc, count,
+## width in tiles, height in px].
 const STAR_ARCS: Array = [
-	[8.0, GY, 5, 5.0, 40.0],
-	[18.0, GY, 3, 3.0, 150.0],
-	[25.0, GY - 2, 3, 2.4, 30.0],
-	[32.5, GY, 3, 3.0, 150.0],
-	[49.0, GY, 3, 3.0, 150.0],
-	[57.0, GY - 3, 3, 2.4, 30.0],
-	[71.0, GY - 4, 3, 2.4, 30.0],
-	[67.0, GY, 3, 1.0, 330.0],
-	[80.0, GY, 3, 3.0, 150.0],
-	[97.0, GY, 3, 3.0, 150.0],
-	[101.0, GY, 3, 1.0, 330.0],
-	[105.5, GY, 3, 3.0, 150.0],
-	[115.0, GY - 3, 3, 2.4, 30.0],
-	[126.0, GY, 3, 3.0, 150.0],
-	[134.0, GY, 3, 3.0, 40.0],
-	[141.5, GY, 3, 2.4, 150.0],
-	[148.0, GY - 4, 3, 2.4, 30.0],
-	[152.0, GY, 3, 3.0, 150.0],
-	[157.5, GY - 5, 4, 3.0, 30.0],
-	[165.5, GY, 3, 2.4, 150.0],
-	[174.0, GY - 2, 3, 2.4, 40.0],
-	[182.0, GY, 3, 3.0, 150.0],
-	[191.0, GY, 5, 5.0, 40.0],
+	[9.0, GY, 3, 4.0, 40.0],       # first steps
+	[32.5, GY, 5, 7.0, 70.0],      # along the first raft's trip
+	[50.5, GY, 3, 4.0, 70.0],      # leads over the secret cellar
+	[66.5, GY, 3, 4.0, 70.0],      # relay 1
+	[80.0, GY, 3, 5.0, 70.0],      # relay 2
+	[96.5, GY - 5, 3, 3.0, 30.0],  # geyser lift 1
+	[105.5, GY - 5, 3, 3.0, 30.0], # geyser lift 2
+	[115.5, GY, 3, 4.0, 60.0],     # short raft
+	[147.0, GY - 5, 2, 1.5, 20.0], # chimney ledges
+	[141.8, 2, 2, 1.5, 20.0],
+	[147.0, -3, 2, 1.5, 20.0],
+	[141.8, -8, 2, 1.5, 20.0],
+	[147.0, -13, 3, 2.0, 20.0],    # the top
+	[158.0, -7, 3, 3.0, 40.0],     # rock slide
+	[217.5, GY, 3, 6.0, 60.0],     # honour raft
 ]
+## Big stars (worth 5), one per secret: [x column (float), y row (float)].
+const BIG_STARS: Array = [
+	[50.5, GY + 1.0],  # secret 1: hidden cave behind the lava fall
+	[148.0, -18.0],    # secret 2: above the chimney (optional geyser)
+]
+## Bolts: [column, surface row, height above the ground in px].
 const BOLTS: Array = [
-	[12, GY, 60], [30, GY, 60], [72, GY - 4, 60], [89, GY - 2, 60], [116, GY - 3, 60],
-	[137, GY, 60], [158, GY - 5, 60],
+	[18, GY, 60], [57, GY, 60], [86, GY, 60], [128, GY, 60], [206, GY, 60],
 ]
-const RAPTORS: Array = [[27, GY], [75, GY], [112, GY - 1], [171, GY], [189, GY]]
-## Sausage dogs: bark, dash a little, then pant (easy to stomp).
-const SAUSAGE_DOGS: Array = [[44, GY], [90, GY], [136, GY], [178, GY]]
-const PTERODACTYLS: Array = [[46, GY - 7], [93, GY - 7], [118, GY - 8], [131, GY - 7]]
+## Enemy markers. Raptors / sausage dogs: [column, surface row] (on the ground).
+## Pterodactyls: [column, row] (centre of flight). First dog alone, flat ground.
+const RAPTORS: Array = [[50, GY], [200, GY], [240, GY]]
+const SAUSAGE_DOGS: Array = [[14, GY], [97, GY], [130, GY], [236, GY]]
+const PTERODACTYLS: Array = [[46, GY - 7], [130, GY - 7], [203, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
-	["rock", 2.0, GY, false], ["dino_bones", 9.0, GY, false], ["rock", 14.0, GY, true],
-	["rock", 22.0, GY, false], ["dino_bones", 29.0, GY, true], ["rock", 35.5, GY, false],
-	["rock", 45.0, GY, true], ["dino_bones", 53.0, GY - 1, false], ["rock", 62.0, GY - 1, true],
-	["rock", 76.0, GY, false], ["dino_bones", 84.0, GY, true], ["rock", 93.0, GY, false],
-	["rock", 109.0, GY - 1, true], ["dino_bones", 122.0, GY - 1, false], ["rock", 130.0, GY, false],
-	["dino_bones", 138.0, GY, true], ["rock", 146.0, GY - 1, false], ["dino_bones", 160.0, GY, false],
-	["rock", 169.0, GY, true], ["dino_bones", 186.0, GY, true], ["rock", 194.0, GY, false],
-	["rock", 203.0, GY, false],
+	["rock", 2.0, GY, false], ["dino_bones", 11.0, GY, false], ["rock", 20.0, GY, true],
+	["dino_bones", 40.0, GY, true], ["rock", 58.0, GY, false], ["rock", 72.5, GY, true],
+	["dino_bones", 87.0, GY, false], ["rock", 110.0, GY, true], ["dino_bones", 121.0, GY, true],
+	["rock", 131.0, GY, false], ["rock", 198.0, GY, false], ["dino_bones", 209.0, GY, true],
+	["rock", 226.0, GY, false], ["dino_bones", 234.0, GY, true], ["rock", 246.0, GY, false],
+	["rock", 260.0, GY, true],
 ]
+const LEVEL_COLUMNS := 262
+## Top of the extra sky above the painted one (px) and its colour.
+const SKY_FILL_TOP := -2400.0
+const SKY_TOP_COLOR := Color("#403060")
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_spires", 0.6]]
 const BG_DIR := "res://assets/sprites/tiles/volcano/painted/"
 
@@ -166,6 +209,25 @@ func _build() -> void:
 		# Bottom of the picture on the bottom of the level.
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
 		_add(root, parallax, sprite, "Sprite2D")
+	# The chimney is taller than the painted sky: a gradient fills the sky
+	# above it (same colour as the top of the painted picture).
+	var fill := TextureRect.new()
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([SKY_TOP_COLOR.darkened(0.45), SKY_TOP_COLOR])
+	var gradient_texture := GradientTexture2D.new()
+	gradient_texture.gradient = gradient
+	gradient_texture.fill_from = Vector2(0, 0)
+	gradient_texture.fill_to = Vector2(0, 1)
+	gradient_texture.width = 4
+	gradient_texture.height = 256
+	fill.texture = gradient_texture
+	fill.stretch_mode = TextureRect.STRETCH_SCALE
+	fill.position = Vector2(-640, SKY_FILL_TOP)
+	fill.size = Vector2((LEVEL_COLUMNS + 20) * TILE, -(float(BOTTOM + 1) * TILE - 1080.0) - SKY_FILL_TOP + 2.0)
+	_add(root, background, fill, "SkyFill")
+	background.move_child(fill, 0)
+
+	_add_lava_fall(root)
 
 	var decor := _add(root, root, Node2D.new(), "Decor")
 	for i in DECOR.size():
@@ -183,19 +245,19 @@ func _build() -> void:
 	var lava := ColorRect.new()
 	lava.color = LAVA_COLOR
 	lava.position = Vector2(-64, GY * TILE + 40)
-	lava.size = Vector2(216 * TILE, 6 * TILE)
+	lava.size = Vector2(LEVEL_COLUMNS * TILE, 6 * TILE)
 	var lava_material := ShaderMaterial.new()
 	lava_material.shader = load(LAVA_SHADER)
 	lava_material.set_shader_parameter(&"rect_size", lava.size)
 	lava.material = lava_material
 	_add(root, root, lava, "Lava")
 	var embers := CPUParticles2D.new()
-	embers.amount = 220
+	embers.amount = 300
 	embers.lifetime = 3.0
 	embers.preprocess = 3.0
 	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	embers.emission_rect_extents = Vector2(108 * TILE, 20)
-	embers.position = Vector2(108 * TILE, GY * TILE + 40)
+	embers.emission_rect_extents = Vector2(LEVEL_COLUMNS * TILE / 2.0, 20)
+	embers.position = Vector2(LEVEL_COLUMNS * TILE / 2.0, GY * TILE + 40)
 	embers.direction = Vector2.UP
 	embers.spread = 25.0
 	embers.initial_velocity_min = 80.0
@@ -211,6 +273,83 @@ func _build() -> void:
 	_paint(ground)
 	ground.self_modulate = WARM
 	_add(root, root, ground, "Ground")
+
+	# Fake ground over the hidden cave: drawn in front, no collision.
+	var cover := TileMapLayer.new()
+	cover.tile_set = ground.tile_set
+	cover.collision_enabled = false
+	cover.z_index = 5
+	cover.self_modulate = WARM
+	for c in range(CELLAR[0], CELLAR[1] + 1):
+		var side := 0 if c == CELLAR[0] else (2 if c == CELLAR[1] else 1)
+		cover.set_cell(Vector2i(c, GY), 0, GRASS[side])
+		for r in range(GY + 1, CELLAR[2]):
+			cover.set_cell(Vector2i(c, r), 0, DIRT[side])
+	_add(root, root, cover, "Foreground")
+
+	var smoke := CPUParticles2D.new()
+	smoke.amount = 30
+	smoke.lifetime = 4.0
+	smoke.preprocess = 4.0
+	smoke.direction = Vector2.UP
+	smoke.spread = 15.0
+	smoke.initial_velocity_min = 40.0
+	smoke.initial_velocity_max = 90.0
+	smoke.gravity = Vector2(0, -10)
+	smoke.scale_amount_min = 14.0
+	smoke.scale_amount_max = 28.0
+	smoke.color = Color(0.45, 0.4, 0.42, 0.5)
+	smoke.position = Vector2(CHIMNEY_LEFT_WALL[0] * TILE + 96, CHIMNEY_LEFT_WALL[2] * TILE)
+	_add(root, root, smoke, "ChimneySmoke")
+
+	var rafts := _add(root, root, Node2D.new(), "Rafts")
+	var raft_script: Script = load(RAFT_SCRIPT)
+	var secret_period := 0.0
+	for i in RAFT_PITS.size():
+		var pit: Array = RAFT_PITS[i]
+		var trip: Vector2 = raft_script.call(&"trip_between", float(pit[0]) * TILE, float(pit[1] + 1) * TILE, RAFT_TILES)
+		var raft := AnimatableBody2D.new()
+		raft.set_script(raft_script)
+		raft.position = Vector2(trip.x, _feet_y(GY))
+		raft.set(&"travel", Vector2(trip.y, 0))
+		raft.set(&"tiles", RAFT_TILES)
+		raft.set(&"phase", float(pit[2]))
+		var period: float = raft_script.call(&"period_for_speed", trip.y)
+		raft.set(&"period", period)
+		if i == SECRET_RAFT_PIT:
+			secret_period = period
+		_add(root, rafts, raft, "LavaRaft%d" % (i + 1))
+	var spit: Array = RAFT_PITS[SECRET_RAFT_PIT]
+	var strip: Vector2 = raft_script.call(&"trip_between", float(spit[0]) * TILE, float(spit[1] + 1) * TILE, SECRET_RAFT_TILES)
+	var secret_raft := AnimatableBody2D.new()
+	secret_raft.set_script(raft_script)
+	secret_raft.position = Vector2(strip.x + strip.y, _feet_y(GY) - SECRET_RAFT_LIFT)
+	secret_raft.set(&"travel", Vector2(-strip.y, 0))
+	secret_raft.set(&"tiles", SECRET_RAFT_TILES)
+	secret_raft.set(&"period", secret_period)
+	_add(root, rafts, secret_raft, "SecretRaft")
+	var raft_star: Node2D = StarScene.instantiate()
+	raft_star.set(&"value", 5)
+	raft_star.position = Vector2(0, -90)
+	_add(root, secret_raft, raft_star, "BigStar3")
+
+	var signs := _add(root, root, Node2D.new(), "Signs")
+	for i in SIGNS.size():
+		var sg: Array = SIGNS[i]
+		var sign_node := Node2D.new()
+		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.position = _feet(sg[0], sg[1])
+		sign_node.set(&"button", sg[2])
+		sign_node.set(&"arrow", sg[3])
+		_add(root, signs, sign_node, "HintSign%d" % (i + 1))
+
+	var secrets := _add(root, root, Node2D.new(), "Secrets")
+	var cave_zone := Area2D.new()
+	cave_zone.set_script(load(SECRET_SCRIPT))
+	cave_zone.position = Vector2(CELLAR[0] * TILE, GY * TILE)
+	cave_zone.set(&"size", Vector2((CELLAR[1] - CELLAR[0] + 1) * TILE, (CELLAR[2] - GY) * TILE))
+	_add(root, secrets, cave_zone, "LavaFallCave")
+	cave_zone.set(&"cover_path", cave_zone.get_path_to(cover))
 
 	var spawn := Marker2D.new()
 	spawn.position = _feet(SPAWN_COL, GY)
@@ -248,6 +387,10 @@ func _build() -> void:
 		var geyser := Area2D.new()
 		geyser.set_script(load(GEYSER_SCRIPT))
 		geyser.position = _feet(GEYSER_COLS[i][0], GEYSER_COLS[i][1])
+		geyser.set(&"rhythm_period", GEYSER_PERIOD)
+		geyser.set(&"rhythm_active", GEYSER_ACTIVE)
+		geyser.set(&"rhythm_warning", GEYSER_WARNING)
+		geyser.set(&"rhythm_phase", float(GEYSER_COLS[i][2]))
 		_add(root, hazards, geyser, "Geyser%d" % (i + 1))
 
 	var pickups := _add(root, root, Node2D.new(), "Pickups")
@@ -258,6 +401,11 @@ func _build() -> void:
 			star.position = pos
 			_add(root, pickups, star, "Star%d" % star_index)
 			star_index += 1
+	for i in BIG_STARS.size():
+		var big := StarScene.instantiate()
+		big.set(&"value", 5)
+		big.position = Vector2(float(BIG_STARS[i][0]) * TILE + TILE / 2.0, float(BIG_STARS[i][1]) * TILE)
+		_add(root, pickups, big, "BigStar%d" % (i + 1))
 	for i in BOLTS.size():
 		var bolt := BoltScene.instantiate()
 		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
@@ -282,7 +430,8 @@ func _build() -> void:
 	if err == OK:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
 		err = ResourceSaver.save(packed, OUT)
-	print("saved %s (%s): %d stars, %d bolts" % [OUT, error_string(err), star_index, BOLTS.size()])
+	print("saved %s (%s): %d stars + %d big stars (max %d), %d bolts" % [OUT, error_string(err),
+			star_index, BIG_STARS.size() + 1, star_index + 5 * (BIG_STARS.size() + 1), BOLTS.size()])
 	root.free()
 	quit(0 if err == OK else 1)
 
@@ -336,9 +485,59 @@ func _paint(layer: TileMapLayer) -> void:
 	for s: Array in STONES:
 		for r in range(s[1], GY):
 			layer.set_cell(Vector2i(s[0], r), 0, STONE)
+	for wall: Array in [CHIMNEY_LEFT_WALL, CHIMNEY_RIGHT_WALL]:
+		for c in range(wall[0], wall[1] + 1):
+			for r in range(wall[2], wall[3] + 1):
+				layer.set_cell(Vector2i(c, r), 0, STONE)
+	for k in SLIDE[2]:
+		for side in 2:
+			var c: int = SLIDE[0] + 2 * k + side
+			var top: int = SLIDE[1] + k
+			layer.set_cell(Vector2i(c, top), 0, GRASS[0 if side == 0 else 2])
+			for r in range(top + 1, BOTTOM + 1):
+				layer.set_cell(Vector2i(c, r), 0, DIRT[0 if side == 0 else 2])
+	for c in range(CELLAR[0], CELLAR[1] + 1):
+		for r in range(GY, CELLAR[2]):
+			layer.erase_cell(Vector2i(c, r))
+		layer.set_cell(Vector2i(c, CELLAR[2]), 0, GRASS[1])
 
 
 ## Painted decor (PR 37) when it exists, else the SVG.
 static func _decor_path(decor_name: String) -> String:
 	var painted := DIR + "painted/%s.png" % decor_name
 	return painted if ResourceLoader.exists(painted) else DIR + "decor/%s.svg" % decor_name
+
+
+## Backdrop landmark of act Ki: a rock outcrop with a lava fall pouring down
+## above the secret cave (the star trail leads over it).
+func _add_lava_fall(root: Node) -> void:
+	var cliff := Polygon2D.new()
+	var base := _feet_y(GY)
+	cliff.polygon = PackedVector2Array([
+		Vector2(44.5 * TILE, base), Vector2(45.2 * TILE, 4.5 * TILE), Vector2(46.2 * TILE, 2.2 * TILE),
+		Vector2(47.5 * TILE, 1.4 * TILE), Vector2(48.8 * TILE, 2.4 * TILE), Vector2(49.8 * TILE, 4.5 * TILE),
+		Vector2(50.4 * TILE, base)])
+	cliff.color = Color("#3b2622")
+	_add(root, root, cliff, "LavaFallCliff")
+	var fall := ColorRect.new()
+	fall.color = LAVA_COLOR
+	fall.position = Vector2(47.0 * TILE, 1.9 * TILE)
+	fall.size = Vector2(0.9 * TILE, base - 1.9 * TILE + 4.0)
+	var fall_material := ShaderMaterial.new()
+	fall_material.shader = load(LAVA_SHADER)
+	fall_material.set_shader_parameter(&"rect_size", fall.size)
+	fall.material = fall_material
+	_add(root, root, fall, "LavaFall")
+	var splash := CPUParticles2D.new()
+	splash.amount = 24
+	splash.lifetime = 0.8
+	splash.direction = Vector2.UP
+	splash.spread = 50.0
+	splash.initial_velocity_min = 60.0
+	splash.initial_velocity_max = 170.0
+	splash.gravity = Vector2(0, 420)
+	splash.scale_amount_min = 3.0
+	splash.scale_amount_max = 6.0
+	splash.color = Color("#ffb347")
+	splash.position = Vector2(47.45 * TILE, base)
+	_add(root, root, splash, "LavaFallSplash")

@@ -37,12 +37,11 @@ const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/nuages/nuages_tileset.tres"
 const ICE_TILESET := "res://assets/sprites/tiles/ice/ice_tileset.tres"
-const BG_DIR := "res://assets/sprites/tiles/nuages/painted/"
 const OUT := "res://scenes/levels/nuages_5_1.tscn"
 ## Pink raptors (jungle green + 0.55 turns).
 const RAPTOR_HUE_SHIFT := 0.55
-## Top colour of bg_1_sky.png: fills the sky above the painted backgrounds.
-const SKY_TOP := Color8(113, 183, 244)
+## Top colour of nuages_far.jpg: fills the sky above the painted backgrounds.
+const SKY_TOP := Color8(107, 162, 200)
 
 const TILE := 64
 const GY := 12
@@ -182,7 +181,13 @@ const RAPTORS: Array = [[22, GY], [62, GY], [79, GY - 1], [96, GY - 1], [133, GY
 const KRAKOUKASS: Array = [[36, GY - 6], [78, GY - 7], [113, GY - 7], [226, GY - 6]]
 const SAUSAGE_DOGS: Array = [[197, GY - 13]]
 const BODYBUILDERS: Array = [[223, GY]]
-const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_clouds", 0.3], ["bg_3_puffs", 0.55]]
+## AI-painted layers (assets/ai/background, 2084x960), scaled to 1080 px high.
+const BACKGROUNDS: Array = [
+	["bg_1_sky", 0.1, "res://assets/ai/background/nuages_far.jpg"],
+	["bg_2_clouds", 0.3, "res://assets/ai/background/nuages_mid.png"],
+	["bg_3_puffs", 0.55, "res://assets/ai/background/nuages_near.png"],
+]
+const BG_SCALE := 1080.0 / 960.0
 
 
 func _initialize() -> void:
@@ -214,11 +219,12 @@ func _build() -> void:
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
-		parallax.repeat_size = Vector2(1920, 0)
+		parallax.repeat_size = Vector2(2344, 0)
 		parallax.repeat_times = 3
 		_add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
-		sprite.texture = load(BG_DIR + "%s.png" % layer[0])
+		sprite.texture = load(layer[2])
+		sprite.scale = Vector2(BG_SCALE, BG_SCALE)
 		sprite.centered = false
 		sprite.position = Vector2(0, (GY + THICKNESS) * TILE - 1080)
 		_add(root, parallax, sprite, "Sprite2D")

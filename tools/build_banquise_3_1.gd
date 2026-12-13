@@ -427,8 +427,10 @@ func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
 	parent.add_child(node)
 	node.owner = root
 	# Drawn landmarks are built with their parts: save those too.
+	# (Instanced scenes keep their own children: only unowned parts.)
 	for child in node.find_children("*", "", true, false):
-		child.owner = root
+		if child.owner == null:
+			child.owner = root
 	return node
 
 

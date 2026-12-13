@@ -1,16 +1,18 @@
 extends "res://scripts/enemies/trex_boss.gd"
 ## Beach boss: the Champion, a giant (but friendly) bodybuilder. He jogs back
 ## and forth and shows off his muscles; bumping a wall never makes him dizzy
-## ("Même pas mal !"). The ONLY way to win: his orange workout band, tied to a
-## post in the middle of the arena (muscle_band.gd). She grabs the handle,
-## runs away to stretch it to the max (he stops and cheers her on meanwhile),
-## and the band whips him: CLAC! Three whips and he gives up, happy to get his
-## plush dumbbell back.
+## ("Même pas mal !"). The ONLY way to win: the orange workout band he trains
+## with (muscle_band.gd). Its handle trails behind him: she grabs it and runs
+## away to stretch it to the max (he stops and strains, "Vas-y, tire !"), and
+## the band snaps back and whips him: CLAC! Three whips and he gives up, happy
+## to get his plush dumbbell back.
 
 const Band := preload("res://scripts/enemies/muscle_band.gd")
 
 ## A friendly jog, slower than the T-Rex's charge.
 const JOG_SPEED := 240.0
+## While she pulls, he slowly steps away from her (px/s).
+const PULL_STEP_SPEED := 200.0
 
 var band: Band
 
@@ -18,16 +20,14 @@ var band: Band
 func _ready() -> void:
 	super()
 	brain.charge_speed = JOG_SPEED
+	band = Band.new()
+	band.name = "MuscleBand"
+	band.boss = self
+	add_child(band)
 
 
 func setup(player: CharacterBody2D, min_x: float, max_x: float) -> void:
 	super(player, min_x, max_x)
-	if band == null:
-		band = Band.new()
-		band.name = "MuscleBand"
-		band.boss = self
-		get_parent().add_child.call_deferred(band)
-		band.position = Vector2((min_x + max_x) / 2.0 - get_parent().global_position.x, position.y)
 	band.player = player
 	band.watch_player()
 
@@ -42,7 +42,11 @@ func _physics_process(delta: float) -> void:
 			Fx.pop_text(global_position + Vector2(0, -BODY_SIZE.y - 80), "Vas-y, tire !", Color("#ffd93b"))
 		brain.time_left = Brain.IDLE_TIME
 		if is_instance_valid(_player):
-			brain.facing = Brain.facing_towards(brain.x, _player.global_position.x, brain.min_x, brain.max_x)
+			# Back hand towards her: he steps away and pulls, so the band
+			# stretches even when she is stuck against a wall.
+			brain.facing = -Brain.facing_towards(brain.x, _player.global_position.x, brain.min_x, brain.max_x)
+			brain.x = clampf(brain.x + brain.facing * PULL_STEP_SPEED * delta, brain.min_x, brain.max_x)
+			global_position.x = brain.x
 		_sprite.flip_h = brain.facing > 0
 		if _sprite.animation != &"roar":
 			_sprite.play(&"roar")
@@ -54,6 +58,11 @@ func start_fight() -> void:
 	super()
 	if band != null:
 		band.show_hint()
+
+
+## Can she grab his band? Only during the fight.
+func band_ready() -> bool:
+	return not brain.is_waiting() and not brain.is_calm()
 
 
 ## The band reached him: a hit, whatever he was doing.

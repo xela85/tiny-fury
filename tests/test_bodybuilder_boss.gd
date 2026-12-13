@@ -52,7 +52,7 @@ func test_three_full_stretches_win_the_fight() -> void:
 	await _tree.process_frame
 	boss.start_fight()
 	var band: Band = boss.band
-	assert_true(band != null and band.is_inside_tree(), "the band is in the arena")
+	assert_true(band != null and band.is_inside_tree(), "he holds his band")
 	var calm := false
 	for round in 3:
 		for i in 80:
@@ -65,7 +65,7 @@ func test_three_full_stretches_win_the_fight() -> void:
 		assert_eq(band.state, Band.State.HELD, "grabbed (round %d)" % round)
 		# Run away from the post, step by step.
 		for i in 40:
-			kid.global_position.x -= 20.0
+			kid.global_position.x += 20.0
 			await _tree.physics_frame
 			if band.state != Band.State.HELD:
 				break
@@ -75,7 +75,7 @@ func test_three_full_stretches_win_the_fight() -> void:
 			await _tree.physics_frame
 		assert_eq(boss.brain.hits, round + 1, "whipped (round %d):" % round)
 		await _wait_hitstop()
-		kid.global_position = Vector2(-2000, 0) # let go of the area
+		kid.global_position = Vector2(-2000, 0) # far away: no regrab
 	calm = boss.brain.is_calm()
 	assert_true(calm, "three whips: he is calm")
 	assert_false(boss.is_alive(), "fight over")
@@ -98,7 +98,7 @@ func test_he_stops_and_cheers_while_she_pulls() -> void:
 	for i in 30:
 		await _tree.physics_frame
 	assert_eq(boss.brain.state, Brain.State.IDLE, "stops jogging:")
-	assert_eq(boss.brain.x, x0, "stands still:")
+	assert_true(absf(boss.brain.x - x0) < 30.0 / 60.0 * 200.0 + 60.0, "only steps back slowly:")
 	arena.queue_free()
 	await _tree.process_frame
 

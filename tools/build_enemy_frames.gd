@@ -21,6 +21,13 @@ const ENEMIES := {
 		"bark": [["bark"], 5.0, true],
 		"squashed": [["squashed"], 5.0, false],
 	},
+	"bodybuilder_boss": {
+		"idle": [["idle"], 5.0, true],
+		"walk": [["walk_1", "walk_2"], 5.0, true],
+		"roar": [["roar"], 5.0, false],
+		"dizzy": [["dizzy"], 5.0, true],
+		"hug": [["hug"], 5.0, true],
+	},
 	"krakoukass": {
 		"fly": [["fly_1", "fly_2"], 8.0, true],
 		"cry": [["cry"], 5.0, true],

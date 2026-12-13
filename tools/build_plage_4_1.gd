@@ -85,7 +85,7 @@ const FINISH_COL := 210
 const ARENA_COL := 184
 const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
-const BOSS_SCENE := "res://scenes/enemies/crab_king_boss.tscn"
+const BOSS_SCENE := "res://scenes/enemies/bodybuilder_boss.tscn"
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[18, GY], [26, GY - 1], [118, GY - 1], [138, GY - 1], [165, GY - 1]]
 ## Bouncy shells (trampolines): [column, surface row]. All gaps stay jumpable

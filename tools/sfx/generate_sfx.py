@@ -276,7 +276,7 @@ SFX = {
 }
 
 # Landing and thumps are naturally quieter; per-sound loudness trim.
-SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7, "bark": 0.75, "krakoukass": 0.7, "flex": 0.7}
+SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7, "bark": 0.75, "krakoukass": 0.7, "flex": 0.7, "stretch": 0.6, "snap": 0.85}
 
 
 # --- Music -------------------------------------------------------------------
@@ -625,6 +625,24 @@ def sfx_flex() -> np.ndarray:
 	return out
 
 
+def sfx_stretch() -> np.ndarray:
+	# Grabbing the workout band: a rubbery "wiiiing" creaking up.
+	n = int(0.5 * SR)
+	t = t_axis(0.5)
+	creak = tone(140, 420, 0.5, "saw", vibrato=0.12, vib_rate=30) * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * t))
+	return lowpass(creak, 2200) * adsr(n, 0.02, 0.2, 0.7, 0.1)
+
+
+def sfx_snap() -> np.ndarray:
+	# The band snaps and whips the champion: a bright "CLAC!" + a rubbery twang.
+	crack = highpass_noise(int(0.05 * SR), 2000) * adsr(int(0.05 * SR), 0.0, 0.05, 0.0, 0.0)
+	twang = tone(520, 160, 0.4, "triangle", vibrato=0.1, vib_rate=26) * adsr(int(0.4 * SR), 0.002, 0.3, 0.2, 0.1)
+	out = np.zeros(int(0.45 * SR))
+	place(out, crack, 0.0)
+	place(out, lowpass(twang, 4000) * 0.8, 0.01)
+	return out
+
+
 # Added after the jungle loop was made: rendered after it, so the fixed-seed
 # noise of the older sounds and of the jungle loop stays identical.
 SFX_EXTRA = {
@@ -635,6 +653,8 @@ SFX_EXTRA = {
 	"bark": sfx_bark,
 	"krakoukass": sfx_krakoukass,
 	"flex": sfx_flex,
+	"stretch": sfx_stretch,
+	"snap": sfx_snap,
 }
 
 

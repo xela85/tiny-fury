@@ -4,10 +4,19 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/build_plage_4_1.gd
 ## Re-run after editing the layout; the scene file is fully regenerated.
 ##
-## Units: tile columns / rows of 64 px. The main ground surface is row GY
-## (feet at y = GY * 64 + GRASS_TOP). Jump budget of the heroine: ~3.4 tiles
+## Units: tile columns / rows of 64 px. Jump budget of the heroine: ~3.4 tiles
 ## high and ~5.8 tiles long, so every gap is <= 3 tiles and every step up
 ## is <= 2 tiles, with a wide safety margin for a 6-year-old.
+##
+## Signature mechanic: the TIDE (docs/LEVEL_DESIGN.md, scripts/level/tide.gd).
+## The dry sand is row DRY and never floods. Sand bars (row BAR) only show at
+## low tide; buoys (scripts/level/buoy.gd) float up level with the sand at
+## high tide. Falling in the water = "plouf", back at the last flag.
+## 4 acts: Ki 0-66 (meet the tide: a pool with a buoy, first bodybuilder
+## alone), Sho 67-140 (sand bar at low tide, buoys at high tide, the
+## lighthouse, a wide bar that needs low tide), Ten 141-177 (the jetty: a long
+## run on buoys while the tide rises, bodybuilders flexing on buoys, up onto
+## the stranded boat), Ketsu 178-214 (dry sand, star trail) + Champion arena.
 
 ## Gameplay scripts use the Fx autoload, which only exists once the tree is
 ## running: they are loaded in _build() (deferred), not preloaded.
@@ -15,129 +24,145 @@ const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
 const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const SPIKY_BUSH_SCRIPT := "res://scripts/hazards/spiky_bush.gd"
+const TIDE_SCRIPT := "res://scripts/level/tide.gd"
+const BUOY_SCRIPT := "res://scripts/level/buoy.gd"
+const TIDE_SHELL_SCRIPT := "res://scripts/level/tide_shell.gd"
+const PROP_SCRIPT := "res://scripts/level/beach_prop.gd"
+const SECRET_SCRIPT := "res://scripts/level/secret_area.gd"
+const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/beach/beach_tileset.tres"
 
 const OUT := "res://scenes/levels/plage_4_1.tscn"
 const DIR := "res://assets/sprites/tiles/jungle/"
-const SHELL_SCRIPT := "res://scripts/hazards/bouncy_shell.gd"
 const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
 const SEA_COLOR := Color("#3fb6d8")
 const SEA_SHADER := "res://scripts/fx/sea.gdshader"
 
 const TILE := 64
-## Main ground row and the deepest dirt row (the level is 16 rows = 1024 px
-## tall, a bit less than the screen: the camera never scrolls vertically and
-## the ground sits in the lower quarter of the screen).
-const GY := 12
+## Dry sand (never flooded), the little steps down to the sea, the sand bars
+## (dry only at low tide) and the deepest row.
+const DRY := 10
+const STEP := 12
+const BAR := 14
 const BOTTOM := 15
 ## Collision top of grass tiles inside the tile (see build_jungle_tileset.gd).
 const GRASS_TOP := 6
+## Water line (px) at low tide (just under the bars) and high tide (just under
+## the dry sand): 4 tiles of tide.
+const LOW_Y := 944.0
+const HIGH_Y := 688.0
 
 const GRASS := [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
 const DIRT := [Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)]
 const STONE := Vector2i(3, 0)
-const BRIDGE := Vector2i(3, 1)
 const THIN := [Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2)]
 
 ## Ground pieces: [first column, last column, surface row].
 const GROUND: Array = [
-	[0, 22, GY],        # A: long sandy start, sandcastle
-	[23, 30, GY - 1],   # B: dune up (no gap)
-	[31, 38, GY - 2],   # C: dune top, shell to the high platform
-	[39, 46, GY - 1],   # D: dune down, checkpoint 1
-	[49, 58, GY],       # E: after a 2-tile tide pool
-	[61, 66, GY],       # F: stepping on the sand bar
-	[67, 80, GY - 1],   # G: shell and rocks
-	[83, 86, GY - 1],   # H: pier stones over the sea (2-tile gaps)
-	[89, 92, GY - 1],
-	[95, 98, GY - 1],
-	[101, 112, GY],     # I: checkpoint, platform
-	[113, 120, GY - 1],
-	[121, 130, GY - 2], # J: high dune, second sandcastle
-	[131, 140, GY - 1],
-	[141, 146, GY],
-	[150, 160, GY],     # K: after a 3-tile channel, shell
-	[161, 168, GY - 1],
-	[169, 183, GY],     # L: last crabs, runs into the arena
-	[184, 213, GY],     # N: Crab King arena (one screen), finish flag
+	[0, 29, DRY],      # Ki: safe beach, parasol
+	[30, 31, STEP],    # Ki: tide pool, filled by a buoy
+	[32, 66, DRY],     # Ki: first bodybuilder alone
+	[67, 76, BAR],     # Sho: sand bar (low tide) under two buoys (high tide)
+	[77, 88, DRY],
+	# 89-96: deep water, buoys only (high tide)
+	[97, 112, DRY],    # Sho: the lighthouse island
+	[113, 124, BAR],   # Sho: wide sand bar (buoys at high tide); cave mouth on its left
+	[125, 140, DRY],
+	# 141-168: the jetty (buoys), with an islet
+	[154, 156, DRY],
+	[169, 177, 8],     # Ten: the stranded boat (deck)
+	[178, 244, DRY],   # Ketsu + Champion arena (215-244)
 ]
+## Low-tide cave (secret 1), dug under the lighthouse island, its mouth
+## facing the wide bar (one walks BACK left to find it): [first col, last col,
+## top row, bottom row]. Its floor is the bar level; fake sand hides it.
+const CAVE: Array = [108, 112, 11, 13]
+## Thin one-way platforms: [first column, last column, row].
 const PLATFORMS: Array = [
-	[14, 16, GY - 3],
-	[33, 35, GY - 5],
-	[75, 77, GY - 5],
-	[101, 103, GY - 3],
-	[123, 125, GY - 5],
-	[153, 156, GY - 4],
-	[163, 165, GY - 4],
+	[14, 16, DRY - 3],
+	[67, 68, STEP], [75, 76, STEP],     # steps down to / up from the bar
+	[113, 114, STEP], [123, 124, STEP],
+	[106, 108, 7], [109, 111, 4], [106, 108, 1], # lighthouse balconies (secret 2)
 ]
-const BRIDGES: Array = []
-const STONES: Array = [
-	[8, GY - 1], [9, GY - 2], [10, GY - 1],
-	[125, GY - 3], [126, GY - 4], [127, GY - 3],
+## Buoys: [first column, width in tiles, sand row under it (-1 = deep water)].
+const BUOYS: Array = [
+	[30, 2, STEP],                               # Ki: fills the tide pool
+	[69, 2, BAR], [72, 2, BAR],                  # Sho: over the bar
+	[90, 2, -1], [93, 2, -1],                    # Sho: deep water
+	[116, 2, BAR], [119, 2, BAR], [122, 2, BAR], # Sho: over the wide bar
+	[142, 2, -1], [145, 2, -1], [148, 3, -1],    # Ten: the jetty
+	[158, 2, -1], [161, 3, -1], [165, 2, -1],
 ]
+## Where the water shows in front of the sand (pool, channels, jetty).
+const WATER_FRONT: Array = [[30, 31], [67, 76], [89, 96], [108, 124], [141, 177]]
 
 const SPAWN_COL := 3
-## A flag every ~30 columns: a fall never costs more than a few seconds.
-const CHECKPOINT_COLS: Array = [[20, GY], [42, GY - 1], [70, GY - 1], [102, GY], [128, GY - 2], [158, GY]]
-const FINISH_COL := 210
-const ARENA_COL := 184
+## A flag at the start of each act and before each new idea (<= 25 columns).
+const CHECKPOINT_COLS: Array = [[18, DRY], [40, DRY], [60, DRY], [79, DRY], [98, DRY], [111, DRY],
+		[133, DRY], [155, DRY], [179, DRY], [198, DRY]]
+## The finish flag is locked (hidden) until the Champion is calm.
+const FINISH_COL := 241
+const ARENA_COL := 215
 const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/bodybuilder_boss.tscn"
 const BUSH_SCALE := 1.3
-const BUSH_COLS: Array = [[18, GY], [26, GY - 1], [118, GY - 1], [138, GY - 1], [165, GY - 1]]
-## Bouncy shells (trampolines): [column, surface row]. All gaps stay jumpable
-## without them; shells only give access to high stars.
-const SHELL_COLS: Array = [[36, GY - 2], [74, GY - 1], [107, GY], [124, GY - 2], [154, GY]]
+const BUSH_COLS: Array = [[52, DRY], [101, DRY], [127, DRY]]
+## Tide shells (they glow before the sea moves): [column, surface row].
+const TIDE_SHELLS: Array = [[27, DRY], [64, DRY], [87, DRY], [111, DRY], [140, DRY]]
+## Wordless hint signs: [column, surface row, button, arrow].
+const SIGNS: Array = [[5, DRY, "A", "up"], [41, DRY, "X", "right"], [138, DRY, "A", "upright"]]
+## Landmarks: [kind, x column (float), surface row, size].
+const PROPS: Array = [
+	["parasol", 9.0, DRY, Vector2.ZERO],
+	["lighthouse", 108.5, DRY, Vector2(0, 576)],
+	["wreck", 173.0, 8, Vector2(576, 506)],
+]
+## The boat's cabin (secret 3): its front wall fades when she walks in.
+## [first column, last column, height in rows] standing on the deck (row 8).
+const CABIN: Array = [173, 176, 3]
 
+## Star arcs: [centre column (float), surface row under the arc, count,
+## width in tiles, height in px].
 const STAR_ARCS: Array = [
-	[6.0, GY, 5, 5.0, 40.0],
-	[19.0, GY, 3, 3.0, 150.0],
-	[28.0, GY - 1, 3, 3.0, 150.0],
-	[34.0, GY - 5, 3, 2.4, 30.0],
-	[36.0, GY - 2, 3, 1.0, 330.0],
-	[43.0, GY - 1, 3, 3.0, 150.0],
-	[48.0, GY - 1, 3, 3.0, 150.0],
-	[55.0, GY, 3, 3.0, 150.0],
-	[60.0, GY - 1, 3, 3.0, 150.0],
-	[64.0, GY, 3, 3.0, 150.0],
-	[76.0, GY - 5, 3, 2.4, 30.0],
-	[74.0, GY - 1, 3, 1.0, 330.0],
-	[81.5, GY - 1, 3, 2.4, 150.0],
-	[87.5, GY - 1, 3, 2.4, 150.0],
-	[93.5, GY - 1, 3, 2.4, 150.0],
-	[102.0, GY - 3, 3, 2.4, 30.0],
-	[108.0, GY, 3, 3.0, 150.0],
-	[117.0, GY - 1, 3, 3.0, 150.0],
-	[124.0, GY - 5, 3, 2.4, 30.0],
-	[135.0, GY - 1, 3, 3.0, 150.0],
-	[147.5, GY, 3, 3.0, 150.0],
-	[154.5, GY - 4, 4, 3.0, 30.0],
-	[164.0, GY - 4, 3, 2.4, 30.0],
-	[174.0, GY, 3, 3.0, 150.0],
-	[181.0, GY, 3, 3.0, 150.0],
+	[8.0, DRY, 3, 4.0, 40.0],
+	[15.0, DRY - 3, 3, 2.4, 30.0],
+	[68.0, BAR, 3, 3.0, 30.0],       # on the bar: low tide
+	[92.5, DRY, 4, 6.0, 120.0],      # over the deep buoys: high tide
+	[107.0, 7, 3, 2.4, 30.0],        # up the lighthouse
+	[118.0, BAR, 4, 6.0, 40.0],      # the wide bar
+	[113.5, BAR, 3, 2.0, 0.0],       # ...leading back into the cave mouth
+	[146.0, DRY, 4, 7.0, 100.0],     # the jetty
+	[155.0, DRY, 3, 2.0, 40.0],
+	[162.5, DRY, 4, 7.0, 100.0],
+	[172.0, 8, 3, 4.0, 40.0],        # the deck
+	[184.0, DRY, 3, 4.0, 40.0],
+	[200.0, DRY, 5, 14.0, 30.0],     # sprint to the Champion
 ]
-const BOLTS: Array = [
-	[12, GY, 60], [26, GY - 1, 60], [34, GY - 5, 60], [76, GY - 5, 60], [102, GY - 3, 60],
-	[124, GY - 5, 60], [155, GY - 4, 60],
+## A column of stars the pool buoy carries her through: [column, top y px,
+## bottom y px, count].
+const STAR_COLUMNS: Array = [[30.5, 560.0, 720.0, 3]]
+## Big stars (worth 5), one per secret: [x column (float), y row (float)].
+const BIG_STARS: Array = [
+	[109.0, 13.0],   # secret 1: the cave under the island, only at low tide
+	[107.0, 0.2],    # secret 2: on top of the lighthouse
+	[175.0, 5.9],    # secret 3: in the boat's cabin
 ]
-const CRABS: Array = [[29, GY - 1], [40, GY - 1], [56, GY], [78, GY - 1], [110, GY], [134, GY - 1], [157, GY], [172, GY], [178, GY]]
-const PTERODACTYLS: Array = [[62, GY - 7], [116, GY - 8], [145, GY - 7]]
-## Friendly bodybuilders: walk, then stop to flex (easy to stomp).
-const BODYBUILDERS: Array = [[52, GY], [115, GY - 1], [143, GY], [162, GY - 1]]
+## Bolts: [column, surface row, height above the ground in px].
+const BOLTS: Array = [[12, DRY, 60], [84, DRY, 60], [107, 7, 60], [155, DRY, 90], [188, DRY, 60]]
+## Crabs and bodybuilders: [column, surface row]; on a buoy: [column, -1]
+## (feet on the buoy at low tide, when the level starts).
+const CRABS: Array = [[56, DRY], [86, DRY], [183, DRY], [206, DRY]]
+## First bodybuilder alone on flat sand, after the X sign.
+const BODYBUILDERS: Array = [[46, DRY], [82, DRY], [104, DRY], [135, DRY], [149, -1], [162, -1], [192, DRY]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
-	["rock", 2.0, GY, false], ["bush", 5.0, GY, false], ["rock", 13.0, GY, true],
-	["bush", 21.0, GY, false], ["rock", 25.0, GY - 1, true], ["bush", 32.0, GY - 2, false],
-	["rock", 42.0, GY - 1, true], ["bush", 51.0, GY, false], ["rock", 64.0, GY, true],
-	["bush", 70.0, GY - 1, false], ["rock", 79.0, GY - 1, true], ["bush", 85.0, GY - 1, false],
-	["rock", 96.0, GY - 1, true], ["bush", 106.0, GY, false], ["rock", 114.0, GY - 1, false],
-	["bush", 122.0, GY - 2, false], ["rock", 129.0, GY - 2, true], ["bush", 136.0, GY - 1, true],
-	["rock", 144.0, GY, false], ["bush", 152.0, GY, false], ["rock", 163.0, GY - 1, true],
-	["bush", 172.0, GY, true], ["rock", 181.0, GY, false],
-	["bush", 196.0, GY, false], ["rock", 203.0, GY, true],
+	["rock", 2.0, DRY, false], ["bush", 21.0, DRY, false], ["rock", 36.0, DRY, true],
+	["bush", 58.0, DRY, false], ["rock", 80.0, DRY, false], ["bush", 99.0, DRY, true],
+	["rock", 131.0, DRY, false], ["bush", 181.0, DRY, false], ["rock", 196.0, DRY, true],
+	["bush", 222.0, DRY, false], ["rock", 236.0, DRY, true],
 ]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_islands", 0.35]]
 const BG_DIR := "res://assets/sprites/tiles/beach/painted/"
@@ -171,6 +196,46 @@ func _build() -> void:
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
 		_add(root, parallax, sprite, "Sprite2D")
 
+	# The tide: its y is the water line; the sea pictures ride along.
+	var tide := Node2D.new()
+	tide.set_script(load(TIDE_SCRIPT))
+	tide.set(&"low_y", LOW_Y)
+	tide.set(&"high_y", HIGH_Y)
+	tide.position = Vector2(0, LOW_Y)
+	_add(root, root, tide, "Tide")
+	_add_sea(root, tide, "Sea", -64, 260 * TILE, -1)
+	for i in WATER_FRONT.size():
+		var w: Array = WATER_FRONT[i]
+		_add_sea(root, tide, "WaterFront%d" % (i + 1), int(w[0]) * TILE, (int(w[1]) - int(w[0]) + 1) * TILE, 1)
+	var spray := CPUParticles2D.new()
+	spray.amount = 120
+	spray.lifetime = 2.0
+	spray.preprocess = 2.0
+	spray.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	spray.emission_rect_extents = Vector2(130 * TILE, 10)
+	spray.position = Vector2(130 * TILE, 0)
+	spray.direction = Vector2.UP
+	spray.spread = 25.0
+	spray.initial_velocity_min = 60.0
+	spray.initial_velocity_max = 180.0
+	spray.gravity = Vector2(0, 200)
+	spray.scale_amount_min = 3.0
+	spray.scale_amount_max = 6.0
+	spray.color = Color(1, 1, 1, 0.8)
+	spray.z_index = 1
+	_add(root, tide, spray, "Spray")
+
+	var props := _add(root, root, Node2D.new(), "Landmarks")
+	for i in PROPS.size():
+		var p: Array = PROPS[i]
+		var prop := Node2D.new()
+		prop.set_script(load(PROP_SCRIPT))
+		prop.set(&"kind", p[0])
+		if p[3] != Vector2.ZERO:
+			prop.set(&"size", p[3])
+		prop.position = Vector2(float(p[1]) * TILE + TILE / 2.0, _feet_y(p[2]))
+		_add(root, props, prop, String(p[0]).to_pascal_case())
+
 	var decor := _add(root, root, Node2D.new(), "Decor")
 	for i in DECOR.size():
 		var d: Array = DECOR[i]
@@ -183,46 +248,87 @@ func _build() -> void:
 		sprite.flip_h = d[3]
 		_add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
 
-	var sea := ColorRect.new()
-	sea.color = SEA_COLOR
-	sea.position = Vector2(-64, GY * TILE + 40)
-	sea.size = Vector2(240 * TILE, 6 * TILE)
-	var sea_material := ShaderMaterial.new()
-	sea_material.shader = load(SEA_SHADER)
-	sea_material.set_shader_parameter(&"rect_size", sea.size)
-	sea.material = sea_material
-	_add(root, root, sea, "Sea")
-	var spray := CPUParticles2D.new()
-	spray.amount = 120
-	spray.lifetime = 2.0
-	spray.preprocess = 2.0
-	spray.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	spray.emission_rect_extents = Vector2(120 * TILE, 20)
-	spray.position = Vector2(120 * TILE, GY * TILE + 40)
-	spray.direction = Vector2.UP
-	spray.spread = 25.0
-	spray.initial_velocity_min = 60.0
-	spray.initial_velocity_max = 180.0
-	spray.gravity = Vector2(0, 200)
-	spray.scale_amount_min = 3.0
-	spray.scale_amount_max = 6.0
-	spray.color = Color(1, 1, 1, 0.8)
-	_add(root, root, spray, "Spray")
-
 	var ground := TileMapLayer.new()
 	ground.tile_set = load(TILESET)
 	_paint(ground)
 	_add(root, root, ground, "Ground")
 
+	# The wreck's hull is drawn over its tiles (added after the ground).
+	var hull: Node2D = props.get_node("Wreck")
+	props.remove_child(hull)
+	hull.owner = null
+	_add(root, root, hull, "Wreck")
+
+	# Fake sand over the low-tide cave: drawn in front, no collision.
+	var cover := TileMapLayer.new()
+	cover.tile_set = ground.tile_set
+	cover.collision_enabled = false
+	cover.z_index = 5
+	for c in range(CAVE[0], CAVE[1] + 1):
+		for r in range(CAVE[2], CAVE[3] + 1):
+			cover.set_cell(Vector2i(c, r), 0, DIRT[1])
+	_add(root, root, cover, "Foreground")
+
+	var cabin := Node2D.new()
+	cabin.set_script(load(PROP_SCRIPT))
+	cabin.set(&"kind", "cabin")
+	cabin.set(&"size", Vector2((CABIN[1] - CABIN[0] + 1) * TILE, CABIN[2] * TILE))
+	cabin.position = Vector2(CABIN[0] * TILE, _feet_y(8))
+	cabin.z_index = 5
+	_add(root, root, cabin, "Cabin")
+
+	var buoys := _add(root, root, Node2D.new(), "Buoys")
+	for i in BUOYS.size():
+		var b: Array = BUOYS[i]
+		var buoy := AnimatableBody2D.new()
+		buoy.set_script(load(BUOY_SCRIPT))
+		buoy.set(&"tiles", b[1])
+		if int(b[2]) >= 0:
+			buoy.set(&"floor_y", _feet_y(b[2]))
+		buoy.set(&"bob_phase", float(i) * 1.3)
+		buoy.position = Vector2((float(b[0]) + float(b[1]) / 2.0) * TILE, _buoy_low_top(b))
+		_add(root, buoys, buoy, "Buoy%d" % (i + 1))
+
+	var shells := _add(root, root, Node2D.new(), "TideShells")
+	for i in TIDE_SHELLS.size():
+		var shell := Node2D.new()
+		shell.set_script(load(TIDE_SHELL_SCRIPT))
+		shell.position = _feet(TIDE_SHELLS[i][0], TIDE_SHELLS[i][1])
+		_add(root, shells, shell, "TideShell%d" % (i + 1))
+
+	var signs := _add(root, root, Node2D.new(), "Signs")
+	for i in SIGNS.size():
+		var sg: Array = SIGNS[i]
+		var sign_node := Node2D.new()
+		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.position = _feet(sg[0], sg[1])
+		sign_node.set(&"button", sg[2])
+		sign_node.set(&"arrow", sg[3])
+		_add(root, signs, sign_node, "HintSign%d" % (i + 1))
+
+	var secrets := _add(root, root, Node2D.new(), "Secrets")
+	var cave_zone := Area2D.new()
+	cave_zone.set_script(load(SECRET_SCRIPT))
+	cave_zone.position = Vector2(CAVE[0] * TILE, CAVE[2] * TILE)
+	cave_zone.set(&"size", Vector2((CAVE[1] - CAVE[0] + 1) * TILE, (CAVE[3] - CAVE[2] + 1) * TILE))
+	_add(root, secrets, cave_zone, "Cave")
+	cave_zone.set(&"cover_path", cave_zone.get_path_to(cover))
+	var cabin_zone := Area2D.new()
+	cabin_zone.set_script(load(SECRET_SCRIPT))
+	cabin_zone.position = Vector2(CABIN[0] * TILE + 32, _feet_y(8) - CABIN[2] * TILE)
+	cabin_zone.set(&"size", Vector2((CABIN[1] - CABIN[0] + 1) * TILE - 32, CABIN[2] * TILE - 8))
+	_add(root, secrets, cabin_zone, "CabinInside")
+	cabin_zone.set(&"cover_path", cabin_zone.get_path_to(cabin))
+
 	var arena := Node2D.new()
 	arena.set_script(load(ARENA_SCRIPT))
-	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
+	arena.position = Vector2(ARENA_COL * TILE, _feet_y(DRY))
 	arena.set(&"width", float(ARENA_TILES * TILE))
 	arena.set(&"boss_scene", load(BOSS_SCENE))
 	_add(root, root, arena, "BossArena")
 
 	var spawn := Marker2D.new()
-	spawn.position = _feet(SPAWN_COL, GY)
+	spawn.position = _feet(SPAWN_COL, DRY)
 	_add(root, root, spawn, "PlayerSpawn")
 
 	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
@@ -234,7 +340,7 @@ func _build() -> void:
 
 	var finish := Area2D.new()
 	finish.set_script(load(FINISH_SCRIPT))
-	finish.position = _feet(FINISH_COL, GY)
+	finish.position = _feet(FINISH_COL, DRY)
 	_add(root, root, finish, "Finish")
 
 	var hazards := _add(root, root, Node2D.new(), "Hazards")
@@ -246,21 +352,25 @@ func _build() -> void:
 		bush.add_to_group(&"hazards", true)
 		_add(root, hazards, bush, "SpikyBush%d" % (i + 1))
 
-	var shells := _add(root, root, Node2D.new(), "Shells")
-	for i in SHELL_COLS.size():
-		var shell := Area2D.new()
-		shell.set_script(load(SHELL_SCRIPT))
-		shell.position = _feet(SHELL_COLS[i][0], SHELL_COLS[i][1])
-		_add(root, shells, shell, "Shell%d" % (i + 1))
-
 	var pickups := _add(root, root, Node2D.new(), "Pickups")
 	var star_index := 0
+	var star_points: Array[Vector2] = []
 	for arc: Array in STAR_ARCS:
-		for pos in _arc(arc):
-			var star := StarScene.instantiate()
-			star.position = pos
-			_add(root, pickups, star, "Star%d" % star_index)
-			star_index += 1
+		star_points.append_array(_arc(arc))
+	for col: Array in STAR_COLUMNS:
+		for i in int(col[3]):
+			var t := float(i) / maxf(1.0, float(col[3]) - 1.0)
+			star_points.append(Vector2(float(col[0]) * TILE + TILE / 2.0, lerpf(col[1], col[2], t)))
+	for pos in star_points:
+		var star := StarScene.instantiate()
+		star.position = pos
+		_add(root, pickups, star, "Star%d" % star_index)
+		star_index += 1
+	for i in BIG_STARS.size():
+		var big := StarScene.instantiate()
+		big.set(&"value", 5)
+		big.position = Vector2(float(BIG_STARS[i][0]) * TILE + TILE / 2.0, float(BIG_STARS[i][1]) * TILE)
+		_add(root, pickups, big, "BigStar%d" % (i + 1))
 	for i in BOLTS.size():
 		var bolt := BoltScene.instantiate()
 		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
@@ -273,21 +383,48 @@ func _build() -> void:
 		_add(root, markers, m, "Crab%d" % (i + 1))
 	for i in BODYBUILDERS.size():
 		var m := Marker2D.new()
-		m.position = _feet(BODYBUILDERS[i][0], BODYBUILDERS[i][1])
+		var col: int = BODYBUILDERS[i][0]
+		var row: int = BODYBUILDERS[i][1]
+		m.position = _feet(col, row) if row >= 0 else Vector2(col * TILE + TILE / 2.0, LOW_Y - 14.0)
 		_add(root, markers, m, "Bodybuilder%d" % (i + 1))
-	for i in PTERODACTYLS.size():
-		var m := Marker2D.new()
-		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)
-		_add(root, markers, m, "Pterodactyl%d" % (i + 1))
 
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT.get_base_dir()))
 		err = ResourceSaver.save(packed, OUT)
-	print("saved %s (%s): %d stars, %d bolts" % [OUT, error_string(err), star_index, BOLTS.size()])
+	print("saved %s (%s): %d stars + %d big stars (max %d), %d bolts" % [OUT, error_string(err),
+			star_index, BIG_STARS.size(), star_index + 5 * BIG_STARS.size(), BOLTS.size()])
 	root.free()
 	quit(0 if err == OK else 1)
+
+
+## A sea picture hanging from the water line: `z` -1 behind the sand, 1 in
+## front of it (where the water covers the bars, the pool, the jetty).
+func _add_sea(root: Node, tide: Node, node_name: String, x: int, width: int, z: int) -> void:
+	var sea := ColorRect.new()
+	sea.color = SEA_COLOR
+	sea.position = Vector2(x, -14)
+	sea.size = Vector2(width, 8 * TILE)
+	sea.z_index = z
+	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sea_material := ShaderMaterial.new()
+	sea_material.shader = load(SEA_SHADER)
+	sea_material.set_shader_parameter(&"rect_size", sea.size)
+	if z > 0:
+		# See-through in front, so the sand bars show under shallow water.
+		sea_material.set_shader_parameter(&"shallow", Color(0.5, 0.92, 0.9, 0.55))
+		sea_material.set_shader_parameter(&"deep", Color(0.1, 0.5, 0.8, 0.85))
+	sea.material = sea_material
+	_add(root, tide, sea, node_name)
+
+
+## Top of a buoy at low tide (where it starts).
+func _buoy_low_top(b: Array) -> float:
+	var top := LOW_Y - 10.0
+	if int(b[2]) >= 0:
+		top = minf(top, _feet_y(b[2]))
+	return top
 
 
 func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
@@ -333,12 +470,13 @@ func _paint(layer: TileMapLayer) -> void:
 		for c in range(p[0], p[1] + 1):
 			var side := 0 if c == p[0] else (2 if c == p[1] else 1)
 			layer.set_cell(Vector2i(c, p[2]), 0, THIN[side])
-	for b: Array in BRIDGES:
-		for c in range(b[0], b[1] + 1):
-			layer.set_cell(Vector2i(c, b[2]), 0, BRIDGE)
-	for s: Array in STONES:
-		for r in range(s[1], GY):
-			layer.set_cell(Vector2i(s[0], r), 0, STONE)
+	# The boat's hull: stone under its deck.
+	for c in range(169, 178):
+		for r in range(9, BOTTOM + 1):
+			layer.set_cell(Vector2i(c, r), 0, STONE)
+	for c in range(CAVE[0], CAVE[1] + 1):
+		for r in range(CAVE[2], CAVE[3] + 1):
+			layer.erase_cell(Vector2i(c, r))
 
 
 ## Painted decor (PR 37) when it exists, else the SVG.

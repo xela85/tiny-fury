@@ -58,6 +58,7 @@ jobs:
           name: screenshots
           path: build/screenshots/
           if-no-files-found: warn
+          retention-days: 7
 
       - name: Fail on script errors
         run: |
@@ -138,3 +139,40 @@ jobs:
           name: TinyFury-windows
           path: build/windows/TinyFury.exe
           if-no-files-found: error
+          retention-days: 7
+
+  # On main only: publish the exe to the single GitHub Release "latest"
+  # (stable link: releases/latest/download/TinyFury.exe) and drop older releases.
+  release:
+    needs: windows-export
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TinyFury-windows
+          path: dist
+
+      - name: Publish release "latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          # Remove every existing release and its tag (keep only the new one).
+          for tag in $(gh release list --limit 100 --json tagName --jq '.[].tagName'); do
+            gh release delete "$tag" --yes --cleanup-tag
+          done
+          gh api -X DELETE "repos/${GH_REPO}/git/refs/tags/latest" 2>/dev/null || true
+          DATE=$(date -u +%Y-%m-%d)
+          gh release create latest dist/TinyFury.exe \
+            --target "${GITHUB_SHA}" \
+            --title "Tiny Fury - derniere version (${DATE})" \
+            --notes "Telecharger TinyFury.exe puis double-cliquer dessus. Version construite depuis ${GITHUB_SHA::7} le ${DATE}." \
+            --latest

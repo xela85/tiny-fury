@@ -164,8 +164,12 @@ const DECOR: Array = [
 	["rock", 131.0, DRY, false], ["bush", 181.0, DRY, false], ["rock", 196.0, DRY, true],
 	["bush", 222.0, DRY, false], ["rock", 236.0, DRY, true],
 ]
-const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_islands", 0.35]]
-const BG_DIR := "res://assets/sprites/tiles/beach/painted/"
+## AI-painted layers (assets/ai/background, 2084x960), scaled to 1080 px high.
+const BACKGROUNDS: Array = [
+	["bg_1_sky", 0.1, "res://assets/ai/background/plage_far.jpg"],
+	["bg_2_islands", 0.35, "res://assets/ai/background/plage_mid.png"],
+]
+const BG_SCALE := 1080.0 / 960.0
 
 
 func _initialize() -> void:
@@ -186,11 +190,12 @@ func _build() -> void:
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
-		parallax.repeat_size = Vector2(1920, 0)
+		parallax.repeat_size = Vector2(2344, 0)
 		parallax.repeat_times = 3
 		_add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
-		sprite.texture = load(BG_DIR + "%s.png" % layer[0])
+		sprite.texture = load(layer[2])
+		sprite.scale = Vector2(BG_SCALE, BG_SCALE)
 		sprite.centered = false
 		# Bottom of the picture on the bottom of the level.
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)

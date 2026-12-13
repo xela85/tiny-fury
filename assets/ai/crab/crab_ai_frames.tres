@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ai/crab/squashed.png" id="1_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/crab/walk_1.png" id="2_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/crab/walk_2.png" id="3_ai"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ai")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ai")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ai")
+}],
+"loop": true,
+"name": &"squashed",
+"speed": 5.0
+}]

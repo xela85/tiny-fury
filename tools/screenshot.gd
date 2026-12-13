@@ -9,6 +9,7 @@ extends SceneTree
 ##   --jump                           tap "jump" regularly (every JUMP_EVERY frames)
 ##   --prefix=main                    PNG file name prefix
 ##   --start-x=11800                  teleport the heroine to this x (px) first, e.g. to see a boss arena
+##   --start-y=-600                   also teleport to this y (px), e.g. to see the volcano chimney
 ##   --no-watercolor                  capture without the watercolor filter
 ## PNGs are written to build/screenshots/<prefix>_<frame>.png.
 
@@ -16,6 +17,7 @@ const Actions := preload("res://scripts/autoload/input_setup.gd")
 const WatercolorScript := preload("res://scripts/fx/watercolor.gd")
 
 var _start_x := 0.0
+var _start_y := 0.0
 const OUT_DIR := "res://build/screenshots"
 const JUMP_EVERY := 45
 const JUMP_HOLD := 15
@@ -44,6 +46,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			_frames.sort()
 		elif arg.begins_with("--start-x="):
 			_start_x = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--start-y="):
+			_start_y = float(arg.get_slice("=", 1))
 		elif arg == "--right":
 			_hold_right = true
 		elif arg == "--jump":
@@ -73,6 +77,8 @@ func _run() -> void:
 		var hero: Variant = level.get(&"player")
 		if hero is Node2D:
 			(hero as Node2D).global_position.x = _start_x
+			if _start_y != 0.0:
+				(hero as Node2D).global_position.y = _start_y
 	_setup_watercolor()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 

@@ -1,0 +1,107 @@
+# Tiny Fury — refonte des 5 niveaux (plan de level design)
+
+> Document de travail du game designer (`.claude/agents/game-designer.md`). Une PR par monde, dans l'ordre ci-dessous.
+> Les sprites et décors peints ne sont pas touchés (chantier art séparé) : les nouveaux objets sont dessinés en code.
+
+## 1. Diagnostic des niveaux actuels
+Mesuré dans `tools/build_*.gd` et `tools/level_stats.gd` :
+- **Même gabarit partout** : sol plat à la ligne 12, trous de 2-3 cases, petites plateformes, buissons piquants, raptors teintés, ptérodactyles, arcs d'étoiles, arène de boss en fin. Seule la couleur change.
+- **Même « gadget » trois fois** : geyser (Volcan), coquillage (Plage), nuage rebond (Nuages) sont le même trampoline. Seules la glace (Banquise) et les nuages mobiles (Nuages) changent un peu le jeu.
+- **Aucune verticalité** : la caméra ne monte jamais, 16 lignes de haut pour tous les niveaux.
+- **Pas de surprise ni de secret** : tout est visible, rien ne récompense la curiosité ; les étoiles sont toutes sur le chemin.
+- **Pas d'apprentissage** : ennemis et pièges arrivent sans mise en scène ; le hurlement (X) n'est jamais *nécessaire* ni mis en valeur.
+
+## 2. Principes retenus (bonnes pratiques modernes)
+1. **Une mécanique signature par monde**, explorée en **4 actes (kishōtenketsu)** : *introduire* sans danger → *développer* → *twist* (retournement) → *conclure* (tour d'honneur + boss).
+2. **Rythme tension / repos** : après chaque défi, une zone calme avec étoiles et drapeau.
+3. **Formes variées** : course, montée verticale, descente, trajet « manège », arène.
+4. **Apprentissage sans texte** : pictogrammes de boutons sur des panneaux, première rencontre toujours sans risque, traînées d'étoiles qui montrent le saut.
+5. **Indulgent** : drapeau au début de chaque acte et avant chaque nouveauté (≤ 25 colonnes d'écart), chemin principal facile, difficulté seulement dans les secrets.
+6. **Secrets et rejouabilité** : 3 **grandes étoiles** (valent 5) cachées et suggérées par niveau ; la carte affiche `étoiles / max` pour donner envie de revenir.
+7. **Repères** : un grand élément de décor par acte pour savoir où l'on est.
+8. Durée cible : 3-4 min pour l'enfant, ~260-320 colonnes.
+
+## 3. Briques communes (livrées avec le premier niveau qui en a besoin)
+| Brique | Description | Réglages |
+|---|---|---|
+| Grande étoile | `star.tscn` avec `value` (1 par défaut, 5 pour la grande, plus grosse, scintille, son plus riche) | rayon ×2, valeur 5 |
+| Mur secret | Zone `SecretArea` : en entrant, une couche de tuiles de premier plan (`Foreground`) s'efface en fondu et révèle une salle | fondu 0,4 s, petit son « tadaa » |
+| Panneau pictogramme | `HintSign` dessiné en code : un bouton (A, X, bas+A) et une flèche, pas de texte | apparaît au début d'un acte |
+| Niveaux plus hauts | la caméra suit en vertical si le niveau dépasse 16 lignes (déjà possible via `Level.camera_limits`) | GY reste la ligne du bas |
+| Étoiles max | `GameProgress.LEVELS[*].stars` mis à jour pour chaque niveau refait | ≈ 45 |
+
+## 4. Plan par monde
+
+### Monde 1 — Jungle : les **lianes** (tutoriel des verbes de base)
+Mécanique : liane qui se balance toute seule. Au contact en l'air, l'héroïne s'accroche ; A la lâche avec l'élan du balancement (vers l'avant de préférence). Bas lâche sans élan.
+Réglages : amplitude 35°, période 2,4 s, longueur 3-4 cases, accroche si le centre de l'héroïne est à < 40 px de la liane, élan de sortie = vitesse tangentielle ×1,1 + saut normal.
+| Acte | Colonnes | Contenu | Repère |
+|---|---|---|---|
+| Ki | 0-60 | courir, sauter, 1er raptor seul sur terrain plat ; panneau A ; 1re liane au-dessus du sol (aucun trou) | arbre géant |
+| Shō | 60-130 | lianes au-dessus de petits trous (le sol revient juste après) ; deux lianes d'affilée ; 1er ptérodactyle haut et lent | cascade |
+| Ten | 130-200 | **la canopée** : une liane très haute fait monter la caméra, chemin dans les arbres avec 4 lianes en chaîne, puis descente en glissant sur des feuilles ; un chemin au sol plus simple reste possible | cabane dans l'arbre |
+| Ketsu | 200-235 + arène | sprint facile sur traînée d'étoiles, puis T-Rex | doudou du T-Rex |
+Secrets : grande étoile au sommet de la canopée (liane cachée derrière un feuillage), salle sous un buisson creux (mur secret), une derrière la cascade.
+
+### Monde 2 — Volcan : les **radeaux de roche** et les **geysers rythmés**
+Mécanique : rochers plats qui dérivent sur une rivière de lave (plateformes mobiles horizontales, aspect roche) ; geysers qui crachent au rythme (gonflent et fument 1 s avant).
+Réglages : radeau 3 cases, 90 px/s, aller-retour, départ et arrivée collés aux berges ; geyser actif 1,5 s / repos 1,5 s, bulle d'annonce 1 s.
+| Acte | Colonnes | Contenu | Repère |
+|---|---|---|---|
+| Ki | 0-55 | 1er radeau sur une lave très large mais avec une berge de chaque côté ; 1er chien saucisse seul | chute de lave |
+| Shō | 55-120 | radeaux qui se relaient, geysers rythmés comme ascenseurs vers des étoiles | pont d'obsidienne |
+| Ten | 120-190 | **la cheminée** : montée verticale (≈ 30 lignes) en geysers rythmés et petites corniches, caméra qui monte, drapeau tous les 2 paliers | sommet fumant |
+| Ketsu | 190-230 + arène | descente rapide en toboggan de roche, puis Ankylosaure (pluie de rochers) | |
+Secrets : grande étoile dans une grotte derrière la chute de lave (mur secret), une au-dessus de la cheminée (geyser optionnel), une sur un radeau qui part dans l'autre sens.
+
+### Monde 3 — Banquise : **blocs de glace cassables** et grande glissade
+Mécanique : blocs de glace fissurés qui éclatent au **hurlement (X)** ou en sautant dessus par le dessous ; ils bloquent des passages, des ponts de glace, des secrets. La glace qui glisse reste le fond du monde.
+Réglages : bloc 1 case, éclate en éclats + son cristallin ; fissure bien visible ; jamais obligatoire de hurler à moins de 2 cases d'un trou.
+| Acte | Colonnes | Contenu | Repère |
+|---|---|---|---|
+| Ki | 0-60 | mur de glace fissuré sur le sol plat, panneau X ; derrière, des étoiles | igloo |
+| Shō | 60-130 | murs plus épais, blocs dans les hauteurs (étoiles prisonnières), raptors givrés derrière un mur | bonhomme de neige géant |
+| Ten | 130-200 | **la grande glissade** : longue descente en escalier de glace, elle file toute seule, traînée d'étoiles à attraper en sautant ; un pingouin-pont : une rangée de blocs à casser *par le dessous* pour se faire un chemin en haut | aurore boréale |
+| Ketsu | 200-235 + arène | tour d'honneur sur la glace, puis boss Glacier (ricochet) | |
+Secrets : igloo caché derrière un mur de glace (grande étoile), blocs du plafond qui cachent un passage en hauteur, une sous la glissade (sortir au bon moment).
+
+### Monde 4 — Plage : la **marée**
+Mécanique : la mer monte et descend lentement (cycle 10 s, amplitude 3 cases). À marée basse, un chemin de sable et des étoiles apparaissent ; à marée haute, des **bouées** flottent et emmènent l'héroïne vers le haut. Tomber dans l'eau = « plouf », retour au drapeau sans perte. Un coquillage qui s'éclaire annonce le changement de marée 2 s avant.
+Réglages : niveau de l'eau = sinus lissé, plateau 3 s en haut et en bas ; bouée 2 cases, suit l'eau.
+| Acte | Colonnes | Contenu | Repère |
+|---|---|---|---|
+| Ki | 0-60 | plage sûre où la marée lèche juste le sable ; une bouée qui monte vers des étoiles ; 1er bodybuilder seul | parasol géant |
+| Shō | 60-130 | bancs de sable à marée basse, bouées à marée haute, il faut attendre la bonne marée (moment de repos) | phare |
+| Ten | 130-200 | **la jetée** : on court sur les bouées *pendant* que la marée monte, les bodybuilders font leurs poses sur des bouées | bateau échoué |
+| Ketsu | 200-235 + arène | sable sec, traînée d'étoiles, puis le Champion et son élastique | |
+Secrets : grotte qu'on n'atteint qu'à marée basse, nid de mouette au sommet du phare, coffre dans le bateau échoué (mur secret).
+
+### Monde 5 — Nuages : le **vent**
+Mécanique : colonnes de courant ascendant (elle flotte et monte tant qu'elle est dedans, redescend doucement en sortant) ; au twist, rafales horizontales qui poussent (visibles par des traits de vent 1 s avant).
+Réglages : courant ascendant 520 px/s max, chute plafonnée à 200 px/s au-dessus ; rafale 3 s active / 3 s repos, poussée 160 px/s (assez faible pour avancer contre).
+| Acte | Colonnes | Contenu | Repère |
+|---|---|---|---|
+| Ki | 0-60 | 1er courant au-dessus du sol, aucun trou ; krakoukass seul | arc-en-ciel |
+| Shō | 60-130 | courants au-dessus de trous, enchaînés avec les nuages mobiles existants | montgolfière |
+| Ten | 130-200 | **la tour céleste** : grande montée verticale vers le château, courants en zigzag, rafales qui aident à droite | tour du château |
+| Ketsu | 200-235 + arène | **finale du jeu** : un court medley sans danger des 4 mondes (une liane, un radeau, un bloc de glace, une bouée), puis Nuagosaure, puis l'écran BRAVO | |
+Secrets : nuage-coffre au sommet d'un courant caché, salle dans un nuage (mur secret), grande étoile portée par un krakoukass qui la lâche quand il éclate.
+
+## 5. Ordre d'exécution (une PR à la fois, fusion CI verte)
+1. **PR plan** : agent game designer approfondi + ce document.
+2. **Jungle** : grande étoile, mur secret, panneau pictogramme, niveaux plus hauts, lianes, refonte du niveau.
+3. **Volcan** : radeaux de roche, geysers rythmés, cheminée verticale.
+4. **Banquise** : blocs de glace cassables, grande glissade.
+5. **Plage** : marée et bouées.
+6. **Nuages** : vent, finale medley.
+
+Chaque PR : builder `tools/build_<niveau>.gd` refait, tests du niveau mis à jour (étoiles, drapeaux ≤ 25 colonnes, trous du chemin principal ≤ 3 cases), tests purs de la nouvelle mécanique, `tools/level_stats.gd` et bot qualité relancés, 2 captures dans la PR. Les boss ne changent pas (sauf ajout d'un écho de la mécanique, plus tard).
+
+## 6. Checklist de validation d'un niveau
+- [ ] La mécanique signature est présente dans les 4 actes, et le twist la retourne.
+- [ ] Première rencontre de chaque ennemi / mécanique sans risque.
+- [ ] Repos après chaque défi, drapeau au début de chaque acte, ≤ 25 colonnes entre drapeaux.
+- [ ] Trous du chemin principal ≤ 3 cases, marches ≤ 2 cases, fenêtres de timing ≥ 1 s.
+- [ ] 3 grandes étoiles suggérées par un indice visuel, au moins une trouvable au premier essai.
+- [ ] Rien ne demande de lire.
+- [ ] Le bot finit le niveau ; durée enfant estimée 3-4 min.

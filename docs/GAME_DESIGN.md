@@ -1,6 +1,7 @@
 # Tiny Fury — fiche de jeu
 
 > Document vivant : à modifier au fil des retours de la joueuse.
+> Plan de refonte des niveaux (une mécanique signature par monde) : `docs/LEVEL_DESIGN.md`.
 
 ## En une phrase
 Un jeu de plateforme à défilement horizontal où une petite fille de 6 ans, pleine d'énergie et facilement en colère, transforme sa colère en super pouvoirs pour faire « pop » des dinosaures et des ennemis farfelus.

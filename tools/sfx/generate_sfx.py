@@ -276,7 +276,7 @@ SFX = {
 }
 
 # Landing and thumps are naturally quieter; per-sound loudness trim.
-SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7}
+SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7, "bark": 0.75, "krakoukass": 0.7, "flex": 0.7}
 
 
 # --- Music -------------------------------------------------------------------
@@ -556,6 +556,75 @@ def music_ice() -> np.ndarray:
 	return music_jungle_seamless(full, ICE_BPM)
 
 
+# --- Creature voices (additive "vowel" synthesis) ------------------------------
+
+def vowel(f0_start: float, f0_end: float, dur: float, formants: list[tuple[float, float]],
+		vibrato: float = 0.0, vib_rate: float = 7.0) -> np.ndarray:
+	"""A sung cartoon vowel: harmonics of a gliding f0, shaped by formant bumps (Hz, width)."""
+	t = t_axis(dur)
+	f0 = f0_start * (f0_end / f0_start) ** (t / dur)
+	if vibrato:
+		f0 = f0 * (1 + vibrato * np.sin(2 * np.pi * vib_rate * t))
+	ph = phase_from_freq(f0)
+	out = np.zeros(len(t))
+	for k in range(1, 40):
+		fk = f0 * k
+		amp = sum(np.exp(-((fk - fc) / bw) ** 2) for fc, bw in formants) / k ** 0.3
+		amp = np.where(fk < SR / 2.2, amp, 0.0)
+		out += amp * np.sin(2 * np.pi * k * ph)
+	return out
+
+
+VOWEL_A = [(800, 260), (1250, 320), (2600, 500)]
+VOWEL_OU = [(330, 160), (800, 260)]
+VOWEL_M = [(260, 140), (2200, 400)]
+
+
+def highpass_noise(n: int, cutoff: float) -> np.ndarray:
+	x = noise(n)
+	return x - lowpass(x, cutoff)
+
+
+def sfx_bark() -> np.ndarray:
+	# Small, happy sausage dog: "wouf-wouf!" (short gliding "ou" vowels with a breathy attack).
+	out = np.zeros(int(0.42 * SR))
+	for i, (a, b) in enumerate([(620, 390), (700, 430)]):
+		n = int(0.13 * SR)
+		w = vowel(a, b, 0.13, VOWEL_OU + [(1200, 300)]) * adsr(n, 0.008, 0.08, 0.3, 0.03)
+		h = lowpass(noise(int(0.03 * SR)), 2500) * adsr(int(0.03 * SR), 0.0, 0.03, 0.0, 0.0)
+		place(out, w, i * 0.2)
+		place(out, h * 0.5, i * 0.2)
+	return lowpass(out, 6000)
+
+
+def sfx_krakoukass() -> np.ndarray:
+	# The Krakoukass's call: "KRA-KOU-KASS!", a squawky parrot-ish voice.
+	out = np.zeros(int(0.72 * SR))
+	parts = [(0.0, 0.14, 720, 640, VOWEL_A), (0.19, 0.13, 900, 820, VOWEL_OU + [(1100, 260)]), (0.37, 0.16, 1050, 760, VOWEL_A)]
+	for start, dur, a, b, form in parts:
+		n = int(dur * SR)
+		click = highpass_noise(int(0.018 * SR), 2500) * adsr(int(0.018 * SR), 0.0, 0.018, 0.0, 0.0)
+		v = vowel(a, b, dur, form, vibrato=0.05, vib_rate=28) * adsr(n, 0.006, 0.06, 0.55, 0.04)
+		place(out, click * 0.6, start)
+		place(out, v, start + 0.012)
+	ss = highpass_noise(int(0.16 * SR), 4500) * adsr(int(0.16 * SR), 0.01, 0.1, 0.4, 0.05)
+	place(out, ss * 0.5, 0.53)
+	return out
+
+
+def sfx_flex() -> np.ndarray:
+	# Bodybuilder showing off: a straining "hmmmmm-PF!" then a little sparkle "ting".
+	n = int(0.42 * SR)
+	hum = vowel(115, 175, 0.42, VOWEL_M, vibrato=0.04, vib_rate=11) * adsr(n, 0.04, 0.1, 0.8, 0.06)
+	pf = lowpass(noise(int(0.07 * SR)), 1600) * adsr(int(0.07 * SR), 0.0, 0.07, 0.0, 0.0)
+	ting = mix((tone(1760, 1760, 0.3, "sine"), 0.7), (tone(2637, 2637, 0.3, "sine"), 0.4)) * adsr(int(0.3 * SR), 0.002, 0.28, 0.0, 0.0)
+	out = np.zeros(int(0.85 * SR))
+	place(out, hum, 0.0)
+	place(out, pf * 0.9, 0.42)
+	place(out, ting * 0.45, 0.5)
+	return out
+
+
 # Added after the jungle loop was made: rendered after it, so the fixed-seed
 # noise of the older sounds and of the jungle loop stays identical.
 SFX_EXTRA = {
@@ -563,6 +632,9 @@ SFX_EXTRA = {
 	"boss_hit": sfx_boss_hit,
 	"geyser": sfx_geyser,
 	"splash": sfx_splash,
+	"bark": sfx_bark,
+	"krakoukass": sfx_krakoukass,
+	"flex": sfx_flex,
 }
 
 

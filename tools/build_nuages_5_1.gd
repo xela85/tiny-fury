@@ -84,7 +84,9 @@ const STAR_ARCS: Array = [
 ]
 const BOLTS: Array = [[12, GY, 60], [47, GY, 60], [84, GY - 1, 60], [109, GY, 60], [153, GY - 6, 60], [175, GY - 1, 60]]
 const RAPTORS: Array = [[43, GY], [57, GY - 1], [82, GY - 1], [94, GY], [114, GY], [130, GY], [162, GY - 1], [168, GY - 1]]
-const PTERODACTYLS: Array = [[20, GY - 7], [45, GY - 7], [59, GY - 8], [85, GY - 8], [100, GY - 9], [116, GY - 8], [152, GY - 12], [170, GY - 9]]
+const PTERODACTYLS: Array = [[20, GY - 7], [59, GY - 8], [100, GY - 9], [170, GY - 9]]
+## Krakoukass: bouncy cloud critters (centre of their flight).
+const KRAKOUKASS: Array = [[45, GY - 7], [85, GY - 8], [116, GY - 8], [152, GY - 12]]
 const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_clouds", 0.3], ["bg_3_puffs", 0.55]]
 
 
@@ -99,8 +101,8 @@ func _build() -> void:
 	root.name = "Nuages_5_1"
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
-	root.set(&"music", &"nuages_loop")
 	root.set(&"level_id", "nuages")
+	root.set(&"music", &"nuages_loop")
 	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")
@@ -205,6 +207,10 @@ func _build() -> void:
 		var m := Marker2D.new()
 		m.position = _feet(RAPTORS[i][0], RAPTORS[i][1])
 		_add(root, markers, m, "Raptor%d" % (i + 1))
+	for i in KRAKOUKASS.size():
+		var m := Marker2D.new()
+		m.position = Vector2(KRAKOUKASS[i][0] * TILE + TILE / 2.0, KRAKOUKASS[i][1] * TILE)
+		_add(root, markers, m, "Krakoukass%d" % (i + 1))
 	for i in PTERODACTYLS.size():
 		var m := Marker2D.new()
 		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)

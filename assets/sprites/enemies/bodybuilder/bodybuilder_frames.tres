@@ -1,0 +1,36 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/bodybuilder/flex.svg" id="1_ug26n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/bodybuilder/squashed.svg" id="2_qp1fw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/bodybuilder/walk_1.svg" id="3_bi3hu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/bodybuilder/walk_2.svg" id="4_lvjcm"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ug26n")
+}],
+"loop": 1,
+"name": &"flex",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_qp1fw")
+}],
+"loop": 0,
+"name": &"squashed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_bi3hu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_lvjcm")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 5.0
+}]

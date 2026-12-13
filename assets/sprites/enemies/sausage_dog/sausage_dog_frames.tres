@@ -1,0 +1,36 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sausage_dog/bark.svg" id="1_klbnk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sausage_dog/squashed.svg" id="2_5vlq0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sausage_dog/walk_1.svg" id="3_ww3lo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/sausage_dog/walk_2.svg" id="4_oq3rl"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_klbnk")
+}],
+"loop": 1,
+"name": &"bark",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_5vlq0")
+}],
+"loop": 0,
+"name": &"squashed",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ww3lo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_oq3rl")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
+}]

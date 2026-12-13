@@ -22,6 +22,9 @@ const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
 const RaptorScene := preload("res://scenes/enemies/raptor.tscn")
 const PterodactylScene := preload("res://scenes/enemies/pterodactyl.tscn")
 const CrabScene := preload("res://scenes/enemies/crab.tscn")
+const BodybuilderScene := preload("res://scenes/enemies/bodybuilder.tscn")
+const SausageDogScene := preload("res://scenes/enemies/sausage_dog.tscn")
+const KrakoukassScene := preload("res://scenes/enemies/krakoukass.tscn")
 const PauseMenuScene := preload("res://scenes/ui/pause_menu.tscn")
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 ## Where "Menu" in the pause menu goes (a path, not a preload: the title
@@ -148,8 +151,9 @@ func _spawn_player() -> void:
 	player.respawned.connect(_on_player_respawned)
 
 
-## One enemy per marker: "Raptor*" and "Crab*" markers (at their feet) and
-## "Pterodactyl*" markers (centre of its flight), under an `Enemies` node.
+## One enemy per marker: "Raptor*", "Crab*", "Bodybuilder*" and "SausageDog*"
+## markers (at their feet), "Pterodactyl*" and "Krakoukass*" markers (centre of
+## the flight), under an `Enemies` node.
 func _spawn_enemies() -> void:
 	var markers := enemy_markers()
 	if markers.is_empty():
@@ -165,11 +169,20 @@ func _spawn_enemies() -> void:
 			scene = PterodactylScene
 		elif String(marker.name).begins_with("Crab"):
 			scene = CrabScene
+		elif String(marker.name).begins_with("Bodybuilder"):
+			scene = BodybuilderScene
+		elif String(marker.name).begins_with("SausageDog"):
+			scene = SausageDogScene
+		elif String(marker.name).begins_with("Krakoukass"):
+			scene = KrakoukassScene
 		if scene == null:
 			continue
 		var enemy := scene.instantiate() as Node2D
 		enemy.name = marker.name
 		enemy.position = enemies.to_local(marker.global_position)
+		if "cycle_offset" in enemy:
+			# Neighbouring bodybuilders don't flex in sync.
+			enemy.set(&"cycle_offset", fposmod(marker.global_position.x / 211.0, 3.6))
 		enemies.add_child(enemy)
 		if scene == RaptorScene and raptor_hue_shift != 0.0:
 			_tint(enemy, raptor_hue_shift)

@@ -1,0 +1,36 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/krakoukass/cry.svg" id="1_qtxu2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/krakoukass/fly_1.svg" id="2_bsr2h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/krakoukass/fly_2.svg" id="3_8qvj1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/krakoukass/squashed.svg" id="4_2w08p"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_qtxu2")
+}],
+"loop": 1,
+"name": &"cry",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_bsr2h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_8qvj1")
+}],
+"loop": 1,
+"name": &"fly",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_2w08p")
+}],
+"loop": 0,
+"name": &"squashed",
+"speed": 5.0
+}]

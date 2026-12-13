@@ -1,7 +1,8 @@
 extends SceneTree
 ## Rebuilds the dinosaur enemies' SpriteFrames from their SVG frames:
 ##   assets/sprites/enemies/<enemy>/<enemy>_frames.tres
-## Regenerate the SVGs first with tools/raptor_svg.py, tools/pterodactyl_svg.py
+## Regenerate the SVGs first with tools/raptor_svg.py, tools/bodybuilder_svg.py,
+## tools/sausage_dog_svg.py, tools/krakoukass_svg.py, tools/pterodactyl_svg.py
 ## tools/trex_svg.py, tools/ankylosaure_svg.py, tools/glacier_svg.py and tools/nuagosaure_svg.py, then:
 ##   godot --headless --path . --import
 ##   godot --headless --path . -s res://tools/build_enemy_frames.gd
@@ -10,6 +11,21 @@ const DIR := "res://assets/sprites/enemies/"
 
 ## enemy -> { animation -> [frame files, fps, loop] }
 const ENEMIES := {
+	"bodybuilder": {
+		"walk": [["walk_1", "walk_2"], 5.0, true],
+		"flex": [["flex"], 5.0, true],
+		"squashed": [["squashed"], 5.0, false],
+	},
+	"sausage_dog": {
+		"walk": [["walk_1", "walk_2"], 8.0, true],
+		"bark": [["bark"], 5.0, true],
+		"squashed": [["squashed"], 5.0, false],
+	},
+	"krakoukass": {
+		"fly": [["fly_1", "fly_2"], 8.0, true],
+		"cry": [["cry"], 5.0, true],
+		"squashed": [["squashed"], 5.0, false],
+	},
 	"raptor": {
 		"walk": [["walk_1", "walk_2"], 6.0, true],
 		"squashed": [["squashed"], 5.0, false],

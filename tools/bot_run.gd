@@ -79,6 +79,7 @@ func _play(path: String) -> Dictionary:
 		else:
 			still = 0
 			last_x = x
+		Input.action_release(Actions.POWER)
 		var reason := &"" if hold > 0 else _reason(level, player, ground)
 		Input.action_press(Actions.MOVE_RIGHT)
 		if hold > 0:
@@ -86,6 +87,9 @@ func _play(path: String) -> Dictionary:
 			if hold == 0:
 				Input.action_release(Actions.JUMP)
 		elif reason != &"":
+			if reason == &"wall":
+				# A wall may be cracked ice: scream at it too (X).
+				Input.action_press(Actions.POWER)
 			Input.action_press(Actions.JUMP)
 			hold = STOMP_HOLD if reason == &"enemy" else JUMP_HOLD
 			jumps += 1

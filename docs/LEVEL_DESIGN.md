@@ -67,6 +67,8 @@ Réglages : bloc 1 case, éclate en éclats + son cristallin ; fissure bien visi
 | Ten | 130-200 | **la grande glissade** : longue descente en escalier de glace, elle file toute seule, traînée d'étoiles à attraper en sautant ; un pingouin-pont : une rangée de blocs à casser *par le dessous* pour se faire un chemin en haut | aurore boréale |
 | Ketsu | 200-235 + arène | tour d'honneur sur la glace, puis boss Glacier (ricochet) | |
 Secrets : igloo caché derrière un mur de glace (grande étoile), blocs du plafond qui cachent un passage en hauteur, une sous la glissade (sortir au bon moment).
+Fait (PR Banquise) : `scripts/level/ice_block.gd` (bloc fissuré dessiné en code ; hurlement devant elle ou coup de tête par en dessous ; les blocs d'un même `chain` éclatent ensemble en cascade ; éclats, étincelles, petite secousse, son `ice_break`), `scripts/level/ice_slide.gd` (zone qui la porte à droite à 600 px/s au moins, gerbe de neige). Repères dessinés en code : igloo, bonhomme de neige géant, aurore boréale. Secrets : igloo sur une étagère derrière une porte de glace de 4 blocs (X), étagère haute derrière un plafond de glace à casser d'un coup de tête, corniche au-dessus de la fin de la glissade (sauter au bon moment). Le pingouin-pont n'est pas fait (remplacé par les étoiles prisonnières de la glace, à casser par en dessous).
+Bilan : 55 étoiles + 3 grandes (max 70), 33 blocs, 13 drapeaux (≤ 25 colonnes d'écart), le bot finit en ~38 s sans chute ni coup.
 
 ### Monde 4 — Plage : la **marée**
 Mécanique : la mer monte et descend lentement (cycle 10 s, amplitude 3 cases). À marée basse, un chemin de sable et des étoiles apparaissent ; à marée haute, des **bouées** flottent et emmènent l'héroïne vers le haut. Tomber dans l'eau = « plouf », retour au drapeau sans perte. Un coquillage qui s'éclaire annonce le changement de marée 2 s avant.
@@ -78,6 +80,8 @@ Réglages : niveau de l'eau = sinus lissé, plateau 3 s en haut et en bas ; bou�
 | Ten | 130-200 | **la jetée** : on court sur les bouées *pendant* que la marée monte, les bodybuilders font leurs poses sur des bouées | bateau échoué |
 | Ketsu | 200-235 + arène | sable sec, traînée d'étoiles, puis le Champion et son élastique | |
 Secrets : grotte qu'on n'atteint qu'à marée basse, nid de mouette au sommet du phare, coffre dans le bateau échoué (mur secret).
+Fait (PR Plage) : `scripts/level/tide.gd` (cycle 10 s, repos 3 s, 4 cases d'amplitude, « Plouf ! » = retour au drapeau), `buoy.gd` (flotte ou se pose sur le banc), `tide_shell.gd` (coquillage qui brille 2 s avant avec une flèche haut/bas), repères dessinés en code (`beach_prop.gd` : parasol, phare, bateau, cabine). Sable sec toujours hors d'eau ; le banc large du Shō a aussi des bouées pour ne jamais bloquer l'enfant. Les bodybuilders posent sur des bouées de 3 cases dans la jetée. Grotte sous l'île du phare (on revient vers la gauche sur le banc), étoile au sommet du phare (3 balcons), cabine du bateau (mur secret).
+Bilan : 48 étoiles + 3 grandes (max 63), 10 drapeaux (≤ 25 colonnes), le bot atteint le Champion en ~45 s avec 3 plongeons.
 
 ### Monde 5 — Nuages : le **vent**
 Mécanique : colonnes de courant ascendant (elle flotte et monte tant qu'elle est dedans, redescend doucement en sortant) ; au twist, rafales horizontales qui poussent (visibles par des traits de vent 1 s avant).

@@ -152,6 +152,7 @@ func _build() -> void:
 	root.name = "Plage_4_1"
 	root.set_script(load(LEVEL_SCRIPT))
 	root.set(&"music", &"beach_loop")
+	root.set(&"level_id", "plage")
 	root.set(&"next_level", NEXT_LEVEL)
 
 	var background := _add(root, root, Node2D.new(), "Background")

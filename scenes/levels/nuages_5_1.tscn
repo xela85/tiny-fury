@@ -17,8 +17,8 @@
 [ext_resource type="Script" path="res://scripts/pickups/bolt.gd" id="15_ug6n4"]
 
 [node name="Nuages_5_1" type="Node2D" unique_id=276763703]
-level_id = "nuages"
 script = ExtResource("1_n2dgl")
+level_id = "nuages"
 music = &"nuages_loop"
 next_level = "res://scenes/ui/ending.tscn"
 raptor_hue_shift = 0.55

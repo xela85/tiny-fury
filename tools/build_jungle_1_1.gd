@@ -123,6 +123,7 @@ func _build() -> void:
 	var root := Node2D.new()
 	root.name = "Jungle_1_1"
 	root.set_script(load(LEVEL_SCRIPT))
+	root.set(&"level_id", "jungle")
 
 	var background := _add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:

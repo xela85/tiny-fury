@@ -7,6 +7,10 @@ Générées en local sur une RTX 4070 avec ComfyUI v0.48.0 (portable Windows), s
 - `raptor/` : idle, walk, hit. PNG transparents de 373×392, tourné vers la gauche, même échelle partout (idle = 384 px).
 - `background/` : jungle_far.jpg, jungle_mid.jpg (2084×960, raccordés pour boucler à l'horizontale) et jungle_near.png (premier plan transparent, bas de l'écran).
 - Volcan : `sausage_dog/` (walk, bark, squashed), `pterodactyl/` (fly, squashed), `ankylosaure/` (idle, walk, roar, dizzy, hug), tous tournés vers la gauche ; `background/volcan_far.jpg`, `volcan_mid.png` (ciel fondu en transparence pour laisser voir le couchant) et `volcan_near.png`. Les poses « squashed » sont l'image de base écrasée par script.
+- Banquise : `glacier/` (mammouth : idle, walk, roar, dizzy, hug) ; `background/banquise_far.jpg`, `banquise_mid.png`, `banquise_near.png`.
+- Plage : `crab/`, `bodybuilder/`, `bodybuilder_boss/` ; `background/plage_far.jpg`, `plage_mid.png`.
+- Nuages : `krakoukass/`, `nuagosaure/` ; `background/nuages_far.jpg`, `nuages_mid.png`, `nuages_near.png`.
+- Boss hors des mondes : `trex/` (jungle) et `crab_king/`.
 
 ## Chaîne de production
 1. SDXL base 1.0 : texte vers image, 30 étapes, dpmpp_2m karras, CFG 6 à 6,5, graines fixes.

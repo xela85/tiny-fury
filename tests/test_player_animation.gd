@@ -55,8 +55,9 @@ func test_scene_layout() -> void:
 	assert_true(visual != null and sprite != null, "Visual/AnimatedSprite2D present")
 	if visual != null and sprite != null:
 		assert_true(sprite.sprite_frames != null, "sprite has frames")
-		# Feet (bottom of the 96 px frame) on the bottom of the collision box.
-		var feet_y := visual.position.y + (sprite.offset.y + 48.0) * sprite.scale.y
+		# Feet (bottom of the frame) on the bottom of the collision box.
+		var half_h := sprite.sprite_frames.get_frame_texture(&"idle", 0).get_height() / 2.0
+		var feet_y := visual.position.y + (sprite.offset.y + half_h) * sprite.scale.y
 		assert_almost_eq(feet_y, Player.SIZE.y / 2.0, 3.0, "feet y:")
 	player.free()
 

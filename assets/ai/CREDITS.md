@@ -1,0 +1,26 @@
+# Tiny Fury : images générées par IA (jungle)
+
+Générées en local sur une RTX 4070 avec ComfyUI v0.48.0 (portable Windows), sans service en ligne.
+
+## Contenu
+- `heroine/` : idle, run, jump, punch, scream. PNG transparents de 370×523, pieds sur la ligne du bas, même échelle partout (idle = 512 px de haut).
+- `raptor/` : idle, walk, hit. PNG transparents de 373×392, tourné vers la gauche, même échelle partout (idle = 384 px).
+- `background/` : jungle_far.jpg, jungle_mid.jpg (2084×960, raccordés pour boucler à l'horizontale) et jungle_near.png (premier plan transparent, bas de l'écran).
+
+## Chaîne de production
+1. SDXL base 1.0 : texte vers image, 30 étapes, dpmpp_2m karras, CFG 6 à 6,5, graines fixes.
+2. IP-Adapter Plus SDXL (ViT-H) : garde le même personnage d'une image à l'autre (poids 0,45 à 0,65).
+3. ControlNet OpenPose SDXL (xinsir) : impose les poses à partir de squelettes dessinés par script.
+4. BiRefNet (variante toonout, via ComfyUI-RMBG) : détourage, puis nettoyage des zones pâles qui touchent le bord.
+5. Visage de la pose scream : régénération ciblée de la tête (inpainting) quand il fallait.
+
+## Modèles et licences
+| Modèle | Source | Licence |
+|---|---|---|
+| SDXL base 1.0 | huggingface.co/stabilityai/stable-diffusion-xl-base-1.0 | CreativeML Open RAIL++-M |
+| IP-Adapter Plus SDXL ViT-H + CLIP-ViT-H-14 | huggingface.co/h94/IP-Adapter | Apache 2.0 (encodeur d'image : MIT, LAION) |
+| ControlNet OpenPose SDXL | huggingface.co/xinsir/controlnet-openpose-sdxl-1.0 | Apache 2.0 |
+| BiRefNet | github.com/ZhengPeng7/BiRefNet via github.com/1038lab/ComfyUI-RMBG | MIT (modèle) / GPL-3.0 (nœud ComfyUI, non distribué ici) |
+| ComfyUI, ComfyUI_IPAdapter_plus | github.com/comfyanonymous/ComfyUI, github.com/cubiq/ComfyUI_IPAdapter_plus | GPL-3.0 (outils, non distribués ici) |
+
+Seules les images générées sont dans le dépôt, aucun modèle ni outil.

@@ -1,8 +1,8 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/level/level.gd" id="1_acv2l"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/beach/painted/bg_1_sky.png" id="2_5w5ng"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/beach/painted/bg_2_islands.png" id="3_udqau"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/plage_far.jpg" id="2_5w5ng"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/plage_mid.png" id="3_udqau"]
 [ext_resource type="Script" path="res://scripts/level/tide.gd" id="4_p53bk"]
 [ext_resource type="Shader" path="res://scripts/fx/sea.gdshader" id="5_fk1nh"]
 [ext_resource type="Script" path="res://scripts/level/beach_prop.gd" id="6_ifqlp"]
@@ -75,21 +75,23 @@ next_level = "res://scenes/levels/nuages_5_1.tscn"
 
 [node name="Bg1Sky" type="Parallax2D" parent="Background" unique_id=662364087]
 scroll_scale = Vector2(0.1, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky" unique_id=152196825]
 position = Vector2(0, -56)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("2_5w5ng")
 centered = false
 
 [node name="Bg2Islands" type="Parallax2D" parent="Background" unique_id=1245008639]
 scroll_scale = Vector2(0.35, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Islands" unique_id=45284041]
 position = Vector2(0, -56)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("3_udqau")
 centered = false
 

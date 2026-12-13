@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/bodybuilder.gd" id="1_script"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/enemies/bodybuilder/bodybuilder_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/ai/bodybuilder/bodybuilder_ai_frames.tres" id="2_frames"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(60, 110)
@@ -21,11 +21,11 @@ shape = SubResource("RectangleShape2D_body")
 [node name="Visual" type="Node2D" parent="."]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
-scale = Vector2(2, 2)
+scale = Vector2(0.31, 0.31)
 sprite_frames = ExtResource("2_frames")
 animation = &"walk"
 autoplay = "walk"
-offset = Vector2(0, -31)
+offset = Vector2(0, -206)
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 0

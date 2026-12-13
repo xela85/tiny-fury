@@ -49,11 +49,13 @@ Mécanique : rochers plats qui dérivent sur une rivière de lave (plateformes m
 Réglages : radeau 3 cases, 90 px/s, aller-retour, départ et arrivée collés aux berges ; geyser actif 1,5 s / repos 1,5 s, bulle d'annonce 1 s.
 | Acte | Colonnes | Contenu | Repère |
 |---|---|---|---|
-| Ki | 0-55 | 1er radeau sur une lave très large mais avec une berge de chaque côté ; 1er chien saucisse seul | chute de lave |
-| Shō | 55-120 | radeaux qui se relaient, geysers rythmés comme ascenseurs vers des étoiles | pont d'obsidienne |
-| Ten | 120-190 | **la cheminée** : montée verticale (≈ 30 lignes) en geysers rythmés et petites corniches, caméra qui monte, drapeau tous les 2 paliers | sommet fumant |
-| Ketsu | 190-230 + arène | descente rapide en toboggan de roche, puis Ankylosaure (pluie de rochers) | |
-Secrets : grande étoile dans une grotte derrière la chute de lave (mur secret), une au-dessus de la cheminée (geyser optionnel), une sur un radeau qui part dans l'autre sens.
+| Ki | 0-62 | 1er radeau sur une lave de 11 cases avec une berge de chaque côté ; 1er chien saucisse seul sur terrain plat (col. 14) ; panneau A | chute de lave (rocher + cascade) |
+| Shō | 63-136 | radeaux en relais (8 + 9 cases de lave, îlot au milieu), puis deux geysers rythmés (col. 92 et 101) comme ascenseurs vers des plateformes d'étoiles, un court radeau (6 cases) | colonnes de geysers |
+| Ten | 137-152 | **la cheminée** : 5 geysers rythmés en zigzag (corniches tous les 5 rangs, du rang 12 au rang -13), drapeaux sur les corniches 2 et 4 et au sommet ; la caméra monte jusqu'au rang -21 ; un dégradé de ciel couvre le ciel peint au-dessus | sommet fumant (fumée) |
+| Ketsu | 153-227 + arène 228-257 | toboggan de roche (escalier de 21 marches qui descend), course, radeau d'honneur (10 cases), puis Ankylosaure | |
+Réglages réalisés : radeau 3 cases, vitesse moyenne 90 px/s (`LavaRaft.period_for_speed`), départ et arrivée collés aux berges (`LavaRaft.trip_between`) ; geyser `rhythm_period` 3 s = actif 1,5 s, repos 0,5 s, **annonce 1 s** (bulles, fumée, tremblement, anneau qui se remplit) ; il ne lance que s'il est actif (`Geyser.state_at`). `rhythm_period` = 0 garde l'ancien geyser toujours actif.
+Secrets (fait) : grande étoile dans la **grotte sous la chute de lave** (faux sol `Foreground` + `SecretArea`, traînée d'étoiles au-dessus) ; grande étoile **au-dessus de la cheminée** (geyser optionnel au sommet) ; grande étoile sur un **radeau secret** (4 cases, 2,7 cases plus haut) qui va dans l'autre sens au-dessus du 2e radeau du relais.
+Bilan : 43 étoiles + 3 grandes (max 58), 16 drapeaux (≤ 25 colonnes d'écart), 262 colonnes, le bot finit en ~65 s (`tests/test_playthrough_volcan_2_1.gd` : attend et monte sur les radeaux, attend les geysers de la cheminée).
 
 ### Monde 3 — Banquise : **blocs de glace cassables** et grande glissade
 Mécanique : blocs de glace fissurés qui éclatent au **hurlement (X)** ou en sautant dessus par le dessous ; ils bloquent des passages, des ponts de glace, des secrets. La glace qui glisse reste le fond du monde.

@@ -74,7 +74,8 @@ func test_layout_gaps_and_steps_are_small() -> void:
 	var level: Node = load(SCENE).instantiate()
 	var ground: TileMapLayer = level.get_node("Ground")
 	var used := ground.get_used_rect()
-	assert_true(used.size.x >= 110 and used.size.x <= 140, "~120 tiles long: %d" % used.size.x)
+	assert_true(used.size.x >= 240 and used.size.x <= 300, "~260 tiles long: %d" % used.size.x)
+	var vine_cols := _vine_columns(level)
 	var gap := 0
 	var previous_top := -1
 	for x in range(used.position.x, used.end.x):
@@ -92,13 +93,57 @@ func test_layout_gaps_and_steps_are_small() -> void:
 			break
 		if top == -1:
 			gap += 1
+			if vine_cols.has(x):
+				continue
 			assert_true(gap <= MAX_GAP_TILES, "gap wider than %d tiles at column %d" % [MAX_GAP_TILES, x])
 			continue
 		gap = 0
-		if previous_top != -1:
+		if previous_top != -1 and not vine_cols.has(x) and not vine_cols.has(x - 4):
 			assert_true(previous_top - top <= MAX_STEP_UP_TILES,
 					"step of %d tiles at column %d" % [previous_top - top, x])
 		previous_top = top
+	level.free()
+
+
+## Columns where a vine helps: pits there may be wider than 3 tiles and
+## steps higher than 2 (the vine carries her). Within 4 columns of a hook.
+static func _vine_columns(level: Node) -> Dictionary:
+	var cols := {}
+	for vine in level.get_node("Vines").get_children():
+		var c := int(floor((vine as Node2D).position.x / 64.0))
+		for dx in range(-4, 5):
+			cols[c + dx] = true
+	return cols
+
+
+func test_every_act_has_vines_and_three_big_stars() -> void:
+	var level: Node = load(SCENE).instantiate()
+	var acts := [0, 0, 0, 0]
+	for vine in level.get_node("Vines").get_children():
+		var col := (vine as Node2D).position.x / 64.0
+		acts[0 if col < 63 else (1 if col < 131 else (2 if col < 200 else 3))] += 1
+	for i in 4:
+		assert_true(acts[i] >= 1, "act %d has a vine" % (i + 1))
+	var big := 0
+	for child in level.get_node("Pickups").get_children():
+		if child.name.begins_with("BigStar"):
+			big += 1
+			assert_eq(child.value, 5, "%s worth 5:" % child.name)
+	assert_eq(big, 3, "big stars:")
+	assert_eq(level.get_node("Secrets").get_child_count(), 2, "secret rooms:")
+	assert_true(level.get_node("Signs").get_child_count() >= 3, "wordless hint signs")
+	level.free()
+
+
+func test_checkpoints_are_close_together() -> void:
+	var level: Node = load(SCENE).instantiate()
+	var xs: Array[float] = [(level.get_node("PlayerSpawn") as Node2D).position.x]
+	for cp in level.get_node("Checkpoints").get_children():
+		xs.append((cp as Node2D).position.x)
+	xs.append((level.get_node("BossArena") as Node2D).position.x)
+	xs.sort()
+	for i in range(1, xs.size()):
+		assert_true(xs[i] - xs[i - 1] <= 25 * 64 + 1, "flags %.0f and %.0f too far apart" % [xs[i - 1], xs[i]])
 	level.free()
 
 
@@ -116,11 +161,11 @@ func test_level_content() -> void:
 	var stars := 0
 	var bolts := 0
 	for child in level.get_node("Pickups").get_children():
-		if child.name.begins_with("Star"):
+		if String(child.name).begins_with("Star"):
 			stars += 1
 		elif child.name.begins_with("Bolt"):
 			bolts += 1
-	assert_true(stars >= 25 and stars <= 40, "about 30 stars, got %d" % stars)
+	assert_true(stars >= 35 and stars <= 50, "about 40 stars, got %d" % stars)
 	assert_true(bolts >= 4 and bolts <= 6, "4-5 bolts, got %d" % bolts)
 	var bushes := level.get_node("Hazards").get_child_count()
 	assert_true(bushes >= 2 and bushes <= 5, "a few spiky bushes, got %d" % bushes)
@@ -179,8 +224,8 @@ func test_fall_in_pit_respawns_at_checkpoint_without_losing_hearts() -> void:
 	player.take_hit(player.global_position + Vector2(-40, 0))
 	player.health.invincible_left = 0.0
 	var hearts: int = player.health.current
-	# Drop her into the first pit (columns 18-19).
-	player.global_position = Vector2(19 * 64, 1170)
+	# Drop her into the first pit (columns 21-22).
+	player.global_position = Vector2(21.5 * 64, 1170)
 	player.velocity = Vector2.ZERO
 	var respawned: Array[bool] = []
 	player.respawned.connect(func() -> void: respawned.append(true))

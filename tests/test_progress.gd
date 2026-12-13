@@ -53,7 +53,7 @@ func test_map_selection() -> void:
 	assert_eq(Map.move_selection(0, 1, done), 1, "to volcano")
 	assert_eq(Map.move_selection(1, 1, done), 1, "banquise still closed")
 	assert_eq(Map.move_selection(0, -1, done), 0, "left edge")
-	assert_eq(Map.stars_text("jungle", 12), "12 / 30", "counter")
+	assert_eq(Map.stars_text("jungle", 12), "12 / 58", "counter")
 	var view := Vector2(1920, 1080)
 	assert_true(Map.node_position(0, view).x < Map.node_position(4, view).x, "left to right")
 

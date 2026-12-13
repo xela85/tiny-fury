@@ -1,0 +1,195 @@
+extends Node2D
+## Swinging jungle vine, world 1's signature mechanic (docs/LEVEL_DESIGN.md).
+## The node's origin is the hook at the top. The vine swings by itself;
+## touching its lower part while in the air grabs it, A lets go with a push
+## forward and up, down lets go without a push. Very forgiving: the release
+## always sends her the way she faces, whatever the swing does. Drawn in code.
+
+signal grabbed
+signal released
+
+const Actions := preload("res://scripts/autoload/input_setup.gd")
+
+## Hand-to-rope distance (px) that still grabs it: very generous.
+const GRAB_RADIUS := 72.0
+## Only the lower part of the rope can be grabbed (fraction of its length).
+const GRAB_FROM := 0.4
+## Her hands are on the rope; her body centre hangs this far below them.
+const HANG_OFFSET := 48.0
+## After a release the same vine can't grab her again for this long (s).
+const REGRAB_DELAY := 0.5
+const RELEASE_BOOST := 1.15
+## Horizontal push of a release, at least (px/s), towards where she faces.
+const MIN_RELEASE_SPEED := 300.0
+const RELEASE_LIFT := -820.0
+const ROPE_COLOR := Color("#5a8f2e")
+const ROPE_DARK := Color("#2f5a1a")
+const LEAF_COLOR := Color("#7cc843")
+const BRANCH := Color("#9a6a3a")
+const BRANCH_DARK := Color("#4e3018")
+
+## Rope length (px), swing amplitude (rad), round trip (s), start (0..1).
+@export var length := 224.0
+@export var amplitude := deg_to_rad(35.0)
+@export var period := 2.4
+@export var phase := 0.0
+
+var time := 0.0
+var angle := 0.0
+## Angular speed (rad/s), positive when swinging to the right.
+var omega := 0.0
+## The heroine while she hangs here, else null.
+var rider: CharacterBody2D = null
+var _grab_r := 0.0
+var _cooldown := 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"vines")
+	_update_swing(0.0)
+
+
+func _physics_process(delta: float) -> void:
+	_update_swing(delta)
+	_cooldown = maxf(0.0, _cooldown - delta)
+	if rider != null:
+		_carry()
+	else:
+		_try_grab()
+	queue_redraw()
+
+
+func _update_swing(delta: float) -> void:
+	time += delta
+	angle = swing_angle(time, amplitude, period, phase)
+	omega = swing_speed(time, amplitude, period, phase)
+
+
+## Pure: the angle (rad, 0 = straight down, positive = to the right).
+static func swing_angle(t: float, amp: float, per: float, ph: float) -> float:
+	return amp * sin(TAU * (t / per + ph))
+
+
+## Pure: the angular speed (rad/s) matching swing_angle().
+static func swing_speed(t: float, amp: float, per: float, ph: float) -> float:
+	return amp * TAU / per * cos(TAU * (t / per + ph))
+
+
+## Pure: the point at distance `r` down the rope, relative to the hook.
+static func rope_point(a: float, r: float) -> Vector2:
+	return Vector2(sin(a), cos(a)) * r
+
+
+## Pure: the velocity of that point.
+static func tangent_velocity(a: float, w: float, r: float) -> Vector2:
+	return Vector2(cos(a), -sin(a)) * w * r
+
+
+## Pure: her velocity when she lets go with A. The swing's speed counts when it
+## goes her way, but she always gets at least MIN_RELEASE_SPEED forward and a
+## jump upward: a child can press A at any moment.
+static func release_velocity(tangent: Vector2, facing: int) -> Vector2:
+	var forward := maxf(MIN_RELEASE_SPEED, tangent.x * float(facing) * RELEASE_BOOST)
+	return Vector2(forward * float(facing), RELEASE_LIFT)
+
+
+## Pure: distance along the rope of the grabbable point nearest to `hand`
+## (relative to the hook), or -1 if the hand is too far from the rope.
+static func grab_distance(hand: Vector2, a: float, rope_length: float) -> float:
+	var dir := Vector2(sin(a), cos(a))
+	var along := clampf(hand.dot(dir), rope_length * GRAB_FROM, rope_length)
+	if hand.distance_to(dir * along) > GRAB_RADIUS:
+		return -1.0
+	return along
+
+
+## Pure: a good moment for a bot to let go towards the right (swinging right,
+## past the bottom).
+static func is_good_release(a: float, w: float) -> bool:
+	return w > 0.0 and a > 0.0
+
+
+func _try_grab() -> void:
+	if _cooldown > 0.0 or not is_inside_tree():
+		return
+	for node in get_tree().get_nodes_in_group(&"player"):
+		var player := node as CharacterBody2D
+		if player == null or player.is_on_floor() or player.get(&"hanging_on") != null:
+			continue
+		if player.has_method(&"is_respawning") and player.call(&"is_respawning"):
+			continue
+		var hand := player.global_position - global_position + Vector2(0, -HANG_OFFSET)
+		var r := grab_distance(hand, angle, length)
+		if r < 0.0:
+			continue
+		rider = player
+		_grab_r = r
+		player.set(&"hanging_on", self)
+		_carry()
+		Sfx.play("stretch")
+		Fx.sparkle(player.global_position + Vector2(0, -HANG_OFFSET), LEAF_COLOR, 10)
+		grabbed.emit()
+		return
+
+
+func _carry() -> void:
+	if not is_instance_valid(rider) or rider.get(&"hanging_on") != self:
+		_let_go(false)
+		return
+	rider.global_position = global_position + rope_point(angle, _grab_r) + Vector2(0, HANG_OFFSET)
+	rider.velocity = tangent_velocity(angle, omega, _grab_r)
+	if not rider.get(&"controls_enabled"):
+		return
+	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
+	if dir != 0.0:
+		rider.set(&"facing", int(signf(dir)))
+	if Input.is_action_just_pressed(Actions.JUMP):
+		_let_go(true)
+	elif Input.is_action_just_pressed(Actions.MOVE_DOWN):
+		_let_go(false)
+
+
+func _let_go(push: bool) -> void:
+	var player := rider
+	rider = null
+	_cooldown = REGRAB_DELAY
+	if not is_instance_valid(player):
+		return
+	if player.get(&"hanging_on") == self:
+		player.set(&"hanging_on", null)
+	if push:
+		player.velocity = release_velocity(player.velocity, int(player.get(&"facing")))
+		player.emit_signal(&"jumped")
+	released.emit()
+
+
+func _draw() -> void:
+	var tip := rope_point(angle, length)
+	var bend := Vector2(cos(angle), -sin(angle)) * (omega * -6.0)
+	var points := PackedVector2Array()
+	for i in 13:
+		var t := float(i) / 12.0
+		points.append(tip * t + bend * sin(PI * t))
+	# The branch it hangs from, with a tuft of leaves at each end.
+	draw_line(Vector2(-84, -10), Vector2(76, 6), BRANCH_DARK, 22.0, true)
+	draw_line(Vector2(-84, -10), Vector2(76, 6), BRANCH, 14.0, true)
+	for tuft: Vector2 in [Vector2(-92, -14), Vector2(84, 6)]:
+		for k in 5:
+			var a := TAU * k / 5.0
+			draw_circle(tuft + Vector2(cos(a), sin(a)) * 16.0, 15.0, ROPE_DARK)
+		for k in 5:
+			var a := TAU * k / 5.0
+			draw_circle(tuft + Vector2(cos(a), sin(a)) * 14.0, 12.0, LEAF_COLOR)
+	draw_circle(Vector2.ZERO, 10.0, ROPE_DARK)
+	draw_polyline(points, ROPE_DARK, 12.0, true)
+	draw_polyline(points, ROPE_COLOR, 7.0, true)
+	for i in range(2, 13, 2):
+		var p := points[i]
+		var side := 1.0 if i % 4 == 0 else -1.0
+		var leaf := PackedVector2Array([p, p + Vector2(14 * side, 4), p + Vector2(20 * side, 14), p + Vector2(6 * side, 10)])
+		draw_colored_polygon(leaf, LEAF_COLOR)
+		var outline := leaf.duplicate()
+		outline.append(p)
+		draw_polyline(outline, ROPE_DARK, 2.0, true)
+	draw_circle(tip, 9.0, LEAF_COLOR)
+	draw_arc(tip, 9.0, 0.0, TAU, 16, ROPE_DARK, 2.0, true)

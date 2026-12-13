@@ -9,10 +9,11 @@ extends "res://tests/test_case.gd"
 ## doable and every enemy is fair. The fight is covered by test_trex_boss.gd.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
+const Vine := preload("res://scripts/level/vine.gd")
 
 const SCENE := "res://scenes/levels/jungle_1_1.tscn"
 const TICKS_PER_SECOND := 120
-const MAX_SECONDS := 60.0
+const MAX_SECONDS := 120.0
 ## How far ahead of her front edge the bot looks for a pit (px).
 const PIT_LOOKAHEAD := 40.0
 ## Jump when a bush is this far ahead of her centre (px).
@@ -144,7 +145,9 @@ func test_bot_reaches_the_boss_arena() -> void:
 	# Lambdas capture locals by value: count events in a shared dictionary.
 	var events := {"falls": 0, "hits": 0, "pops": 0, "finished_frame": -1}
 	var jumps := 0
-	player.respawned.connect(func() -> void: events["falls"] += 1)
+	player.fell.connect(func() -> void:
+		events["falls"] += 1
+		print("     bot fell at %s" % player.global_position))
 	player.hurt.connect(func() -> void:
 		events["hits"] += 1
 		print("     bot hurt at %s" % player.global_position)
@@ -161,6 +164,18 @@ func test_bot_reaches_the_boss_arena() -> void:
 		await _tree.physics_frame
 		if events["finished_frame"] != -1:
 			break
+		var vine: Node2D = player.get(&"hanging_on")
+		if vine != null:
+			# On a vine: let go (A) once it swings right past the bottom.
+			Input.action_release(Actions.MOVE_LEFT)
+			Input.action_press(Actions.MOVE_RIGHT)
+			if Input.is_action_pressed(Actions.JUMP):
+				Input.action_release(Actions.JUMP)
+			elif Vine.is_good_release(vine.angle, vine.omega):
+				Input.action_press(Actions.JUMP)
+				jumps += 1
+			hold = JUMP_HOLD_FRAMES
+			continue
 		var reason := _jump_reason(level, player, ground) if hold == 0 else &""
 		var wants_jump := reason != &""
 		var waiting := wants_jump and (_ptero_in_the_way(level, player)

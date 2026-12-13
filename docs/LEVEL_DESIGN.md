@@ -27,21 +27,22 @@ Mesuré dans `tools/build_*.gd` et `tools/level_stats.gd` :
 | Grande étoile | `star.tscn` avec `value` (1 par défaut, 5 pour la grande, plus grosse, scintille, son plus riche) | rayon ×2, valeur 5 |
 | Mur secret | Zone `SecretArea` : en entrant, une couche de tuiles de premier plan (`Foreground`) s'efface en fondu et révèle une salle | fondu 0,4 s, petit son « tadaa » |
 | Panneau pictogramme | `HintSign` dessiné en code : un bouton (A, X, bas+A) et une flèche, pas de texte | apparaît au début d'un acte |
-| Niveaux plus hauts | la caméra suit en vertical si le niveau dépasse 16 lignes (déjà possible via `Level.camera_limits`) | GY reste la ligne du bas |
+| Niveaux plus hauts | la caméra suit en vertical si le niveau dépasse 16 lignes (déjà possible via `Level.camera_limits`) ; à faire avec le Volcan (le ciel peint doit couvrir la hauteur) | GY reste la ligne du bas |
 | Étoiles max | `GameProgress.LEVELS[*].stars` mis à jour pour chaque niveau refait | ≈ 45 |
 
 ## 4. Plan par monde
 
 ### Monde 1 — Jungle : les **lianes** (tutoriel des verbes de base)
 Mécanique : liane qui se balance toute seule. Au contact en l'air, l'héroïne s'accroche ; A la lâche avec l'élan du balancement (vers l'avant de préférence). Bas lâche sans élan.
-Réglages : amplitude 35°, période 2,4 s, longueur 3-4 cases, accroche si le centre de l'héroïne est à < 40 px de la liane, élan de sortie = vitesse tangentielle ×1,1 + saut normal.
+Réglages : amplitude 35°, période 2,4 s, longueur 3,5-4,5 cases, accroche si sa main est à < 72 px de la moitié basse de la liane, A = élan vers l'avant (au moins 300 px/s, plus si la liane va dans son sens) + saut. Fichier `scripts/level/vine.gd`.
 | Acte | Colonnes | Contenu | Repère |
 |---|---|---|---|
-| Ki | 0-60 | courir, sauter, 1er raptor seul sur terrain plat ; panneau A ; 1re liane au-dessus du sol (aucun trou) | arbre géant |
-| Shō | 60-130 | lianes au-dessus de petits trous (le sol revient juste après) ; deux lianes d'affilée ; 1er ptérodactyle haut et lent | cascade |
-| Ten | 130-200 | **la canopée** : une liane très haute fait monter la caméra, chemin dans les arbres avec 4 lianes en chaîne, puis descente en glissant sur des feuilles ; un chemin au sol plus simple reste possible | cabane dans l'arbre |
-| Ketsu | 200-235 + arène | sprint facile sur traînée d'étoiles, puis T-Rex | doudou du T-Rex |
-Secrets : grande étoile au sommet de la canopée (liane cachée derrière un feuillage), salle sous un buisson creux (mur secret), une derrière la cascade.
+| Ki | 0-62 | courir, sauter, 1er raptor seul sur terrain plat ; panneau A ; 1re liane au-dessus du sol (aucun trou) ; panneau X avant le premier buisson | palmiers |
+| Shō | 63-130 | lianes au-dessus de fosses de 5 cases (le sol revient juste après) ; deux lianes d'affilée avec un îlot ; 1er ptérodactyle haut et lent | marches de pierre |
+| Ten | 131-200 | **la canopée** : une grande liane mène à un plateau en hauteur (inaccessible sans elle), puis une chaîne de lianes redescend | plateau de la canopée |
+| Ketsu | 200-229 + arène 230-259 | liane d'honneur au-dessus du sol, sprint sur traînée d'étoiles, puis T-Rex | doudou du T-Rex |
+Secrets (fait, PR Jungle) : grande étoile au-dessus de la 1re liane (traînée d'étoiles qui monte), **cave cachée** sous un faux sol (elle tombe dedans, 2 cases, et ressort), grande étoile cachée derrière les feuillages au bout gauche de la canopée.
+Bilan : 43 étoiles + 3 grandes (max 58), 12 drapeaux (≤ 25 colonnes d'écart), le bot finit en ~50 s.
 
 ### Monde 2 — Volcan : les **radeaux de roche** et les **geysers rythmés**
 Mécanique : rochers plats qui dérivent sur une rivière de lave (plateformes mobiles horizontales, aspect roche) ; geysers qui crachent au rythme (gonflent et fument 1 s avant).

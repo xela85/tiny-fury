@@ -138,7 +138,13 @@ const DECOR: Array = [
 	["crystals", 200.0, GY, true], ["rock", 219.0, GY, false], ["pine", 233.0, GY, true], ["crystals", 250.0, GY, false],
 	["pine", 258.0, GY, false], ["crystals", 264.0, GY, true],
 ]
-const BACKGROUNDS: Array = [["bg_1_sky", 0.1], ["bg_2_hills", 0.35], ["bg_3_spires", 0.6]]
+## AI-painted layers (assets/ai/background, 2084x960), scaled to 1080 px high.
+const BACKGROUNDS: Array = [
+	["bg_1_sky", 0.1, "res://assets/ai/background/banquise_far.jpg"],
+	["bg_2_hills", 0.35, "res://assets/ai/background/banquise_mid.png"],
+	["bg_3_spires", 0.6, "res://assets/ai/background/banquise_near.png"],
+]
+const BG_SCALE := 1080.0 / 960.0
 ## Landmarks (one per act, drawn in code): the igloo (Ki), the giant snowman
 ## (Sho), the aurora (Ten). [column (float), surface row].
 const IGLOO: Array = [51.0, GY - 4]
@@ -165,11 +171,12 @@ func _build() -> void:
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
-		parallax.repeat_size = Vector2(1920, 0)
+		parallax.repeat_size = Vector2(2344, 0)
 		parallax.repeat_times = 3
 		_add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
-		sprite.texture = load(BG_DIR + "%s.png" % layer[0])
+		sprite.texture = load(layer[2])
+		sprite.scale = Vector2(BG_SCALE, BG_SCALE)
 		sprite.centered = false
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
 		_add(root, parallax, sprite, "Sprite2D")

@@ -1,9 +1,9 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/level/level.gd" id="1_yqrhi"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/ice/painted/bg_1_sky.png" id="2_fk7ax"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/ice/painted/bg_2_hills.png" id="3_8puj7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/ice/painted/bg_3_spires.png" id="4_kbai7"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/banquise_far.jpg" id="2_fk7ax"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/banquise_mid.png" id="3_8puj7"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/banquise_near.png" id="4_kbai7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/ice/painted/pine.png" id="5_jlrjs"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/ice/painted/rock.png" id="6_6xqh4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/ice/painted/crystals.png" id="7_4b0vi"]
@@ -32,31 +32,34 @@ raptor_hue_shift = 0.18
 
 [node name="Bg1Sky" type="Parallax2D" parent="Background" unique_id=1705935404]
 scroll_scale = Vector2(0.1, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky" unique_id=1313462193]
 position = Vector2(0, -56)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("2_fk7ax")
 centered = false
 
 [node name="Bg2Hills" type="Parallax2D" parent="Background" unique_id=899390173]
 scroll_scale = Vector2(0.35, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Hills" unique_id=300107486]
 position = Vector2(0, -56)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("3_8puj7")
 centered = false
 
 [node name="Bg3Spires" type="Parallax2D" parent="Background" unique_id=529224156]
 scroll_scale = Vector2(0.6, 1)
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg3Spires" unique_id=163290751]
 position = Vector2(0, -56)
+scale = Vector2(1.125, 1.125)
 texture = ExtResource("4_kbai7")
 centered = false
 

@@ -1,0 +1,27 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ai/pterodactyl/fly_1.png" id="1_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/pterodactyl/fly_2.png" id="2_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/pterodactyl/squashed.png" id="3_ai"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ai")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_ai")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ai")
+}],
+"loop": true,
+"name": &"squashed",
+"speed": 5.0
+}]

@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ai/ankylosaure/dizzy.png" id="1_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/ankylosaure/hug.png" id="2_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/ankylosaure/idle.png" id="3_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/ankylosaure/roar.png" id="4_ai"]
+[ext_resource type="Texture2D" path="res://assets/ai/ankylosaure/walk_1.png" id="5_ai"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_ai")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_ai")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ai")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_ai")
+}],
+"loop": true,
+"name": &"roar",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ai")
+}],
+"loop": true,
+"name": &"dizzy",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ai")
+}],
+"loop": true,
+"name": &"hug",
+"speed": 5.0
+}]

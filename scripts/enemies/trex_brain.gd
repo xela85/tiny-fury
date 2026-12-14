@@ -30,9 +30,10 @@ const CHARGE_MAX_TIME := 8.0
 const DIZZY_TIME := 4.5
 ## Flashing after a hit: he cannot be hit again during it.
 const HURT_TIME := 0.9
-## Roar: mouth opens, the wave leaves after ROAR_WAVE_AT s.
-const ROAR_TIME := 1.3
-const ROAR_WAVE_AT := 0.5
+## Roar: mouth opens, the wave leaves after ROAR_WAVE_AT s (1 s of warning,
+## issue #81).
+const ROAR_TIME := 1.8
+const ROAR_WAVE_AT := 1.0
 
 var state := State.WAITING
 var time_left := 0.0

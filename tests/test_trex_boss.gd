@@ -293,3 +293,15 @@ func test_hint_arrow_only_while_he_can_be_hit() -> void:
 	assert_true(Boss.shows_hint(true, false), "arrow while dizzy")
 	assert_false(Boss.shows_hint(false, false), "no arrow while dangerous")
 	assert_false(Boss.shows_hint(true, true), "no arrow once calm")
+
+
+func test_signals_dizzy_and_warning_for_a_child() -> void:
+	var S := Brain.State
+	assert_eq(Boss.signal_for(S.DIZZY, true, false, 2.0), Boss.SIGNAL_DIZZY, "dizzy shows stars")
+	assert_eq(Boss.signal_for(S.SCRATCH, false, false, 0.5), Boss.SIGNAL_WARNING, "scratch warns")
+	assert_eq(Boss.signal_for(S.ROAR, false, false, Brain.ROAR_TIME - 0.1), Boss.SIGNAL_WARNING, "roar wind-up warns")
+	assert_eq(Boss.signal_for(S.ROAR, false, false, Brain.ROAR_TIME - Brain.ROAR_WAVE_AT - 0.1), Boss.SIGNAL_NONE, "wave gone: no more warning")
+	assert_eq(Boss.signal_for(S.IDLE, false, false, 1.0), Boss.SIGNAL_NONE, "idle: nothing")
+	assert_eq(Boss.signal_for(S.DIZZY, true, true, 1.0), Boss.SIGNAL_NONE, "calm: nothing")
+	assert_true(Brain.ROAR_WAVE_AT >= 1.0, "at least 1 s of warning before the roar wave")
+	assert_true(Brain.SCRATCH_TIME >= 1.0, "at least 1 s of warning before the charge")

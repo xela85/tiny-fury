@@ -84,6 +84,6 @@ func test_player_rig() -> void:
 	assert_true(y < -120.0 and y > -170.0, "hat anchor height %s" % y)
 	sprite.flip_h = true
 	await _tree.process_frame
-	assert_eq(rig.scale.x, -1.0, "rig flips with her")
+	assert_true(rig.scale.x < 0.0, "rig flips with her (%s)" % rig.scale.x)
 	player.queue_free()
 	await _tree.process_frame

@@ -7,7 +7,7 @@ const SPEED := 90.0
 const GRAVITY := 2200.0
 const MAX_FALL_SPEED := 1400.0
 ## Hurtbox height (must match scenes/enemies/raptor.tscn).
-const HURTBOX_HEIGHT := 60.0
+const HURTBOX_HEIGHT := 80.0
 ## Feet above this line (y offset, its lower third) while falling = stomp:
 ## very forgiving, landing on its nose still counts.
 const STOMP_LINE := -20.0

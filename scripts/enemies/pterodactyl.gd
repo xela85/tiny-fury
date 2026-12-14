@@ -13,7 +13,7 @@ const PATROL_RANGE := 192.0
 ## Its hurtbox bottom always stays at least 2 tiles above the ground.
 const MIN_GROUND_CLEARANCE := 128.0
 ## Hurtbox height (must match scenes/enemies/pterodactyl.tscn).
-const HURTBOX_HEIGHT := 50.0
+const HURTBOX_HEIGHT := 62.0
 ## Feet above this line (y offset from its centre) while falling = stomp.
 const STOMP_LINE := 8.0
 ## How far down it looks for the ground.

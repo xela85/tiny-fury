@@ -37,6 +37,19 @@ const MOUTH := Vector2(-70, -130)
 const HINT_ARROW_Y := -BODY_SIZE.y - 70.0
 const HINT_ARROW_BOB := 14.0
 const HINT_TEXT := "Saute sur sa tête !"
+## Readable states for a 6-year-old (issue #81): dizzy = stars circling his
+## head, lighter colours, gentle sway, little tweets; about to attack = a red
+## "!" bubble and a red pulse for at least 1 s.
+const SIGNAL_NONE := &""
+const SIGNAL_DIZZY := &"dizzy"
+const SIGNAL_WARNING := &"warning"
+const DIZZY_TINT := Color(1.25, 1.25, 1.15)
+const WARNING_TINT := Color(1.45, 0.75, 0.65)
+const DIZZY_SWAY := 0.06
+const DIZZY_STARS := 3
+const DIZZY_STAR_Y := -BODY_SIZE.y - 15.0
+const TWEET_EVERY := 0.7
+const WARNING_BUBBLE_Y := -BODY_SIZE.y - 60.0
 
 var brain := Brain.new()
 var _player: CharacterBody2D
@@ -45,6 +58,7 @@ var _dust: CPUParticles2D
 ## True once he holds his doudou again (hug pose). Calm but without the
 ## doudou yet, he stays dizzy.
 var hugging := false
+var _tweet_time := 0.0
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
@@ -80,7 +94,44 @@ func _physics_process(delta: float) -> void:
 	_visual.position.x = scratch_wobble(_wobble_time) if brain.state == Brain.State.SCRATCH else 0.0
 	_check_player_contact()
 	_update_sprite()
+	_show_signal(delta)
 	queue_redraw()
+
+
+## Pure: what the child should read on him right now.
+static func signal_for(state: int, vulnerable: bool, calm: bool, roar_time_left: float) -> StringName:
+	if calm:
+		return SIGNAL_NONE
+	if vulnerable:
+		return SIGNAL_DIZZY
+	if state == Brain.State.SCRATCH:
+		return SIGNAL_WARNING
+	if state == Brain.State.ROAR and roar_time_left > Brain.ROAR_TIME - Brain.ROAR_WAVE_AT:
+		return SIGNAL_WARNING
+	return SIGNAL_NONE
+
+
+func current_signal() -> StringName:
+	return signal_for(brain.state, brain.is_vulnerable(), brain.is_calm(), brain.time_left)
+
+
+func _show_signal(delta: float) -> void:
+	var sig := current_signal()
+	var pulse := 0.5 + 0.5 * sin(_wobble_time * 12.0)
+	if sig == SIGNAL_DIZZY:
+		_visual.modulate = DIZZY_TINT
+		_visual.rotation = DIZZY_SWAY * sin(_wobble_time * 5.0)
+		_tweet_time -= delta
+		if _tweet_time <= 0.0:
+			_tweet_time = TWEET_EVERY
+			_sfx("star", 1.9)
+	elif sig == SIGNAL_WARNING:
+		_visual.modulate = Color.WHITE.lerp(WARNING_TINT, pulse)
+		_visual.rotation = 0.0
+	else:
+		_visual.modulate = Color.WHITE
+		_visual.rotation = 0.0
+		_tweet_time = 0.0
 
 
 ## Pure: show the "jump on his head" arrow? Only while he can be hit.
@@ -89,6 +140,19 @@ static func shows_hint(vulnerable: bool, calm: bool) -> bool:
 
 
 func _draw() -> void:
+	var sig := current_signal()
+	if sig == SIGNAL_DIZZY:
+		for i in DIZZY_STARS:
+			var a := _wobble_time * 4.0 + TAU * i / DIZZY_STARS
+			var at := Vector2(cos(a) * 70.0, DIZZY_STAR_Y + sin(a) * 18.0)
+			_draw_star(at, 16.0 if sin(a) > 0.0 else 12.0)
+	elif sig == SIGNAL_WARNING:
+		var k := 1.0 + 0.15 * sin(_wobble_time * 12.0)
+		var c := Vector2(0, WARNING_BUBBLE_Y)
+		draw_circle(c, 30.0 * k, Color("#5a1414"))
+		draw_circle(c, 25.0 * k, Color("#ff3b3b"))
+		draw_rect(Rect2(c + Vector2(-4, -16) * k, Vector2(8, 20) * k), Color.WHITE)
+		draw_circle(c + Vector2(0, 12) * k, 4.5 * k, Color.WHITE)
 	if not shows_hint(brain.is_vulnerable(), brain.is_calm()):
 		return
 	var y := HINT_ARROW_Y + HINT_ARROW_BOB * sin(_wobble_time * 8.0)
@@ -98,6 +162,17 @@ func _draw() -> void:
 	draw_colored_polygon(arrow, Color("#ffd93b"))
 	arrow.append(arrow[0])
 	draw_polyline(arrow, Color("#5a2a14"), 5.0, true)
+
+
+func _draw_star(at: Vector2, r: float) -> void:
+	var pts := PackedVector2Array()
+	for k in 10:
+		var rr := r if k % 2 == 0 else r * 0.45
+		var a := -PI / 2.0 + TAU * k / 10.0
+		pts.append(at + Vector2(cos(a), sin(a)) * rr)
+	draw_colored_polygon(pts, Color("#ffd93b"))
+	pts.append(pts[0])
+	draw_polyline(pts, Color("#5a2a14"), 3.0, true)
 
 
 # --- Enemy contract (sonic scream) -------------------------------------------

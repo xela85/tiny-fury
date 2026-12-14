@@ -10,26 +10,26 @@ OUT=build/screenshots
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
-# name | scene | extra options
+# name|scene|frame[|right][|jump] — all shots are taken in ONE Godot launch (faster on CI).
 SHOTS=(
-	"01_titre|res://scenes/ui/title.tscn|--frames=90"
-	"02_carte|res://scenes/ui/world_map.tscn|--frames=90"
-	"03_jungle|res://scenes/levels/jungle_1_1.tscn|--frames=240 --right --jump"
-	"04_volcan|res://scenes/levels/volcan_2_1.tscn|--frames=240 --right --jump"
-	"05_banquise|res://scenes/levels/banquise_3_1.tscn|--frames=240 --right --jump"
-	"06_plage|res://scenes/levels/plage_4_1.tscn|--frames=240 --right --jump"
-	"07_nuages|res://scenes/levels/nuages_5_1.tscn|--frames=240 --right --jump"
+	"01_titre|res://scenes/ui/title.tscn|60"
+	"02_carte|res://scenes/ui/world_map.tscn|60"
+	"03_jungle|res://scenes/levels/jungle_1_1.tscn|150|right|jump"
+	"04_volcan|res://scenes/levels/volcan_2_1.tscn|150|right|jump"
+	"05_banquise|res://scenes/levels/banquise_3_1.tscn|150|right|jump"
+	"06_plage|res://scenes/levels/plage_4_1.tscn|150|right|jump"
+	"07_nuages|res://scenes/levels/nuages_5_1.tscn|150|right|jump"
 )
 
-status=0
+args=()
 for shot in "${SHOTS[@]}"; do
-	IFS='|' read -r name scene opts <<<"$shot"
-	# shellcheck disable=SC2086
-	if ! xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 -s res://tools/screenshot.gd -- \
-		--scene="$scene" --name="$name" --jpg --width=960 $opts; then
-		echo "::warning::screenshot failed: $name"
-		status=1
-	fi
+	args+=("--shot=$shot")
 done
+status=0
+if ! xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 -s res://tools/screenshot.gd -- \
+	--jpg --width=960 "${args[@]}"; then
+	echo "::warning::some screenshots failed"
+	status=1
+fi
 ls -la "$OUT"
 exit $status

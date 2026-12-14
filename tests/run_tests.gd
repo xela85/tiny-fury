@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless test runner:
 ##   godot --headless --path . -s res://tests/run_tests.gd
-## Exits with code 1 if any test fails. TEST_ONLY=<text> runs only matching suites. New suites are discovered automatically (tests/test_*.gd).
+## Exits with code 1 if any test fails. TEST_ONLY=<text> runs only matching suites, TEST_SKIP=<text> skips them. New suites are discovered automatically (tests/test_*.gd).
 
 ## Every `tests/test_*.gd` file (except the base class) is a suite:
 ## no list to maintain, so parallel PRs don't conflict here.
@@ -37,8 +37,12 @@ func _run_all() -> void:
 	var failures := 0
 	# TEST_ONLY=volcan runs only the suites whose file name contains it.
 	var only := OS.get_environment("TEST_ONLY")
+	# TEST_SKIP=playthrough skips the suites whose file name contains it (CI runs them in parallel).
+	var skip := OS.get_environment("TEST_SKIP")
 	for path in discover_suites():
 		if only != "" and not path.get_file().contains(only):
+			continue
+		if skip != "" and path.get_file().contains(skip):
 			continue
 		var script: GDScript = load(path)
 		if script == null:

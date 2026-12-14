@@ -14,6 +14,10 @@ extends SceneTree
 ##   --jpg                            save JPEG (quality 85) instead of PNG, for small files
 ##   --width=960                      scale the image down to this width (keeps aspect ratio)
 ##   --name=title                     exact file name (without extension); only with one frame
+##   --shot="name|res://scene.tscn|240|right|jump"
+##                                    repeatable: several scenes in ONE Godot launch (much faster
+##                                    than one launch per scene); one frame each, saved as <name>.
+##                                    "right" / "jump" are optional. --jpg, --width apply to all.
 ## Images are written to build/screenshots/<prefix>_<frame>.png (or .jpg).
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
@@ -34,6 +38,8 @@ var _watercolor := true
 var _jpg := false
 var _width := 0
 var _name := ""
+## Shots given with --shot (gallery mode): {name, scene, frame, right, jump}.
+var _shots: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -66,6 +72,15 @@ func _parse_args(args: PackedStringArray) -> void:
 			_width = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--name="):
 			_name = arg.trim_prefix("--name=")
+		elif arg.begins_with("--shot="):
+			var parts := arg.trim_prefix("--shot=").split("|", false)
+			if parts.size() < 3:
+				push_warning("screenshot.gd: bad --shot %s" % arg)
+				continue
+			_shots.append({
+				"name": parts[0], "scene": parts[1], "frame": int(parts[2]),
+				"right": parts.has("right"), "jump": parts.has("jump"),
+			})
 		elif arg.begins_with("--prefix="):
 			_prefix = arg.trim_prefix("--prefix=")
 		else:
@@ -77,11 +92,34 @@ func _parse_args(args: PackedStringArray) -> void:
 func _run() -> void:
 	# Autoloads are not guaranteed to run with -s: register input actions here.
 	Actions.register_actions()
-	var packed := load(_scene_path) as PackedScene
+	_setup_watercolor()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	if _shots.is_empty():
+		_shots.append({
+			"name": _name, "scene": _scene_path, "frames": _frames,
+			"right": _hold_right, "jump": _jump,
+		})
+	var ok := true
+	for shot in _shots:
+		var frames: Array[int] = []
+		if shot.has("frames"):
+			frames = shot["frames"]
+		else:
+			frames = [int(shot["frame"])]
+		_hold_right = shot["right"]
+		_jump = shot["jump"]
+		_name = shot["name"]
+		if not await _take(shot["scene"], frames):
+			ok = false
+	quit(0 if ok else 1)
+
+
+## Loads one scene, plays it for the given frames and saves them. Returns true if all were saved.
+func _take(scene_path: String, frames: Array[int]) -> bool:
+	var packed := load(scene_path) as PackedScene
 	if packed == null:
-		printerr("screenshot.gd: cannot load scene %s" % _scene_path)
-		quit(1)
-		return
+		printerr("screenshot.gd: cannot load scene %s" % scene_path)
+		return false
 	var level := packed.instantiate()
 	root.add_child(level)
 	if _start_x > 0.0:
@@ -91,21 +129,25 @@ func _run() -> void:
 			(hero as Node2D).global_position.x = _start_x
 			if _start_y != 0.0:
 				(hero as Node2D).global_position.y = _start_y
-	_setup_watercolor()
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 
-	var last: int = _frames.back() if not _frames.is_empty() else 0
+	var last: int = frames.back() if not frames.is_empty() else 0
 	var saved := 0
 	for frame in range(1, last + 1):
 		_drive_input(frame)
 		await process_frame
-		if frame in _frames:
+		if frame in frames:
 			await RenderingServer.frame_post_draw
 			if _save(frame):
 				saved += 1
 	Input.action_release(Actions.MOVE_RIGHT)
 	Input.action_release(Actions.JUMP)
-	quit(0 if saved == _frames.size() else 1)
+	# Free the scene before the next shot (also any scene it changed to).
+	level.queue_free()
+	if current_scene != null and current_scene != level:
+		current_scene.queue_free()
+	await process_frame
+	await process_frame
+	return saved == frames.size()
 
 
 func _setup_watercolor() -> void:

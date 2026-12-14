@@ -189,7 +189,7 @@ func test_volcano_ends_with_the_ankylosaure_arena() -> void:
 	_tree.root.add_child(level)
 	var arena: Node2D = level.get_node("BossArena")
 	var boss: Node2D = arena.boss
-	assert_eq(boss.name, "AnkylosaureBoss", "the volcano boss:")
+	assert_eq(boss.name, "AnkylosaureBoss", "the volcano boss (le Bouchon):")
 	var finish: Node = level.get_node("Finish")
 	assert_true(finish.global_position.x > arena.global_position.x, "flag inside the arena")
 	assert_true(finish.global_position.x < arena.global_position.x + arena.width, "flag inside the arena")

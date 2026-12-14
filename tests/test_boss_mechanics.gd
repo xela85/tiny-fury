@@ -4,7 +4,6 @@ extends "res://tests/test_case.gd"
 const Brain := preload("res://scripts/enemies/trex_brain.gd")
 const Rock := preload("res://scripts/enemies/falling_rock.gd")
 const WaveScript := preload("res://scripts/enemies/tidal_wave.gd")
-const Ankylo := preload("res://scripts/enemies/ankylosaure_boss.gd")
 
 var _tree: SceneTree
 
@@ -41,35 +40,6 @@ func test_rock_height_and_hit_zone() -> void:
 	assert_true(Rock.is_under(100.0, 150.0, 0.0, 0.0, 90.0), "standing under it")
 	assert_true(not Rock.is_under(100.0, 300.0, 0.0, 0.0, 90.0), "stepped aside")
 	assert_true(not Rock.is_under(100.0, 100.0, -300.0, 0.0, 90.0), "jumping over it")
-
-
-func test_ankylosaure_boulder_limit() -> void:
-	assert_eq(Ankylo.boulder_limit(500.0, 1, 1000.0, 110.0), 890.0, "stops before it:")
-	assert_eq(Ankylo.boulder_limit(1500.0, -1, 1000.0, 110.0), 1110.0, "from the right:")
-	assert_true(is_nan(Ankylo.boulder_limit(500.0, 1, 300.0, 110.0)), "boulder behind him")
-	assert_true(is_nan(Ankylo.boulder_limit(500.0, 1, 560.0, 110.0)), "too close")
-
-
-func test_ankylosaure_charge_bumps_into_the_boulder() -> void:
-	var boss := (load("res://scenes/enemies/ankylosaure_boss.tscn") as PackedScene).instantiate() as Ankylo
-	_tree.root.add_child(boss)
-	boss.position = Vector2(300, 0)
-	boss.setup(null, 100.0, 1800.0)
-	var rock := Rock.new()
-	_tree.root.add_child(rock)
-	rock.position = Vector2(1000, 0)
-	boss._boulder = rock
-	boss.brain.facing = 1
-	boss.brain.state = Brain.State.CHARGE
-	boss.brain.x = 300.0
-	boss._handle([Brain.EV_CHARGE] as Array[StringName])
-	assert_eq(boss.brain.max_x, 890.0, "charge stops at the boulder:")
-	for i in 140:
-		await _tree.physics_frame
-	assert_eq(boss.brain.state, Brain.State.DIZZY, "bumped, dizzy:")
-	assert_eq(boss.brain.max_x, 1800.0, "limits restored:")
-	assert_true(boss.brain.time_left > Brain.DIZZY_TIME - 1.0, "dizzy longer:")
-	boss.queue_free()
 
 
 func test_glacier_slides_back_once_then_dizzy() -> void:

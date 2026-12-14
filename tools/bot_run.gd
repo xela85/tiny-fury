@@ -115,9 +115,21 @@ func _play(path: String) -> Dictionary:
 	return res
 
 
+## A raft or cloud right where she would step counts as ground for a child.
+func _ride_at(player: CharacterBody2D, point: Vector2) -> bool:
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = point
+	for hit in player.get_world_2d().direct_space_state.intersect_point(query, 4):
+		if hit["collider"] is AnimatableBody2D:
+			return true
+	return false
+
+
 func _reason(level: Node, player: CharacterBody2D, ground: TileMapLayer) -> StringName:
 	if not player.is_on_floor():
 		return &""
+	if _ride_at(player, player.global_position + Vector2(0, player.SIZE.y / 2.0 + 6.0)):
+		return &"" # a child waits on a raft or cloud while it carries her
 	if player.is_on_wall():
 		return &"wall"
 	var feet := player.global_position + Vector2(0, player.SIZE.y / 2.0)
@@ -128,7 +140,7 @@ func _reason(level: Node, player: CharacterBody2D, ground: TileMapLayer) -> Stri
 	for r in range(row, row + 3):
 		if ground.get_cell_source_id(Vector2i(col, r)) != -1:
 			has = true
-	if not has:
+	if not has and not _ride_at(player, Vector2(player.global_position.x + player.SIZE.x / 2.0 + PIT_LOOKAHEAD, feet.y + 6.0)):
 		return &"pit"
 	var hazards := level.get_node_or_null("Hazards")
 	if hazards != null:

@@ -116,7 +116,8 @@ const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/ankylosaure_boss.tscn"
 const BUSH_SCALE := 1.3
-const BUSH_COLS: Array = [[59, GY], [107, GY], [125, GY], [205, GY]]
+## No bush in the Ketsu run: a stomp on the raptor at 200 landed on it.
+const BUSH_COLS: Array = [[59, GY], [107, GY], [125, GY]]
 ## Geysers: [column, surface row, phase 0..1]. All rhythmic (they launch only
 ## while erupting). Every pit has a raft: geysers only lift to stars and up
 ## the chimney.

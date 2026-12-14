@@ -450,11 +450,6 @@ position = Vector2(8032, 774)
 scale = Vector2(1.3, 1.3)
 script = ExtResource("18_5inns")
 
-[node name="SpikyBush4" type="Area2D" parent="Hazards" unique_id=1733970865 groups=["hazards"]]
-position = Vector2(13152, 774)
-scale = Vector2(1.3, 1.3)
-script = ExtResource("18_5inns")
-
 [node name="Geyser1" type="Area2D" parent="Hazards" unique_id=1905169686]
 position = Vector2(5920, 774)
 script = ExtResource("19_bdd2v")

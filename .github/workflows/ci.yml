@@ -40,16 +40,54 @@ jobs:
           set -o pipefail
           ~/godot/godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
 
+      - name: Fail on script errors
+        run: |
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log test.log; then
+            echo "::error::GDScript errors found in logs"
+            exit 1
+          fi
+
+  # Gallery of in-game screenshots (title, map, one per world), published to the
+  # orphan branch "screenshots": a comment on each PR, and the README gallery on main.
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: screenshots-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
       - name: Install xvfb and Mesa (software OpenGL)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1
 
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+
       - name: Take screenshots
-        run: |
-          set -o pipefail
-          xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 \
-            -s res://tools/screenshot.gd -- --frames=30,240,480 --right --jump 2>&1 | tee screenshot.log
+        run: tools/gallery.sh 2>&1 | tee screenshot.log
 
       - name: Upload screenshots
         if: always()
@@ -60,9 +98,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Publish screenshots
+        # Fork PRs get a read-only token: they keep the artifact only.
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TARGET: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+        run: tools/publish_screenshots.sh "$TARGET"
+
       - name: Fail on script errors
         run: |
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log test.log screenshot.log; then
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log screenshot.log; then
             echo "::error::GDScript errors found in logs"
             exit 1
           fi

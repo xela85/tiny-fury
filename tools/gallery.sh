@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Takes the standard gallery of in-game screenshots (title, world map, one shot per world)
 # as small JPEGs in build/screenshots/. Used by CI on every PR and on main (README gallery).
-# Needs a real renderer: run under xvfb on Linux.
+# Needs a real renderer: run under xvfb on Linux. Rendered directly at 960x540 (4x fewer
+# pixels than 1080p: software OpenGL on CI is ~4x faster; same look thanks to canvas_items stretch).
 #   tools/gallery.sh            (GODOT=~/godot/godot by default)
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -26,7 +27,7 @@ for shot in "${SHOTS[@]}"; do
 	args+=("--shot=$shot")
 done
 status=0
-if ! xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 -s res://tools/screenshot.gd -- \
+if ! xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 --resolution 960x540 -s res://tools/screenshot.gd -- \
 	--jpg --width=960 "${args[@]}"; then
 	echo "::warning::some screenshots failed"
 	status=1

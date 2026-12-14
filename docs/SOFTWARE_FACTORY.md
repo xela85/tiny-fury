@@ -35,7 +35,7 @@ idée / retour de jeu
 - **Brief court** (≤ 10 lignes) : numéro d'issue, branche, fichiers à toucher, commande de test. L'issue contient le reste ; ne pas recopier `CLAUDE.md` ni la fiche de jeu.
 - **Relecture légère.** Le relecteur ne passe que sur une PR à risque : plus de ~300 lignes, ou qui touche `scripts/player/`, `scripts/autoload/`, `project.godot` ou la CI. Il lit le diff, ne relance pas les tests. Sinon la CI verte suffit pour fusionner.
 - **La CI vérifie, pas l'agent.** En local, un seul `tools/test.sh` (sortie filtrée : échecs + résumé) avant le push. Ne pas relancer la suite complète pour revérifier ; attendre la CI via l'abonnement aux événements de la PR, sans boucle d'attente.
-- **Captures avec parcimonie.** Seulement si l'issue est visuelle : 2-3 images max, lues une fois. Pour le reste, les captures de la CI (artefact `screenshots`) suffisent.
+- **Captures avec parcimonie.** Seulement si l'issue est visuelle : 2-3 images max, lues une fois. Pour le reste, les captures de la CI suffisent : chaque PR reçoit automatiquement un commentaire avec les captures du jeu (titre, carte, un niveau par monde), et le README affiche celles de `main`. Un nouveau monde ou écran doit être ajouté à `tools/gallery.sh`.
 - **Lire peu.** `Grep` avant `Read`, lire les fichiers touchés et leurs appelants directs, jamais de logs complets.
 - **Rapports courts** : 5 lignes (quoi, comment tester à la manette, reste à faire).
 - **Choisir le bon modèle pour la session** : Sonnet suffit pour la plupart des issues ; garder Opus pour un problème difficile (boss, physique délicate, bug introuvable).

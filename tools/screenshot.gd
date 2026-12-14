@@ -11,7 +11,10 @@ extends SceneTree
 ##   --start-x=11800                  teleport the heroine to this x (px) first, e.g. to see a boss arena
 ##   --start-y=-600                   also teleport to this y (px), e.g. to see the volcano chimney
 ##   --no-watercolor                  capture without the watercolor filter
-## PNGs are written to build/screenshots/<prefix>_<frame>.png.
+##   --jpg                            save JPEG (quality 85) instead of PNG, for small files
+##   --width=960                      scale the image down to this width (keeps aspect ratio)
+##   --name=title                     exact file name (without extension); only with one frame
+## Images are written to build/screenshots/<prefix>_<frame>.png (or .jpg).
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const WatercolorScript := preload("res://scripts/fx/watercolor.gd")
@@ -28,6 +31,9 @@ var _hold_right := false
 var _jump := false
 var _prefix := ""
 var _watercolor := true
+var _jpg := false
+var _width := 0
+var _name := ""
 
 
 func _initialize() -> void:
@@ -54,6 +60,12 @@ func _parse_args(args: PackedStringArray) -> void:
 			_jump = true
 		elif arg == "--no-watercolor":
 			_watercolor = false
+		elif arg == "--jpg":
+			_jpg = true
+		elif arg.begins_with("--width="):
+			_width = int(arg.get_slice("=", 1))
+		elif arg.begins_with("--name="):
+			_name = arg.trim_prefix("--name=")
 		elif arg.begins_with("--prefix="):
 			_prefix = arg.trim_prefix("--prefix=")
 		else:
@@ -123,8 +135,13 @@ func _save(frame: int) -> bool:
 	if image == null or image.is_empty():
 		printerr("screenshot.gd: empty image at frame %d (running --headless?)" % frame)
 		return false
-	var path := "%s/%s_%04d.png" % [OUT_DIR, _prefix, frame]
-	var err := image.save_png(ProjectSettings.globalize_path(path))
+	if _width > 0 and image.get_width() > _width:
+		var h := roundi(float(image.get_height()) * _width / image.get_width())
+		image.resize(_width, h, Image.INTERPOLATE_LANCZOS)
+	var base := _name if not _name.is_empty() else "%s_%04d" % [_prefix, frame]
+	var path := "%s/%s.%s" % [OUT_DIR, base, "jpg" if _jpg else "png"]
+	var abs_path := ProjectSettings.globalize_path(path)
+	var err := image.save_jpg(abs_path, 0.85) if _jpg else image.save_png(abs_path)
 	if err != OK:
 		printerr("screenshot.gd: failed to save %s (%s)" % [path, error_string(err)])
 		return false

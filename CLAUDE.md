@@ -38,10 +38,11 @@ xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/scr
     --scene=res://scenes/main.tscn --frames=30,240,480 --right --jump
 ```
 - Writes `build/screenshots/<scene>_<frame>.png` (git-ignored). `--right` holds right, `--jump` taps jump regularly; all options are optional.
-- Needs a real renderer (not `--headless`). Look at the PNGs with the Read tool. CI uploads them as the `screenshots` artifact.
+- Needs a real renderer (not `--headless`). Look at the PNGs with the Read tool.
+- **Every PR gets screenshots automatically**: CI job `screenshots` runs `tools/gallery.sh` (title, world map, one shot per world, small JPEGs) and posts/updates a comment on the PR. On `main` the same shots refresh the README gallery (orphan branch `screenshots`, folder `main/`). When a PR adds a new scene or world, add it to the `SHOTS` list in `tools/gallery.sh`; do not commit screenshots to the repo.
 
 ## Workflow
 - The team of agents and the issue → PR → review → merge cycle are described in `docs/SOFTWARE_FACTORY.md`. Agent roles live in `.claude/agents/`.
 - One branch and one PR per issue; small PRs. Never push to `main` directly.
 - **Save tokens** (rules in `docs/SOFTWARE_FACTORY.md`): one short session per issue, no subagent unless needed, rely on CI instead of re-running checks, screenshots only for visual work.
-- PR description: what changed, how to test it with a gamepad, screenshots/GIF when visual.
+- PR description: what changed, how to test it with a gamepad. Screenshots come from the CI comment; for visual work, check them before merging and link them in the description.

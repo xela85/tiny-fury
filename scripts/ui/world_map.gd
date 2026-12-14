@@ -211,7 +211,6 @@ func _draw_level(i: int, view: Vector2, font: Font) -> void:
 	draw_circle(c - Vector2(r * 0.3, r * 0.35), r * 0.28, Color(1, 1, 1, 0.35))
 	var number := str(i + 1) if open else "?"
 	_text(font, number, c + Vector2(0, 28), 84, Color.WHITE, 8)
-	_text(font, level["name"] if open else "???", c + Vector2(0, r + 62), 48, Color.WHITE, 10)
 	if open:
 		var best := GameProgress.best_stars(level["id"])
 		_draw_star(c + Vector2(-70, r + 112), 26.0)
@@ -231,12 +230,7 @@ func _draw_total(view: Vector2, font: Font) -> void:
 func _draw_trail_choice(view: Vector2, font: Font) -> void:
 	if GameProgress.trails_for(_total).is_empty():
 		return
-	var name := "aucune"
-	if _trail != "":
-		for reward in GameProgress.REWARDS:
-			if reward["id"] == _trail:
-				name = String(reward["name"])
-	_text(font, "↑↓ Traînée : %s" % name, Vector2(view.x - 330, 80), 36, Color.WHITE, 8)
+	_text(font, "↑↓", Vector2(view.x - 330, 80), 36, Color.WHITE, 8)
 	if _trail != "":
 		var colors: Array = GameProgress.TRAILS[_trail]
 		for i in colors.size():
@@ -262,7 +256,7 @@ func _draw_rewards(view: Vector2, font: Font) -> void:
 		_text(font, label, c + Vector2(0, 76), 34, GOLD if not won else Color("#7dff9a"), 7)
 	var next := GameProgress.next_reward(_total)
 	if not next.is_empty():
-		var msg := "Encore %d ★ : %s" % [GameProgress.stars_to_next(_total), next["name"]]
+		var msg := "+%d ★" % GameProgress.stars_to_next(_total)
 		_text(font, msg, Vector2(view.x / 2, y - 92), 40, Color.WHITE, 9)
 
 

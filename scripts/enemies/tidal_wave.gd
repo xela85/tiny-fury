@@ -65,7 +65,6 @@ func _draw() -> void:
 		var pulse := 0.5 + 0.5 * sin(_t * 12.0)
 		draw_rect(Rect2(Vector2(-60 if direction > 0 else -20, -HEIGHT), Vector2(80, HEIGHT)),
 				Color(blue, 0.25 + 0.3 * pulse))
-		draw_string(ThemeDB.fallback_font, Vector2(-40, -HEIGHT - 20), "Vague !" , HORIZONTAL_ALIGNMENT_LEFT, -1, 44, Color("#ffffff"))
 		return
 	var x := direction * wave_x(_t, warn_time, speed)
 	var pts := PackedVector2Array([Vector2(x - direction * 220.0, 0)])

@@ -37,17 +37,17 @@ func _ready() -> void:
 		sprite.centered = false
 		sprite.position = Vector2(0, view.y - texture.get_height())
 		add_child(sprite)
-	_title = _label("BRAVO !", 230, Color("#ffd93b"), 64)
+	_title = _label("★ ★ ★", 230, Color("#ffd93b"), 64)
 	_title.position = Vector2(0, 60)
 	_title.size = Vector2(view.x, 300)
 	_title.pivot_offset = _title.size / 2
 	_title.scale = Vector2(0.3, 0.3)
 	create_tween().tween_property(_title, "scale", Vector2.ONE, 0.7) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	var sub := _label("Le doudou est rentré, merci Tiny Fury !", 70, Color("#ffffff"), 28)
+	var sub := _label("♥", 70, Color("#ff6fd8"), 28)
 	sub.position = Vector2(0, 380)
 	sub.size = Vector2(view.x, 120)
-	var prompt := _label("Appuie sur A", 56, Color("#ffd93b"), 22)
+	var prompt := _label("A", 56, Color("#3fbf4a"), 22)
 	prompt.position = Vector2(0, view.y - 150)
 	prompt.size = Vector2(view.x, 100)
 	var blink := create_tween().set_loops()

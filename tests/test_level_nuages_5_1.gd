@@ -196,7 +196,7 @@ func test_level_loads_and_the_carried_star_waits() -> void:
 	await _tree.process_frame
 
 
-func test_beach_leads_to_the_clouds() -> void:
-	var beach: Node = load("res://scenes/levels/plage_4_1.tscn").instantiate()
-	assert_eq(beach.get("next_level"), SCENE, "the beach leads to the clouds:")
-	beach.free()
+func test_candy_world_leads_to_the_clouds() -> void:
+	var candy: Node = load("res://scenes/levels/bonbons_6_1.tscn").instantiate()
+	assert_eq(candy.get("next_level"), SCENE, "the candy world leads to the clouds:")
+	candy.free()

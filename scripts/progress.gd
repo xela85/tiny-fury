@@ -12,6 +12,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "volcan", "name": "Volcan", "scene": "res://scenes/levels/volcan_2_1.tscn", "stars": 58, "color": Color("#ff7a2f")},
 	{"id": "banquise", "name": "Banquise", "scene": "res://scenes/levels/banquise_3_1.tscn", "stars": 70, "color": Color("#7fd6ff")},
 	{"id": "plage", "name": "Plage", "scene": "res://scenes/levels/plage_4_1.tscn", "stars": 63, "color": Color("#ffd36b")},
+	{"id": "bonbons", "name": "Bonbons", "scene": "res://scenes/levels/bonbons_6_1.tscn", "stars": 66, "color": Color("#ff7ad9")},
 	{"id": "nuages", "name": "Nuages", "scene": "res://scenes/levels/nuages_5_1.tscn", "stars": 74, "color": Color("#c9b8ff")},
 ]
 
@@ -95,6 +96,10 @@ static func is_unlocked(index: int, done: Dictionary) -> bool:
 		return true
 	if index >= LEVELS.size():
 		return false
+	# A level already finished stays open (a world inserted later in the map
+	# never locks what the child has already played).
+	if bool(done.get(LEVELS[index]["id"], false)):
+		return true
 	return bool(done.get(LEVELS[index - 1]["id"], false))
 
 

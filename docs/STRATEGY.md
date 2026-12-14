@@ -5,24 +5,34 @@
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
 
-## Piliers et note actuelle (1-5)
+## Piliers et note actuelle (1-5) — tour 1, 2026-12-14
 | Pilier | Note | Constat |
 |---|---|---|
-| Plaisir & sensations (saut, coups, effets) | ? | Jamais évalué à la manette par l'enfant depuis la refonte. |
-| Variété (mondes, boss, ennemis distincts) | 3 | Une mécanique par monde et boss distincts depuis la refonte ; pas encore validé en jeu. |
-| Accessibilité (6 ans, sans lire, sans aide) | ? | Bot OK sur les parcours ; Nuages et boss jamais joués à la manette. |
-| Progression (raisons de continuer) | 3 | Carte + récompenses par étoiles (PR 54) ; intérêt à confirmer. |
-| Image & son | 3 | Style aquarelle + persos vectoriels (PR 71-76), poses étourdie/rugissante peu marquées ; musique jamais validée à l'écoute. |
-| Stabilité | 4 | Enchaînement des niveaux corrigé (PR 62), tests verts. |
+| Plaisir & sensations | 3 | Effets présents partout ; boss sans signal clair de « quand taper ». |
+| Variété | 4 | Une mécanique, une palette et un boss par monde ; décors IA distincts. |
+| Accessibilité (6 ans, seule) | 2 | Bloquée à la 1re liane (Jungle) et au 1er radeau (Volcan) en tenant droite. Les 3 autres mondes : OK. |
+| Progression | 3 | Carte + étoiles (50-68 par monde) ; intérêt jamais vérifié. |
+| Image & son | 3 | Décors aquarelle beaux et lisibles ; objets dessinés en code plus plats ; musique en General MIDI (= « rétro »). |
+| Stabilité | 4 | 271 tests verts, pas d'erreur de script. |
 
-## À garder (ce que l'enfant aime)
-- (à remplir au premier tour)
+## À garder
+- Les décors aquarelle et les personnages détourés à contours nets : lisibles et beaux.
+- Banquise, Plage, Nuages : finissables sans blocage par le bot en ~40 s.
 
-## Plan en cours
-Aucun : premier tour du directeur à lancer. Points à évaluer en priorité : la musique plaît-elle ? les boss sont-ils vécus comme différents ? les étoiles donnent-elles envie de rejouer ? le nouveau style lui plaît-il ?
+## Plan en cours (tour 1)
+| # | Priorité | Score | Issue |
+|---|---|---|---|
+| 1 | Radeau du Volcan qui attend et retient l'héroïne | 5×3÷1 = 15 | #79 |
+| 2 | Liane de la Jungle qui lâche seule vers l'avant | 5×2÷1 = 10 | #80 |
+| 3 | Boss : signaux « étourdi / va attaquer » | 4×2÷2 = 4 | #81 |
+| 4 | Musique : nouvelle approche (timbre moderne + musique de boss) | 4×2÷3 ≈ 2,7 | #82 |
+
+Mesure à surveiller au tour 2 : le bot atteint le boss dans les 5 mondes (`tools/quality.sh bot`, colonne « fin »). Ce n'est qu'à ce moment-là qu'on pourra juger la suite de la Jungle et du Volcan.
 
 ## Idées en attente (pas maintenant)
-- (vide)
+- Redessiner en style IA les objets encore dessinés en code (liane, radeau, drapeaux, panneaux).
+- Test CI « le bot atteint le boss partout » (trop long pour chaque PR ; à envisager en tâche nocturne).
 
 ## Historique
 - 2026-12-12 : musique rétro, boss semblables, étoiles inutiles, rendu insuffisant → carte et étoiles (PR 54), refonte des 5 niveaux (PR 65+), style IA (PR 71-76).
+- 2026-12-14 : tour 1 du directeur (play test auto `docs/playtests/2026-12-14-auto.md`).

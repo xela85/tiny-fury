@@ -4,7 +4,7 @@ Objectif : à chaque tour, **mesurer → choisir 2-3 problèmes (meilleur rappor
 Critères de la joueuse : rendu peint à trait fin (pas rétro), musique moderne et variée, chaque niveau et chaque boss original, progression motivante, facile et fun à la manette pour une enfant de 6 ans.
 
 ## Outils
-- `tools/quality.sh bot [monde]` : un bot « enfant » (court à droite, saute aux murs, trous, pièges, ennemis) joue chaque monde sans interface (`tools/bot_run.gd`). Sortie : `build/quality/bot.md` (durée, chutes, coups, sauts, étoiles, endroits où il reste bloqué ou tombe).
+- `tools/quality.sh bot [monde]` : un bot « enfant » (court à droite, saute aux murs, trous, pièges, ennemis) joue chaque monde sans interface (`tools/bot_run.gd`). Sortie : `build/quality/bot.md` (durée, x max atteint / longueur, chutes, coups, sauts, étoiles, endroits où il reste bloqué ou tombe).
 - `tools/quality.sh shots` : une capture par monde (début + milieu) dans `build/quality/shots/` (à regarder avec Read).
 - `godot --headless --path . -s res://tools/level_stats.gd` : géométrie de chaque monde (plus grand trou, marches, ennemis, drapeaux), déterministe.
 - `tools/quality.sh all` : les deux.

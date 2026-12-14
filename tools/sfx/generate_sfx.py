@@ -181,11 +181,25 @@ def sfx_pop() -> np.ndarray:
 	return lowpass(out, 7000)
 
 
+def bell(midi: float, dur: float, attack: float = 0.008, decay: float = 0.18) -> np.ndarray:
+	"""Soft music-box "ting": sine + quiet harmonics, gentle attack, exp decay."""
+	t = t_axis(dur)
+	f = note_freq(midi)
+	x = np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * 2 * f * t) \
+		+ 0.08 * np.sin(2 * np.pi * 3.01 * f * t) * np.exp(-t / 0.05)
+	env = np.exp(-t / decay)
+	na = int(attack * SR)
+	env[:na] *= np.linspace(0.0, 1.0, na) ** 2
+	return x * env
+
+
 def sfx_star() -> np.ndarray:
-	# Collectible: classic two-note "coin" chime, high and bright.
-	a = arpeggio([88, 95], 0.07, "square", duty=0.5, decay=0.9)
-	tail = arpeggio([100], 0.2, "triangle", decay=1.0) * 0.6
-	return lowpass(np.concatenate([a, tail]), 8000)
+	# Collectible: soft two-note music-box "ti-ting" (G5 then C6), round and
+	# mellow. Used to be a bright square-wave coin, judged too aggressive.
+	out = np.zeros(int(0.45 * SR))
+	place(out, bell(79, 0.3, decay=0.12), 0.0)
+	place(out, bell(84, 0.38, decay=0.16), 0.07)
+	return lowpass(out, 3500)
 
 
 def sfx_lightning() -> np.ndarray:
@@ -276,7 +290,7 @@ SFX = {
 }
 
 # Landing and thumps are naturally quieter; per-sound loudness trim.
-SFX_GAIN = {"land": 0.8, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7, "bark": 0.75, "krakoukass": 0.7, "flex": 0.7, "stretch": 0.6, "snap": 0.85}
+SFX_GAIN = {"land": 0.8, "star": 0.55, "scream": 0.9, "not_ready": 0.45, "roar": 0.85, "splash": 0.7, "bark": 0.75, "krakoukass": 0.7, "flex": 0.7, "stretch": 0.6, "snap": 0.85}
 
 
 # --- Music -------------------------------------------------------------------

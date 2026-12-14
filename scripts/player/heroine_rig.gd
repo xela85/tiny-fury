@@ -36,7 +36,7 @@ const PIECES := [
 	},
 ]
 ## Per view: top of the head (where a hat sits) and the hat's tilt.
-const HAT_POINTS := [Vector2(172, 36), Vector2(202, 80)]
+const HAT_POINTS := [Vector2(172, 36), Vector2(204, 90)]
 const HAT_TILTS := [0.0, 0.12]
 ## Front view: the mouth, opened when she shouts.
 const MOUTH_POINT := Vector2(200, 149)

@@ -146,6 +146,8 @@ var hanging_on: Node2D = null
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
+## On skis (banquise sled race, set by sled_track.gd): she glides, never walks.
+var skiing := false
 @onready var _rig: HeroineRig = $Visual/Rig
 
 
@@ -601,6 +603,10 @@ func _update_sprite() -> void:
 		cape.position.x = CAPE_OFFSET.x * facing
 		cape.speed_ratio = clampf(absf(velocity.x) / RUN_SPEED, 0.0, 1.0)
 	var anim := animation_for(is_on_floor(), velocity, _hurt_timer > 0.0, powering)
+	if skiing and anim == &"idle":
+		anim = &"run" # on skis she always faces the slope, never stands front-on
+	if _rig != null:
+		_rig.skiing = skiing
 	if _sprite.animation != anim:
 		_sprite.play(anim)
 

@@ -78,3 +78,14 @@ func test_far_away_he_cannot_be_hit() -> void:
 	assert_eq(boss.brain.hits, 0, "no hit:")
 	arena.queue_free()
 	await _tree.process_frame
+
+
+func test_on_skis_she_glides_never_walks() -> void:
+	const Rig := preload("res://scripts/player/heroine_rig.gd")
+	assert_eq(Rig.posed_anim(&"run", true), &"ski", "running becomes gliding:")
+	assert_eq(Rig.posed_anim(&"idle", true), &"ski", "standing still too:")
+	assert_eq(Rig.posed_anim(&"jump", true), &"jump", "jumps stay jumps:")
+	assert_eq(Rig.posed_anim(&"run", false), &"run", "normal elsewhere:")
+	assert_eq(Rig.view_for(&"ski"), Rig.View.SIDE, "profile on skis:")
+	var pts := SledTrack.ski_points(-1.0)
+	assert_true(pts[pts.size() - 1].x < 0.0 and pts[pts.size() - 1].y < 0.0, "tip curled up in front")

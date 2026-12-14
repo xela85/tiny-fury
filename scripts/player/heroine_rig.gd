@@ -54,6 +54,8 @@ const KEYS: Array[StringName] = [
 ]
 
 var hat_anchor: Node2D
+## On skis (banquise sled race): she never walks, she glides (pose "ski").
+var skiing := false
 var _sprite: AnimatedSprite2D
 var _s := 0.29 ## picture -> Visual scale (the AnimatedSprite2D's)
 var _origin := Vector2.ZERO ## top-left of the picture, in Visual space
@@ -78,7 +80,12 @@ static func rest_pose() -> Dictionary:
 
 ## Pure: which picture an animation uses.
 static func view_for(anim: StringName) -> View:
-	return View.SIDE if anim in [&"run", &"jump", &"fall"] else View.FRONT
+	return View.SIDE if anim in [&"run", &"jump", &"fall", &"ski"] else View.FRONT
+
+
+## Pure: the animation actually posed (on skis, walking becomes gliding).
+static func posed_anim(anim: StringName, on_skis: bool) -> StringName:
+	return &"ski" if on_skis and anim in [&"run", &"idle"] else anim
 
 
 ## Pure: the pose of animation `anim` at time `t` (s), facing right, as turns
@@ -106,6 +113,16 @@ static func pose_for(anim: StringName, t: float) -> Dictionary:
 			p[&"breath"] = 1.0 + 0.02 * cos(phase * 2.0)
 			p[&"head"] = -0.03 + 0.03 * cos(phase * 2.0)
 			p[&"cape"] = 0.08 + 0.06 * sin(phase * 2.0 + 1.0)
+		&"ski":
+			# Gliding on skis: knees bent, legs together, arms out for balance.
+			p[&"leg_f"] = 0.12
+			p[&"leg_b"] = -0.12
+			p[&"arm_f"] = -0.9 + 0.08 * sin(t * TAU * 1.3)
+			p[&"arm_b"] = -0.5 - 0.08 * sin(t * TAU * 1.3)
+			p[&"body"] = 0.14
+			p[&"bob_y"] = 6.0 + 1.5 * sin(t * TAU * 3.0)
+			p[&"head"] = -0.06
+			p[&"cape"] = 0.35 + 0.08 * sin(t * TAU * 4.0)
 		&"jump":
 			p[&"leg_f"] = -0.2
 			p[&"leg_b"] = 0.15
@@ -260,7 +277,7 @@ func _process(delta: float) -> void:
 	if _sprite == null:
 		return
 	_time += delta * maxf(_sprite.speed_scale, 0.1)
-	var anim := _sprite.animation
+	var anim := posed_anim(_sprite.animation, skiing)
 	var want := view_for(anim)
 	if want != _view and _turn <= 0.0:
 		_turn = TURN_TIME

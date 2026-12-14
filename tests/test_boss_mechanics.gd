@@ -148,3 +148,10 @@ func test_nuagosaure_flies_and_comes_down_when_dizzy() -> void:
 	assert_eq(boss.brain.state, Brain.State.DIZZY, "bumped the wall")
 	assert_true(boss.position.y < 0.0 and boss.position.y > -Nuago.HOVER_HIGH, "coming down:")
 	boss.queue_free()
+
+
+func test_boss_fight_has_its_own_music() -> void:
+	var arena_script: GDScript = load("res://scripts/level/boss_arena.gd")
+	var sfx_script: GDScript = load("res://scripts/audio/sfx.gd")
+	assert_eq(arena_script.BOSS_MUSIC, "boss_loop", "boss track:")
+	assert_true(sfx_script.load_stream(sfx_script.MUSIC_DIR, "boss_loop") != null, "boss_loop.ogg exists")

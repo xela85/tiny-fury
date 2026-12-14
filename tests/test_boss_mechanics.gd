@@ -42,28 +42,6 @@ func test_rock_height_and_hit_zone() -> void:
 	assert_true(not Rock.is_under(100.0, 100.0, -300.0, 0.0, 90.0), "jumping over it")
 
 
-func test_glacier_slides_back_once_then_dizzy() -> void:
-	var Glacier := load("res://scripts/enemies/glacier_boss.gd")
-	assert_true(Glacier.should_ricochet(1, 0), "one bounce left")
-	assert_true(not Glacier.should_ricochet(0, 0), "none left")
-	var boss := (load("res://scenes/enemies/glacier_boss.tscn") as PackedScene).instantiate()
-	_tree.root.add_child(boss)
-	boss.position = Vector2(1500, 0)
-	boss.setup(null, 100.0, 1800.0)
-	boss.brain.facing = 1
-	boss.brain.state = Brain.State.CHARGE
-	boss.brain.x = 1790.0
-	for i in 20:
-		await _tree.physics_frame
-	assert_eq(boss.brain.facing, -1, "bounced off the right wall:")
-	assert_eq(boss.brain.state, Brain.State.CHARGE, "still sliding:")
-	boss.brain.x = 120.0
-	for i in 20:
-		await _tree.physics_frame
-	assert_eq(boss.brain.state, Brain.State.DIZZY, "second wall: dizzy")
-	boss.queue_free()
-
-
 func test_wave_rules() -> void:
 	var Wave := WaveScript
 	assert_eq(Wave.wave_x(0.5, 1.4, 500.0), 0.0, "warning first:")

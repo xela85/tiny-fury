@@ -7,6 +7,7 @@ Le jeu est fabriqué par une équipe d'agents Claude spécialisés, coordonnés 
 | Agent | Fichier | Rôle |
 |---|---|---|
 | Session d'issue | (session Claude dédiée) | Prend une issue, la code, ouvre la PR, fusionne quand la CI est verte |
+| Directeur de jeu | `.claude/agents/game-director.md` | Après chaque play test : analyse haut niveau, priorités dans `docs/STRATEGY.md`, issues par rôle |
 | Game designer | `.claude/agents/game-designer.md` | Transforme les idées et retours en issues précises |
 | Dev gameplay | `.claude/agents/gameplay-dev.md` | Héroïne, ennemis, pouvoirs, niveaux, tests |
 | Dev effets & sons | `.claude/agents/fx-audio-dev.md` | Explosions, confettis, secousses, sons et musiques générés |
@@ -29,6 +30,14 @@ idée / retour de jeu
                                  └─ CI verte → fusion (squash), fin de session
 ```
 
+## Après un play test (directeur de jeu)
+1. **Noter le retour** : ouvrir une issue avec le modèle « Retour de play test » (label `playtest`, faisable depuis un téléphone), ou copier `docs/playtests/MODELE.md` en `docs/playtests/AAAA-MM-JJ.md`. Quelques phrases suffisent : ce que l'enfant a fait, ce qu'elle a dit, ce qui a plu ou non.
+2. **Lancer le directeur** : une session courte avec la consigne « Lance l'agent game-director sur le dernier play test ». Il lit le retour, `docs/STRATEGY.md` et les issues ouvertes, puis met à jour la stratégie, crée au plus 5 issues (labels `role:*`, `type:*`, `from:playtest`) et fusionne sa PR de docs.
+3. **Exécuter** : chaque issue suit le cycle ci-dessous, dans l'ordre des priorités. Les gros sujets passent d'abord par le game designer (`role:design`).
+4. Au play test suivant, le directeur vérifie si les plaintes sont revenues : une plainte récurrente change d'approche, pas seulement de réglages.
+
+Modèle : `opus` (une passe par play test, c'est là qu'un bon jugement économise le plus de travail inutile).
+
 ## Règles d'économie de tokens
 - **Pas de sous-agent par défaut.** La session de l'issue fait le travail elle-même : un sous-agent repart de zéro et relit tout. On lance un sous-agent de rôle seulement pour un travail spécialisé et isolé (ex. un lot de SVG), avec le modèle prévu dans son fichier (`model: sonnet`, relecteur `model: haiku`).
 - **Un agent à la fois.** Au plus 2 en parallèle, et seulement sur des fichiers disjoints. Plus de vague de 3 agents + relecteur.
@@ -50,3 +59,4 @@ idée / retour de jeu
 - Rôle : `role:design`, `role:gameplay`, `role:fx-audio`, `role:art`, `role:qa`
 - Type : `type:feature`, `type:bug`, `type:polish`
 - État : `status:blocked` (attend une autre issue)
+- Play test : `playtest` (retour brut à analyser), `from:playtest` (issue née d'un play test)

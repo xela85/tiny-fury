@@ -7,6 +7,7 @@ Le jeu est fabriqué par une équipe d'agents Claude spécialisés, coordonnés 
 | Agent | Fichier | Rôle |
 |---|---|---|
 | Session d'issue | (session Claude dédiée) | Prend une issue, la code, ouvre la PR, fusionne quand la CI est verte |
+| Directeur de jeu | `.claude/agents/game-director.md` | Joue le jeu par outils à chaque tour, priorités dans `docs/STRATEGY.md`, issues par rôle |
 | Game designer | `.claude/agents/game-designer.md` | Transforme les idées et retours en issues précises |
 | Dev gameplay | `.claude/agents/gameplay-dev.md` | Héroïne, ennemis, pouvoirs, niveaux, tests |
 | Dev effets & sons | `.claude/agents/fx-audio-dev.md` | Explosions, confettis, secousses, sons et musiques générés |
@@ -29,6 +30,17 @@ idée / retour de jeu
                                  └─ CI verte → fusion (squash), fin de session
 ```
 
+## Boucle autonome d'amélioration (directeur de jeu)
+Aucun retour humain n'est nécessaire : le directeur de jeu fait lui-même le play test.
+1. **Tour du directeur** : une session courte, consigne « Lance un tour du directeur de jeu ». Il joue le jeu par outils (`tools/test.sh`, `tools/quality.sh bot` et `shots`, `tools/level_stats.gd`), regarde les captures, consigne ses observations dans `docs/playtests/AAAA-MM-JJ-auto.md`, met à jour `docs/STRATEGY.md` et crée au plus 5 issues (labels `role:*`, `type:*`, `from:director`). Il fusionne sa PR de docs.
+2. **Exécution** : chaque issue suit le cycle ci-dessous, une à la fois, dans l'ordre des priorités. Les gros sujets passent d'abord par le game designer (`role:design`).
+3. **Tour suivant** quand toutes les issues `from:director` du tour sont fermées. Un problème qui survit à un tour change d'approche, pas seulement de réglages.
+4. **Arrêt** : le directeur propose d'arrêter la boucle quand tous les piliers sont à 4/5 ou plus.
+
+Retours humains (facultatifs, prioritaires quand ils existent) : issue avec le modèle « Retour de play test » (label `playtest`) ou fichier `docs/playtests/AAAA-MM-JJ.md` copié de `MODELE.md`.
+
+Modèle : `opus` pour le tour du directeur (une passe par tour, c'est là qu'un bon jugement évite le plus de travail inutile), `sonnet` pour les issues.
+
 ## Règles d'économie de tokens
 - **Pas de sous-agent par défaut.** La session de l'issue fait le travail elle-même : un sous-agent repart de zéro et relit tout. On lance un sous-agent de rôle seulement pour un travail spécialisé et isolé (ex. un lot de SVG), avec le modèle prévu dans son fichier (`model: sonnet`, relecteur `model: haiku`).
 - **Un agent à la fois.** Au plus 2 en parallèle, et seulement sur des fichiers disjoints. Plus de vague de 3 agents + relecteur.
@@ -50,3 +62,4 @@ idée / retour de jeu
 - Rôle : `role:design`, `role:gameplay`, `role:fx-audio`, `role:art`, `role:qa`
 - Type : `type:feature`, `type:bug`, `type:polish`
 - État : `status:blocked` (attend une autre issue)
+- Play test : `playtest` (retour brut à analyser), `from:director` (issue créée par le directeur de jeu)

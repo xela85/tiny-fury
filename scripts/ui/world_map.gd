@@ -108,6 +108,15 @@ static func is_accept_event(event: InputEvent) -> bool:
 	return false
 
 
+## Pure: is `event` one step in a direction? Raw stick motion never counts
+## (it fires on every tiny move and bounces): the stick arrives as clean ui_*
+## steps from InputSetup's StickNav.
+static func is_step_event(event: InputEvent, ui_action: StringName, move_action: StringName) -> bool:
+	if event == null or event.is_echo() or event is InputEventJoypadMotion:
+		return false
+	return event.is_action_pressed(ui_action) or event.is_action_pressed(move_action)
+
+
 func hero_position(index: int) -> Vector2:
 	return node_position(index, get_viewport_rect().size) + Vector2(0, -NODE_RADIUS - 30)
 
@@ -117,11 +126,12 @@ func hero_position(index: int) -> Vector2:
 func _unhandled_input(event: InputEvent) -> void:
 	if _age < input_grace or is_leaving:
 		return
-	if event.is_action_pressed(Actions.UI_LEFT) or event.is_action_pressed(Actions.MOVE_LEFT):
+	if is_step_event(event, Actions.UI_LEFT, Actions.MOVE_LEFT):
 		select(move_selection(selected, -1, _done))
-	elif event.is_action_pressed(Actions.UI_RIGHT) or event.is_action_pressed(Actions.MOVE_RIGHT):
+	elif is_step_event(event, Actions.UI_RIGHT, Actions.MOVE_RIGHT):
 		select(move_selection(selected, 1, _done))
-	elif event.is_action_pressed(Actions.UI_UP) or event.is_action_pressed(Actions.UI_DOWN):
+	elif is_step_event(event, Actions.UI_UP, Actions.UI_UP) \
+			or is_step_event(event, Actions.UI_DOWN, Actions.UI_DOWN):
 		var step := 1 if event.is_action_pressed(Actions.UI_DOWN) else -1
 		_trail = GameProgress.cycle_trail(_trail, _total, step)
 		GameProgress.set_chosen_trail(_trail)

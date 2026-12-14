@@ -4,8 +4,13 @@ extends "res://tests/test_case.gd"
 
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 const PauseMenuScene := preload("res://scenes/ui/pause_menu.tscn")
+const Actions := preload("res://scripts/autoload/input_setup.gd")
+const StickNav := preload("res://scripts/ui/stick_nav.gd")
 
 var _tree: SceneTree
+## Same path as the game: stick -> StickNav -> ui_* action events.
+var _nav := StickNav.new()
+var _now := 0.0
 
 
 func setup(tree: SceneTree) -> void:
@@ -31,11 +36,17 @@ func _press(button: JoyButton) -> void:
 		_tree.root.push_input(ev)
 
 
-func _stick_y(value: float) -> void:
-	var ev := InputEventJoypadMotion.new()
-	ev.axis = JOY_AXIS_LEFT_Y
-	ev.axis_value = value
-	_tree.root.push_input(ev)
+## Stick at `value` for `seconds`, then sends the resulting ui_* steps.
+func _stick_y(value: float, seconds := 0.05) -> void:
+	_now += seconds
+	var step := _nav.feed(Vector2(0.0, value), _now)
+	if step == Vector2i.ZERO:
+		return
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = Actions.ui_action_for(step)
+		ev.pressed = pressed
+		_tree.root.push_input(ev)
 
 
 func _focused() -> String:
@@ -188,12 +199,6 @@ func test_level_has_pause_menu_and_restart_from_it() -> void:
 	_cleanup(level)
 
 
-func test_stick_direction() -> void:
-	assert_eq(PauseMenu.stick_direction(0.9, 0.5), 1, "down:")
-	assert_eq(PauseMenu.stick_direction(-0.9, 0.5), -1, "up:")
-	assert_eq(PauseMenu.stick_direction(0.3, 0.5), 0, "dead zone:")
-
-
 func test_holding_the_stick_moves_one_step() -> void:
 	var menu := _spawn()
 	_press(JOY_BUTTON_START)
@@ -201,6 +206,9 @@ func test_holding_the_stick_moves_one_step() -> void:
 		_stick_y(v)
 	assert_eq(_focused(), "Restart", "one step while held:")
 	_stick_y(0.0)
+	_stick_y(-0.7)
+	assert_eq(_focused(), "Restart", "spring-back bounce ignored:")
+	_stick_y(0.0, 0.5)
 	_stick_y(-1.0)
 	assert_eq(_focused(), "Resume", "stick up:")
 	_cleanup(menu)

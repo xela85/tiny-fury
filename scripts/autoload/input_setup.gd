@@ -21,9 +21,58 @@ const UI_DOWN := &"ui_down"
 const UI_LEFT := &"ui_left"
 const UI_RIGHT := &"ui_right"
 
+const StickNav := preload("res://scripts/ui/stick_nav.gd")
+
+## Menus read the left stick through StickNav (one step per push, slow repeat,
+## no bounce) instead of raw axis events, which fire on every tiny motion.
+var _stick_nav := StickNav.new()
+var _stick_action := &""
+
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	register_actions()
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var step := _stick_nav.feed(strongest_left_stick(), now)
+	if _stick_nav.held == Vector2i.ZERO and _stick_action != &"":
+		_send_action(_stick_action, false)
+		_stick_action = &""
+	if step != Vector2i.ZERO:
+		if _stick_action != &"":
+			_send_action(_stick_action, false)
+		_stick_action = ui_action_for(step)
+		_send_action(_stick_action, true)
+
+
+static func _send_action(action: StringName, pressed: bool) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = pressed
+	ev.strength = 1.0 if pressed else 0.0
+	Input.parse_input_event(ev)
+
+
+## Left stick of the connected pad pushed the furthest.
+static func strongest_left_stick() -> Vector2:
+	var best := Vector2.ZERO
+	for device in Input.get_connected_joypads():
+		var v := Vector2(Input.get_joy_axis(device, JOY_AXIS_LEFT_X),
+				Input.get_joy_axis(device, JOY_AXIS_LEFT_Y))
+		if v.length_squared() > best.length_squared():
+			best = v
+	return best
+
+
+## Pure: the ui_* action for a StickNav step.
+static func ui_action_for(step: Vector2i) -> StringName:
+	if step.x < 0:
+		return UI_LEFT
+	if step.x > 0:
+		return UI_RIGHT
+	return UI_UP if step.y < 0 else UI_DOWN
 
 
 static func register_actions() -> void:
@@ -48,18 +97,20 @@ static func register_actions() -> void:
 	# X (Xbox) / Square (PlayStation)
 	_add_action(POWER, [_key(KEY_J), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_X)])
 	_add_action(PAUSE, [_key(KEY_ESCAPE), _key(KEY_P), _joy_button(JOY_BUTTON_START)])
-	# Menus (title screen, pause): A validates, B goes back, d-pad AND left
-	# stick move the focus.
+	# Menus (title screen, pause, map): A validates, B goes back, the d-pad
+	# moves the focus. The left stick is NOT bound here: `_process` turns it
+	# into clean ui_* steps (see StickNav).
 	_add_action(UI_ACCEPT, [_key(KEY_ENTER), _key(KEY_SPACE), _joy_button(JOY_BUTTON_A)])
 	_add_action(UI_CANCEL, [_key(KEY_ESCAPE), _joy_button(JOY_BUTTON_B)])
-	_add_action(UI_UP, [_key(KEY_UP), _joy_button(JOY_BUTTON_DPAD_UP),
-		_joy_axis(JOY_AXIS_LEFT_Y, -1.0)])
-	_add_action(UI_DOWN, [_key(KEY_DOWN), _joy_button(JOY_BUTTON_DPAD_DOWN),
-		_joy_axis(JOY_AXIS_LEFT_Y, 1.0)])
-	_add_action(UI_LEFT, [_key(KEY_LEFT), _joy_button(JOY_BUTTON_DPAD_LEFT),
-		_joy_axis(JOY_AXIS_LEFT_X, -1.0)])
-	_add_action(UI_RIGHT, [_key(KEY_RIGHT), _joy_button(JOY_BUTTON_DPAD_RIGHT),
-		_joy_axis(JOY_AXIS_LEFT_X, 1.0)])
+	_add_action(UI_UP, [_key(KEY_UP), _joy_button(JOY_BUTTON_DPAD_UP)])
+	_add_action(UI_DOWN, [_key(KEY_DOWN), _joy_button(JOY_BUTTON_DPAD_DOWN)])
+	_add_action(UI_LEFT, [_key(KEY_LEFT), _joy_button(JOY_BUTTON_DPAD_LEFT)])
+	_add_action(UI_RIGHT, [_key(KEY_RIGHT), _joy_button(JOY_BUTTON_DPAD_RIGHT)])
+	# Godot's defaults bind the stick to ui_*: drop it (bouncy, see above).
+	for action in [UI_UP, UI_DOWN, UI_LEFT, UI_RIGHT]:
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventJoypadMotion:
+				InputMap.action_erase_event(action, ev)
 
 
 static func _add_action(action: StringName, events: Array) -> void:

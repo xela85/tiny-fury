@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Pause menu, opened with PAUSE (Start / Esc / P) during a level.
 ## Big buttons with icons: Reprendre, Recommencer, Menu. D-pad or stick moves
-## the focus, A validates, B or Start resumes. Works while the tree is paused
+## the focus (the stick through InputSetup's StickNav), A validates, B or Start resumes. Works while the tree is paused
 ## (process_mode ALWAYS). The level reacts to `restart_requested` and
 ## `menu_requested`; resuming is handled here.
 
@@ -22,8 +22,6 @@ const FOCUS_COLOR := Color("#ffd93b")
 var is_open := false
 
 var _music_db_before := 0.0
-## Current stick direction (-1 up, 0 centred, 1 down): one focus step per push.
-var _stick_dir := 0
 var _pulse: Tween
 
 @onready var _dim: ColorRect = $Dim
@@ -57,39 +55,6 @@ func _ready() -> void:
 
 func buttons() -> Array[Button]:
 	return [_resume, _restart, _menu]
-
-
-## The GUI moves the focus with the d-pad by itself, but not with the stick:
-## one step each time the stick is pushed past the dead zone.
-func _input(event: InputEvent) -> void:
-	if not is_open or not event is InputEventJoypadMotion:
-		return
-	var motion := event as InputEventJoypadMotion
-	if motion.axis != JOY_AXIS_LEFT_Y:
-		return
-	var dir := stick_direction(motion.axis_value, Actions.DEADZONE * 2.0)
-	var previous := _stick_dir
-	_stick_dir = dir
-	if dir == 0 or dir == previous:
-		return
-	var focused := get_viewport().gui_get_focus_owner()
-	if focused == null:
-		_resume.grab_focus()
-	else:
-		var path := focused.focus_neighbor_bottom if dir > 0 else focused.focus_neighbor_top
-		var target := focused.get_node_or_null(path) as Control
-		if target != null:
-			target.grab_focus()
-	get_viewport().set_input_as_handled()
-
-
-## Pure: stick direction for an axis value: -1 (up), 0 (centred) or 1 (down).
-static func stick_direction(axis_value: float, threshold: float) -> int:
-	if axis_value >= threshold:
-		return 1
-	if axis_value <= -threshold:
-		return -1
-	return 0
 
 
 func _unhandled_input(event: InputEvent) -> void:

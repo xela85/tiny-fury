@@ -5,29 +5,29 @@
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
 
-## Piliers et note actuelle (1-5) — tour 1, 2026-12-14
+## Piliers et note actuelle (1-5) — tour 2, 2026-12-14
 | Pilier | Note | Constat |
 |---|---|---|
-| Plaisir & sensations | 3 | Effets présents partout ; boss sans signal clair de « quand taper ». |
-| Variété | 4 | Une mécanique, une palette et un boss par monde ; décors IA distincts. |
-| Accessibilité (6 ans, seule) | 2 | Bloquée à la 1re liane (Jungle) et au 1er radeau (Volcan) en tenant droite. Les 3 autres mondes : OK. |
-| Progression | 3 | Carte + étoiles (50-68 par monde) ; intérêt jamais vérifié. |
-| Image & son | 3 | Décors aquarelle beaux et lisibles ; objets dessinés en code plus plats ; musique en General MIDI (= « rétro »). |
-| Stabilité | 4 | 271 tests verts, pas d'erreur de script. |
+| Plaisir & sensations | 4 | Signaux clairs des boss (étoiles, « ! »), éclats visuels partout. |
+| Variété | 4 | Une mécanique, une palette, un boss et une musique par monde + musique de boss. |
+| Accessibilité (6 ans, seule) | 3 | Jungle et Volcan débloqués ; restent les bouées de la Plage (marée) et la cheminée du Volcan. |
+| Progression | 3 | Carte + étoiles ; intérêt jamais vérifié. |
+| Image & son | 4 | Aucun mot à l'écran ; musique synthétisée moderne (à confirmer à l'oreille). |
+| Stabilité | 4 | 281 tests verts. |
 
 ## À garder
-- Les décors aquarelle et les personnages détourés à contours nets : lisibles et beaux.
-- Banquise, Plage, Nuages : finissables sans blocage par le bot en ~40 s.
+- Les décors aquarelle et les personnages détourés à contours nets.
+- Zéro mot à l'écran (consigne de la famille) : uniquement pictogrammes, chiffres, signes.
+- Le principe « la mécanique attend l'enfant » (radeau, liane) : à appliquer partout.
 
-## Plan en cours (tour 1)
+## Plan en cours (tour 2)
 | # | Priorité | Score | Issue |
 |---|---|---|---|
-| 1 | Radeau du Volcan qui attend et retient l'héroïne | 5×3÷1 = 15 | #79 |
-| 2 | Liane de la Jungle qui lâche seule vers l'avant | 5×2÷1 = 10 | #80 |
-| 3 | Boss : signaux « étourdi / va attaquer » | 4×2÷2 = 4 | #81 |
-| 4 | Musique : nouvelle approche (timbre moderne + musique de boss) | 4×2÷3 ≈ 2,7 | #82 |
+| 1 | Plage : la marée attend l'héroïne sur les bouées | 5×2÷1 = 10 | #89 |
+| 2 | Volcan : cheminée jouable en tenant droite | 5×2÷1 = 10 | #90 |
+| 3 | Jungle : chutes répétées vers x ≈ 11 130 | 3×2÷1 = 6 | #91 |
 
-Mesure à surveiller au tour 2 : le bot atteint le boss dans les 5 mondes (`tools/quality.sh bot`, colonne « fin »). Ce n'est qu'à ce moment-là qu'on pourra juger la suite de la Jungle et du Volcan.
+Mesure à surveiller au tour 3 : `tools/quality.sh bot` atteint le boss dans les 5 mondes.
 
 ## Idées en attente (pas maintenant)
 - Redessiner en style IA les objets encore dessinés en code (liane, radeau, drapeaux, panneaux).
@@ -35,4 +35,5 @@ Mesure à surveiller au tour 2 : le bot atteint le boss dans les 5 mondes (`tool
 
 ## Historique
 - 2026-12-12 : musique rétro, boss semblables, étoiles inutiles, rendu insuffisant → carte et étoiles (PR 54), refonte des 5 niveaux (PR 65+), style IA (PR 71-76).
-- 2026-12-14 : tour 1 du directeur (play test auto `docs/playtests/2026-12-14-auto.md`).
+- 2026-12-14 : tour 1 (`docs/playtests/2026-12-14-auto.md`) → PR 84 radeau, 85 liane, 86 signaux des boss, 87 aucun mot, 88 musique synthétisée.
+- 2026-12-14 : tour 2 (`docs/playtests/2026-12-14-auto-t2.md`).

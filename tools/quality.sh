@@ -17,9 +17,9 @@ bot() {
 	python3 - <<'PY'
 import json
 rows=[json.loads(l) for l in open("build/quality/bot.jsonl")]
-out=["| monde | fin | s | chutes | coups | sauts | étoiles | bloqué à x | chutes à x |","|---|---|---|---|---|---|---|---|---|"]
+out=["| monde | fin | s | chutes | coups | sauts | étoiles | x max / longueur | bloqué à x | chutes à x |","|---|---|---|---|---|---|---|---|---|---|"]
 for r in rows:
-    out.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |"%(r["level"],r["end"],r["seconds"],r["falls"],r["hits"],r["jumps"],r["stars"],r["stuck_at"] or "-",sorted(set(r["fall_at"])) or "-"))
+    out.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"%(r["level"],r["end"],r["seconds"],r["falls"],r["hits"],r["jumps"],r["stars"],"%s/%s"%(r.get("max_x","?"),r["length_px"]),r["stuck_at"] or "-",sorted(set(r["fall_at"])) or "-"))
 open("build/quality/bot.md","w").write("\n".join(out)+"\n")
 print("\n".join(out))
 PY

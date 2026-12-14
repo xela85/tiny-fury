@@ -66,12 +66,14 @@ func _play(path: String) -> Dictionary:
 	var stuck: Array[int] = []
 	var jumps := 0
 	var frames := 0
+	var max_x := player.global_position.x
 	for frame in int(_max_seconds * TICKS):
 		await physics_frame
 		frames = frame
 		if ev["end"] != "timeout":
 			break
 		var x := player.global_position.x
+		max_x = maxf(max_x, x)
 		if absf(x - last_x) < 2.0 and not player.is_respawning():
 			still += 1
 			if still == STUCK_TICKS:
@@ -106,6 +108,7 @@ func _play(path: String) -> Dictionary:
 		"stars": player.stars, "pops": ev["pops"], "stuck_at": stuck,
 		"fall_at": ev["fall_at"], "hit_at": ev["hit_at"],
 		"length_px": int(ground.get_used_rect().size.x * 64),
+		"end_x": int(player.global_position.x), "max_x": int(max_x),
 	}
 	level.queue_free()
 	await physics_frame

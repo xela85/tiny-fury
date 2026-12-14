@@ -35,7 +35,55 @@ jobs:
       - name: Import project
         run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
 
+      # The bot playthroughs (slow, ~1 min each) run in parallel in the "playthrough" job.
       - name: Run tests
+        env:
+          TEST_SKIP: playthrough
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
+
+      - name: Fail on script errors
+        run: |
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log test.log; then
+            echo "::error::GDScript errors found in logs"
+            exit 1
+          fi
+
+  # Scripted bot playthroughs, one job per level so they run side by side.
+  playthrough:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [jungle_1_1, volcan_2_1, nuages_5_1]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+
+      - name: Run playthrough
+        env:
+          TEST_ONLY: playthrough_${{ matrix.level }}
         run: |
           set -o pipefail
           ~/godot/godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
@@ -61,7 +109,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # On PRs, skip the gallery when only docs, tests or agent files changed.
+      - name: Check for visual changes
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          visual=true
+          if [ -n "$PR" ]; then
+            files=$(gh api "repos/${GH_REPO}/pulls/${PR}/files?per_page=100" --jq '.[].filename')
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '^(docs/|tests/|\.claude/)|\.md$'; then
+              visual=false
+              echo "Only docs/tests/agent files changed: no screenshots."
+            fi
+          fi
+          echo "visual=$visual" >> "$GITHUB_OUTPUT"
+
       - name: Cache Godot
+        if: steps.changes.outputs.visual == 'true'
         id: cache-godot
         uses: actions/cache@v4
         with:
@@ -69,7 +136,7 @@ jobs:
           key: godot-${{ env.GODOT_VERSION }}-linux
 
       - name: Download Godot
-        if: steps.cache-godot.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.visual == 'true' && steps.cache-godot.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/godot
           curl -fsSL -o /tmp/godot.zip \
@@ -79,18 +146,21 @@ jobs:
           chmod +x ~/godot/godot
 
       - name: Install xvfb and Mesa (software OpenGL)
+        if: steps.changes.outputs.visual == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1
 
       - name: Import project
+        if: steps.changes.outputs.visual == 'true'
         run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
 
       - name: Take screenshots
+        if: steps.changes.outputs.visual == 'true'
         run: tools/gallery.sh 2>&1 | tee screenshot.log
 
       - name: Upload screenshots
-        if: always()
+        if: always() && steps.changes.outputs.visual == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -100,7 +170,7 @@ jobs:
 
       - name: Publish screenshots
         # Fork PRs get a read-only token: they keep the artifact only.
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        if: steps.changes.outputs.visual == 'true' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -109,6 +179,7 @@ jobs:
         run: tools/publish_screenshots.sh "$TARGET"
 
       - name: Fail on script errors
+        if: steps.changes.outputs.visual == 'true'
         run: |
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log screenshot.log; then
             echo "::error::GDScript errors found in logs"
@@ -116,7 +187,6 @@ jobs:
           fi
 
   windows-export:
-    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -192,7 +262,7 @@ jobs:
   # On main only: publish the exe to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury.exe) and drop older releases.
   release:
-    needs: windows-export
+    needs: [test, playthrough, windows-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

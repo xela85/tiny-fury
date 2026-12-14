@@ -30,7 +30,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 ```
 - New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, in a file named `tests/test_*.gd` (discovered automatically).
 - Test methods may `await` (e.g. `await tree.physics_frame`) for multi-frame tests; see `tests/test_autoplay.gd` (scripted playthrough with `Input.action_press`).
-- CI (`.github/workflows/ci.yml`) also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
+- CI runs the bot playthroughs (`tests/test_playthrough_*.gd`) in a parallel `playthrough` job (`TEST_SKIP` / `TEST_ONLY` env vars). It also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
 
 ## Screenshots (visual QA)
 ```sh
@@ -39,7 +39,7 @@ xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/scr
 ```
 - Writes `build/screenshots/<scene>_<frame>.png` (git-ignored). `--right` holds right, `--jump` taps jump regularly; all options are optional.
 - Needs a real renderer (not `--headless`). Look at the PNGs with the Read tool.
-- **Every PR gets screenshots automatically**: CI job `screenshots` runs `tools/gallery.sh` (title, world map, one shot per world, small JPEGs) and posts/updates a comment on the PR. On `main` the same shots refresh the README gallery (orphan branch `screenshots`, folder `main/`). When a PR adds a new scene or world, add it to the `SHOTS` list in `tools/gallery.sh`; do not commit screenshots to the repo.
+- **Every PR gets screenshots automatically** (except PRs touching only `docs/`, `tests/`, `.claude/` or `*.md`): CI job `screenshots` runs `tools/gallery.sh` (title, world map, one shot per world, small JPEGs, all in one Godot launch) and posts/updates a comment on the PR. On `main` the same shots refresh the README gallery (orphan branch `screenshots`, folder `main/`). When a PR adds a new scene or world, add it to the `SHOTS` list in `tools/gallery.sh`; do not commit screenshots to the repo.
 
 ## Workflow
 - The team of agents and the issue → PR → review → merge cycle are described in `docs/SOFTWARE_FACTORY.md`. Agent roles live in `.claude/agents/`.

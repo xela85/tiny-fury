@@ -69,7 +69,7 @@ shader_parameter/foam = null
 script = ExtResource("1_acv2l")
 music = &"beach_loop"
 level_id = "plage"
-next_level = "res://scenes/levels/nuages_5_1.tscn"
+next_level = "res://scenes/levels/bonbons_6_1.tscn"
 
 [node name="Background" type="Node2D" parent="." unique_id=657942320]
 

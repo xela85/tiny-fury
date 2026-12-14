@@ -1,0 +1,72 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Shader" path="res://scripts/fx/painted_ground.gdshader" id="1_qdmr7"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/bonbons/painted/bonbons_atlas.png" id="2_ohroa"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3hrpv"]
+shader = ExtResource("1_qdmr7")
+shader_parameter/blotch_strength = null
+shader_parameter/blotch_size = null
+shader_parameter/soil_top = 26.0
+shader_parameter/pebble_density = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trs3g"]
+shader = ExtResource("1_qdmr7")
+shader_parameter/blotch_strength = null
+shader_parameter/blotch_size = null
+shader_parameter/soil_top = 0.0
+shader_parameter/pebble_density = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xtql7"]
+shader = ExtResource("1_qdmr7")
+shader_parameter/blotch_strength = null
+shader_parameter/blotch_size = null
+shader_parameter/soil_top = -1.0
+shader_parameter/pebble_density = null
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q1h1o"]
+texture = ExtResource("2_ohroa")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/material = SubResource("ShaderMaterial_3hrpv")
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, 32, -32, 32)
+1:0/0 = 0
+1:0/0/material = SubResource("ShaderMaterial_3hrpv")
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, 32, -32, 32)
+2:0/0 = 0
+2:0/0/material = SubResource("ShaderMaterial_3hrpv")
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, 32, -32, 32)
+3:0/0 = 0
+3:0/0/material = SubResource("ShaderMaterial_xtql7")
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+0:1/0 = 0
+0:1/0/material = SubResource("ShaderMaterial_trs3g")
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+1:1/0 = 0
+1:1/0/material = SubResource("ShaderMaterial_trs3g")
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+2:1/0 = 0
+2:1/0/material = SubResource("ShaderMaterial_trs3g")
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+3:1/0 = 0
+3:1/0/material = SubResource("ShaderMaterial_xtql7")
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, -10, -32, -10)
+3:1/0/physics_layer_0/polygon_0/one_way = true
+0:2/0 = 0
+0:2/0/material = SubResource("ShaderMaterial_xtql7")
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, -10, -32, -10)
+0:2/0/physics_layer_0/polygon_0/one_way = true
+1:2/0 = 0
+1:2/0/material = SubResource("ShaderMaterial_xtql7")
+1:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, -10, -32, -10)
+1:2/0/physics_layer_0/polygon_0/one_way = true
+2:2/0 = 0
+2:2/0/material = SubResource("ShaderMaterial_xtql7")
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-32, -26, 32, -26, 32, -10, -32, -10)
+2:2/0/physics_layer_0/polygon_0/one_way = true
+
+[resource]
+tile_size = Vector2i(64, 64)
+physics_layer_0/collision_layer = 1
+physics_layer_0/collision_mask = 0
+sources/0 = SubResource("TileSetAtlasSource_q1h1o")

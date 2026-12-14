@@ -83,6 +83,17 @@ Secrets : grotte qu'on n'atteint qu'à marée basse, nid de mouette au sommet du
 Fait (PR Plage) : `scripts/level/tide.gd` (cycle 10 s, repos 3 s, 4 cases d'amplitude, « Plouf ! » = retour au drapeau), `buoy.gd` (flotte ou se pose sur le banc), `tide_shell.gd` (coquillage qui brille 2 s avant avec une flèche haut/bas), repères dessinés en code (`beach_prop.gd` : parasol, phare, bateau, cabine). Sable sec toujours hors d'eau ; le banc large du Shō a aussi des bouées pour ne jamais bloquer l'enfant. Les bodybuilders posent sur des bouées de 3 cases dans la jetée. Grotte sous l'île du phare (on revient vers la gauche sur le banc), étoile au sommet du phare (3 balcons), cabine du bateau (mur secret).
 Bilan : 48 étoiles + 3 grandes (max 63), 10 drapeaux (≤ 25 colonnes), le bot atteint le Champion en ~45 s avec 3 plongeons.
 
+### Monde 6 (joué en 5e, avant le final des Nuages) — Pays des Bonbons : **tapis roulants** et **leviers-sucettes**
+Mécanique : tapis roulants en chocolat (`scripts/level/conveyor_belt.gd`) qui la portent ; des chevrons défilent dans le sens du tapis. Toujours plus lents que sa course (170 px/s, express 300) : un tapis à l'envers se traverse en marchant. Un **levier-sucette** (`candy_lever.gd`) penche et montre une flèche dans le sens de ses tapis ; un hurlement (X) ou un simple contact le bascule et retourne tous les tapis de sa `chain`.
+| Acte | Colonnes | Contenu |
+|---|---|---|
+| Ki | 0-54 | tapis au-dessus de tranchées sans danger (un aide, un va contre elle), puis un tapis au-dessus d'un vrai trou ; 1er raptor en gélatine ; panneau A |
+| Shō | 55-120 | 1er levier (panneau X) qui retourne le tapis suivant ; marches de tapis ; un levier pour deux tapis ; ptérodactyle guimauve |
+| Ten | 121-185 | escalier de gâteaux coiffés de tapis jusqu'au plateau, puis l'**express** (20 cases au-dessus du vide) qui part à l'envers tant qu'elle n'a pas tiré le levier |
+| Ketsu | 186-205 + arène 206-235 | descente, puis le boss |
+Ennemis : raptors en gélatine fraise et ptérodactyles guimauve (même image de référence, matériau `scripts/fx/jelly.gdshader` : translucide, brillant, qui tremblote). Secrets : grande étoile dans la tranchée sous le 1er tapis, au-dessus du haut de l'escalier, et en sautant depuis l'express. Bilan : 51 étoiles + 3 grandes (max 66), 13 drapeaux, le bot atteint l'arène en ~33 s.
+Boss : **le Bébé Glouton** (`scripts/enemies/baby_boss.gd`, dessin `baby_art.gd`), un bébé dino qui pleure de faim dans sa chaise haute. Pas de charge, pas d'étourdissement, pas de saut sur la tête : on gagne en le **nourrissant**. Un bocal de bonbons s'allume (flèche vers le haut) ; un coup de tête dessous ou un hurlement fait tomber un bonbon géant sur le tapis, qui l'amène à sa bouche. Pendant ce temps il lance des choux à la crème (« ! » rouge 1,2 s, anneau rose là où ils tombent). Avant le 3e bonbon il boude : le tapis repart à l'envers jusqu'à ce qu'elle tire le levier-sucette (la mécanique du monde). Trois bonbons : rot, bâillement, dodo, et le doudou tombe.
+
 ### Monde 5 — Nuages : le **vent**
 Mécanique : colonnes de courant ascendant (elle flotte et monte tant qu'elle est dedans, redescend doucement en sortant) ; au twist, rafales horizontales qui poussent (visibles par des traits de vent 1 s avant).
 Réglages : courant ascendant 520 px/s max, chute plafonnée à 200 px/s au-dessus ; rafale 3 s active / 3 s repos, poussée 160 px/s (assez faible pour avancer contre).

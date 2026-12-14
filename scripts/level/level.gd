@@ -14,6 +14,7 @@ extends Node2D
 signal finished
 
 const HueShift := preload("res://scripts/fx/hue_shift.gdshader")
+const Jelly := preload("res://scripts/fx/jelly.gdshader")
 const Player := preload("res://scripts/player/player.gd")
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
@@ -48,6 +49,9 @@ const MAP_SCENE := "res://scenes/ui/world_map.tscn"
 ## Hue rotation (turns) for the raptors of this level: 0 = jungle green,
 ## ~0.72 = lava orange in the volcano. Uses hue_shift.gdshader.
 @export var raptor_hue_shift := 0.0
+## Candy world: raptors and pterodactyls are made of gummy jelly
+## (scripts/fx/jelly.gdshader, hue `raptor_hue_shift`).
+@export var jelly_enemies := false
 
 var player: Player
 var camera: Camera2D
@@ -184,7 +188,9 @@ func _spawn_enemies() -> void:
 			# Neighbouring bodybuilders don't flex in sync.
 			enemy.set(&"cycle_offset", fposmod(marker.global_position.x / 211.0, 3.6))
 		enemies.add_child(enemy)
-		if scene == RaptorScene and raptor_hue_shift != 0.0:
+		if jelly_enemies and (scene == RaptorScene or scene == PterodactylScene):
+			_jelly(enemy, raptor_hue_shift if scene == RaptorScene else raptor_hue_shift + 0.3)
+		elif scene == RaptorScene and raptor_hue_shift != 0.0:
 			_tint(enemy, raptor_hue_shift)
 
 
@@ -192,6 +198,15 @@ func _spawn_enemies() -> void:
 static func _tint(enemy: Node, shift: float) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = HueShift
+	mat.set_shader_parameter(&"shift", shift)
+	for sprite in enemy.find_children("*", "AnimatedSprite2D", true, false):
+		(sprite as CanvasItem).material = mat
+
+
+## Gummy jelly look (candy world).
+static func _jelly(enemy: Node, shift: float) -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = Jelly
 	mat.set_shader_parameter(&"shift", shift)
 	for sprite in enemy.find_children("*", "AnimatedSprite2D", true, false):
 		(sprite as CanvasItem).material = mat

@@ -13,6 +13,8 @@ extends AnimatableBody2D
 @export var bob_phase := 0.0
 
 const TILE := 64.0
+## Invisible extra width of the top surface on each side (px).
+const EDGE_GRACE := 14.0
 const THICKNESS := 26.0
 ## The top of the buoy sits this far above the water line.
 const FREEBOARD := 10.0
@@ -43,7 +45,9 @@ func _ready() -> void:
 	collision_mask = 0
 	z_index = 2
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(tiles * TILE - 8.0, THICKNESS)
+	# A bit wider than drawn: a one-tile gap between two buoys is then
+	# narrower than her feet, so walking across never drops her in (#89).
+	shape.size = Vector2(tiles * TILE + EDGE_GRACE * 2.0, THICKNESS)
 	var collision := CollisionShape2D.new()
 	collision.shape = shape
 	collision.position = Vector2(0, THICKNESS / 2.0)

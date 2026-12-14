@@ -85,6 +85,7 @@ const PLATFORMS: Array = [
 	[67, 68, STEP], [75, 76, STEP],     # steps down to / up from the bar
 	[113, 114, STEP], [123, 124, STEP],
 	[106, 108, 7], [109, 111, 4], [106, 108, 1], # lighthouse balconies (secret 2)
+	[167, 168, 9],                      # step from the last jetty buoy up to the boat deck (#89)
 ]
 ## Buoys: [first column, width in tiles, sand row under it (-1 = deep water)].
 const BUOYS: Array = [

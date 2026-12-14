@@ -115,20 +115,24 @@ func _play(path: String) -> Dictionary:
 	return res
 
 
-## A raft or cloud right where she would step counts as ground for a child.
-func _ride_at(player: CharacterBody2D, point: Vector2) -> bool:
+## A raft, cloud or buoy right where she would step counts as ground for a
+## child. `carrier_only`: only rides that carry her somewhere (raft, moving
+## cloud: they have a `travel`), where a child just waits; not buoys, which
+## she hops across.
+func _ride_at(player: CharacterBody2D, point: Vector2, carrier_only := false) -> bool:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = point
 	for hit in player.get_world_2d().direct_space_state.intersect_point(query, 4):
 		if hit["collider"] is AnimatableBody2D:
-			return true
+			if not carrier_only or hit["collider"].get(&"travel") != null:
+				return true
 	return false
 
 
 func _reason(level: Node, player: CharacterBody2D, ground: TileMapLayer) -> StringName:
 	if not player.is_on_floor():
 		return &""
-	if _ride_at(player, player.global_position + Vector2(0, player.SIZE.y / 2.0 + 6.0)):
+	if _ride_at(player, player.global_position + Vector2(0, player.SIZE.y / 2.0 + 6.0), true):
 		return &"" # a child waits on a raft or cloud while it carries her
 	if player.is_on_wall():
 		return &"wall"

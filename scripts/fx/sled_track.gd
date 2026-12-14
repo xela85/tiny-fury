@@ -1,7 +1,7 @@
 extends Node2D
 ## Sells the sled race in the banquise boss arena (one locked screen): snow
 ## lumps and little pines rush past on the ground, wind streaks fly by, and
-## she rides her own red luge. Added by the Yéti boss; origin on the ground at
+## she wears red skis the whole time (she glides, never walks). Added by the Yéti boss; origin on the ground at
 ## the arena's left edge.
 
 const SPEED := 900.0
@@ -19,6 +19,16 @@ var _player: Node2D
 func _ready() -> void:
 	z_index = 2
 	_player = get_tree().get_first_node_in_group(&"player") as Node2D
+	_set_skis(true)
+
+
+func _exit_tree() -> void:
+	_set_skis(false)
+
+
+func _set_skis(on: bool) -> void:
+	if is_instance_valid(_player) and &"skiing" in _player:
+		_player.set(&"skiing", on)
 
 
 func _process(delta: float) -> void:
@@ -44,7 +54,7 @@ func _draw() -> void:
 		var x := scroll_x(i, STREAKS, _t, SPEED * 2.2, WIDTH + 400.0) - 200.0
 		var y := -60.0 - float((i * 137) % 700)
 		draw_line(Vector2(x, y), Vector2(x + 90.0, y), Color(1, 1, 1, 0.45), 3.0)
-	_draw_luge()
+	_draw_skis()
 
 
 func _pine(at: Vector2, s: float) -> void:
@@ -58,20 +68,33 @@ func _pine(at: Vector2, s: float) -> void:
 	draw_rect(Rect2(at + Vector2(-6, -20) * s, Vector2(12, 20) * s), Color("#5a3a2a"))
 
 
-## Her red luge, under her feet.
-func _draw_luge() -> void:
+## Her red skis, always on her feet during the race (even in the air).
+func _draw_skis() -> void:
 	if not is_instance_valid(_player):
 		return
-	if _player is CharacterBody2D and not (_player as CharacterBody2D).is_on_floor():
-		return
 	var feet := to_local(_player.global_position + Vector2(0, 60))
-	if feet.x < -50.0 or feet.x > WIDTH + 50.0:
+	if feet.x < -80.0 or feet.x > WIDTH + 80.0:
 		return
-	var bob := sin(_t * 18.0) * 2.0
-	var body := PackedVector2Array([
-		feet + Vector2(-50, -16 + bob), feet + Vector2(44, -16 + bob), feet + Vector2(58, -28 + bob),
-		feet + Vector2(62, -10 + bob), feet + Vector2(48, -4 + bob), feet + Vector2(-50, -4 + bob)])
-	draw_colored_polygon(body, LUGE)
-	body.append(body[0])
-	draw_polyline(body, LUGE_DARK, 3.0, true)
-	draw_line(feet + Vector2(-46, 2 + bob), feet + Vector2(56, 2 + bob), LUGE_DARK, 4.0)
+	var face := float(_player.get(&"facing")) if _player.get(&"facing") != null else 1.0
+	var vy := (_player as CharacterBody2D).velocity.y if _player is CharacterBody2D else 0.0
+	var tilt := clampf(vy / 2500.0, -0.25, 0.25) * face
+	var bob := sin(_t * 18.0) * 1.5
+	for k in 2:
+		var off := Vector2(-8.0 * face, -2.0) if k == 0 else Vector2(6.0 * face, 2.0)
+		var col := LUGE.darkened(0.25) if k == 0 else LUGE
+		var pts := ski_points(face)
+		for i in pts.size():
+			pts[i] = feet + off + Vector2(0, bob) + pts[i].rotated(tilt)
+		draw_polyline(pts, LUGE_DARK, 11.0, true)
+		draw_polyline(pts, col, 7.0, true)
+	# Little snow spray behind her when she glides.
+	if (_player as CharacterBody2D).is_on_floor():
+		var k2 := fmod(_t * 6.0, 1.0)
+		draw_circle(feet + Vector2(-70.0 * face - 20.0 * k2 * face, -4), 10.0 * (1.0 - k2), Color(1, 1, 1, 0.8))
+
+
+## Pure: a ski as a polyline under her feet, tip curled up in front.
+static func ski_points(face: float) -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(-62 * face, 0), Vector2(50 * face, 0), Vector2(64 * face, -4),
+		Vector2(72 * face, -14)])

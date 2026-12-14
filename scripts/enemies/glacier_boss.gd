@@ -16,7 +16,7 @@ const BLOCKS_NEEDED := 3
 const THROW_EVERY := 2.3
 const FIRST_THROW := 1.0
 ## Far away: small and high up the slope (px above the ground).
-const FAR_SCALE := 0.55
+const FAR_SCALE := 0.7
 const FAR_RISE := 330.0
 ## Each broken block: this much closer (scale and height move towards near).
 const COME_TIME := 0.9

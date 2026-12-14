@@ -19,7 +19,7 @@ func test_distance_and_depth() -> void:
 	assert_eq(Yeti.distance_for(0, 3), 1.0, "far at first:")
 	assert_almost_eq(Yeti.distance_for(2, 3), 1.0 / 3.0, 0.001, "closer:")
 	assert_eq(Yeti.distance_for(5, 3), 0.0, "caught:")
-	assert_true(Yeti.depth_scale(1.0) < 0.6, "small when far")
+	assert_true(Yeti.depth_scale(1.0) < 0.8, "smaller when far")
 	assert_eq(Yeti.depth_rise(0.0), 0.0, "on the ground when caught:")
 
 

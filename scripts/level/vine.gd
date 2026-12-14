@@ -3,7 +3,10 @@ extends Node2D
 ## The node's origin is the hook at the top. The vine swings by itself;
 ## touching its lower part while in the air grabs it, A lets go with a push
 ## forward and up, down lets go without a push. Very forgiving: the release
-## always sends her the way she faces, whatever the swing does. Drawn in code.
+## always sends her the way she faces, whatever the swing does, and a child
+## who just holds the stick forward is let go automatically near the forward
+## end of the swing (issue #80). A blinking A button shows near her hands
+## while she hangs. Drawn in code.
 
 signal grabbed
 signal released
@@ -22,6 +25,13 @@ const RELEASE_BOOST := 1.15
 ## Horizontal push of a release, at least (px/s), towards where she faces.
 const MIN_RELEASE_SPEED := 300.0
 const RELEASE_LIFT := -820.0
+## Auto-release: she hangs at least this long (s) before it can happen...
+const AUTO_RELEASE_MIN_HANG := 0.4
+## ...and the swing must be this far (fraction of the amplitude) toward the
+## held direction, still moving that way.
+const AUTO_RELEASE_SWING := 0.55
+## Colour of the A button on the hint signs.
+const A_BUTTON := Color("#3fbf4a")
 const ROPE_COLOR := Color("#5a8f2e")
 const ROPE_DARK := Color("#2f5a1a")
 const LEAF_COLOR := Color("#7cc843")
@@ -42,6 +52,7 @@ var omega := 0.0
 var rider: CharacterBody2D = null
 var _grab_r := 0.0
 var _cooldown := 0.0
+var _hang_time := 0.0
 
 
 func _ready() -> void:
@@ -109,6 +120,17 @@ static func is_good_release(a: float, w: float) -> bool:
 	return w > 0.0 and a > 0.0
 
 
+## Pure: let go by itself? `held` is the stick direction (-1, 0, 1). True once
+## she has hung `hang_time` >= AUTO_RELEASE_MIN_HANG and the swing is well
+## toward `held` and still going that way: the best launch, at most one swing
+## after she starts holding.
+static func should_auto_release(held: float, hang_time: float, a: float, w: float, amp: float) -> bool:
+	if held == 0.0 or hang_time < AUTO_RELEASE_MIN_HANG:
+		return false
+	var d := signf(held)
+	return a * d >= amp * AUTO_RELEASE_SWING and w * d > 0.0
+
+
 func _try_grab() -> void:
 	if _cooldown > 0.0 or not is_inside_tree():
 		return
@@ -124,6 +146,7 @@ func _try_grab() -> void:
 			continue
 		rider = player
 		_grab_r = r
+		_hang_time = 0.0
 		player.set(&"hanging_on", self)
 		_carry()
 		Sfx.play("stretch")
@@ -138,12 +161,15 @@ func _carry() -> void:
 		return
 	rider.global_position = global_position + rope_point(angle, _grab_r) + Vector2(0, HANG_OFFSET)
 	rider.velocity = tangent_velocity(angle, omega, _grab_r)
+	_hang_time += get_physics_process_delta_time()
 	if not rider.get(&"controls_enabled"):
 		return
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT)
 	if dir != 0.0:
 		rider.set(&"facing", int(signf(dir)))
 	if Input.is_action_just_pressed(Actions.JUMP):
+		_let_go(true)
+	elif should_auto_release(dir, _hang_time, angle, omega, amplitude):
 		_let_go(true)
 	elif Input.is_action_just_pressed(Actions.MOVE_DOWN):
 		_let_go(false)
@@ -193,3 +219,10 @@ func _draw() -> void:
 		draw_polyline(outline, ROPE_DARK, 2.0, true)
 	draw_circle(tip, 9.0, LEAF_COLOR)
 	draw_arc(tip, 9.0, 0.0, TAU, 16, ROPE_DARK, 2.0, true)
+	if rider != null:
+		# Blinking A button above her hands: "press A to jump off".
+		var pulse := 0.6 + 0.4 * sin(time * 8.0)
+		var at := rope_point(angle, _grab_r) + Vector2(0, -40)
+		draw_circle(at, 17.0 * (0.9 + 0.1 * pulse), Color(0.1, 0.1, 0.1, 0.8 * pulse))
+		draw_circle(at, 14.0 * (0.9 + 0.1 * pulse), Color(A_BUTTON, pulse))
+		draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, pulse))

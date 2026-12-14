@@ -72,6 +72,10 @@ static func camera_centre(left_x: float, arena_width: float, bottom_y: float, vi
 	return Vector2(left_x + arena_width / 2.0, bottom_y - view.y / 2.0)
 
 
+## Music of every boss fight.
+const BOSS_MUSIC := "boss_loop"
+
+
 func start_fight() -> void:
 	if started:
 		return
@@ -84,6 +88,7 @@ func start_fight() -> void:
 		player.call(&"set_respawn_point", global_position + Vector2(respawn_depth, -64))
 	_shoo_small_enemies()
 	boss.start_fight()
+	_music(BOSS_MUSIC)
 	fight_started.emit()
 
 
@@ -163,7 +168,17 @@ func _on_doudou_landed() -> void:
 	var sfx := get_node_or_null(^"/root/Sfx")
 	if sfx != null and sfx.has_method(&"play"):
 		sfx.call(&"play", "victory")
+	var level_music: Variant = get_parent().get(&"music") if get_parent() != null else null
+	if level_music != null:
+		_music(String(level_music))
 	won.emit()
+
+
+## Switches the music track (the fight has its own faster theme, issue #82).
+func _music(track: String) -> void:
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play_music"):
+		sfx.call(&"play_music", track)
 
 
 func _player() -> CharacterBody2D:

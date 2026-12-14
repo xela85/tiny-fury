@@ -1,6 +1,6 @@
 # Tiny Fury — stratégie (tenue par le directeur de jeu)
 
-> Mis à jour par l'agent `game-director` après chaque play test (`docs/playtests/`). Court : c'est la boussole de la factory, pas une fiche de jeu.
+> Mis à jour par l'agent `game-director` à chaque tour de la boucle autonome (il joue lui-même via les outils, voir `docs/SOFTWARE_FACTORY.md`). Court : c'est la boussole de la factory, pas une fiche de jeu.
 
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
@@ -16,10 +16,10 @@ Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit 
 | Stabilité | 4 | Enchaînement des niveaux corrigé (PR 62), tests verts. |
 
 ## À garder (ce que l'enfant aime)
-- (à remplir au prochain play test)
+- (à remplir au premier tour)
 
 ## Plan en cours
-Aucun : en attente du prochain play test. Points à observer en priorité : la musique plaît-elle ? les boss sont-ils vécus comme différents ? les étoiles donnent-elles envie de rejouer ? le nouveau style lui plaît-il ?
+Aucun : premier tour du directeur à lancer. Points à évaluer en priorité : la musique plaît-elle ? les boss sont-ils vécus comme différents ? les étoiles donnent-elles envie de rejouer ? le nouveau style lui plaît-il ?
 
 ## Idées en attente (pas maintenant)
 - (vide)

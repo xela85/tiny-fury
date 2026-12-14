@@ -1,6 +1,6 @@
 # Play test du AAAA-MM-JJ
 
-> Copier ce fichier en `docs/playtests/AAAA-MM-JJ.md` (ou ouvrir une issue « Retour de play test » sur GitHub), remplir ce qui est utile, laisser vide le reste. Quelques mots suffisent.
+> Tour automatique : le directeur écrit `docs/playtests/AAAA-MM-JJ-auto.md` (ajouter une section « Mesures »). Retour humain (facultatif) : copier ce fichier en `docs/playtests/AAAA-MM-JJ.md` (ou ouvrir une issue « Retour de play test » sur GitHub), remplir ce qui est utile, laisser vide le reste. Quelques mots suffisent.
 
 ## Contexte
 - Version jouée : (ex. exe « latest » du JJ/MM, ou n° de PR)

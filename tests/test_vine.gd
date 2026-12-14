@@ -49,6 +49,16 @@ func test_good_release_for_bots() -> void:
 	assert_false(Vine.is_good_release(0.2, -1.0))
 
 
+func test_auto_release_when_holding_forward() -> void:
+	var amp := deg_to_rad(35.0)
+	assert_false(Vine.should_auto_release(0.0, 5.0, amp, 0.1, amp), "stick released: keeps hanging")
+	assert_false(Vine.should_auto_release(1.0, 0.1, amp, 0.1, amp), "just grabbed: not yet")
+	assert_true(Vine.should_auto_release(1.0, 1.0, amp * 0.7, 0.5, amp), "forward end, still going forward")
+	assert_false(Vine.should_auto_release(1.0, 1.0, amp * 0.7, -0.5, amp), "coming back: waits")
+	assert_false(Vine.should_auto_release(1.0, 1.0, -amp * 0.7, 0.5, amp), "back end: waits")
+	assert_true(Vine.should_auto_release(-1.0, 1.0, -amp * 0.7, -0.5, amp), "works to the left too")
+
+
 func test_hint_sign_glyphs() -> void:
 	assert_true(HintSign.button_color("A") != HintSign.button_color("X"), "A and X differ")
 	assert_eq(HintSign.arrow_vector("right"), Vector2.RIGHT)
@@ -89,5 +99,33 @@ func test_grab_then_release_in_a_scene() -> void:
 	Input.action_release(Actions.JUMP)
 	assert_eq(player.hanging_on, null, "let go with A:")
 	assert_true(player.velocity.x > 0.0 and player.velocity.y < 0.0, "pushed forward and up: %s" % player.velocity)
+	root.queue_free()
+	await _tree.process_frame
+
+
+func test_holding_right_lets_go_forward_within_one_swing() -> void:
+	Actions.register_actions()
+	var root := Node2D.new()
+	_tree.root.add_child(root)
+	var vine: Node2D = Vine.new()
+	vine.position = Vector2(500, 0)
+	root.add_child(vine)
+	var player: CharacterBody2D = PlayerScene.instantiate()
+	player.position = Vector2(500, 224 + Vine.HANG_OFFSET)
+	root.add_child(player)
+	for i in 3:
+		await _tree.physics_frame
+	assert_eq(player.hanging_on, vine, "grabbed the vine:")
+	Input.action_press(Actions.MOVE_RIGHT)
+	var let_go := false
+	var frames := int((Vine.AUTO_RELEASE_MIN_HANG + vine.period * 1.1) * Engine.physics_ticks_per_second)
+	for i in frames:
+		await _tree.physics_frame
+		if player.hanging_on == null:
+			let_go = true
+			break
+	Input.action_release(Actions.MOVE_RIGHT)
+	assert_true(let_go, "let go by itself while holding right")
+	assert_true(player.velocity.x > 0.0 and player.velocity.y < 0.0, "launched forward and up: %s" % player.velocity)
 	root.queue_free()
 	await _tree.process_frame

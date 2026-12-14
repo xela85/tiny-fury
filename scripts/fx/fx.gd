@@ -237,11 +237,25 @@ func _end_flash(node: CanvasItem) -> void:
 
 # --- Pop text ---------------------------------------------------------------
 
-## Small cartoon text ("POP !", "+1") that pops in, rises and fades out.
+## Pure: the game shows no words (she is 6 and does not read): only digits
+## and signs such as "+5" or "!" stay as text.
+static func is_wordless(text: String) -> bool:
+	for c in text:
+		if c.to_lower() != c.to_upper():
+			return false
+	return true
+
+
+## Small cartoon pop that rises and fades out. Digits and signs ("+1", "!")
+## are drawn as text; anything with letters becomes a wordless comic burst
+## (a spiky star in `color`), so no word ever shows in the game.
 func pop_text(position: Vector2, text: String, color := Color("#ffd93b")) -> Node2D:
 	var root := Node2D.new()
 	root.name = "PopText"
 	root.z_index = 60
+	if not is_wordless(text):
+		root.add_child(_burst(color))
+		return _launch_pop(root, position)
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override(&"font_size", 44)
@@ -253,6 +267,31 @@ func pop_text(position: Vector2, text: String, color := Color("#ffd93b")) -> Nod
 	label.size = Vector2(240, 64)
 	label.position = -label.size / 2
 	root.add_child(label)
+	return _launch_pop(root, position)
+
+
+## A spiky comic burst (the picture that replaces words).
+func _burst(color: Color) -> Polygon2D:
+	var pts := PackedVector2Array()
+	for k in 16:
+		var r := 46.0 if k % 2 == 0 else 22.0
+		var a := TAU * k / 16.0 - PI / 2.0
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	var burst := Polygon2D.new()
+	burst.name = "Burst"
+	burst.polygon = pts
+	burst.color = color
+	var outline := Line2D.new()
+	var closed := pts.duplicate()
+	closed.append(pts[0])
+	outline.points = closed
+	outline.width = 6.0
+	outline.default_color = Color("#2b1a4a")
+	burst.add_child(outline)
+	return burst
+
+
+func _launch_pop(root: Node2D, position: Vector2) -> Node2D:
 	root.scale = Vector2(0.3, 0.3)
 	_fx_parent().add_child(root)
 	root.global_position = position

@@ -95,9 +95,9 @@ func test_confetti_frees_itself() -> void:
 
 func test_pop_text_frees_itself() -> void:
 	var fx := _make_fx()
-	var node: Node2D = fx.pop_text(Vector2(50, 50), "POP !")
+	var node: Node2D = fx.pop_text(Vector2(50, 50), "+5")
 	var label := node.get_child(0) as Label
-	assert_eq(label.text, "POP !", "label text:")
+	assert_eq(label.text, "+5", "digits stay:")
 	var start_y := node.position.y
 	var tween: Tween = node.get_meta(&"fx_tween")
 	tween.custom_step(FxScript.POP_TEXT_DURATION * 0.5)
@@ -120,4 +120,16 @@ func test_flash_sets_then_restores_material() -> void:
 	tween.custom_step(FxScript.FLASH_DURATION + 0.05)
 	assert_true(sprite.material == null, "original material should be restored")
 	sprite.free()
+	fx.free()
+
+
+func test_no_words_in_the_game() -> void:
+	assert_true(FxScript.is_wordless("+5"), "digits")
+	assert_true(FxScript.is_wordless("!"), "sign")
+	assert_false(FxScript.is_wordless("POP !"), "word")
+	assert_false(FxScript.is_wordless("Été"), "accented word")
+	var fx := _make_fx()
+	var node: Node2D = fx.pop_text(Vector2(50, 50), "BOING !")
+	assert_false(node.get_child(0) is Label, "a word becomes a picture")
+	node.free()
 	fx.free()

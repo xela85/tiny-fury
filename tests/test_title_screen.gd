@@ -43,7 +43,7 @@ func test_title_scene_has_logo_heroine_prompt_and_parallax() -> void:
 	assert_true(heroine.is_playing(), "heroine animated")
 	assert_eq(heroine.animation, &"idle", "heroine animation:")
 	var label := title.get_node("Prompt/Row/Label") as Label
-	assert_eq(label.text, "Appuie sur A !", "prompt:")
+	assert_false(label.visible, "no words: the A button icon is the prompt")
 	var scrolling := 0
 	for layer in title.get_node("Background").get_children():
 		if layer is Parallax2D and (layer as Parallax2D).autoscroll.x < 0.0:

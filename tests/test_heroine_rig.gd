@@ -14,8 +14,22 @@ func setup(tree: SceneTree) -> void:
 
 
 func test_pieces_exist() -> void:
-	for piece: StringName in Rig.PIECES:
-		assert_true(ResourceLoader.exists(Rig.RIG_DIR + String(piece) + ".png"), "piece %s" % piece)
+	for v in Rig.PIECES.size():
+		for piece: StringName in Rig.PIECES[v]:
+			assert_true(ResourceLoader.exists(Rig.DIRS[v] + String(piece) + ".png"), "piece %s %s" % [v, piece])
+
+
+func test_runs_in_profile() -> void:
+	for anim: StringName in [&"run", &"jump", &"fall"]:
+		assert_eq(Rig.view_for(anim), Rig.View.SIDE, "%s seen from the side" % anim)
+	for anim: StringName in [&"idle", &"power", &"hurt"]:
+		assert_eq(Rig.view_for(anim), Rig.View.FRONT, "%s seen from the front" % anim)
+
+
+func test_turn_squeeze() -> void:
+	assert_eq(Rig.turn_squeeze(0.0), 1.0, "no turn")
+	assert_true(Rig.turn_squeeze(Rig.TURN_TIME / 2.0) < 0.01, "a line at the middle")
+	assert_true(is_equal_approx(Rig.turn_squeeze(Rig.TURN_TIME), 1.0), "full at the start")
 
 
 func test_every_pose_has_every_key() -> void:

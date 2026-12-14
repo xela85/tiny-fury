@@ -3,7 +3,7 @@
 Générées en local sur une RTX 4070 avec ComfyUI v0.48.0 (portable Windows), sans service en ligne.
 
 ## Contenu
-- `heroine/` : idle (370×523, pieds sur la ligne du bas). `heroine/rig/` : la même image découpée en morceaux (cape, jambes, corps, tête ; trous derrière comblés par inpainting OpenCV) pour l'animation découpée de `scripts/player/heroine_rig.gd`. Toutes les poses viennent de ce seul dessin.
+- `heroine/` : idle (370×523, pieds sur la ligne du bas). `heroine/rig/` : la même image découpée en morceaux (cape, jambes, corps, tête ; trous derrière comblés par inpainting OpenCV) pour l'animation découpée de `scripts/player/heroine_rig.gd`. `heroine/rig_side/` : l'ancienne image de course (profil) découpée de la même façon (cape, jambes, bras, corps, tête ; `tools/cut_heroine_rig.py` + `tools/heroine_rig_side.json`) pour la course, le saut et la chute.
 - `raptor/` : idle, walk, hit. PNG transparents de 373×392, tourné vers la gauche, même échelle partout (idle = 384 px).
 - `background/` : jungle_far.jpg, jungle_mid.jpg (2084×960, raccordés pour boucler à l'horizontale) et jungle_near.png (premier plan transparent, bas de l'écran).
 - Volcan : `sausage_dog/` (walk, bark, squashed), `pterodactyl/` (fly, squashed), `ankylosaure/` (idle, walk, roar, dizzy, hug), tous tournés vers la gauche ; `background/volcan_far.jpg`, `volcan_mid.png` (ciel fondu en transparence pour laisser voir le couchant) et `volcan_near.png`. Les poses « squashed » sont l'image de base écrasée par script.

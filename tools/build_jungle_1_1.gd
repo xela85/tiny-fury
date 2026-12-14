@@ -53,7 +53,7 @@ const GROUND: Array = [
 	[112, 114, GY - 1], # Sho: little island between two vines
 	[120, 140, GY],    # Sho/Ten: rest, checkpoint, the big vine
 	[145, 160, GY - 3], # Ten: the canopy (only reached with the big vine)
-	[168, 170, GY],    # Ten: island in the vine chain
+	[168, 171, GY],    # Ten: island in the vine chain (pit 172-174 = 3 tiles: jumpable without the vine, #91)
 	[175, 259, GY],    # Ten/Ketsu: rest, victory lap, T-Rex arena (230-259)
 ]
 ## Hidden cellar (secret 2): [first column, last column, floor row]. Its two
@@ -82,7 +82,7 @@ const VINES: Array = [
 	[117.0, GY - 7, 224.0, 0.5],
 	[142.5, GY - 9, 288.0, 0.25], # Ten: the big vine up to the canopy
 	[164.0, GY - 8, 224.0, 0.0],  # Ten: chain back down
-	[172.5, GY - 7, 224.0, 0.5],
+	[173.0, GY - 7, 224.0, 0.5],
 	[210.5, GY - 7, 224.0, 0.0],  # Ketsu: victory lap, over safe ground
 ]
 

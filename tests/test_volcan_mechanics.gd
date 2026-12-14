@@ -38,6 +38,36 @@ func test_raft_comes_back_to_the_start() -> void:
 	assert_almost_eq(back.x, 0.0, 0.001, "round trip:")
 
 
+func test_ferry_waits_until_she_boards() -> void:
+	assert_eq(LavaRaft.next_target(0.0, 0.0, false, false, 99.0), 0.0, "empty at home: waits")
+	assert_eq(LavaRaft.next_target(0.0, 0.0, true, false, 0.0), 1.0, "she boards: leaves")
+
+
+func test_ferry_never_turns_around_mid_lava() -> void:
+	assert_eq(LavaRaft.next_target(0.4, 1.0, false, false, 9.0), 1.0, "keeps going without her")
+	assert_eq(LavaRaft.next_target(0.4, 0.0, true, false, 0.0), 0.0, "keeps going home")
+
+
+func test_ferry_waits_at_far_bank_then_goes_home() -> void:
+	assert_eq(LavaRaft.next_target(1.0, 1.0, true, true, 0.0), 1.0, "just arrived with her: waits")
+	assert_eq(LavaRaft.next_target(1.0, 1.0, false, false, 0.5), 1.0, "just emptied: waits")
+	assert_eq(LavaRaft.next_target(1.0, 1.0, false, false, LavaRaft.RETURN_DELAY), 0.0, "empty long enough: home")
+	assert_eq(LavaRaft.next_target(1.0, 1.0, true, false, 0.0), 0.0, "she boards again: back")
+
+
+func test_ferry_progress_and_rims() -> void:
+	assert_almost_eq(LavaRaft.step_progress(0.0, 1.0, 450.0, 1.0), LavaRaft.SPEED / 450.0, 0.0001, "speed:")
+	assert_eq(LavaRaft.step_progress(0.99, 1.0, 450.0, 1.0), 1.0, "clamped at the bank")
+	assert_almost_eq(LavaRaft.eased(0.0), 0.0, 0.0001, "home:")
+	assert_almost_eq(LavaRaft.eased(1.0), 1.0, 0.0001, "far bank:")
+	assert_true(LavaRaft.rims_up(0.5, 1.0), "rim up while moving")
+	assert_false(LavaRaft.rims_up(1.0, 1.0), "rim down at a bank")
+	assert_true(LavaRaft.stands_on(Vector2(55, 600), 28.0, Vector2(0, 600), 96.0), "on it, against the rim")
+	assert_false(LavaRaft.stands_on(Vector2(-110, 600), 28.0, Vector2(0, 600), 96.0), "one foot still on the bank")
+	assert_false(LavaRaft.stands_on(Vector2(140, 600), 28.0, Vector2(0, 600), 96.0), "on the bank beyond")
+	assert_false(LavaRaft.stands_on(Vector2(0, 500), 28.0, Vector2(0, 600), 96.0), "jumping above")
+
+
 # --- Geyser rhythm (pure) ---------------------------------------------------
 
 func test_geyser_without_rhythm_is_always_active() -> void:
@@ -79,6 +109,34 @@ func test_geyser_warning_progress_goes_from_0_to_1() -> void:
 func _body() -> CharacterBody2D:
 	var body := preload("res://scenes/player/player.tscn").instantiate() as CharacterBody2D
 	return body
+
+
+func test_raft_carries_her_across_while_she_holds_right() -> void:
+	Actions.register_actions()
+	var raft := AnimatableBody2D.new()
+	raft.set_script(LavaRaft)
+	raft.travel = Vector2(384, 0)
+	raft.position = Vector2(0, 600)
+	_tree.root.add_child(raft)
+	var player := _body()
+	player.position = raft.position + Vector2(0, -70)
+	_tree.root.add_child(player)
+	for i in 20:
+		await _tree.physics_frame
+	assert_almost_eq(raft.position.x, 0.0, 0.5, "waits at home before she is on:")
+	Input.action_press(Actions.MOVE_RIGHT)
+	var lowest := 0.0
+	for i in int(5.5 * Engine.physics_ticks_per_second):
+		await _tree.physics_frame
+		if raft.position.x >= 383.0:
+			break # no bank in this test: stop before she walks off the far end
+		lowest = maxf(lowest, player.global_position.y)
+	Input.action_release(Actions.MOVE_RIGHT)
+	assert_almost_eq(raft.position.x, 384.0, 1.0, "reached the far bank:")
+	assert_true(lowest < raft.position.y, "she stayed on board, lowest y=%.0f" % lowest)
+	player.queue_free()
+	raft.queue_free()
+	await _tree.process_frame
 
 
 func test_resting_geyser_does_not_launch_and_active_one_does() -> void:

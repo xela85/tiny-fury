@@ -1,10 +1,6 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ai/heroine/idle.png" id="1_ai"]
-[ext_resource type="Texture2D" path="res://assets/ai/heroine/jump.png" id="2_ai"]
-[ext_resource type="Texture2D" path="res://assets/ai/heroine/punch.png" id="3_ai"]
-[ext_resource type="Texture2D" path="res://assets/ai/heroine/run.png" id="4_ai"]
-[ext_resource type="Texture2D" path="res://assets/ai/heroine/scream.png" id="5_ai"]
 
 [resource]
 animations = [
@@ -19,7 +15,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("4_ai")
+"texture": ExtResource("1_ai")
 }],
 "loop": true,
 "name": &"run",
@@ -27,7 +23,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_ai")
+"texture": ExtResource("1_ai")
 }],
 "loop": true,
 "name": &"jump",
@@ -35,7 +31,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_ai")
+"texture": ExtResource("1_ai")
 }],
 "loop": true,
 "name": &"fall",
@@ -43,7 +39,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("5_ai")
+"texture": ExtResource("1_ai")
 }],
 "loop": true,
 "name": &"power",
@@ -51,7 +47,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("5_ai")
+"texture": ExtResource("1_ai")
 }],
 "loop": true,
 "name": &"hurt",
@@ -59,7 +55,7 @@ animations = [
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_ai")
+"texture": ExtResource("1_ai")
 }],
 "loop": true,
 "name": &"punch",

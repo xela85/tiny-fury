@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/enemies/bodybuilder_boss.gd" id="1_trex"]
 [ext_resource type="SpriteFrames" path="res://assets/ai/bodybuilder_boss/bodybuilder_boss_ai_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/fx/sprite_juice.gd" id="juice"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(150, 250)
@@ -24,3 +25,6 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 position = Vector2(0, -125)
 shape = SubResource("RectangleShape2D_body")
+
+[node name="Juice" type="Node2D" parent="Visual"]
+script = ExtResource("juice")

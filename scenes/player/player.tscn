@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="SpriteFrames" path="res://assets/ai/heroine/heroine_ai_frames.tres" id="2_frames"]
+[ext_resource type="Script" path="res://scripts/player/heroine_rig.gd" id="3_rig"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(56, 120)
@@ -21,3 +22,6 @@ sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
 offset = Vector2(0, -261.5)
+
+[node name="Rig" type="Node2D" parent="Visual"]
+script = ExtResource("3_rig")

@@ -10,9 +10,6 @@ animations = [
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("3_ai")
-}, {
-"duration": 1.0,
-"texture": ExtResource("2_ai")
 }],
 "loop": true,
 "name": &"walk",

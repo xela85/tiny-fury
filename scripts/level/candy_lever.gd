@@ -24,6 +24,9 @@ const ARROW := Color("#ffd93b")
 
 ## Belts flipped by this lever (conveyor_belt.gd `chain`).
 @export var chain := 1
+## 0: the lever swings both ways. 1 or -1: it only turns its belts back to
+## that direction (the boss arena: it can't be undone by walking past).
+@export var one_way := 0
 
 ## Direction of its belts (1 right, -1 left), read from them at start.
 var direction := 1
@@ -99,7 +102,7 @@ func _physics_process(delta: float) -> void:
 
 ## Swings the lever: every belt of the chain turns around.
 func pull() -> void:
-	if _cooldown > 0.0:
+	if _cooldown > 0.0 or (one_way != 0 and direction == one_way):
 		return
 	_cooldown = COOLDOWN
 	direction = -direction

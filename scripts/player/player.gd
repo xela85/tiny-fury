@@ -146,6 +146,7 @@ var hanging_on: Node2D = null
 
 @onready var _visual: Node2D = $Visual
 @onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
+@onready var _rig: HeroineRig = $Visual/Rig
 
 
 func _ready() -> void:
@@ -244,7 +245,7 @@ func take_hit(from_position: Vector2, amount := 1) -> bool:
 	add_fury(Fury.GAIN_HIT)
 	_hurt_timer = HURT_ANIM_TIME
 	hurt.emit()
-	Fx.flash(_sprite)
+	Fx.flash(_rig)
 	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
 	if health.is_dead():
 		_die()
@@ -316,7 +317,7 @@ func apply_rewards(party: bool) -> void:
 			"hat":
 				if hat == null:
 					hat = StarHat.new()
-					_wear(hat, HAT_OFFSET, 1)
+					_wear_on_head(hat)
 			"cape":
 				cape = HeroCape.new()
 				_wear(cape, CAPE_OFFSET, -1)
@@ -328,7 +329,7 @@ func apply_rewards(party: bool) -> void:
 				if hat != null:
 					hat.queue_free()
 				hat = HeroCrown.new()
-				_wear(hat, HAT_OFFSET, 1)
+				_wear_on_head(hat)
 		if party:
 			_reward_party(reward)
 
@@ -366,6 +367,14 @@ func _wear(item: Node2D, offset: Vector2, z: int) -> void:
 	item.position = offset
 	item.z_index = z
 	_visual.add_child(item)
+
+
+## Hats and crowns sit on her head and follow it in every pose.
+func _wear_on_head(item: Node2D) -> void:
+	_wear(item, HAT_OFFSET, 1)
+	if _rig != null and _rig.hat_anchor != null:
+		item.reparent(_rig.hat_anchor, false)
+		item.position = Vector2.ZERO
 
 
 func _reward_party(reward: Dictionary) -> void:

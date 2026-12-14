@@ -26,7 +26,9 @@ func test_player_wins_hat() -> void:
 	player.add_star(1)
 	assert_true(player.hat != null, "hat won")
 	player.add_star(5)
-	assert_eq(player.get_node("Visual").get_children().filter(func(n): return n is StarHat).size(), 1, "single hat:")
+	assert_eq(player.get_node("Visual").find_children("*", "", true, false).filter(func(n): return n is StarHat).size(), 1, "single hat:")
+	# The hat sits on her head, so it follows every pose.
+	assert_true(player.hat.get_parent() == player.get_node("Visual/Rig").hat_anchor, "hat on the head:")
 	player.queue_free()
 	await _tree.process_frame
 

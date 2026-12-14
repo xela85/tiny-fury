@@ -149,6 +149,8 @@ func _reason(level: Node, player: CharacterBody2D, ground: TileMapLayer) -> Stri
 	var hazards := level.get_node_or_null("Hazards")
 	if hazards != null:
 		for h in hazards.get_children():
+			if not h.is_in_group(&"hazards"):
+				continue # friendly gadgets (geysers) live there too: walk onto them
 			var dx: float = (h as Node2D).global_position.x - player.global_position.x
 			if dx >= 40.0 and dx <= 220.0:
 				return &"hazard"

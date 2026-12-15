@@ -10,7 +10,9 @@ uniform vec4 shallow : source_color = vec4(0.5, 0.92, 0.9, 0.9);
 uniform vec4 deep : source_color = vec4(0.1, 0.5, 0.8, 0.95);
 uniform vec4 foam : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
-uniform float refraction = 5.0; // px
+// Bend of what is behind (px). 0 = plain see-through water: use 0 on water
+// drawn IN FRONT of the heroine (WaterFront), which must not read the screen.
+uniform float refraction = 5.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -60,11 +62,16 @@ void fragment() {
 		COLOR = vec4(mix(shallow.rgb, foam.rgb, 0.45), shallow.a * 0.7);
 	} else {
 		// What is behind the water, wobbling.
-		vec2 bend = vec2(sin(px.y * 0.06 + t * 2.4 + px.x * 0.01), sin(px.x * 0.045 + t * 1.9)) * refraction;
-		vec3 behind = textureLod(screen_tex, SCREEN_UV + bend * SCREEN_PIXEL_SIZE, 0.0).rgb;
 		float k = clamp(depth / 220.0, 0.0, 1.0);
 		vec4 water = mix(shallow, deep, k);
-		vec3 col = mix(behind, water.rgb, water.a);
+		vec3 col = water.rgb;
+		float alpha = water.a;
+		if (refraction > 0.0) {
+			vec2 bend = vec2(sin(px.y * 0.06 + t * 2.4 + px.x * 0.01), sin(px.x * 0.045 + t * 1.9)) * refraction;
+			vec3 behind = textureLod(screen_tex, SCREEN_UV + bend * SCREEN_PIXEL_SIZE, 0.0).rgb;
+			col = mix(behind, water.rgb, water.a);
+			alpha = 1.0;
+		}
 		// Caustics, strongest near the surface.
 		vec2 cw = vec2(sin(px.y * 0.05 + t * 0.8), sin(px.x * 0.04 - t * 0.7)) * 0.25;
 		vec2 cp = px * vec2(0.016, 0.024) + cw;
@@ -88,6 +95,6 @@ void fragment() {
 		vec2 gd = abs(px - gp);
 		float star = max(1.0 - smoothstep(0.0, 1.2, gd.y) - gd.x / 6.0, 1.0 - smoothstep(0.0, 1.2, gd.x) - gd.y / 6.0);
 		col += vec3(1.0) * clamp(star, 0.0, 1.0) * tw * (1.0 - smoothstep(12.0, 70.0, depth));
-		COLOR = vec4(col, 1.0);
+		COLOR = vec4(col, max(alpha, smoothstep(lace + 1.5, lace - 2.0, depth)));
 	}
 }

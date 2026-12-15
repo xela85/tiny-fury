@@ -259,10 +259,91 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Browser build (keyboard + pad): Godot web export without threads, so any
+  # static host works (no COOP/COEP headers needed). Also a split copy whose
+  # files stay under 30 MB (tools/web_split.py) for hosts that cap file size.
+  web-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      # Only the thread-less web release template (~10 MB).
+      - name: Cache web export template
+        id: cache-templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+          key: godot-templates-${{ env.GODOT_VERSION }}-web-nothreads
+
+      - name: Download web export template
+        if: steps.cache-templates.outputs.cache-hit != 'true'
+        run: |
+          TPL_DIR=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$TPL_DIR"
+          curl -fsSL -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -o -j /tmp/templates.tpz templates/version.txt templates/web_nothreads_release.zip -d "$TPL_DIR"
+          rm /tmp/templates.tpz
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+
+      - name: Export web build
+        run: |
+          set -o pipefail
+          mkdir -p build/web
+          touch build/.gdignore
+          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee export.log
+          test -s build/web/index.wasm && test -s build/web/index.pck
+          python3 tools/web_split.py build/web build/web_split
+          (cd build/web && zip -qr ../TinyFury-web.zip .)
+          ls -la build/web build/web_split
+
+      - name: Fail on export errors
+        run: |
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" import.log export.log; then
+            echo "::error::Errors found in export logs"
+            exit 1
+          fi
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinyFury-web
+          path: build/TinyFury-web.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload split web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinyFury-web-split
+          path: build/web_split/
+          if-no-files-found: error
+          retention-days: 7
+
   # On main only: publish the exe to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury.exe) and drop older releases.
   release:
-    needs: [test, playthrough, windows-export]
+    needs: [test, playthrough, windows-export, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -277,6 +358,11 @@ jobs:
           name: TinyFury-windows
           path: dist
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: TinyFury-web
+          path: dist
+
       - name: Publish release "latest"
         env:
           GH_TOKEN: ${{ github.token }}
@@ -289,8 +375,8 @@ jobs:
           done
           gh api -X DELETE "repos/${GH_REPO}/git/refs/tags/latest" 2>/dev/null || true
           DATE=$(date -u +%Y-%m-%d)
-          gh release create latest dist/TinyFury.exe \
+          gh release create latest dist/TinyFury.exe dist/TinyFury-web.zip \
             --target "${GITHUB_SHA}" \
             --title "Tiny Fury - derniere version (${DATE})" \
-            --notes "Telecharger TinyFury.exe puis double-cliquer dessus. Version construite depuis ${GITHUB_SHA::7} le ${DATE}." \
+            --notes "Telecharger TinyFury.exe puis double-cliquer dessus. TinyFury-web.zip = version navigateur (a servir avec un serveur web). Version construite depuis ${GITHUB_SHA::7} le ${DATE}." \
             --latest

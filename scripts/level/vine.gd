@@ -31,6 +31,7 @@ const AUTO_RELEASE_MIN_HANG := 0.4
 ## held direction, still moving that way.
 const AUTO_RELEASE_SWING := 0.55
 ## Colour of the A button on the hint signs.
+const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const A_BUTTON := Color("#3fbf4a")
 const ROPE_COLOR := Color("#5a8f2e")
 const ROPE_DARK := Color("#2f5a1a")
@@ -223,6 +224,8 @@ func _draw() -> void:
 		# Blinking A button above her hands: "press A to jump off".
 		var pulse := 0.6 + 0.4 * sin(time * 8.0)
 		var at := rope_point(angle, _grab_r) + Vector2(0, -40)
+		if ButtonGlyph.draw_key(self, "A", at, 15.0, A_BUTTON, pulse):
+			return
 		draw_circle(at, 17.0 * (0.9 + 0.1 * pulse), Color(0.1, 0.1, 0.1, 0.8 * pulse))
 		draw_circle(at, 14.0 * (0.9 + 0.1 * pulse), Color(A_BUTTON, pulse))
 		draw_string(ThemeDB.fallback_font, at + Vector2(-6, 7), "A", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1, 1, 1, pulse))

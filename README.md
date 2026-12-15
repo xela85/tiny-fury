@@ -31,6 +31,14 @@ Chaque push sur `main` fabrique automatiquement `TinyFury.exe` (un seul fichier,
 Pour fabriquer l'exe soi-même : installer les modèles d'export Godot 4.7.2, puis
 `godot --headless --path . --export-release "Windows Desktop" build/windows/TinyFury.exe`.
 
+## Jouer dans le navigateur (clavier ou manette)
+Le job CI `web-export` fabrique la version navigateur (export Web sans threads, rendu compatibilité) :
+`TinyFury-web.zip` est joint à la release « latest » ; l'artefact `TinyFury-web-split` est la même version
+découpée en fichiers de moins de 30 Mo (`tools/web_split.py`) pour les hébergeurs qui limitent la taille.
+Clavier : flèches ou ZQSD pour bouger, Espace pour sauter, J (ou Maj) pour le pouvoir, Entrée pour valider,
+Échap pour la pause. Les panneaux montrent les touches du clavier dès qu'on joue au clavier.
+Pour tester en local : `python3 -m http.server -d build/web` puis ouvrir http://localhost:8000.
+
 ## Lancer le jeu depuis Godot
 1. Installer Godot 4.7 (version standard, pas .NET).
 2. Ouvrir Godot, « Importer », choisir `project.godot`.

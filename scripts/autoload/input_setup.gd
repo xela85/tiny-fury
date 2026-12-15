@@ -22,6 +22,17 @@ const UI_LEFT := &"ui_left"
 const UI_RIGHT := &"ui_right"
 
 const StickNav := preload("res://scripts/ui/stick_nav.gd")
+## Self-made glyphs (star, heart, check, space bar) missing from Godot's
+## default font. Desktop finds them in system fonts; the web build cannot.
+const SYMBOLS_FONT_PATH := "res://assets/fonts/symbols.ttf"
+
+## Emitted when the player switches between keyboard and gamepad, so button
+## prompts can redraw as key caps or pad buttons.
+signal device_changed
+
+## True when the last input came from the keyboard (or mouse). The web build
+## starts on the keyboard, the PC build on the gamepad.
+static var using_keyboard := OS.has_feature("web")
 
 ## Menus read the left stick through StickNav (one step per push, slow repeat,
 ## no bounce) instead of raw axis events, which fire on every tiny motion.
@@ -32,6 +43,38 @@ var _stick_action := &""
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	register_actions()
+	add_symbol_fallback(ThemeDB.fallback_font)
+
+
+func _input(event: InputEvent) -> void:
+	var keyboard := is_keyboard_event(event)
+	if keyboard != using_keyboard and (keyboard or is_pad_event(event)):
+		using_keyboard = keyboard
+		device_changed.emit()
+
+
+## Pure: a key press or a mouse click.
+static func is_keyboard_event(event: InputEvent) -> bool:
+	return (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed()
+
+
+## Pure: a pad button press or a clear stick push (ignores stick drift).
+static func is_pad_event(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton:
+		return event.is_pressed()
+	return event is InputEventJoypadMotion and absf(event.axis_value) > 0.5
+
+
+## Adds the symbols font as a fallback of `font` (once).
+## Loaded at runtime (not preloaded) so a fresh `--import` parses this script
+## before the font is imported.
+static func add_symbol_fallback(font: Font) -> void:
+	var symbols := load(SYMBOLS_FONT_PATH) as Font
+	if font == null or symbols == null or font.fallbacks.has(symbols):
+		return
+	var fallbacks := font.fallbacks
+	fallbacks.append(symbols)
+	font.fallbacks = fallbacks
 
 
 func _process(_delta: float) -> void:
@@ -102,10 +145,10 @@ static func register_actions() -> void:
 	# into clean ui_* steps (see StickNav).
 	_add_action(UI_ACCEPT, [_key(KEY_ENTER), _key(KEY_SPACE), _joy_button(JOY_BUTTON_A)])
 	_add_action(UI_CANCEL, [_key(KEY_ESCAPE), _joy_button(JOY_BUTTON_B)])
-	_add_action(UI_UP, [_key(KEY_UP), _joy_button(JOY_BUTTON_DPAD_UP)])
-	_add_action(UI_DOWN, [_key(KEY_DOWN), _joy_button(JOY_BUTTON_DPAD_DOWN)])
-	_add_action(UI_LEFT, [_key(KEY_LEFT), _joy_button(JOY_BUTTON_DPAD_LEFT)])
-	_add_action(UI_RIGHT, [_key(KEY_RIGHT), _joy_button(JOY_BUTTON_DPAD_RIGHT)])
+	_add_action(UI_UP, [_key(KEY_UP), _key(KEY_W), _joy_button(JOY_BUTTON_DPAD_UP)])
+	_add_action(UI_DOWN, [_key(KEY_DOWN), _key(KEY_S), _joy_button(JOY_BUTTON_DPAD_DOWN)])
+	_add_action(UI_LEFT, [_key(KEY_LEFT), _key(KEY_A), _joy_button(JOY_BUTTON_DPAD_LEFT)])
+	_add_action(UI_RIGHT, [_key(KEY_RIGHT), _key(KEY_D), _joy_button(JOY_BUTTON_DPAD_RIGHT)])
 	# Godot's defaults bind the stick to ui_*: drop it (bouncy, see above).
 	for action in [UI_UP, UI_DOWN, UI_LEFT, UI_RIGHT]:
 		for ev in InputMap.action_get_events(action):
@@ -122,6 +165,7 @@ static func _add_action(action: StringName, events: Array) -> void:
 
 
 static func _key(keycode: Key) -> InputEventKey:
+	# Physical keys: KEY_W/A/S/D are Z/Q/S/D on a French AZERTY keyboard.
 	var ev := InputEventKey.new()
 	ev.physical_keycode = keycode
 	return ev

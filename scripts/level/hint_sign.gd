@@ -18,6 +18,12 @@ extends Node2D
 const WOOD := Color("#b07a44")
 const WOOD_DARK := Color("#5e3a1c")
 const BOARD := Rect2(-70, -150, 140, 86)
+const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
+
+
+func _ready() -> void:
+	if not Engine.is_editor_hint():
+		InputSetup.device_changed.connect(queue_redraw)
 
 
 ## Pure: fill colour of a button glyph (Xbox colours, kind and bright).
@@ -50,11 +56,12 @@ func _draw() -> void:
 	draw_rect(BOARD.grow(4), WOOD_DARK)
 	draw_rect(BOARD, WOOD)
 	var centre := BOARD.get_center() + Vector2(-26, 0)
-	draw_circle(centre, 28.0, WOOD_DARK)
-	draw_circle(centre, 24.0, button_color(button))
-	var font := ThemeDB.fallback_font
-	var glyph := "v" if button == "down" else button
-	draw_string(font, centre + Vector2(-10, 11), glyph, HORIZONTAL_ALIGNMENT_CENTER, 20, 32, Color.WHITE)
+	if not ButtonGlyph.draw_key(self, button, centre, 17.0, button_color(button)):
+		draw_circle(centre, 28.0, WOOD_DARK)
+		draw_circle(centre, 24.0, button_color(button))
+		var font := ThemeDB.fallback_font
+		var glyph := "v" if button == "down" else button
+		draw_string(font, centre + Vector2(-10, 11), glyph, HORIZONTAL_ALIGNMENT_CENTER, 20, 32, Color.WHITE)
 	var dir := arrow_vector(arrow)
 	if dir != Vector2.ZERO:
 		var from := BOARD.get_center() + Vector2(30, 0) - dir * 18.0

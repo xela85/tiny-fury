@@ -13,6 +13,7 @@ extends Area2D
 
 const Player := preload("res://scripts/player/player.gd")
 const WIND_SOUND := preload("res://assets/audio/sfx/wind.wav")
+const WindShader := preload("res://scripts/fx/wind.gdshader")
 
 ## Top speed of the lift (px/s, upwards).
 const UP_SPEED := 520.0
@@ -27,7 +28,6 @@ const FLOAT_FALL := 260.0
 const FLOAT_TIME := 0.6
 const STREAK_COLOR := Color(1, 1, 1, 0.95)
 const STREAK_SHADOW := Color("#6fa8e8")
-const COLUMN_COLOR := Color("#dff3ff")
 
 var rider: CharacterBody2D = null
 var _float_left := 0.0
@@ -64,6 +64,18 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = size / 2.0
 	add_child(collision)
+	var wind := ColorRect.new()
+	wind.name = "Wind"
+	wind.size = size
+	wind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wind.show_behind_parent = true
+	var mat := ShaderMaterial.new()
+	mat.shader = WindShader
+	mat.set_shader_parameter(&"rect_size", size)
+	mat.set_shader_parameter(&"dir", Vector2.UP)
+	mat.set_shader_parameter(&"power", 0.35 if faint else 1.0)
+	wind.material = mat
+	add_child(wind)
 	var streaks := CPUParticles2D.new()
 	streaks.name = "Streaks"
 	streaks.amount = int(clampf(size.x * size.y / 6000.0, 8, 60))
@@ -133,16 +145,7 @@ func _on_enter(player: CharacterBody2D) -> void:
 
 
 func _draw() -> void:
-	var a := 0.10 if faint else 0.30
-	# Soft column, brighter towards the bottom (where the wind comes from),
-	# fading out at the very top.
-	var bands := 8
-	for i in bands:
-		var y := size.y * i / bands
-		var alpha := a * (0.25 + 0.75 * float(i + 1) / bands) * (0.4 if i == 0 else 1.0)
-		var col := COLUMN_COLOR
-		col.a = alpha
-		draw_rect(Rect2(8, y, size.x - 16, size.y / bands), col)
+	# The soft column itself is the Wind rect (wind.gdshader).
 	# Wavy streaks rising, with a blue shadow so they show on a pale sky.
 	var lines := maxi(2, int(size.x / 56.0))
 	var strength := 0.35 if faint else 1.0

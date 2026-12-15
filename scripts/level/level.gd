@@ -15,6 +15,7 @@ signal finished
 
 const HueShift := preload("res://scripts/fx/hue_shift.gdshader")
 const Jelly := preload("res://scripts/fx/jelly.gdshader")
+const BgSway := preload("res://scripts/fx/bg_sway.gdshader")
 const Player := preload("res://scripts/player/player.gd")
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
@@ -52,6 +53,9 @@ const MAP_SCENE := "res://scenes/ui/world_map.tscn"
 ## Candy world: raptors and pterodactyls are made of gummy jelly
 ## (scripts/fx/jelly.gdshader, hue `raptor_hue_shift`).
 @export var jelly_enemies := false
+## How much the wind bends the background layers (bg_sway.gdshader): 0 = still
+## (no air on the moon), 1 = a breeze, more = windy.
+@export var background_sway := 1.0
 
 var player: Player
 var camera: Camera2D
@@ -66,6 +70,31 @@ var is_finished := false
 @onready var ground: TileMapLayer = $Ground
 
 
+## Pure: bend (px) of background layer `index` out of `count` (far layers
+## move less than near ones).
+static func sway_amount(index: int, count: int, strength: float) -> float:
+	if count <= 0 or strength <= 0.0:
+		return 0.0
+	return strength * 5.0 * float(index + 1) / float(count)
+
+
+func _sway_background() -> void:
+	var bg := get_node_or_null(^"Background")
+	if bg == null or background_sway <= 0.0:
+		return
+	var layers := bg.get_children().filter(func(n: Node) -> bool: return n is Parallax2D)
+	for i in layers.size():
+		for sprite in (layers[i] as Node).get_children():
+			if sprite is Sprite2D and (sprite as Sprite2D).material == null:
+				var mat := ShaderMaterial.new()
+				mat.shader = BgSway
+				mat.set_shader_parameter(&"amount", sway_amount(i, layers.size(), background_sway))
+				# Levels with a flat Sky colour behind: melt the picture's top into it.
+				if has_node(^"Sky"):
+					mat.set_shader_parameter(&"top_fade", 160.0)
+				(sprite as Sprite2D).material = mat
+
+
 func _ready() -> void:
 	bounds = tiles_bounds(ground)
 	fall_limit_y = bounds.end.y + fall_margin
@@ -73,6 +102,7 @@ func _ready() -> void:
 	_spawn_player()
 	_spawn_enemies()
 	_setup_camera()
+	_sway_background()
 	hud = HudScene.instantiate() as Hud
 	hud.name = "HUD"
 	add_child(hud)

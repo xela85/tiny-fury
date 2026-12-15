@@ -27,6 +27,7 @@ music = &"ice_loop"
 level_id = "banquise"
 next_level = "res://scenes/levels/plage_4_1.tscn"
 raptor_hue_shift = 0.18
+background_sway = 0.6
 
 [node name="Background" type="Node2D" parent="." unique_id=870493344]
 

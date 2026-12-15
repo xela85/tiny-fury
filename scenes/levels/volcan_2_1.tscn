@@ -59,6 +59,7 @@ music = &"volcano_loop"
 level_id = "volcan"
 next_level = "res://scenes/levels/banquise_3_1.tscn"
 raptor_hue_shift = 0.72
+background_sway = 0.4
 
 [node name="Background" type="Node2D" parent="." unique_id=219273429]
 

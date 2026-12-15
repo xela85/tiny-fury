@@ -15,6 +15,10 @@ const ACTIVE := 3.0
 const REST := 3.0
 const WARN := 1.0
 const PUSH := 160.0
+const WindShader := preload("res://scripts/fx/wind.gdshader")
+
+## Visible wind (wind.gdshader) behind the streaks, power eased in and out.
+var wind: ColorRect
 
 var _time := 0.0
 
@@ -40,11 +44,27 @@ func _ready() -> void:
 	collision.position = size / 2.0
 	add_child(collision)
 	_time = offset
+	wind = ColorRect.new()
+	wind.name = "Wind"
+	wind.size = size
+	wind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wind.show_behind_parent = true
+	var mat := ShaderMaterial.new()
+	mat.shader = WindShader
+	mat.set_shader_parameter(&"rect_size", size)
+	mat.set_shader_parameter(&"dir", Vector2(direction, 0.0))
+	mat.set_shader_parameter(&"power", 0.0)
+	wind.material = mat
+	add_child(wind)
 
 
 func _physics_process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
+	var target := 1.0 if is_blowing(_time) else (0.3 if is_warning(_time) else 0.0)
+	var mat := wind.material as ShaderMaterial
+	var power: float = mat.get_shader_parameter(&"power")
+	mat.set_shader_parameter(&"power", move_toward(power, target, delta * 2.0))
 	if not is_blowing(_time):
 		return
 	for body in get_overlapping_bodies():

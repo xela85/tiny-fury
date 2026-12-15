@@ -13,6 +13,7 @@ extends Area2D
 
 const Player := preload("res://scripts/player/player.gd")
 const WIND_SOUND := preload("res://assets/audio/sfx/wind.wav")
+const WindShader := preload("res://scripts/fx/wind.gdshader")
 
 ## Top speed of the lift (px/s, upwards).
 const UP_SPEED := 520.0
@@ -64,6 +65,24 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = size / 2.0
 	add_child(collision)
+	# Fresh copy of the screen under the zone, so the wind bends what is drawn now.
+	var copy := BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_RECT
+	copy.rect = Rect2(Vector2.ZERO, size)
+	copy.show_behind_parent = true
+	add_child(copy)
+	var wind := ColorRect.new()
+	wind.name = "Wind"
+	wind.size = size
+	wind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wind.show_behind_parent = true
+	var mat := ShaderMaterial.new()
+	mat.shader = WindShader
+	mat.set_shader_parameter(&"rect_size", size)
+	mat.set_shader_parameter(&"dir", Vector2.UP)
+	mat.set_shader_parameter(&"power", 0.35 if faint else 1.0)
+	wind.material = mat
+	add_child(wind)
 	var streaks := CPUParticles2D.new()
 	streaks.name = "Streaks"
 	streaks.amount = int(clampf(size.x * size.y / 6000.0, 8, 60))

@@ -23,6 +23,7 @@ music = &"lune_loop"
 level_id = "lune"
 next_level = "res://scenes/levels/nuages_5_1.tscn"
 raptor_hue_shift = 0.25
+background_sway = 0.0
 
 [node name="Sky" type="CanvasLayer" parent="." unique_id=793068116]
 layer = -100

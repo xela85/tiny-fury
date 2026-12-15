@@ -32,6 +32,7 @@ music = &"nuages_loop"
 level_id = "nuages"
 next_level = "res://scenes/ui/ending.tscn"
 raptor_hue_shift = 0.55
+background_sway = 1.6
 
 [node name="Sky" type="CanvasLayer" parent="." unique_id=251922908]
 layer = -100

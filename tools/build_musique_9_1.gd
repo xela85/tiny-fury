@@ -27,6 +27,7 @@ const XYLO_SCRIPT := "res://scripts/level/music/xylophone.gd"
 const DRUM_SCRIPT := "res://scripts/level/music/drum.gd"
 const BEAT_SCRIPT := "res://scripts/level/music/beat_platform.gd"
 const PROP_SCRIPT := "res://scripts/level/music/music_prop.gd"
+const ANIMAL_SCRIPT := "res://scripts/level/music/music_animal.gd"
 const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
@@ -89,6 +90,24 @@ const PROPS: Array = [
 	["speaker", 167.0, GY - 7, 0.9], ["metronome", 186.0, GY, 0.9], ["notes", 204.0, GY - 3, 1.0],
 	["gramophone", 214.0, GY, 1.0], ["speaker", 228.0, GY, 1.1], ["speaker", 237.0, GY, 1.2],
 	["speaker", 264.0, GY, 1.2],
+]
+## Animals dancing and playing music (decor): [kind, column (float), row of
+## foot, size, faces left, beat delay]. Hamster troupes dance in a wave.
+const ANIMALS: Array = [
+	["hamster", 5.0, GY, 1.0, false, 0.0], ["hamster", 6.6, GY, 0.9, false, 0.25], ["hamster", 8.2, GY, 1.0, true, 0.5],
+	["frog", 12.0, GY, 1.0, true, 0.0], ["bird", 34.5, GY, 1.0, false, 0.0],
+	["hamster", 48.0, GY - 6, 1.0, false, 0.0], ["hamster", 49.4, GY - 6, 1.0, true, 0.5],
+	["bunny", 59.5, GY, 1.0, false, 0.0], ["frog", 69.5, GY, 1.0, true, 0.0],
+	["hamster", 85.0, GY, 0.9, false, 0.0], ["hamster", 86.4, GY, 1.0, false, 0.25], ["hamster", 87.8, GY, 0.9, true, 0.5],
+	["bird", 102.0, GY - 4, 1.0, true, 0.0], ["bunny", 110.0, GY - 4, 1.0, true, 0.0],
+	["hamster", 130.0, GY - 7, 1.0, false, 0.0], ["frog", 131.6, GY - 7, 1.0, false, 0.0], ["bunny", 137.6, GY - 7, 1.0, true, 0.0],
+	["bird", 138.8, GY - 7, 0.9, true, 0.5], ["hamster", 145.0, GY, 1.0, false, 0.0], ["hamster", 152.0, GY, 1.0, true, 0.25],
+	["frog", 162.0, GY - 7, 1.0, false, 0.0], ["hamster", 169.0, GY - 7, 1.0, false, 0.0], ["hamster", 170.4, GY - 7, 1.0, true, 0.5],
+	["bunny", 182.0, GY, 1.0, false, 0.0], ["bird", 193.5, GY, 1.0, true, 0.0],
+	["hamster", 210.0, GY, 1.0, false, 0.0], ["hamster", 211.4, GY, 0.9, false, 0.25], ["hamster", 212.8, GY, 1.0, false, 0.5],
+	["hamster", 214.2, GY, 0.9, true, 0.75], ["frog", 226.0, GY, 1.0, true, 0.0], ["bunny", 231.0, GY, 1.0, false, 0.0],
+	# The audience of the Maestro's stage.
+	["hamster", 236.6, GY, 1.1, false, 0.0], ["hamster", 238.6, GY, 1.0, false, 0.5],
 ]
 
 const SPAWN_COL := 3
@@ -188,8 +207,21 @@ func _build() -> void:
 		prop.position = Vector2(float(pr[1]) * TILE + TILE / 2.0, _feet_y(pr[2]) + 8)
 		prop.set(&"kind", pr[0])
 		prop.set(&"size", float(pr[3]))
-		prop.z_index = -1
+		# z 0: in front of the opaque painted sky (z -1 hides it), behind her.
+		prop.z_index = 0
 		_add(root, props, prop, "%s%d" % [String(pr[0]).to_pascal_case(), i + 1])
+
+	var animals := _add(root, root, Node2D.new(), "Animals")
+	for i in ANIMALS.size():
+		var an: Array = ANIMALS[i]
+		var animal := Node2D.new()
+		animal.set_script(load(ANIMAL_SCRIPT))
+		animal.position = Vector2(float(an[1]) * TILE + TILE / 2.0, _feet_y(an[2]))
+		animal.set(&"kind", an[0])
+		animal.set(&"size", float(an[3]))
+		animal.set(&"flip", bool(an[4]))
+		animal.set(&"delay", float(an[5]))
+		_add(root, animals, animal, "%s%d" % [String(an[0]).to_pascal_case(), i + 1])
 
 	# Rainbow sparkles rising slowly, like notes in the air.
 	var drift := CPUParticles2D.new()

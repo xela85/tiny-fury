@@ -202,3 +202,17 @@ func test_drum_throws_her_over_the_wall() -> void:
 	assert_true(start_y - top > 6.0 * TILE, "bounced %.0f px high" % (start_y - top))
 	level.queue_free()
 	await _tree.process_frame
+
+
+## Asked by the player: dancing hamsters and animals playing music.
+func test_dancing_hamsters_and_animal_musicians() -> void:
+	const Animal := preload("res://scripts/level/music/music_animal.gd")
+	var level: Node = load(SCENE).instantiate()
+	var kinds := {}
+	for a in level.get_node("Animals").get_children():
+		kinds[String(a.get(&"kind"))] = int(kinds.get(String(a.get(&"kind")), 0)) + 1
+	assert_true(int(kinds.get("hamster", 0)) >= 10, "a lot of dancing hamsters")
+	for k in ["frog", "bird", "bunny"]:
+		assert_true(kinds.has(k), "a %s playing music" % k)
+	assert_true(Animal.hop(0.0, 1.0) > Animal.hop(0.0, 0.0), "they dance more when she comes")
+	level.free()

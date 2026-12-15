@@ -103,7 +103,8 @@ def lollipops() -> Canvas:
         h0 = rng.uniform(620, 700)
         cane = mask(W, H, lambda d, dx, x=x, h0=h0: (
             d.rectangle([x - 14 + dx, h0, x + 14 + dx, H], fill=255),
-            d.arc([x - 14 + dx, h0 - 70, x + 86 + dx, h0 + 30], 180, 360, fill=255, width=28)), wrap=True)
+            # hook centred on the stick's top so the two meet without a gap
+            d.arc([x - 14 + dx, h0 - 50, x + 86 + dx, h0 + 50], 180, 360, fill=255, width=28)), wrap=True)
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         stripes = (np.sin((yy + xx) / 11.0) > 0).astype(np.float32)[..., None]
         c.over(mix(hex_rgb("#fff7ee"), hex_rgb("#ff3b5c"), stripes), cane)

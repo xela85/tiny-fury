@@ -216,3 +216,24 @@ func test_dancing_hamsters_and_animal_musicians() -> void:
 		assert_true(kinds.has(k), "a %s playing music" % k)
 	assert_true(Animal.hop(0.0, 1.0) > Animal.hop(0.0, 0.0), "they dance more when she comes")
 	level.free()
+
+
+## Asked by the player: shaders in the Music world too. Ribbons of sound in
+## the sky (behind the gameplay, no screen read) and backgrounds that glow
+## on the beat.
+func test_music_shaders() -> void:
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	for i in 3:
+		await _tree.process_frame
+	var ambience: Node2D = level.get_node("MusicAmbience")
+	assert_true(ambience.get_index() > level.get_node("Background").get_index(), "in front of the painted sky")
+	assert_true(ambience.get_index() < level.get_node("Props").get_index(), "behind the decor and the heroine")
+	var waves: ColorRect = ambience.get(&"waves")
+	var mat := waves.material as ShaderMaterial
+	assert_eq(mat.shader.resource_path, "res://scripts/fx/sound_waves.gdshader")
+	assert_false(mat.shader.code.contains("hint_screen_texture"), "no screen read in front of the sky")
+	var bg_mat := (level.get_node("Background").get_child(0).get_child(0) as CanvasItem).material as ShaderMaterial
+	assert_true(bg_mat != null and bg_mat.get_shader_parameter(&"pulse") != null, "backgrounds pulse on the beat")
+	level.queue_free()
+	await _tree.process_frame

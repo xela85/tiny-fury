@@ -16,7 +16,8 @@ Chaque PR reçoit aussi un commentaire avec ses propres captures.
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/01_titre.jpg?raw=true" width="400" alt="Titre"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/02_carte.jpg?raw=true" width="400" alt="Carte du monde"> |
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/03_jungle.jpg?raw=true" width="400" alt="Jungle"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/04_volcan.jpg?raw=true" width="400" alt="Volcan"> |
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/05_banquise.jpg?raw=true" width="400" alt="Banquise"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/06_plage.jpg?raw=true" width="400" alt="Plage"> |
-| <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/07_nuages.jpg?raw=true" width="400" alt="Nuages"> | |
+| <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/07_jardin.jpg?raw=true" width="400" alt="Jardin géant"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/08_bonbons.jpg?raw=true" width="400" alt="Pays des Bonbons"> |
+| <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/09_lune.jpg?raw=true" width="400" alt="Lune"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/10_nuages.jpg?raw=true" width="400" alt="Nuages"> |
 
 ## Jouer sous Windows (sans installer Godot)
 Chaque push sur `main` fabrique automatiquement `TinyFury.exe` (un seul fichier, rien à installer).

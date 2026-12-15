@@ -112,7 +112,7 @@ func pull() -> void:
 	Fx.shake(3.0, 0.15)
 	var sfx := get_node_or_null(^"/root/Sfx")
 	if sfx != null and sfx.has_method(&"play"):
-		var player: AudioStreamPlayer = sfx.call(&"play", "star", 0.0)
+		var player: AudioStreamPlayer = sfx.call(&"play", "lever", 0.0)
 		if player != null:
 			player.pitch_scale = 0.8 if direction < 0 else 1.2
 	pulled.emit(direction)

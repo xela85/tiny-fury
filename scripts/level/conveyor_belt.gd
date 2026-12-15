@@ -80,7 +80,15 @@ func set_direction(dir: int) -> void:
 		return
 	direction = dir
 	_flip_flash = 0.4
+	if is_inside_tree():
+		_play_sound("belt_turn")
 	flipped.emit(direction)
+
+
+func _play_sound(sound: String) -> void:
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play"):
+		sfx.call(&"play", sound)
 
 
 func velocity() -> float:

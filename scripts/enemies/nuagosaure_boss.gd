@@ -168,7 +168,7 @@ func pop_balloon(i: int) -> bool:
 	Fx.confetti(at, 50)
 	Fx.sparkle(at, color, 24)
 	Fx.pop_text(at + Vector2(0, -60), "POP !", color)
-	_sfx("pop", 0.7)
+	_sfx("balloon_pop", 1.0)
 	_flail = 0.8
 	brain.state = Brain.State.DIZZY
 	var ok := take_hit()

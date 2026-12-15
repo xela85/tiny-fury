@@ -22,7 +22,7 @@
 script = ExtResource("1_llcqn")
 music = &"bonbons_loop"
 level_id = "bonbons"
-next_level = "res://scenes/levels/nuages_5_1.tscn"
+next_level = "res://scenes/levels/lune_8_1.tscn"
 raptor_hue_shift = 0.62
 jelly_enemies = true
 

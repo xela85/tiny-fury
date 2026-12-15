@@ -1,36 +1,64 @@
 extends Control
-## World map: the 5 levels as bubbles along a winding path. Left/right moves
-## the heroine to a level, A plays it, B goes back to the title. Every level
-## shows the stars collected there; the total and the next reward are shown
-## on top and at the bottom. Nothing is ever locked as a punishment: a level
-## opens when the previous one was finished, and finished ones can be replayed
-## to find the missing stars. Everything is drawn in code.
+## World map: the worlds side by side along a dotted road, on a long painted
+## panorama where each world shows its own sky and hills (they melt into
+## each other). Each world is a round "window" onto its level with its
+## number and its stars. The map scrolls with the heroine: left/right moves
+## her to the next world, A plays it, B goes back to the title, up/down picks
+## a trail. Every level shows the stars collected there; the total and the
+## next reward are shown on top and at the bottom. Nothing is ever locked as
+## a punishment: a world opens when the previous one was finished (a cloud
+## hides the ones still closed), finished ones can be replayed to find the
+## missing stars. No words: numbers, stars and pictures only. Drawn in code.
 
 signal level_chosen(index: int)
 signal back_requested
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const HEROINE_FRAMES := preload("res://assets/sprites/heroine/heroine_frames.tres")
-const SKY := preload("res://assets/sprites/tiles/jungle/painted/bg_1_sky.png")
-const HILLS := preload("res://assets/sprites/tiles/jungle/painted/bg_2_hills.png")
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const MUSIC := "jungle_loop"
 const OUTLINE := Color("#2b1a4a")
 const GOLD := Color("#ffd93b")
-const NODE_RADIUS := 78.0
+const NODE_RADIUS := 96.0
+## Map space: first world this far from the left edge, then one every SPACING px.
+const MARGIN := 380.0
+const SPACING := 470.0
+## Height of the road (share of the screen) and its gentle wave (px).
+const ROAD_Y := 0.47
+const WAVE := 70.0
+## Width of the cross-fade between two worlds' panoramas (px, each side).
+const BLEND := 150.0
+const SCROLL_SPEED := 6.0
 const INPUT_GRACE := 0.3
 const GO_DELAY := 0.8
+## Painted art of each world (what its level shows): far sky and middle
+## layer for the panorama, and the layer shown in its round window.
+const ART := {
+	"jungle": ["res://assets/ai/background/jungle_far.jpg", "res://assets/ai/background/jungle_mid.jpg", "res://assets/ai/background/jungle_near.png"],
+	"volcan": ["res://assets/ai/background/volcan_far.jpg", "res://assets/ai/background/volcan_mid.png", "res://assets/ai/background/volcan_near.png"],
+	"banquise": ["res://assets/ai/background/banquise_far.jpg", "res://assets/ai/background/banquise_mid.png", "res://assets/ai/background/banquise_near.png"],
+	"plage": ["res://assets/ai/background/plage_far.jpg", "res://assets/ai/background/plage_mid.png", "res://assets/ai/background/plage_mid.png"],
+	"jardin": ["res://assets/sprites/tiles/jardin/painted/bg_1_sky.png", "res://assets/sprites/tiles/jardin/painted/bg_2_hedges.png", "res://assets/sprites/tiles/jardin/painted/bg_3_flowers.png"],
+	"bonbons": ["res://assets/sprites/tiles/bonbons/painted/bg_1_sky.png", "res://assets/sprites/tiles/bonbons/painted/bg_2_hills.png", "res://assets/sprites/tiles/bonbons/painted/bg_3_lollipops.png"],
+	"lune": ["res://assets/sprites/tiles/lune/painted/bg_1_sky.png", "res://assets/sprites/tiles/lune/painted/bg_2_craters.png", "res://assets/sprites/tiles/lune/painted/bg_3_rocks.png"],
+	"nuages": ["res://assets/ai/background/nuages_far.jpg", "res://assets/ai/background/nuages_mid.png", "res://assets/ai/background/nuages_near.png"],
+}
 
 var selected := 0
 var is_leaving := false
 var input_grace := INPUT_GRACE
+## Where the heroine stands, in map space (tweened between worlds).
+var hero_map_pos := Vector2.ZERO
+## Map-space x at the left edge of the screen.
+var scroll := 0.0
 var _age := 0.0
 var _done := {}
 var _total := 0
 var _heroine: AnimatedSprite2D
 var _move_tween: Tween
 var _trail := ""
+var _art: Array[Array] = []
 
 
 func _ready() -> void:
@@ -42,12 +70,18 @@ func _ready() -> void:
 		selected = mini(GameProgress.just_finished + 1, GameProgress.LEVELS.size() - 1)
 		if not GameProgress.is_unlocked(selected, _done):
 			selected = GameProgress.just_finished
+	for level in GameProgress.LEVELS:
+		var paths: Array = ART.get(level["id"], ART["jungle"])
+		_art.append([load(paths[0]) as Texture2D, load(paths[1]) as Texture2D, load(paths[2]) as Texture2D])
 	_heroine = AnimatedSprite2D.new()
 	_heroine.sprite_frames = HEROINE_FRAMES
 	_heroine.scale = Vector2(1.3, 1.3)
-	_heroine.position = hero_position(selected)
 	add_child(_heroine)
 	_heroine.play(&"idle")
+	var view := get_viewport_rect().size
+	hero_map_pos = hero_position(selected)
+	scroll = scroll_target(selected, view)
+	_place_heroine()
 	var sfx := get_node_or_null(^"/root/Sfx")
 	if sfx != null and sfx.has_method(&"play_music"):
 		sfx.call(&"play_music", MUSIC)
@@ -59,12 +93,19 @@ func _ready() -> void:
 func _celebrate() -> void:
 	var fx := get_node_or_null(^"/root/Fx")
 	if fx != null and fx.has_method(&"confetti"):
-		fx.call(&"confetti", node_position(selected, get_viewport_rect().size), 90)
+		fx.call(&"confetti", node_position(selected, get_viewport_rect().size) - Vector2(scroll, 0), 90)
 
 
 func _process(delta: float) -> void:
 	_age += delta
+	var target := scroll_target(selected, get_viewport_rect().size)
+	scroll = lerpf(scroll, target, 1.0 - exp(-SCROLL_SPEED * delta))
+	_place_heroine()
 	queue_redraw()
+
+
+func _place_heroine() -> void:
+	_heroine.position = hero_map_pos - Vector2(scroll, 0) + Vector2(0, -absf(sin(_age * 3.0)) * 8.0)
 
 
 ## A little preview burst of the chosen trail on the heroine.
@@ -76,12 +117,23 @@ func _trail_fx() -> void:
 
 # --- Pure helpers ------------------------------------------------------------
 
-## Pure: centre of level bubble `index` on a map of `view` pixels (a lazy wave).
+## Pure: centre of world `index` in MAP space (x grows to the right; the
+## screen shows [scroll, scroll + view.x]) on a screen of `view` pixels.
 static func node_position(index: int, view: Vector2) -> Vector2:
-	var count := GameProgress.LEVELS.size()
-	var t := (index + 0.5) / float(count)
-	var y := view.y * (0.5 + (0.12 if index % 2 == 0 else -0.1))
-	return Vector2(view.x * (0.04 + 0.92 * t), y)
+	var y := view.y * ROAD_Y + WAVE * (1.0 if index % 2 == 0 else -1.0)
+	return Vector2(MARGIN + SPACING * index, y)
+
+
+## Pure: width of the whole map (px).
+static func map_width() -> float:
+	return MARGIN * 2.0 + SPACING * (GameProgress.LEVELS.size() - 1)
+
+
+## Pure: scroll that centres world `index` on a `view` wide screen, never
+## past the map ends.
+static func scroll_target(index: int, view: Vector2) -> float:
+	var x := node_position(index, view).x - view.x / 2.0
+	return clampf(x, 0.0, maxf(0.0, map_width() - view.x))
 
 
 ## Pure: the selection after pressing left (-1) / right (+1): the neighbour
@@ -117,8 +169,16 @@ static func is_step_event(event: InputEvent, ui_action: StringName, move_action:
 	return event.is_action_pressed(ui_action) or event.is_action_pressed(move_action)
 
 
+## Pure: Catmull-Rom point between p1 and p2 (t 0..1).
+static func spline(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float) -> Vector2:
+	var t2 := t * t
+	var t3 := t2 * t
+	return 0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (3.0 * p1 - p0 - 3.0 * p2 + p3) * t3)
+
+
+## Where the heroine stands above world `index` (map space).
 func hero_position(index: int) -> Vector2:
-	return node_position(index, get_viewport_rect().size) + Vector2(0, -NODE_RADIUS - 30)
+	return node_position(index, get_viewport_rect().size) + Vector2(0, -NODE_RADIUS - 34)
 
 
 # --- Input --------------------------------------------------------------------
@@ -154,7 +214,7 @@ func select(index: int) -> void:
 	if _move_tween != null:
 		_move_tween.kill()
 	_move_tween = create_tween()
-	_move_tween.tween_property(_heroine, "position", hero_position(index), 0.35) \
+	_move_tween.tween_property(self, "hero_map_pos", hero_position(index), 0.35) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	var sfx := get_node_or_null(^"/root/Sfx")
 	if sfx != null and sfx.has_method(&"play"):
@@ -191,42 +251,154 @@ func leave() -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	draw_texture_rect(SKY, Rect2(Vector2.ZERO, view), false)
-	draw_texture(HILLS, Vector2(0, view.y - HILLS.get_height()))
 	var font := ThemeDB.fallback_font
-	# The path.
-	var path := PackedVector2Array()
-	for i in GameProgress.LEVELS.size():
-		path.append(node_position(i, view))
-	draw_polyline(path, OUTLINE, 38.0, true)
-	draw_polyline(path, Color("#f6e3a8"), 26.0, true)
+	_draw_panorama(view)
+	_draw_road(view)
 	for i in GameProgress.LEVELS.size():
 		_draw_level(i, view, font)
+	_draw_edge_arrows(view)
 	_draw_total(view, font)
 	_draw_trail_choice(view, font)
 	_draw_rewards(view, font)
 
 
+## Each world's sky and hills fill its slice of the panorama; neighbours
+## cross-fade over 2 x BLEND px.
+func _draw_panorama(view: Vector2) -> void:
+	var count := GameProgress.LEVELS.size()
+	draw_rect(Rect2(Vector2.ZERO, view), Color("#9fd8ff"))
+	for i in count:
+		var c := node_position(i, view).x
+		var x0 := 0.0 if i == 0 else c - SPACING / 2.0
+		var x1 := map_width() if i == count - 1 else c + SPACING / 2.0
+		if x1 + BLEND < scroll or x0 - BLEND > scroll + view.x:
+			continue
+		var tint := Color.WHITE if GameProgress.is_unlocked(i, _done) else Color(0.62, 0.62, 0.7)
+		for layer in 2:
+			_draw_slice(_art[i][layer], c, x0, x1, i > 0, i < count - 1, view, tint)
+
+
+func _draw_slice(tex: Texture2D, centre: float, x0: float, x1: float, fade_left: bool, fade_right: bool, view: Vector2, tint: Color) -> void:
+	if tex == null:
+		return
+	var scale := view.y / float(tex.get_height())
+	var tex_w := tex.get_width() * scale
+	var xs: Array[float] = [x0 - (BLEND if fade_left else 0.0), x0 + (BLEND if fade_left else 0.0),
+			x1 - (BLEND if fade_right else 0.0), x1 + (BLEND if fade_right else 0.0)]
+	var alphas: Array[float] = [0.0 if fade_left else 1.0, 1.0, 1.0, 0.0 if fade_right else 1.0]
+	for k in 3:
+		var a := xs[k]
+		var b := xs[k + 1]
+		if b <= a:
+			continue
+		var ua := 0.5 + (a - centre) / tex_w
+		var ub := 0.5 + (b - centre) / tex_w
+		var pts := PackedVector2Array([Vector2(a - scroll, 0), Vector2(b - scroll, 0), Vector2(b - scroll, view.y), Vector2(a - scroll, view.y)])
+		var uvs := PackedVector2Array([Vector2(ua, 0), Vector2(ub, 0), Vector2(ub, 1), Vector2(ua, 1)])
+		var ca := Color(tint, alphas[k])
+		var cb := Color(tint, alphas[k + 1])
+		draw_polygon(pts, PackedColorArray([ca, cb, cb, ca]), uvs, tex)
+
+
+## The road: a dotted path through every world, golden where it was walked.
+func _draw_road(view: Vector2) -> void:
+	var count := GameProgress.LEVELS.size()
+	var pts: Array[Vector2] = []
+	for i in count:
+		pts.append(node_position(i, view) - Vector2(scroll, 0))
+	for i in count - 1:
+		var p0 := pts[maxi(i - 1, 0)]
+		var p3 := pts[mini(i + 2, count - 1)]
+		var walked := bool(_done.get(GameProgress.LEVELS[i]["id"], false))
+		var steps := 14
+		for k in steps + 1:
+			var p := spline(p0, pts[i], pts[i + 1], p3, float(k) / steps)
+			if p.distance_to(pts[i]) < NODE_RADIUS + 10.0 or p.distance_to(pts[i + 1]) < NODE_RADIUS + 10.0:
+				continue
+			draw_circle(p, 14.0, OUTLINE)
+			draw_circle(p, 10.0, GOLD if walked else Color("#fff4dc"))
+
+
 func _draw_level(i: int, view: Vector2, font: Font) -> void:
 	var level: Dictionary = GameProgress.LEVELS[i]
 	var open := GameProgress.is_unlocked(i, _done)
-	var c := node_position(i, view)
+	var done := bool(_done.get(level["id"], false))
+	var c := node_position(i, view) - Vector2(scroll, 0)
+	if c.x < -NODE_RADIUS * 2.0 or c.x > view.x + NODE_RADIUS * 2.0:
+		return
 	var r := NODE_RADIUS
-	if i == selected:
-		r += 8.0 + sin(_age * 6.0) * 5.0
-		draw_circle(c, r + 18.0, Color(1, 1, 1, 0.5))
 	var color: Color = level["color"] if open else Color("#9a93ad")
-	draw_circle(c, r + 8.0, OUTLINE)
-	draw_circle(c, r, color)
-	draw_circle(c - Vector2(r * 0.3, r * 0.35), r * 0.28, Color(1, 1, 1, 0.35))
-	var number := str(i + 1) if open else "?"
-	_text(font, number, c + Vector2(0, 28), 84, Color.WHITE, 8)
+	if i == selected:
+		r += 6.0 + sin(_age * 6.0) * 4.0
+		draw_circle(c, r + 26.0, Color(1, 1, 1, 0.45))
+	draw_circle(c + Vector2(0, 10), r + 14.0, Color(0, 0, 0, 0.25))
+	draw_circle(c, r + 14.0, OUTLINE)
+	draw_circle(c, r + 8.0, GOLD if done else color)
+	# The window onto the world: its sky and hills, zoomed out.
+	var tint := Color.WHITE if open else Color(0.5, 0.5, 0.58)
+	for layer in [0, 2]:
+		_draw_window(_art[i][layer], c, r, tint)
+	draw_circle(c - Vector2(r * 0.35, r * 0.4), r * 0.22, Color(1, 1, 1, 0.25))
+	if not open:
+		_draw_cloud(c + Vector2(0, 6), r * 0.75)
+		_text(font, "?", c + Vector2(0, 30), 80, Color.WHITE, 8)
+	# Number badge.
+	var badge := c + Vector2(-r * 0.78, -r * 0.78)
+	draw_circle(badge, 34.0, OUTLINE)
+	draw_circle(badge, 28.0, color)
+	_text(font, str(i + 1), badge + Vector2(0, 16), 44, Color.WHITE, 6)
 	if open:
 		var best := GameProgress.best_stars(level["id"])
-		_draw_star(c + Vector2(-70, r + 112), 26.0)
-		_text(font, stars_text(level["id"], best), c + Vector2(26, r + 128), 40, GOLD, 8)
-	if bool(_done.get(level["id"], false)):
-		_draw_star(c + Vector2(r * 0.8, -r * 0.8), 34.0)
+		var pill := Rect2(c.x - 108, c.y + r + 24, 216, 58)
+		draw_rect(pill, Color(0.17, 0.1, 0.29, 0.82))
+		draw_rect(pill, GOLD if done else color, false, 4.0)
+		_draw_star(Vector2(pill.position.x + 34, pill.position.y + 29), 20.0)
+		_text(font, stars_text(level["id"], best), Vector2(pill.position.x + 128, pill.position.y + 43), 36, GOLD, 6)
+	if done:
+		_draw_star(c + Vector2(r * 0.8, -r * 0.8), 36.0)
+
+
+func _draw_window(tex: Texture2D, c: Vector2, r: float, tint: Color) -> void:
+	if tex == null:
+		return
+	# Show a slice of the bottom 70 % of the picture, as wide as tall.
+	var aspect := float(tex.get_height()) / float(tex.get_width())
+	var v0 := 0.25
+	var v1 := 1.0
+	var half_u := (v1 - v0) * aspect / 2.0
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for k in 40:
+		var a := TAU * k / 40.0
+		var d := Vector2(cos(a), sin(a))
+		pts.append(c + d * r)
+		uvs.append(Vector2(0.5 + d.x * half_u, (v0 + v1) / 2.0 + d.y * (v1 - v0) / 2.0))
+	var cols := PackedColorArray()
+	cols.resize(pts.size())
+	cols.fill(tint)
+	draw_polygon(pts, cols, uvs, tex)
+
+
+func _draw_cloud(c: Vector2, r: float) -> void:
+	for p in [Vector2(-0.6, 0.15), Vector2(0.6, 0.15), Vector2(-0.25, -0.2), Vector2(0.3, -0.25), Vector2(0, 0.25)]:
+		draw_circle(c + p * r, r * 0.55, Color(1, 1, 1, 0.85))
+
+
+## Bouncing arrows at the screen edges when more worlds wait that way.
+func _draw_edge_arrows(view: Vector2) -> void:
+	var bob := sin(_age * 5.0) * 8.0
+	var y := view.y * ROAD_Y + 170.0
+	if scroll > 4.0:
+		_arrow(Vector2(46 - bob, y), -1.0)
+	if scroll < map_width() - view.x - 4.0:
+		_arrow(Vector2(view.x - 46 + bob, y), 1.0)
+
+
+func _arrow(tip: Vector2, dir: float) -> void:
+	var pts := PackedVector2Array([tip, tip + Vector2(-46 * dir, -40), tip + Vector2(-46 * dir, 40)])
+	draw_colored_polygon(pts, GOLD)
+	pts.append(pts[0])
+	draw_polyline(pts, OUTLINE, 6.0, true)
 
 
 func _draw_total(view: Vector2, font: Font) -> void:

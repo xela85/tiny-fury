@@ -7,8 +7,8 @@ set -uo pipefail
 GODOT="${GODOT:-$HOME/godot/godot}"
 cd "$(dirname "$0")/.."
 mkdir -p build/quality/shots
-LEVELS=(jungle volcan banquise plage jardin bonbons nuages)
-SCENES=(jungle_1_1 volcan_2_1 banquise_3_1 plage_4_1 jardin_7_1 bonbons_6_1 nuages_5_1)
+LEVELS=(jungle volcan banquise plage jardin bonbons lune nuages)
+SCENES=(jungle_1_1 volcan_2_1 banquise_3_1 plage_4_1 jardin_7_1 bonbons_6_1 lune_8_1 nuages_5_1)
 
 bot() {
 	local arg=()

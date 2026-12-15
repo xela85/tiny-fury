@@ -69,6 +69,7 @@ func _ready() -> void:
 func _on_body_entered(body: Node) -> void:
 	if body is CharacterBody2D and body.is_in_group(&"player") and not riders.has(body):
 		riders.append(body)
+		_play_sound("bubble")
 
 
 func _on_body_exited(body: Node) -> void:
@@ -108,3 +109,9 @@ func _spark(c: Vector2, r: float) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 2), c + Vector2(r * 0.5, -r * 0.5),
 			c + Vector2(r * 2, 0), c + Vector2(r * 0.5, r * 0.5), c + Vector2(0, r * 2),
 			c + Vector2(-r * 0.5, r * 0.5), c + Vector2(-r * 2, 0), c + Vector2(-r * 0.5, -r * 0.5)]), Color(1, 1, 0.8, 0.8))
+
+
+func _play_sound(sound: String) -> void:
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play"):
+		sfx.call(&"play", sound)

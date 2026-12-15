@@ -131,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	var moving := seconds_to_turn(time, period, plateau) == 0.0
 	if moving and not _was_moving:
 		turned.emit(level_at(time, period, plateau) < 0.5)
+		_play_sound("tide_swell")
 	_was_moving = moving
 	if player == null or not player.has_method(&"fall_out"):
 		return
@@ -160,3 +161,9 @@ func _plouf(at: Vector2) -> void:
 	Fx.sparkle(at, SPLASH_COLOR, 40)
 	Fx.pop_text(at + Vector2(0, -80), "Plouf !", Color("#3fb6d8"))
 	Fx.shake(3.0, 0.15)
+
+
+func _play_sound(sound: String) -> void:
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play"):
+		sfx.call(&"play", sound)

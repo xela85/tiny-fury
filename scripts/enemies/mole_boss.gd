@@ -163,6 +163,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _peek() -> void:
+	_sfx("mole_peek", 1.0)
 	phase = Phase.PEEK
 	_phase_time = 0.0
 	_throw_left = THROW_EVERY

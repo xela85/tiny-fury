@@ -169,7 +169,7 @@ func drop_candy() -> void:
 	_light_jar()
 	_squash_node(jar, Vector2(1.2, 0.85))
 	Fx.sparkle(jar.global_position, candy.color, 20)
-	_sfx("pop", 1.3)
+	_sfx("candy_drop", 1.0)
 	if sulks_after(meals) and not _sulked:
 		_sulked = true
 		belt.set_direction(-1)
@@ -205,7 +205,7 @@ func _eat() -> void:
 	Fx.confetti(mouth, 30)
 	Fx.sparkle(mouth, Color("#ff9fcf"), 30)
 	Fx.pop_text(mouth + Vector2(0, -80), "Miam !", Color("#ff6fd8"))
-	_sfx("boss_hit", 1.4)
+	_sfx("munch", 1.0)
 	if is_instance_valid(_player) and _player.has_method(&"on_enemy_popped"):
 		_player.call(&"on_enemy_popped", mouth)
 	hit_taken.emit(meals)

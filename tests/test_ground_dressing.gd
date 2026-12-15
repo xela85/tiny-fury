@@ -44,3 +44,20 @@ func test_every_world_gets_surface_decorations() -> void:
 		node.call(&"setup", ground.tile_set, [ground])
 		assert_true((node.get("surface") as Array).size() > 10, "%s: decorated surface cells" % path)
 		level.free()
+
+
+## Performance: decorations are a few culled meshes, not thousands of draw commands
+## (drawing them in _draw cost ~2000 draw calls per frame in WebGL).
+func test_decorations_are_built_as_a_few_meshes() -> void:
+	for path: String in LEVELS:
+		var level: Node = load(path).instantiate()
+		var ground: TileMapLayer = level.get_node("Ground")
+		var node: Node2D = GroundDressing.new()
+		level.add_child(node)
+		node.call(&"setup", ground.tile_set, [ground])
+		var meshes := 0
+		for child in node.get_children():
+			if child is MeshInstance2D and (child as MeshInstance2D).mesh != null:
+				meshes += 1
+		assert_true(meshes > 0 and meshes < 40, "%s: %d decoration meshes" % [path, meshes])
+		level.free()

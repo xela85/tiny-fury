@@ -32,6 +32,8 @@ Pour fabriquer l'exe soi-même : installer les modèles d'export Godot 4.7.2, pu
 `godot --headless --path . --export-release "Windows Desktop" build/windows/TinyFury.exe`.
 
 ## Jouer dans le navigateur (clavier ou manette)
+**https://xela85.github.io/tiny-fury/** (mis à jour à chaque push sur `main`, job `pages`).
+
 Le job CI `web-export` fabrique la version navigateur (export Web sans threads, rendu compatibilité) :
 `TinyFury-web.zip` est joint à la release « latest » ; l'artefact `TinyFury-web-split` est la même version
 découpée en fichiers de moins de 30 Mo (`tools/web_split.py`) pour les hébergeurs qui limitent la taille.

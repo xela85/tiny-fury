@@ -32,6 +32,8 @@ Every asset in the game, its source and its license. Only CC0 or self-made asset
 | Giant Garden: `assets/sprites/tiles/jardin/` (recoloured painted jungle atlas: lawn on garden soil + morning sky, hedges and grass blades, giant flowers), magic seeds, garden props and the Taupinosaure drawn in code (`scripts/level/magic_seed.gd`, `world_prop.gd`, `scripts/enemies/mole_art.gd`, `mole/`) | Made by Claude with `tools/paint/jardin.py` / written for Tiny Fury | CC0 |
 | Moon: `assets/sprites/tiles/lune/` (recoloured painted jungle atlas: moon dust on lilac rock + starry sky with planets, craters, rocks), moon bubbles, moon props, the flying saucer and moon balls drawn in code (`scripts/level/low_gravity.gd`, `world_prop.gd`, `scripts/enemies/saucer_boss.gd`, `saucer/`) | Made by Claude with `tools/paint/lune.py` / written for Tiny Fury | CC0 |
 | `assets/audio/sfx/{grow,dig,ufo,boing}.wav` | Synthesised by Claude with `tools/sfx/new_worlds_sfx.py` | CC0 |
+| `assets/audio/sfx/{note,drum_boom,honk,cheer}.wav` (marimba note, bouncy drum, the Maestro's crest horn, claps) | Synthesised by Claude with `tools/sfx/music_sounds.py` | CC0 |
+| Music world: `assets/sprites/tiles/musique/` (recoloured painted jungle atlas: mint meadow on violin wood + sunset sky with a golden staff, organ pipes and harp, piano-keyboard hills); xylophones, drums, dancing notes, music props, the Maestro and his drums drawn in code (`scripts/level/music/`, `scripts/enemies/maestro_boss.gd`, `maestro/`) | Made by Claude with `tools/paint/musique.py` / written for Tiny Fury | CC0 |
 
 ### Beach level (level 4)
 
@@ -46,7 +48,7 @@ Every asset in the game, its source and its license. Only CC0 or self-made asset
 | `assets/sprites/enemies/glacier/*.svg` + `glacier_frames.tres` (ice boss, mammoth) | Self-made for Tiny Fury, drawn with `tools/glacier_svg.py` (own mammoth rig) | CC0 1.0 |
 | `assets/sprites/enemies/{bodybuilder,sausage_dog,krakoukass}/*.svg` + `*_frames.tres` (beach, volcano and cloud enemies) | Self-made for Tiny Fury, drawn with `tools/bodybuilder_svg.py`, `tools/sausage_dog_svg.py`, `tools/krakoukass_svg.py` (original designs) | CC0 1.0 |
 | `assets/sprites/enemies/bodybuilder_boss/*.svg` + `bodybuilder_boss_frames.tres` (beach boss, the Champion) | Self-made for Tiny Fury, drawn with `tools/bodybuilder_svg.py` (same rig, champion outfit) | CC0 1.0 |
-| `assets/audio/music/{jungle,volcano,ice,beach,jardin,bonbons,lune,nuages,boss}_loop.ogg` (2 min themes, one per world + one for boss fights) | Composed and synthesised by Claude with `tools/music/synth.py` (numpy synthesis: pads, plucks, FM piano, bells, sub bass, synthetic drums, convolution reverb; no samples, no SoundFont) | CC0 1.0 |
+| `assets/audio/music/{jungle,volcano,ice,beach,jardin,bonbons,lune,musique,nuages,boss}_loop.ogg` (2 min themes, one per world + one for boss fights) | Composed and synthesised by Claude with `tools/music/synth.py` (numpy synthesis: pads, plucks, FM piano, bells, sub bass, synthetic drums, convolution reverb; no samples, no SoundFont) | CC0 1.0 |
 
 ## Images IA (assets/ai/)
 

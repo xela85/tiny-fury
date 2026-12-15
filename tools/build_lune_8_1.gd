@@ -98,7 +98,7 @@ const ARENA_COL := 236
 const ARENA_TILES := 30
 const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/saucer_boss.tscn"
-const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
+const NEXT_LEVEL := "res://scenes/levels/musique_9_1.tscn"
 ## Wordless hint signs: [column, surface row, button, arrow].
 const SIGNS: Array = [[7, GY, "A", "up"], [133, GY, "A", "upright"]]
 

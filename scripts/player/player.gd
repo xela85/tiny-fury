@@ -107,6 +107,8 @@ const SCREAM_SHAKE_TIME := 0.15
 const SCREAM_MOUTH := Vector2(24, -34)
 
 var facing := 1
+## Rising from launch(): the jump cut is off until she comes down.
+var launched := false
 var _coyote_timer := 0.0
 var _jump_buffer_timer := 0.0
 var _dust: CPUParticles2D
@@ -212,7 +214,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_jump_buffer_timer -= delta
 
-	if can_jump(is_on_floor(), _coyote_timer, _jump_buffer_timer):
+	if can_jump(is_on_floor(), _coyote_timer, _jump_buffer_timer) and not launched:
 		velocity.y = JUMP_VELOCITY
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
@@ -220,12 +222,14 @@ func _physics_process(delta: float) -> void:
 		_squash(JUMP_STRETCH)
 		jumped.emit()
 
-	if Input.is_action_just_released(Actions.JUMP) and velocity.y < 0.0:
+	if Input.is_action_just_released(Actions.JUMP) and velocity.y < 0.0 and not launched:
 		velocity.y *= JUMP_CUT
 
 	var was_on_floor := is_on_floor()
 	var fall_speed := velocity.y
 	move_and_slide()
+	if launched and velocity.y >= 0.0:
+		launched = false
 	if not was_on_floor and is_on_floor() and is_real_landing(fall_speed):
 		_puff()
 		_squash(LAND_SQUASH)
@@ -288,6 +292,14 @@ func stomp_bounce(hold_jump: bool) -> void:
 	_jump_buffer_timer = 0.0
 	_squash(JUMP_STRETCH)
 	_puff()
+
+
+## Thrown up by the level (a drum of the Music world): releasing the jump
+## button does not cut this rise, so a child never loses the big bounce.
+func launch(vertical_speed: float) -> void:
+	stomp_bounce(true)
+	velocity.y = vertical_speed
+	launched = true
 
 
 ## Pure: vertical speed of the stomp bounce.

@@ -15,6 +15,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "jardin", "name": "Jardin", "scene": "res://scenes/levels/jardin_7_1.tscn", "stars": 69, "color": Color("#7fd65a")},
 	{"id": "bonbons", "name": "Bonbons", "scene": "res://scenes/levels/bonbons_6_1.tscn", "stars": 66, "color": Color("#ff7ad9")},
 	{"id": "lune", "name": "Lune", "scene": "res://scenes/levels/lune_8_1.tscn", "stars": 67, "color": Color("#b48cff")},
+	{"id": "musique", "name": "Musique", "scene": "res://scenes/levels/musique_9_1.tscn", "stars": 92, "color": Color("#ff8fc8")},
 	{"id": "nuages", "name": "Nuages", "scene": "res://scenes/levels/nuages_5_1.tscn", "stars": 74, "color": Color("#c9b8ff")},
 ]
 

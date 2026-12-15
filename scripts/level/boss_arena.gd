@@ -74,6 +74,9 @@ static func camera_centre(left_x: float, arena_width: float, bottom_y: float, vi
 
 ## Music of every boss fight.
 const BOSS_MUSIC := "boss_loop"
+## Music of this fight; empty = silence (the Music world's boss is a duel
+## of notes: they must be heard).
+@export var fight_music := BOSS_MUSIC
 
 
 func start_fight() -> void:
@@ -88,7 +91,10 @@ func start_fight() -> void:
 		player.call(&"set_respawn_point", global_position + Vector2(respawn_depth, -64))
 	_shoo_small_enemies()
 	boss.start_fight()
-	_music(BOSS_MUSIC)
+	if fight_music == "":
+		_stop_music()
+	else:
+		_music(fight_music)
 	fight_started.emit()
 
 
@@ -180,6 +186,12 @@ func _music(track: String) -> void:
 	var sfx := get_node_or_null(^"/root/Sfx")
 	if sfx != null and sfx.has_method(&"play_music"):
 		sfx.call(&"play_music", track)
+
+
+func _stop_music() -> void:
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"stop_music"):
+		sfx.call(&"stop_music")
 
 
 func _player() -> CharacterBody2D:

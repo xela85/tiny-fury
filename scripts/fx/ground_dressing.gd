@@ -19,6 +19,8 @@ const SOIL := 16
 const STYLES := {
 	"jungle": 0, "jardin": 1, "volcano": 2, "ice": 3,
 	"beach": 4, "bonbons": 5, "lune": 6, "nuages": 7,
+	# The Music world's mint meadow wears the garden's flowers and tufts.
+	"musique": 1,
 }
 
 const SWAY := preload("res://scripts/fx/ground_sway.gdshader")

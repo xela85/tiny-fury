@@ -9,7 +9,7 @@ uniform vec2 rect_size = vec2(10240.0, 384.0);
 uniform vec4 shallow : source_color = vec4(0.5, 0.92, 0.9, 0.9);
 uniform vec4 deep : source_color = vec4(0.1, 0.5, 0.8, 0.95);
 uniform vec4 foam : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 // Bend of what is behind (px). 0 = plain see-through water: use 0 on water
 // drawn IN FRONT of the heroine (WaterFront), which must not read the screen.
 uniform float refraction = 5.0;

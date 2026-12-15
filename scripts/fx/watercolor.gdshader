@@ -3,7 +3,7 @@ shader_type canvas_item;
 // paper grain, slightly wobbly pigment edges, darker pigment pooling at colour edges,
 // soft blotchy colour variation and a touch of granulation. Cheap: 5 screen taps + value noise.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform float intensity : hint_range(0.0, 1.0) = 1.0;
 uniform vec2 view_size = vec2(1920.0, 1080.0);
 // Canvas transform of the level camera, so pigment blotches stick to the world.

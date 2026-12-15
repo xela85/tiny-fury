@@ -72,10 +72,12 @@ const CHIMNEY_RIGHT_WALL: Array = [150, 152, -10, GY - 1]
 const PLATFORMS: Array = [
 	[95, 98, GY - 5],    # Sho: reached by the first geyser lift
 	[104, 107, GY - 5],  # Sho: reached by the second geyser lift
-	[145, 149, GY - 5],  # chimney ledges, zig-zag up
-	[140, 144, 2],
-	[145, 149, -3],
-	[140, 144, -8],
+	# Chimney ledges span the whole chimney: a child who holds right stays
+	# against the right wall, where a geyser waits on every floor (issue #90).
+	[140, 149, GY - 5],
+	[140, 149, 2],
+	[140, 149, -3],
+	[140, 149, -8],
 	[145, 149, -13],     # the top of the chimney
 ]
 const BRIDGES: Array = []
@@ -108,7 +110,7 @@ const GEYSER_WARNING := 1.0
 const SPAWN_COL := 3
 ## A flag at the start of each act and before each new idea (<= 25 columns).
 const CHECKPOINT_COLS: Array = [[22, GY], [41, GY], [60, GY], [73, GY], [88, GY], [108, GY],
-		[122, GY], [135, GY], [140, 2], [140, -8], [145, -13], [169, -1], [189, 9], [200, GY],
+		[122, GY], [135, GY], [147, 2], [147, -8], [145, -13], [169, -1], [189, 9], [200, GY],
 		[210, GY], [225, GY]]
 const FINISH_COL := 255
 const ARENA_COL := 228
@@ -123,7 +125,9 @@ const BUSH_COLS: Array = [[59, GY], [107, GY], [125, GY]]
 ## the chimney.
 const GEYSER_COLS: Array = [
 	[92, GY, 0.0], [101, GY, 0.5],
-	[143, GY, 0.0], [146, GY - 5, 0.4], [144, 2, 0.8], [146, -3, 0.2], [144, -8, 0.6],
+	# Chimney: one geyser per floor, stacked against the right wall, so that
+	# holding right is enough to climb (no zig-zag to the left).
+	[143, GY, 0.5], [149, GY, 0.0], [149, GY - 5, 0.5], [149, 2, 0.0], [149, -3, 0.5], [149, -8, 0.0],
 	[148, -13, 0.0],   # optional: lifts to the big star above the chimney
 ]
 ## Wordless hint signs: [column, surface row, button, arrow].
@@ -143,10 +147,10 @@ const STAR_ARCS: Array = [
 	[96.5, GY - 5, 3, 3.0, 30.0],  # geyser lift 1
 	[105.5, GY - 5, 3, 3.0, 30.0], # geyser lift 2
 	[115.5, GY, 3, 4.0, 60.0],     # short raft
-	[147.0, GY - 5, 2, 1.5, 20.0], # chimney ledges
-	[141.8, 2, 2, 1.5, 20.0],
+	[147.0, GY - 5, 2, 1.5, 20.0], # chimney ledges, on the way to the wall
+	[147.0, 2, 2, 1.5, 20.0],
 	[147.0, -3, 2, 1.5, 20.0],
-	[141.8, -8, 2, 1.5, 20.0],
+	[147.0, -8, 2, 1.5, 20.0],
 	[147.0, -13, 3, 2.0, 20.0],    # the top
 	[158.0, -7, 3, 3.0, 40.0],     # rock slide
 	[217.5, GY, 3, 6.0, 60.0],     # honour raft

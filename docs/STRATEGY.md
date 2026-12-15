@@ -5,29 +5,28 @@
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
 
-## Piliers et note actuelle (1-5) — tour 2, 2026-12-14
+## Piliers et note actuelle (1-5) — tour 3, 2026-12-15
 | Pilier | Note | Constat |
 |---|---|---|
-| Plaisir & sensations | 4 | Signaux clairs des boss (étoiles, « ! »), éclats visuels partout. |
-| Variété | 4 | Une mécanique, une palette, un boss et une musique par monde + musique de boss. |
-| Accessibilité (6 ans, seule) | 3 | Jungle et Volcan débloqués ; restent les bouées de la Plage (marée) et la cheminée du Volcan. |
+| Plaisir & sensations | 4 | Huit boss tous différents, éclats visuels partout. |
+| Variété | 5 | Huit mondes, une mécanique signature et un boss original chacun. |
+| Accessibilité (6 ans, seule) | 4 | Le bot atteint le boss dans les 8 mondes ; 1 chute au total (Plage). |
 | Progression | 3 | Carte + étoiles ; intérêt jamais vérifié. |
-| Image & son | 4 | Aucun mot à l'écran ; musique synthétisée moderne (à confirmer à l'oreille). |
-| Stabilité | 4 | 281 tests verts. |
+| Image & son | 3 | Jardin, Bonbons, Lune en aplats à côté des mondes aquarelle. |
+| Stabilité | 4 | 341 tests verts. |
 
 ## À garder
 - Les décors aquarelle et les personnages détourés à contours nets.
 - Zéro mot à l'écran (consigne de la famille) : uniquement pictogrammes, chiffres, signes.
-- Le principe « la mécanique attend l'enfant » (radeau, liane) : à appliquer partout.
+- Le principe « la mécanique attend l'enfant » (radeau, liane, marée) : à appliquer partout.
+- Tenir droite suffit pour avancer partout (cheminée du Volcan comprise).
 
-## Plan en cours (tour 2)
+## Plan en cours (tour 3)
 | # | Priorité | Score | Issue |
 |---|---|---|---|
-| 1 | Plage : la marée attend l'héroïne sur les bouées | 5×2÷1 = 10 | #89 |
-| 2 | Volcan : cheminée jouable en tenant droite | 5×2÷1 = 10 | #90 |
-| 3 | Jungle : chutes répétées vers x ≈ 11 130 | 3×2÷1 = 6 | #91 |
+| 1 | Décors aquarelle pour Jardin, Bonbons, Lune | 4×3÷2 = 6 | #111 |
 
-Mesure à surveiller au tour 3 : `tools/quality.sh bot` atteint le boss dans les 5 mondes.
+Mesure à surveiller au tour 4 : `tools/quality.sh bot` atteint le boss dans les 8 mondes avec ≤ 1 chute ; les captures des 3 nouveaux mondes sans aplats.
 
 ## Idées en attente (pas maintenant)
 - Redessiner en style IA les objets encore dessinés en code (liane, radeau, drapeaux, panneaux).
@@ -37,3 +36,4 @@ Mesure à surveiller au tour 3 : `tools/quality.sh bot` atteint le boss dans les
 - 2026-12-12 : musique rétro, boss semblables, étoiles inutiles, rendu insuffisant → carte et étoiles (PR 54), refonte des 5 niveaux (PR 65+), style IA (PR 71-76).
 - 2026-12-14 : tour 1 (`docs/playtests/2026-12-14-auto.md`) → PR 84 radeau, 85 liane, 86 signaux des boss, 87 aucun mot, 88 musique synthétisée.
 - 2026-12-14 : tour 2 (`docs/playtests/2026-12-14-auto-t2.md`).
+- 2026-12-15 : tour 3 (`docs/playtests/2026-12-15-auto.md`) → cheminée du Volcan à un geyser par étage (#90), raptors hors des radeaux, marée qui attend près des bouées, barre de colère lisible.

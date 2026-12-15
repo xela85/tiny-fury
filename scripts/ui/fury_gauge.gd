@@ -2,7 +2,9 @@ extends Control
 ## Fury gauge drawn in code: a fat rounded bar that fills orange -> red,
 ## flashes when full ("press POWER!") and pulses while super furious.
 
-const BG := Color(0.17, 0.1, 0.29, 0.7)
+const BG := Color(0.17, 0.1, 0.29, 0.92)
+## Light halo around the bar: readable on dark skies too (Lune, quality round 3).
+const HALO := Color(1.0, 0.97, 0.9, 0.85)
 const OUTLINE := Color("#2b1a4a")
 const FILL_LOW := Color("#ffb13b")
 const FILL_HIGH := Color("#ff3b3b")
@@ -69,6 +71,10 @@ func _draw() -> void:
 	draw_set_transform(Vector2(wobble_offset(_wobble_left), 0.0))
 	var rect := Rect2(Vector2.ZERO, size)
 	var radius := size.y / 2
+	var halo := StyleBoxFlat.new()
+	halo.bg_color = HALO
+	halo.set_corner_radius_all(int(radius + 3))
+	draw_style_box(halo, rect.grow(3))
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = BG
 	bg.set_corner_radius_all(int(radius))

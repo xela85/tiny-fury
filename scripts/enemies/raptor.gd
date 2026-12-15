@@ -67,7 +67,7 @@ func _move(delta: float) -> void:
 	_ledge_ray.force_raycast_update()
 	var wall_ahead := (is_on_wall() and get_wall_normal().x * direction < 0.0) \
 		or hazard_ahead(direction, global_position, _hazard_positions())
-	direction = next_direction(direction, is_on_floor(), wall_ahead, _ledge_ray.is_colliding())
+	direction = next_direction(direction, is_on_floor(), wall_ahead, _ground_ahead())
 
 	velocity.x = direction * _speed() + knockback.x
 	if is_on_floor():
@@ -97,6 +97,21 @@ func _hazard_positions() -> Array[Vector2]:
 ## Walking speed this frame (px/s). Subclasses pause or dash by overriding it.
 func _speed() -> float:
 	return SPEED
+
+
+## Solid ground ahead. A raft, cloud or buoy (a moving AnimatableBody2D) only
+## counts when the raptor already stands on it: raptors stay off rafts, where a
+## stomp would send the heroine into the lava.
+func _ground_ahead() -> bool:
+	if not _ledge_ray.is_colliding():
+		return false
+	var ahead := _ledge_ray.get_collider()
+	if not ahead is AnimatableBody2D:
+		return true
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() == ahead:
+			return true
+	return false
 
 
 func _place_ray() -> void:

@@ -142,6 +142,25 @@ func test_raptor_walks_and_turns_at_a_ledge() -> void:
 	await _cleanup(world)
 
 
+## Raptors stay off rafts (AnimatableBody2D) flush with their platform: a stomp
+## there would send her into the lava (quality round 3).
+func test_raptor_turns_before_a_raft() -> void:
+	var world := _world(0.0, 400.0)
+	var raft := AnimatableBody2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(192, 24)
+	var collision := CollisionShape2D.new()
+	collision.shape = shape
+	collision.position = Vector2(496, FLOOR_Y + 12.0)
+	raft.add_child(collision)
+	world.add_child(raft)
+	var raptor := _add_raptor(world, Vector2(300, FLOOR_Y - 1.0), 1)
+	for i in 3 * TICKS_PER_SECOND:
+		await _tree.physics_frame
+	assert_true(raptor.global_position.x < 400.0, "stayed on its ground (x=%.0f)" % raptor.global_position.x)
+	await _cleanup(world)
+
+
 func test_stomp_pops_and_bounces() -> void:
 	var world := _world()
 	var raptor := _add_raptor(world, Vector2(600, FLOOR_Y - 1.0))

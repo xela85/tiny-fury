@@ -47,7 +47,7 @@ func _ready() -> void:
 	var sub := _label("♥", 70, Color("#ff6fd8"), 28)
 	sub.position = Vector2(0, 380)
 	sub.size = Vector2(view.x, 120)
-	var prompt := _label("A", 56, Color("#3fbf4a"), 22)
+	var prompt := _label("␣" if Actions.using_keyboard else "A", 56, Color("#3fbf4a"), 22)
 	prompt.position = Vector2(0, view.y - 150)
 	prompt.size = Vector2(view.x, 100)
 	var blink := create_tween().set_loops()

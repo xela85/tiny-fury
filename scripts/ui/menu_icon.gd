@@ -5,6 +5,7 @@ extends Control
 
 enum Kind { PLAY, RESTART, HOME, PAUSE, PAD_A }
 
+const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const OUTLINE := Color("#2b1a4a")
 const COLORS := {
 	Kind.PLAY: Color("#3bd16f"),
@@ -26,6 +27,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(_center_pivot)
 	_center_pivot()
+	if kind == Kind.PAD_A and not Engine.is_editor_hint():
+		InputSetup.device_changed.connect(queue_redraw)
 
 
 func _center_pivot() -> void:
@@ -100,6 +103,8 @@ func _draw_restart(c: Vector2, r: float, color: Color) -> void:
 
 
 func _draw_pad_a(c: Vector2, r: float, color: Color) -> void:
+	if ButtonGlyph.draw_key(self, "A", c, r, color):
+		return
 	draw_circle(c + Vector2(0, r * 0.1), r, OUTLINE.lerp(Color.BLACK, 0.3))
 	draw_circle(c, r, OUTLINE)
 	draw_circle(c, r * 0.84, color)

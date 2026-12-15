@@ -33,6 +33,10 @@ func _run_all() -> void:
 	preload("res://scripts/autoload/input_setup.gd").register_actions()
 	# Tests must never read or write the real save file.
 	GameProgress.persist = false
+	# Run with --fixed-fps 60: hitstops count frames, not wall-clock time.
+	var fx := root.get_node_or_null("Fx")
+	if fx != null:
+		fx.set("frame_clock", true)
 	var total := 0
 	var failures := 0
 	# TEST_ONLY=volcan runs only the suites whose file name contains it.

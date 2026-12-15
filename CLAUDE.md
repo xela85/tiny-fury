@@ -26,11 +26,11 @@ Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gamep
 Agents: run `tools/test.sh` (same two commands, prints only failures + summary).
 ```sh
 godot --headless --path . --import
-godot --headless --path . -s res://tests/run_tests.gd
+godot --headless --fixed-fps 60 --path . -s res://tests/run_tests.gd
 ```
 - New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, in a file named `tests/test_*.gd` (discovered automatically).
 - Test methods may `await` (e.g. `await tree.physics_frame`) for multi-frame tests; see `tests/test_autoplay.gd` (scripted playthrough with `Input.action_press`).
-- CI runs the bot playthroughs (`tests/test_playthrough_*.gd`) in a parallel `playthrough` job (`TEST_SKIP` / `TEST_ONLY` env vars). It also fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
+- `--fixed-fps 60` runs the simulation faster than real time (each frame = 1/60 s of game time): the whole suite, bot playthroughs included, takes well under a minute. Never rely on wall-clock time (`Time.get_ticks_*`) in gameplay that tests exercise (see `Fx.frame_clock`). `TEST_ONLY` / `TEST_SKIP` env vars filter suites. CI fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
 
 ## Screenshots (visual QA)
 ```sh

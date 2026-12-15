@@ -127,7 +127,7 @@ const BIG_STARS: Array = [
 	[183.0, GY - 6.0], # secret 3: high ledge over the end of the slide
 ]
 const BOLTS: Array = [[12, GY, 60], [47, GY - 4, 60], [96, GY - 1, 60], [196, GY, 60], [214, GY, 60]]
-const RAPTORS: Array = [[18, GY], [58, GY], [76, GY], [83, GY], [115, GY], [126, GY], [198, GY], [228, GY]]
+const RAPTORS: Array = [[18, GY], [58, GY], [76, GY], [80, GY], [115, GY], [126, GY], [198, GY], [228, GY]]
 const PTERODACTYLS: Array = [[60, GY - 7], [125, GY - 7], [210, GY - 8]]
 ## [kind, column, surface row, flip]; kinds are painted sprites in BG_DIR.
 const DECOR: Array = [

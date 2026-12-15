@@ -3,12 +3,15 @@
 #   tools/publish_screenshots.sh main      -> screenshots/main/   (README gallery)
 #   tools/publish_screenshots.sh pr-<N>    -> screenshots/pr-<N>/ + one comment on PR N (updated in place)
 # The branch is rebuilt as a single commit each time, so the repo does not grow.
-# On main, folders of closed PRs are removed. Needs GH_TOKEN, GH_REPO, SHA (commit shown in the comment).
+# Folders of the last KEEP_PRS PRs are kept (merged ones too: their comment
+# keeps showing its pictures). Needs GH_TOKEN, GH_REPO, SHA (commit shown in the comment).
 set -euo pipefail
 TARGET="$1"
 SRC="$(cd "$(dirname "$0")/.." && pwd)/build/screenshots"
 BRANCH=screenshots
 MARKER="<!-- tiny-fury-screenshots -->"
+## PR folders kept on the branch (the newest ones), ~1 MB each.
+KEEP_PRS=40
 shopt -s nullglob
 files=("$SRC"/*.jpg)
 if [ ${#files[@]} -eq 0 ]; then
@@ -35,12 +38,11 @@ for attempt in 1 2 3 4 5; do
 	rm -rf "$TARGET"
 	mkdir -p "$TARGET"
 	cp "${files[@]}" "$TARGET/"
-	if [ "$TARGET" = main ]; then
-		open_prs=" $(gh api "repos/${GH_REPO}/pulls?state=open&per_page=100" --jq '.[].number' | tr '\n' ' ') "
-		for dir in pr-*; do
-			[[ "$open_prs" == *" ${dir#pr-} "* ]] || rm -rf "$dir"
-		done
-	fi
+	# Merged / closed PRs keep their folder, so the screenshots in their
+	# comment stay visible; only the oldest ones beyond KEEP_PRS are dropped.
+	for dir in $(ls -d pr-* 2>/dev/null | sort -t- -k2 -n -r | tail -n +$((KEEP_PRS + 1))); do
+		rm -rf "$dir"
+	done
 	printf '# Captures du jeu\nGénérées par la CI (`tools/gallery.sh`). `main/` = dernière version fusionnée (galerie du README), `pr-<N>/` = PR ouverte N.\nCette branche est réécrite à chaque publication : ne pas y travailler.\n' > README.md
 	git checkout -q --orphan "tmp-$attempt"
 	git add -A

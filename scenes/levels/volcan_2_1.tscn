@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/ai/background/volcan_mid.png" id="3_dpi8u"]
 [ext_resource type="Texture2D" path="res://assets/ai/background/volcan_near.png" id="4_572ft"]
 [ext_resource type="Shader" path="res://scripts/fx/lava.gdshader" id="5_4v2ux"]
+[ext_resource type="Shader" path="res://scripts/fx/heat_haze.gdshader" id="5_haze1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/rock.png" id="6_nb3qy"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/decor/dino_bones.svg" id="7_4isij"]
 [ext_resource type="TileSet" path="res://assets/sprites/tiles/volcano/volcano_tileset.tres" id="8_s5cst"]
@@ -38,6 +39,11 @@ shader_parameter/hot = null
 shader_parameter/mid = null
 shader_parameter/deep = null
 shader_parameter/crust = null
+shader_parameter/falling = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_haze1"]
+shader = ExtResource("5_haze1")
+shader_parameter/strength = 5.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_l4aqr"]
 shader = ExtResource("5_4v2ux")
@@ -235,6 +241,14 @@ offset_top = 808.0
 offset_right = 16704.0
 offset_bottom = 1192.0
 color = Color(1, 0.3529412, 0.12156863, 1)
+
+[node name="HeatHaze" type="ColorRect" parent="." unique_id=1580042213]
+material = SubResource("ShaderMaterial_haze1")
+offset_left = -64.0
+offset_top = 600.0
+offset_right = 16704.0
+offset_bottom = 830.0
+mouse_filter = 2
 
 [node name="Embers" type="CPUParticles2D" parent="." unique_id=1733832000]
 position = Vector2(8384, 808)

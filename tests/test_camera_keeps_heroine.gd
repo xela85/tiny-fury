@@ -34,10 +34,12 @@ func test_heroine_stays_on_screen_at_the_top_of_every_world() -> void:
 		var player: CharacterBody2D = level.get_node("Player")
 		player.set_physics_process(false)
 		player.global_position = Level.body_position_for_feet(top) - Vector2(0, JUMP_PX)
+		player.reset_physics_interpolation()
 		var camera: Camera2D = level.camera
 		camera.reset_smoothing()
+		# The camera follows on physics ticks (physics interpolation).
 		for i in 5:
-			await _tree.process_frame
+			await _tree.physics_frame
 		var view_h: float = level.get_viewport_rect().size.y / camera.zoom.y
 		var screen_top := camera.get_screen_center_position().y - view_h / 2.0
 		var head := player.global_position.y - HEAD_PX

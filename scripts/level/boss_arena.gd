@@ -117,12 +117,13 @@ func _lock_camera() -> void:
 		bottom = (level.get(&"bounds") as Rect2).end.y
 	camera = Camera2D.new()
 	camera.name = "ArenaCamera"
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	add_child(camera)
 	camera.zoom = old.zoom if old != null else Vector2.ONE
 	camera.global_position = old.get_screen_center_position() if old != null \
 			else camera_centre(global_position.x, width, bottom, view)
 	camera.make_current()
-	var tween := create_tween()
+	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(camera, "global_position", camera_centre(global_position.x, width, bottom, view),
 			CAMERA_PAN_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 

@@ -56,6 +56,7 @@ func _ready() -> void:
 	var cam := Camera2D.new()
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
+	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	player.add_child(cam)
 	Sfx.watch_player(player)
 	Sfx.play_music("jungle_loop")

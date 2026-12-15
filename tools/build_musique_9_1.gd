@@ -27,6 +27,7 @@ const XYLO_SCRIPT := "res://scripts/level/music/xylophone.gd"
 const DRUM_SCRIPT := "res://scripts/level/music/drum.gd"
 const BEAT_SCRIPT := "res://scripts/level/music/beat_platform.gd"
 const PROP_SCRIPT := "res://scripts/level/music/music_prop.gd"
+const AMBIENCE_SCRIPT := "res://scripts/fx/music_ambience.gd"
 const ANIMAL_SCRIPT := "res://scripts/level/music/music_animal.gd"
 const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const STAR_SCENE := "res://scenes/pickups/star.tscn"
@@ -198,6 +199,15 @@ func _build() -> void:
 		sprite.centered = false
 		sprite.position = Vector2(0, (GY + 3) * TILE - 1080)
 		_add(root, parallax, sprite, "Sprite2D")
+
+	# Shaders: ribbons of sound and light-notes in the sky, backgrounds that
+	# glow on the beat (in front of the painted sky, behind everything else).
+	var ambience := Node2D.new()
+	ambience.set_script(load(AMBIENCE_SCRIPT))
+	ambience.position = Vector2(0, (GY - 30) * TILE)
+	ambience.set(&"size", Vector2(268 * TILE, 33 * TILE))
+	ambience.set(&"ribbon_y", float((GY - 9) * TILE))
+	_add(root, root, ambience, "MusicAmbience")
 
 	var props := _add(root, root, Node2D.new(), "Props")
 	for i in PROPS.size():

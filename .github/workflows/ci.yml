@@ -340,6 +340,46 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # On main only: the browser version on GitHub Pages
+  # (https://xela85.github.io/tiny-fury/). Pages source must be "GitHub Actions".
+  pages:
+    needs: [test, playthrough, web-export]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TinyFury-web
+          path: dist
+
+      - name: Unzip web build
+        run: |
+          mkdir -p site
+          unzip -q dist/TinyFury-web.zip -d site
+          touch site/.nojekyll
+          ls -la site
+
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   # On main only: publish the exe to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury.exe) and drop older releases.
   release:

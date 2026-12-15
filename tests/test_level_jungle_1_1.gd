@@ -39,10 +39,10 @@ func _cleanup(level: Node) -> void:
 
 func test_camera_limits_keep_short_levels_at_the_bottom() -> void:
 	var limits := Level.camera_limits(Rect2(0, 0, 8000, 1024), Vector2(1920, 1080))
-	assert_eq(limits.position, Vector2i(0, -56), "top-left:")
+	assert_eq(limits.position, Vector2i(0, -832), "top-left (sky headroom):")
 	assert_eq(limits.end, Vector2i(8000, 1024), "bottom-right:")
 	var tall := Level.camera_limits(Rect2(0, -500, 8000, 2000), Vector2(1920, 1080))
-	assert_eq(tall.position.y, -500, "tall level keeps its top:")
+	assert_eq(tall.position.y, -1332, "tall level keeps its top + headroom:")
 	var narrow := Level.camera_limits(Rect2(0, 0, 1000, 1200), Vector2(1920, 1080))
 	assert_eq(narrow.end.x, 1920, "narrow level is at least one screen wide:")
 

@@ -12,6 +12,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "volcan", "name": "Volcan", "scene": "res://scenes/levels/volcan_2_1.tscn", "stars": 58, "color": Color("#ff7a2f")},
 	{"id": "banquise", "name": "Banquise", "scene": "res://scenes/levels/banquise_3_1.tscn", "stars": 70, "color": Color("#7fd6ff")},
 	{"id": "plage", "name": "Plage", "scene": "res://scenes/levels/plage_4_1.tscn", "stars": 63, "color": Color("#ffd36b")},
+	{"id": "jardin", "name": "Jardin", "scene": "res://scenes/levels/jardin_7_1.tscn", "stars": 69, "color": Color("#7fd65a")},
 	{"id": "bonbons", "name": "Bonbons", "scene": "res://scenes/levels/bonbons_6_1.tscn", "stars": 66, "color": Color("#ff7ad9")},
 	{"id": "nuages", "name": "Nuages", "scene": "res://scenes/levels/nuages_5_1.tscn", "stars": 74, "color": Color("#c9b8ff")},
 ]

@@ -37,9 +37,9 @@ func test_on_the_map_before_the_clouds() -> void:
 	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the clouds:")
 	assert_true(level.get(&"jelly_enemies"), "gummy enemies")
 	level.free()
-	var plage: Node = load("res://scenes/levels/plage_4_1.tscn").instantiate()
-	assert_eq(plage.get(&"next_level"), SCENE, "the beach leads here:")
-	plage.free()
+	var jardin: Node = load("res://scenes/levels/jardin_7_1.tscn").instantiate()
+	assert_eq(jardin.get(&"next_level"), SCENE, "the garden leads here:")
+	jardin.free()
 
 
 ## Every pit is narrow or bridged by a belt.

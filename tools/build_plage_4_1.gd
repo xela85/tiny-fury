@@ -36,7 +36,7 @@ const TILESET := "res://assets/sprites/tiles/beach/beach_tileset.tres"
 
 const OUT := "res://scenes/levels/plage_4_1.tscn"
 const DIR := "res://assets/sprites/tiles/jungle/"
-const NEXT_LEVEL := "res://scenes/levels/bonbons_6_1.tscn"
+const NEXT_LEVEL := "res://scenes/levels/jardin_7_1.tscn"
 const SEA_COLOR := Color("#3fb6d8")
 const SEA_SHADER := "res://scripts/fx/sea.gdshader"
 

@@ -15,9 +15,9 @@ const SOUNDS: Array[String] = [
 	"jump", "land", "pop", "star", "lightning", "hurt", "scream",
 	"checkpoint", "victory", "fury_full", "respawn", "not_ready",
 	"roar", "boss_hit", "geyser", "splash", "bark", "krakoukass", "flex",
-	"stretch", "snap",
+	"stretch", "snap", "grow", "dig", "ufo", "boing",
 ]
-const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "nuages_loop"]
+const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
 ## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {

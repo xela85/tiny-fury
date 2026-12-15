@@ -122,7 +122,7 @@ const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/maestro_boss.tscn"
 ## The Maestro stands on his podium on the right of the stage.
 const BOSS_START := 1720.0
-const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
+const NEXT_LEVEL := "res://scenes/levels/poney_10_1.tscn"
 ## Wordless hint signs: [column, surface row, button, arrow].
 const SIGNS: Array = [[29, GY, "A", "up"]]
 

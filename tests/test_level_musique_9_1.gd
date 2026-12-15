@@ -64,15 +64,15 @@ func _helped(level: Node, wall_x: float) -> bool:
 	return false
 
 
-func test_on_the_map_before_the_clouds() -> void:
+func test_on_the_map_before_the_pony_world() -> void:
 	var i := GameProgress.level_index("musique")
 	assert_true(i >= 0, "on the map")
 	assert_eq(GameProgress.LEVELS[i - 1]["id"], "lune", "after the Moon:")
-	assert_eq(GameProgress.LEVELS[i + 1]["id"], "nuages", "the clouds stay the finale:")
+	assert_eq(GameProgress.LEVELS[i + 1]["id"], "poney", "the Pony world comes next:")
 	var level: Node = load(SCENE).instantiate()
 	assert_eq(String(level.get(&"level_id")), "musique")
 	assert_eq(level.get(&"music"), &"musique_loop", "own music:")
-	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the clouds:")
+	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the Pony world:")
 	level.free()
 	var moon: Node = load("res://scenes/levels/lune_8_1.tscn").instantiate()
 	assert_eq(moon.get(&"next_level"), SCENE, "the Moon leads here:")

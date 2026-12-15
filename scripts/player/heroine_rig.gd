@@ -56,6 +56,10 @@ const KEYS: Array[StringName] = [
 var hat_anchor: Node2D
 ## On skis (banquise sled race): she never walks, she glides (pose "ski").
 var skiing := false
+## On her pony (Pony world): she sits on the saddle, reins in her hands.
+var riding := false
+## Extra height of the whole picture (on the pony: up on the saddle).
+var lift := 0.0
 var _sprite: AnimatedSprite2D
 var _s := 0.29 ## picture -> Visual scale (the AnimatedSprite2D's)
 var _origin := Vector2.ZERO ## top-left of the picture, in Visual space
@@ -80,11 +84,14 @@ static func rest_pose() -> Dictionary:
 
 ## Pure: which picture an animation uses.
 static func view_for(anim: StringName) -> View:
-	return View.SIDE if anim in [&"run", &"jump", &"fall", &"ski"] else View.FRONT
+	return View.SIDE if anim in [&"run", &"jump", &"fall", &"ski", &"ride", &"ride_jump"] else View.FRONT
 
 
 ## Pure: the animation actually posed (on skis, walking becomes gliding).
-static func posed_anim(anim: StringName, on_skis: bool) -> StringName:
+static func posed_anim(anim: StringName, on_skis: bool, on_pony := false) -> StringName:
+	if on_pony:
+		# Seated on the saddle whatever happens (seen from the side).
+		return &"ride_jump" if anim in [&"jump", &"fall"] else &"ride"
 	return &"ski" if on_skis and anim in [&"run", &"idle"] else anim
 
 
@@ -123,6 +130,27 @@ static func pose_for(anim: StringName, t: float) -> Dictionary:
 			p[&"bob_y"] = 6.0 + 1.5 * sin(t * TAU * 3.0)
 			p[&"head"] = -0.06
 			p[&"cape"] = 0.35 + 0.08 * sin(t * TAU * 4.0)
+		&"ride":
+			# On the saddle: both legs hang down the pony's side, knees a
+			# little forward, hands forward on the reins.
+			p[&"leg_f"] = -0.3
+			p[&"leg_b"] = -1.0
+			p[&"arm_f"] = -0.75 + 0.05 * sin(t * TAU * 2.0)
+			p[&"arm_b"] = -0.6 + 0.05 * sin(t * TAU * 2.0)
+			p[&"body"] = 0.06
+			p[&"bob_y"] = -absf(sin(t * TAU * 1.6)) * 3.0
+			p[&"head"] = -0.03
+			p[&"cape"] = 0.25 + 0.08 * sin(t * TAU * 3.0)
+		&"ride_jump":
+			# Over a bar: she leans forward with the pony, cape flying.
+			p[&"leg_f"] = -0.45
+			p[&"leg_b"] = -1.1
+			p[&"arm_f"] = -1.15
+			p[&"arm_b"] = -1.0
+			p[&"body"] = 0.24
+			p[&"head"] = -0.12
+			p[&"breath"] = 1.03
+			p[&"cape"] = 0.5 + 0.06 * sin(t * TAU * 4.0)
 		&"jump":
 			p[&"leg_f"] = -0.2
 			p[&"leg_b"] = 0.15
@@ -277,7 +305,7 @@ func _process(delta: float) -> void:
 	if _sprite == null:
 		return
 	_time += delta * maxf(_sprite.speed_scale, 0.1)
-	var anim := posed_anim(_sprite.animation, skiing)
+	var anim := posed_anim(_sprite.animation, skiing, riding)
 	var want := view_for(anim)
 	if want != _view and _turn <= 0.0:
 		_turn = TURN_TIME
@@ -300,7 +328,7 @@ func _show_view() -> void:
 
 
 func _apply(p: Dictionary) -> void:
-	position = Vector2(p[&"bob_x"], p[&"bob_y"])
+	position = Vector2(p[&"bob_x"], p[&"bob_y"] + lift)
 	var j: Dictionary = _joints[_view]
 	var body: Node2D = j[&"body"]
 	body.rotation = p[&"body"]

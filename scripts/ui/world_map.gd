@@ -43,6 +43,7 @@ const ART := {
 	"bonbons": ["res://assets/sprites/tiles/bonbons/painted/bg_1_sky.png", "res://assets/sprites/tiles/bonbons/painted/bg_2_hills.png", "res://assets/sprites/tiles/bonbons/painted/bg_3_lollipops.png"],
 	"lune": ["res://assets/sprites/tiles/lune/painted/bg_1_sky.png", "res://assets/sprites/tiles/lune/painted/bg_2_craters.png", "res://assets/sprites/tiles/lune/painted/bg_3_rocks.png"],
 	"musique": ["res://assets/sprites/tiles/musique/painted/bg_1_sky.png", "res://assets/sprites/tiles/musique/painted/bg_2_pipes.png", "res://assets/sprites/tiles/musique/painted/bg_3_keys.png"],
+	"poney": ["res://assets/sprites/tiles/poney/painted/bg_1_sky.png", "res://assets/sprites/tiles/poney/painted/bg_2_hills.png", "res://assets/sprites/tiles/poney/painted/bg_3_fence.png"],
 	"nuages": ["res://assets/ai/background/nuages_far.jpg", "res://assets/ai/background/nuages_mid.png", "res://assets/ai/background/nuages_near.png"],
 }
 

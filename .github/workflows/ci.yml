@@ -50,6 +50,53 @@ jobs:
             exit 1
           fi
 
+  # Automatic play test: a bot that "holds right like a child" plays all 8
+  # worlds (tools/bot_run.gd) and must reach every boss. Metrics table (falls,
+  # hits, stuck spots) goes to the run summary; ~1 min with --fixed-fps.
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import > import.log 2>&1
+
+      - name: Bot plays the 8 worlds
+        run: |
+          set -o pipefail
+          tools/quality.sh bot 2>&1 | tee playtest.log
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Play test automatique (bot)" >> "$GITHUB_STEP_SUMMARY"
+          cat build/quality/bot.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "pas de résultat" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload bot metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest
+          path: build/quality/
+
   # Gallery of in-game screenshots (title, map, one per world), published to the
   # orphan branch "screenshots": a comment on each PR, and the README gallery on main.
   screenshots:
@@ -298,7 +345,7 @@ jobs:
   # On main only: the browser version on GitHub Pages
   # (https://xela85.github.io/tiny-fury/). Pages source must be "GitHub Actions".
   pages:
-    needs: [test, web-export]
+    needs: [test, playtest, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -338,7 +385,7 @@ jobs:
   # On main only: publish the exe to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury.exe) and drop older releases.
   release:
-    needs: [test, windows-export, web-export]
+    needs: [test, playtest, windows-export, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

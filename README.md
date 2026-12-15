@@ -19,18 +19,6 @@ Chaque PR reçoit aussi un commentaire avec ses propres captures.
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/07_jardin.jpg?raw=true" width="400" alt="Jardin géant"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/08_bonbons.jpg?raw=true" width="400" alt="Pays des Bonbons"> |
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/09_lune.jpg?raw=true" width="400" alt="Lune"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/10_nuages.jpg?raw=true" width="400" alt="Nuages"> |
 
-## Jouer sous Windows (sans installer Godot)
-Chaque push sur `main` fabrique automatiquement `TinyFury.exe` (un seul fichier, rien à installer).
-1. Télécharger la dernière version (il faut être connecté à GitHub, le dépôt est privé) :
-   **https://github.com/xela85/tiny-fury/releases/latest/download/TinyFury.exe**
-   (ou page [Releases](https://github.com/xela85/tiny-fury/releases/latest)). Seule la dernière version est gardée.
-2. **Brancher la manette avant de lancer le jeu.**
-3. Double-cliquer sur `TinyFury.exe`. Le jeu n'est pas signé : si Windows SmartScreen affiche
-   « Windows a protégé votre ordinateur », cliquer sur **Informations complémentaires** puis **Exécuter quand même**.
-
-Pour fabriquer l'exe soi-même : installer les modèles d'export Godot 4.7.2, puis
-`godot --headless --path . --export-release "Windows Desktop" build/windows/TinyFury.exe`.
-
 ## Jouer dans le navigateur (clavier ou manette)
 **https://xela85.github.io/tiny-fury/** (mis à jour à chaque push sur `main`, job `pages`).
 

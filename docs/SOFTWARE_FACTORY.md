@@ -12,7 +12,7 @@ Le jeu est fabriqué par une équipe d'agents Claude spécialisés, coordonnés 
 | Dev gameplay | `.claude/agents/gameplay-dev.md` | Héroïne, ennemis, pouvoirs, niveaux, tests |
 | Dev effets & sons | `.claude/agents/fx-audio-dev.md` | Explosions, confettis, secousses, sons et musiques générés |
 | Artiste | `.claude/agents/artist.md` | Sprites et décors en SVG dessinés à la main |
-| Testeur | `.claude/agents/qa-tester.md` | Tests auto, captures d'écran, difficulté, export Windows |
+| Testeur | `.claude/agents/qa-tester.md` | Tests auto, captures d'écran, difficulté, export Web |
 | Relecteur | `.claude/agents/reviewer.md` | Relit les PR à risque et donne un verdict avant fusion |
 
 ## Le cycle d'une issue (mode économe, par défaut)
@@ -56,7 +56,7 @@ Modèle : `opus` pour le tour du directeur (une passe par tour, c'est là qu'un 
 - **Dépendances** : une issue bloquée par une autre l'indique dans son corps (`Dépend de #n`) ; on ne la lance qu'après la fusion de la dépendance.
 - **Petites PR** : une issue = une PR, idéalement moins de 400 lignes.
 - **Qualité** : pas de fusion sans CI verte (plus le verdict `APPROVE` du relecteur pour une PR à risque).
-- **Jalons** : chaque jalon (milestone GitHub) se termine par une passe du testeur et un exécutable Windows téléchargeable depuis la release GitHub `latest` (republiée par la CI à chaque push sur `main`).
+- **Jalons** : chaque jalon (milestone GitHub) se termine par une passe du testeur et la version navigateur en ligne (GitHub Pages, republiée par la CI à chaque push sur `main`).
 
 ## Labels
 - Rôle : `role:design`, `role:gameplay`, `role:fx-audio`, `role:art`, `role:qa`

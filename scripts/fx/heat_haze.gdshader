@@ -4,7 +4,7 @@ shader_type canvas_item;
 // `fade_up` = strongest at the bottom, fading towards the top (heat haze);
 // otherwise strongest at the top, fading down (under water).
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform float strength = 4.0; // max bend, px
 uniform float speed = 1.6;
 uniform float scale = 0.035; // waves per px

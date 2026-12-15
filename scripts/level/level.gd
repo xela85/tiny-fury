@@ -61,6 +61,8 @@ var player: Player
 var camera: Camera2D
 var hud: Hud
 var pause_menu: PauseMenu
+## Sky (px) the camera may show above the highest tiles: a jump + a beanstalk.
+const CAMERA_HEADROOM := 832.0
 ## Level bounds in pixels (from the Ground tiles).
 var bounds := Rect2()
 ## Below this y the heroine has fallen out and reappears at the last flag.
@@ -89,9 +91,9 @@ func _sway_background() -> void:
 				var mat := ShaderMaterial.new()
 				mat.shader = BgSway
 				mat.set_shader_parameter(&"amount", sway_amount(i, layers.size(), background_sway))
-				# Levels with a flat Sky colour behind: melt the picture's top into it.
-				if has_node(^"Sky"):
-					mat.set_shader_parameter(&"top_fade", 160.0)
+				# Melt the picture's top into the sky behind it (Sky layer or the
+				# clear colour): the camera may go higher than the picture.
+				mat.set_shader_parameter(&"top_fade", 160.0)
 				(sprite as Sprite2D).material = mat
 
 
@@ -143,8 +145,10 @@ static func tiles_bounds(layer: TileMapLayer) -> Rect2:
 ## Pure: camera limits (left, top, right, bottom) for a level of `level_rect`
 ## seen through a viewport of `view_size` world pixels. Short levels get their
 ## top limit raised so the bottom of the level stays at the bottom of the screen.
+## The top keeps CAMERA_HEADROOM of sky above the highest tiles, so the heroine
+## never leaves the screen on a high ledge or a beanstalk (Jardin).
 static func camera_limits(level_rect: Rect2, view_size: Vector2) -> Rect2i:
-	var top := minf(level_rect.position.y, level_rect.end.y - view_size.y)
+	var top := minf(level_rect.position.y - CAMERA_HEADROOM, level_rect.end.y - view_size.y)
 	var right := maxf(level_rect.end.x, level_rect.position.x + view_size.x)
 	return Rect2i(Vector2i(int(level_rect.position.x), int(top)),
 			Vector2i(int(right - level_rect.position.x), int(level_rect.end.y - top)))

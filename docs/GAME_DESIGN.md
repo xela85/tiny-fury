@@ -68,7 +68,7 @@ Un jeu de plateforme à défilement horizontal où une petite fille de 6 ans, pl
 ## Technique
 - Godot 4.7, GDScript, rendu Forward+, 1920×1080, physique à 120 Hz.
 - Graphismes : formes dessinées en code au début, puis assets libres CC0 ou générés, crédités dans `assets/CREDITS.md`.
-- Export Windows (.exe) à partir de l'étape 3.
+- Export Web (navigateur, GitHub Pages) ; l'exe Windows a été abandonné (2026-12-15).
 
 ## Feuille de route
 1. ✅ Fondations : repo, projet Godot, manette, tests, CI.

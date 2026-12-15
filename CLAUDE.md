@@ -1,6 +1,6 @@
 # Tiny Fury — instructions for agents
 
-2D platformer for a 6-year-old, built with **Godot 4.7** and **GDScript**. Target: Windows PC, gamepad first.
+2D platformer for a 6-year-old, built with **Godot 4.7** and **GDScript**. Target: web browser (GitHub Pages), gamepad first, keyboard fully supported.
 Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gameplay.
 
 ## Golden rules

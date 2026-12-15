@@ -14,7 +14,7 @@ signal level_chosen(index: int)
 signal back_requested
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
-const HEROINE_FRAMES := preload("res://assets/sprites/heroine/heroine_frames.tres")
+const HEROINE_FRAMES := preload("res://assets/ai/heroine/heroine_ai_frames.tres")
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const MUSIC := "jungle_loop"
@@ -75,7 +75,8 @@ func _ready() -> void:
 		_art.append([load(paths[0]) as Texture2D, load(paths[1]) as Texture2D, load(paths[2]) as Texture2D])
 	_heroine = AnimatedSprite2D.new()
 	_heroine.sprite_frames = HEROINE_FRAMES
-	_heroine.scale = Vector2(1.3, 1.3)
+	_heroine.scale = Vector2(0.3, 0.3)
+	_heroine.offset = Vector2(0, -261.5)
 	add_child(_heroine)
 	_heroine.play(&"idle")
 	var view := get_viewport_rect().size
@@ -178,7 +179,7 @@ static func spline(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: float)
 
 ## Where the heroine stands above world `index` (map space).
 func hero_position(index: int) -> Vector2:
-	return node_position(index, get_viewport_rect().size) + Vector2(0, -NODE_RADIUS - 34)
+	return node_position(index, get_viewport_rect().size) + Vector2(0, -NODE_RADIUS + 12)
 
 
 # --- Input --------------------------------------------------------------------

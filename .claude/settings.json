@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tools/test.sh:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh api -X PUT repos/xela85/tiny-fury/pulls/*/merge*)",
+      "Bash(gh api --method PUT repos/xela85/tiny-fury/pulls/*/merge*)"
+    ]
+  }
+}

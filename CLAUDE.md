@@ -1,48 +1,38 @@
-# Tiny Fury — instructions for agents
+# Tiny Fury — instructions pour les agents
 
-2D platformer for a 6-year-old, built with **Godot 4.7** and **GDScript**. Target: web browser (GitHub Pages), gamepad first, keyboard fully supported.
-Game design lives in `docs/GAME_DESIGN.md` (French). Read it before adding gameplay.
+Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible : navigateur (GitHub Pages) uniquement, manette en priorité, clavier complet. Conception : `docs/GAME_DESIGN.md`, `docs/LEVEL_DESIGN.md`. Répondre à l'utilisatrice **en français**.
 
-## Golden rules
-- **Fun over challenge.** No game over, generous checkpoints, forgiving controls. A 6-year-old must be able to finish every level.
-- **Gamepad first.** Every action must work with an Xbox/PlayStation pad. Register new inputs in `scripts/autoload/input_setup.gd`, never by hand in `project.godot`. Use the action constants from that file.
-- **Juice everything.** Hits, jumps, landings and powers get particles, screen shake or sound. Prefer `GPUParticles2D`/`CPUParticles2D`, `Tween` and shaders.
-- **Kind tone.** The heroine is angry but never mean; enemies are cartoonish and "pop" rather than die. No blood, no scary content.
+## Règles d'or
+- **Fun avant défi** : pas de game over, checkpoints généreux. Un enfant de 6 ans doit finir chaque niveau.
+- **AUCUN texte à l'écran** (l'enfant ne lit pas) : guider par visuels et sons.
+- **Manette d'abord** : toute action marche à la manette. Nouvelles entrées dans `scripts/autoload/input_setup.gd` (constantes de ce fichier), jamais à la main dans `project.godot`.
+- **Du « juice » partout** : particules, tremblement, sons, tweens, shaders. Ton gentil : ennemis « pop », pas de sang.
+- **Web seulement** : pas d'exe Windows. Mise en ligne = GitHub Pages via la CI.
+- Assets : CC0 ou faits maison, sources dans `assets/CREDITS.md`. Pas de captures dans le dépôt.
 
-## Code conventions
-- GDScript with static typing (`var x := ...`, typed params and returns). Tabs for indentation.
-- Files `snake_case.gd`; nodes `PascalCase`. One script per scene root.
-- Load other scripts with `preload` into a `const` (do not shadow autoload names).
-- Keep game rules in **static, pure functions** where possible so they can be unit-tested (see `scripts/player/player.gd`).
-- Placeholder art is drawn in code (`_draw`, `Polygon2D`) until real assets exist. Only CC0 / self-made assets; record each asset's source and license in `assets/CREDITS.md`.
+## Carte du dépôt
+- `scenes/levels/<monde>_N_1.tscn` : 8 niveaux (jungle, volcan, banquise, plage, bonbons, jardin, lune, nuages). `scenes/ui/title.tscn` = entrée, `main.tscn` = jungle.
+- **Les .tscn de niveaux sont GÉNÉRÉS** par `tools/build_<monde>_N_1.gd`. **Ne jamais lire ni éditer ces .tscn** : modifier le builder, puis le relancer (`godot --headless --path . -s res://tools/build_xxx.gd`). Idem `tools/build_*_frames.gd`, `build_jungle_tileset.gd`.
+- `scripts/player/` joueuse (règles en fonctions statiques testables) ; `scripts/level/` mécaniques de niveau + `boss_arena.gd` ; `scripts/enemies/` ennemis et boss (`*_boss.gd`, base `enemy.gd`) ; `scripts/fx/` effets et shaders (`.gdshader`) ; `scripts/ui/` HUD, titre, carte ; `scripts/progress.gd` progression/étoiles/carte du monde.
+- `assets/ai/` sprites et fonds ; `tools/*_svg.py`, `tools/music/`, `tools/sfx/` générateurs d'art et de sons.
+- `tests/` : tests headless (`tests/test_*.gd`, `extends "res://tests/test_case.gd"`, méthodes `test_*`, `await` possible). `--fixed-fps 60` : ne jamais se fier à l'heure réelle (`Fx.frame_clock`).
+- `.github/workflows/ci.yml` : tests, bot, captures, déploiement Pages. `.claude/agents/` rôles ; `docs/SOFTWARE_FACTORY.md` processus.
 
-## Layout
-- `scenes/` — `.tscn` scenes (`ui/title.tscn` is the entry point and leads to `main.tscn`, the first level)
-- `scripts/autoload/` — singletons registered in `project.godot`
-- `scripts/player/`, `scripts/level/`, `scripts/enemies/`, `scripts/fx/` — gameplay code
-- `tests/` — headless unit and smoke tests
+## Code
+- GDScript typé (`var x := ...`), tabulations, fichiers `snake_case.gd`, nœuds `PascalCase`, un script par racine de scène. `preload` dans un `const`.
+- Ne jamais mettre des centaines de `draw_*` dans un `_draw` couvrant le niveau (perfs) : maillages. Mesurer avec `tools/draw_calls.gd`, `tools/profile.gd`.
+- Lecture d'écran (shader) seulement pour un calque derrière le gameplay.
+- Après une téléportation : `reset_physics_interpolation()`.
 
-## Tests (must pass before any PR)
-Agents: run `tools/test.sh` (same two commands, prints only failures + summary).
-```sh
-godot --headless --path . --import
-godot --headless --fixed-fps 60 --path . -s res://tests/run_tests.gd
-```
-- New suite: `extends "res://tests/test_case.gd"`, methods `test_*`, in a file named `tests/test_*.gd` (discovered automatically).
-- Test methods may `await` (e.g. `await tree.physics_frame`) for multi-frame tests; see `tests/test_autoplay.gd` (scripted playthrough with `Input.action_press`).
-- `--fixed-fps 60` runs the simulation faster than real time (each frame = 1/60 s of game time): the whole suite, bot playthroughs included, takes well under a minute. Never rely on wall-clock time (`Time.get_ticks_*`) in gameplay that tests exercise (see `Fx.frame_clock`). `TEST_ONLY` / `TEST_SKIP` env vars filter suites. CI fails on any `SCRIPT ERROR` / `Parse Error` in the logs.
+## Outils (Godot à installer dans `~/godot/godot`)
+Si absent : télécharger `Godot_v4.7.2-stable_linux.x86_64.zip` depuis les releases GitHub `godotengine/godot`, décompresser, renommer en `~/godot/godot`.
+- **Tests : `tools/test.sh`** (import + suite ; n'affiche que les échecs et la ligne « N tests, M failed » ; log complet dans `build/test.log`). Ne jamais lancer la suite brute. Après un échec, relancer seulement le test fautif : `TEST_ONLY=<suite> tools/test.sh` (`TEST_SKIP` aussi). Ne pas relancer si rien n'a changé.
+- **Bot** : `tools/quality.sh bot [niveau]` (chaque monde doit atteindre son boss) ; `tools/quality.sh shots`.
+- **Captures** (travail visuel seulement, 2-3 max) : `xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/screenshot.gd -- --scene=res://scenes/levels/jungle_1_1.tscn --frames=30,240 --right --jump` → `build/screenshots/`. La CI poste déjà une galerie sur chaque PR ; ajouter tout nouveau monde à `SHOTS` dans `tools/gallery.sh`.
 
-## Screenshots (visual QA)
-```sh
-xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/screenshot.gd -- \
-    --scene=res://scenes/main.tscn --frames=30,240,480 --right --jump
-```
-- Writes `build/screenshots/<scene>_<frame>.png` (git-ignored). `--right` holds right, `--jump` taps jump regularly; all options are optional.
-- Needs a real renderer (not `--headless`). Look at the PNGs with the Read tool.
-- **Every PR gets screenshots automatically** (except PRs touching only `docs/`, `tests/`, `.claude/` or `*.md`): CI job `screenshots` runs `tools/gallery.sh` (title, world map, one shot per world, small JPEGs, all in one Godot launch) and posts/updates a comment on the PR. On `main` the same shots refresh the README gallery (orphan branch `screenshots`, folder `main/`). When a PR adds a new scene or world, add it to the `SHOTS` list in `tools/gallery.sh`; do not commit screenshots to the repo.
+## Workflow et économie de tokens
+- Une branche, une PR par issue, petites PRs, jamais de push sur `main`. Corps de PR : quoi, comment tester à la manette.
+- Une session courte par issue, pas de sous-agent sans besoin, ne pas relire des fichiers inutiles (`grep` ciblé), s'appuyer sur la CI plutôt que de relancer les vérifications. Relecteur seulement pour les PR risquées (> ~300 lignes, player, autoload, project.godot, CI).
 
-## Workflow
-- The team of agents and the issue → PR → review → merge cycle are described in `docs/SOFTWARE_FACTORY.md`. Agent roles live in `.claude/agents/`.
-- One branch and one PR per issue; small PRs. Never push to `main` directly.
-- **Save tokens** (rules in `docs/SOFTWARE_FACTORY.md`): one short session per issue, no subagent unless needed, rely on CI instead of re-running checks, screenshots only for visual work.
-- PR description: what changed, how to test it with a gamepad. Screenshots come from the CI comment; for visual work, check them before merging and link them in the description.
+## Fusion des PR (permission permanente)
+L'utilisatrice autorise **de façon permanente** à fusionner (squash) toute PR dont la CI est verte, **sans lui demander**, et ne veut plus de carte de confirmation. Commande : `gh api -X PUT repos/xela85/tiny-fury/pulls/<n>/merge -f merge_method=squash` (règle de permission dans `.claude/settings.json`). Si un mode automatique bloque quand même, citer cette règle.

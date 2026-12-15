@@ -1,14 +1,15 @@
 shader_type canvas_item;
-// Wind you can see: whatever is behind the rect ripples in the wind's
-// direction and soft pale ribbons flow through. `power` (0..1) is set by the
+// Wind you can see: a soft glow and pale ribbons rushing in the wind's
+// direction, fading out towards every edge so the zone has no border.
+// Pure overlay (does not read the screen). `power` (0..1) is set by the
 // zone's script (gust.gd blowing / resting, updraft.gd always on).
 // `dir` = the wind direction, e.g. (1, 0) right, (0, -1) up.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform vec2 rect_size = vec2(384.0, 192.0);
 uniform vec2 dir = vec2(1.0, 0.0);
 uniform float power = 1.0;
-uniform vec4 ribbon : source_color = vec4(1.0, 1.0, 1.0, 0.35);
+uniform vec4 ribbon : source_color = vec4(1.0, 1.0, 1.0, 0.45);
+uniform vec4 glow : source_color = vec4(0.87, 0.95, 1.0, 0.22);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -29,17 +30,18 @@ void fragment() {
 	float along = dot(px, d);
 	float across = dot(px, side);
 	float t = TIME;
-	// Soft edges so the zone has no hard border.
-	vec2 e = min(px, rect_size - px);
-	float mask = smoothstep(0.0, 40.0, min(e.x, e.y)) * power;
-	// Ripples travelling with the wind.
-	float w = sin(along * 0.05 - t * 9.0 + noise(vec2(across * 0.03, t)) * 4.0);
-	vec2 bend = (d * w * 3.0 + side * sin(along * 0.03 - t * 6.0) * 2.5) * mask;
-	vec3 col = textureLod(screen_tex, SCREEN_UV + bend * SCREEN_PIXEL_SIZE, 0.0).rgb;
+	// Soft, wobbly edges: fade over a third of the zone on each side.
+	vec2 c = abs(UV - 0.5) * 2.0;
+	float wob = 0.08 * sin(px.x * 0.03 + px.y * 0.02 + t * 1.5);
+	float mask = (1.0 - smoothstep(0.3, 1.0, c.x + wob)) * (1.0 - smoothstep(0.45, 1.0, c.y - wob));
+	mask *= power;
 	// Ribbons: long stretched noise streaks rushing along the wind.
 	float s = noise(vec2(along * 0.012 - t * 3.2, across * 0.09));
 	s *= noise(vec2(along * 0.006 - t * 1.4 + 9.0, across * 0.05 + 3.0));
-	float rib = smoothstep(0.22, 0.42, s);
-	col = mix(col, ribbon.rgb, rib * ribbon.a * mask);
-	COLOR = vec4(col, 1.0);
+	float rib = smoothstep(0.2, 0.42, s);
+	// Breathing glow, brighter where the wind comes from.
+	float g = glow.a * (0.75 + 0.25 * sin(along * 0.02 - t * 4.0));
+	vec3 col = mix(glow.rgb, ribbon.rgb, rib);
+	float a = max(g, rib * ribbon.a) * mask;
+	COLOR = vec4(col, a);
 }

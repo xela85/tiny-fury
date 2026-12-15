@@ -44,12 +44,6 @@ func _ready() -> void:
 	collision.position = size / 2.0
 	add_child(collision)
 	_time = offset
-	# Fresh copy of the screen under the zone, so the wind bends what is drawn now.
-	var copy := BackBufferCopy.new()
-	copy.copy_mode = BackBufferCopy.COPY_MODE_RECT
-	copy.rect = Rect2(Vector2.ZERO, size)
-	copy.show_behind_parent = true
-	add_child(copy)
 	wind = ColorRect.new()
 	wind.name = "Wind"
 	wind.size = size

@@ -28,7 +28,6 @@ const FLOAT_FALL := 260.0
 const FLOAT_TIME := 0.6
 const STREAK_COLOR := Color(1, 1, 1, 0.95)
 const STREAK_SHADOW := Color("#6fa8e8")
-const COLUMN_COLOR := Color("#dff3ff")
 
 var rider: CharacterBody2D = null
 var _float_left := 0.0
@@ -65,12 +64,6 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position = size / 2.0
 	add_child(collision)
-	# Fresh copy of the screen under the zone, so the wind bends what is drawn now.
-	var copy := BackBufferCopy.new()
-	copy.copy_mode = BackBufferCopy.COPY_MODE_RECT
-	copy.rect = Rect2(Vector2.ZERO, size)
-	copy.show_behind_parent = true
-	add_child(copy)
 	var wind := ColorRect.new()
 	wind.name = "Wind"
 	wind.size = size
@@ -152,16 +145,7 @@ func _on_enter(player: CharacterBody2D) -> void:
 
 
 func _draw() -> void:
-	var a := 0.10 if faint else 0.30
-	# Soft column, brighter towards the bottom (where the wind comes from),
-	# fading out at the very top.
-	var bands := 8
-	for i in bands:
-		var y := size.y * i / bands
-		var alpha := a * (0.25 + 0.75 * float(i + 1) / bands) * (0.4 if i == 0 else 1.0)
-		var col := COLUMN_COLOR
-		col.a = alpha
-		draw_rect(Rect2(8, y, size.x - 16, size.y / bands), col)
+	# The soft column itself is the Wind rect (wind.gdshader).
 	# Wavy streaks rising, with a blue shadow so they show on a pale sky.
 	var lines := maxi(2, int(size.x / 56.0))
 	var strength := 0.35 if faint else 1.0

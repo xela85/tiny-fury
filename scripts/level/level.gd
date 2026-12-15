@@ -89,6 +89,9 @@ func _sway_background() -> void:
 				var mat := ShaderMaterial.new()
 				mat.shader = BgSway
 				mat.set_shader_parameter(&"amount", sway_amount(i, layers.size(), background_sway))
+				# Levels with a flat Sky colour behind: melt the picture's top into it.
+				if has_node(^"Sky"):
+					mat.set_shader_parameter(&"top_fade", 160.0)
 				(sprite as Sprite2D).material = mat
 
 

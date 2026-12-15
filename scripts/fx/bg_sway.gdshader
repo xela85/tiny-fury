@@ -5,6 +5,9 @@ shader_type canvas_item;
 
 uniform float amount = 4.0; // max bend at the top, px of the texture
 uniform float speed = 1.0;
+// The top of the picture melts into the sky colour over this many texture px
+// (no hard line when the camera goes higher than the picture).
+uniform float top_fade = 0.0;
 
 void fragment() {
 	float t = TIME * speed;
@@ -15,4 +18,7 @@ void fragment() {
 	float dx = amount * up * gust * (0.8 + 0.3 * flutter);
 	float dy = 0.25 * amount * up * sin(t * 2.3 + UV.x * 55.0);
 	COLOR = texture(TEXTURE, UV - vec2(dx, dy) * TEXTURE_PIXEL_SIZE);
+	if (top_fade > 0.0) {
+		COLOR.a *= smoothstep(0.0, top_fade, UV.y / TEXTURE_PIXEL_SIZE.y);
+	}
 }

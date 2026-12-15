@@ -87,22 +87,38 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 1.5)
-	# Soft glow, brighter towards the edges, like a soap bubble.
-	draw_rect(Rect2(Vector2.ZERO, size), Color(COLOR, 0.13 + 0.04 * pulse))
+	# Soap-bubble look: rounded shape (no hard rectangle edges), brighter rim.
+	draw_colored_polygon(_bubble(0.0), Color(COLOR, 0.13 + 0.04 * pulse))
 	for k in 4:
-		var inset := 6.0 + k * 10.0
-		draw_rect(Rect2(Vector2(inset, inset), size - Vector2(inset, inset) * 2.0), Color(COLOR, 0.16 - k * 0.035), false, 8.0)
+		var ring := _bubble(6.0 + k * 10.0)
+		ring.append(ring[0])
+		draw_polyline(ring, Color(COLOR, 0.16 - k * 0.035), 8.0)
 	# Dotted rim of little stars.
 	var step := 64.0
 	var x := step / 2.0
 	while x < size.x:
-		_spark(Vector2(x, 10.0 + 4.0 * sin(_time * 2.0 + x)), 5.0)
+		var u := clampf((x - size.x / 2.0) / (size.x / 2.0), -1.0, 1.0)
+		var top := size.y / 2.0 * (1.0 - pow(1.0 - pow(absf(u), 4.0), 0.25))
+		_spark(Vector2(x, top + 10.0 + 4.0 * sin(_time * 2.0 + x)), 5.0)
 		x += step
 	# Big "float up" arrows, faint, in the middle.
 	var c := Vector2(size.x / 2.0, size.y * 0.55 - 20.0 * pulse)
 	var a := Color(1, 1, 1, 0.18 + 0.1 * pulse)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -40), c + Vector2(34, 0), c + Vector2(12, 0),
 			c + Vector2(12, 36), c + Vector2(-12, 36), c + Vector2(-12, 0), c + Vector2(-34, 0)]), a)
+
+
+## Pure: rounded-rectangle outline (squircle) of the zone, shrunk by `inset` px.
+func _bubble(inset: float) -> PackedVector2Array:
+	var half := size / 2.0 - Vector2(inset, inset)
+	var pts := PackedVector2Array()
+	var n := 32
+	for i in n:
+		var t := TAU * i / n
+		var cs := cos(t)
+		var sn := sin(t)
+		pts.append(size / 2.0 + Vector2(signf(cs) * pow(absf(cs), 0.5) * half.x, signf(sn) * pow(absf(sn), 0.5) * half.y))
+	return pts
 
 
 func _spark(c: Vector2, r: float) -> void:

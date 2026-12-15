@@ -28,7 +28,7 @@ colors = PackedColorArray(1, 0.35686275, 0.43137255, 1, 1, 0.8509804, 0.23137255
 script = ExtResource("1_f6xn1")
 music = &"musique_loop"
 level_id = "musique"
-next_level = "res://scenes/levels/nuages_5_1.tscn"
+next_level = "res://scenes/levels/poney_10_1.tscn"
 raptor_hue_shift = 0.6
 
 [node name="Sky" type="CanvasLayer" parent="." unique_id=370460793]

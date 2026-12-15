@@ -57,6 +57,8 @@ const MAP_SCENE := "res://scenes/ui/world_map.tscn"
 ## How much the wind bends the background layers (bg_sway.gdshader): 0 = still
 ## (no air on the moon), 1 = a breeze, more = windy.
 @export var background_sway := 1.0
+## Pony world: she rides her pony for the whole level (Player.mount_pony).
+@export var pony := false
 
 var player: Player
 var camera: Camera2D
@@ -103,6 +105,8 @@ func _ready() -> void:
 	fall_limit_y = bounds.end.y + fall_margin
 	_add_side_walls()
 	_spawn_player()
+	if pony:
+		player.mount_pony()
 	_spawn_enemies()
 	_setup_camera()
 	_sway_background()

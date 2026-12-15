@@ -21,6 +21,8 @@ const STYLES := {
 	"beach": 4, "bonbons": 5, "lune": 6, "nuages": 7,
 	# The Music world's mint meadow wears the garden's flowers and tufts.
 	"musique": 1,
+	# The Pony world's meadow too.
+	"poney": 1,
 }
 
 const SWAY := preload("res://scripts/fx/ground_sway.gdshader")

@@ -196,7 +196,7 @@ func test_level_loads_and_the_carried_star_waits() -> void:
 	await _tree.process_frame
 
 
-func test_music_world_leads_to_the_clouds() -> void:
-	var music: Node = load("res://scenes/levels/musique_9_1.tscn").instantiate()
-	assert_eq(music.get("next_level"), SCENE, "the Music world leads to the clouds:")
-	music.free()
+func test_pony_world_leads_to_the_clouds() -> void:
+	var pony: Node = load("res://scenes/levels/poney_10_1.tscn").instantiate()
+	assert_eq(pony.get("next_level"), SCENE, "the Pony world leads to the clouds:")
+	pony.free()

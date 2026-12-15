@@ -10,6 +10,7 @@ const Fury := preload("res://scripts/player/fury.gd")
 const FuryAura := preload("res://scripts/fx/fury_aura.gd")
 const Scream := preload("res://scripts/player/scream.gd")
 const ScreamWave := preload("res://scripts/fx/scream_wave.gd")
+const Pony := preload("res://scripts/player/pony.gd")
 
 ## Hearts changed (hit or refill). Hook for the HUD.
 signal health_changed(current: int, max_hearts: int)
@@ -105,6 +106,13 @@ const SCREAM_POSE_TIME := 0.3
 const SCREAM_SHAKE := 6.0
 const SCREAM_SHAKE_TIME := 0.15
 const SCREAM_MOUTH := Vector2(24, -34)
+## On her pony (Pony world, Level.pony): faster, jumps higher and longer, a
+## bigger body (the pony's) with the hooves where her feet were.
+const RIDE_SPEED_SCALE := 1.35
+const RIDE_JUMP_VELOCITY := -1060.0
+const RIDE_SIZE := Vector2(110, 170)
+## Her picture goes up so her hips sit on the saddle.
+const RIDE_LIFT := -48.0
 
 var facing := 1
 ## Rising from launch(): the jump cut is off until she comes down.
@@ -150,6 +158,8 @@ var hanging_on: Node2D = null
 @onready var _sprite: AnimatedSprite2D = $Visual/AnimatedSprite2D
 ## On skis (banquise sled race, set by sled_track.gd): she glides, never walks.
 var skiing := false
+## Her pony when she rides one (mount_pony()), else null.
+var pony: Node2D = null
 @onready var _rig: HeroineRig = $Visual/Rig
 
 
@@ -201,7 +211,8 @@ func _physics_process(delta: float) -> void:
 
 	var dir := Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT) if controls_enabled else 0.0
 	if _knockback_timer <= 0.0:
-		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier(), is_on_floor() and _standing_on_ice())
+		velocity.x = step_horizontal(velocity.x, dir, delta, fury.speed_multiplier() * speed_scale_for(pony != null),
+				is_on_floor() and _standing_on_ice())
 
 	if is_on_floor():
 		_coyote_timer = COYOTE_TIME
@@ -215,7 +226,7 @@ func _physics_process(delta: float) -> void:
 		_jump_buffer_timer -= delta
 
 	if can_jump(is_on_floor(), _coyote_timer, _jump_buffer_timer) and not launched:
-		velocity.y = JUMP_VELOCITY
+		velocity.y = jump_velocity_for(pony != null)
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
 		_puff()
@@ -300,6 +311,48 @@ func launch(vertical_speed: float) -> void:
 	stomp_bounce(true)
 	velocity.y = vertical_speed
 	launched = true
+
+
+## She gets on her pony (Pony world): it gallops under her for the whole
+## level. Her body becomes the pony's (hooves where her feet were).
+func mount_pony() -> void:
+	if pony != null:
+		return
+	pony = Pony.new()
+	pony.name = "Pony"
+	pony.rider = self
+	_visual.add_child(pony)
+	_visual.move_child(pony, 0)
+	if _rig != null:
+		_rig.lift = RIDE_LIFT
+		_rig.riding = true
+	var body := get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+	if body != null:
+		var shape := RectangleShape2D.new()
+		shape.size = RIDE_SIZE
+		body.shape = shape
+		body.position.y = SIZE.y / 2.0 - RIDE_SIZE.y / 2.0
+	_sfx_play("neigh")
+
+
+func is_riding() -> bool:
+	return pony != null
+
+
+## Pure: run speed multiplier, on her pony or on foot.
+static func speed_scale_for(riding: bool) -> float:
+	return RIDE_SPEED_SCALE if riding else 1.0
+
+
+## Pure: take-off speed of a jump, on her pony or on foot.
+static func jump_velocity_for(riding: bool) -> float:
+	return RIDE_JUMP_VELOCITY if riding else JUMP_VELOCITY
+
+
+func _sfx_play(sound: String) -> void:
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play"):
+		sfx.call(&"play", sound)
 
 
 ## Pure: vertical speed of the stomp bounce.
@@ -613,10 +666,13 @@ func _update_sprite() -> void:
 	if cape != null:
 		cape.scale.x = float(facing)
 		cape.position.x = CAPE_OFFSET.x * facing
+		cape.position.y = CAPE_OFFSET.y + (RIDE_LIFT if pony != null else 0.0)
 		cape.speed_ratio = clampf(absf(velocity.x) / RUN_SPEED, 0.0, 1.0)
 	var anim := animation_for(is_on_floor(), velocity, _hurt_timer > 0.0, powering)
 	if skiing and anim == &"idle":
 		anim = &"run" # on skis she always faces the slope, never stands front-on
+	if pony != null:
+		pony.scale.x = float(facing)
 	if _rig != null:
 		_rig.skiing = skiing
 	if _sprite.animation != anim:

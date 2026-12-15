@@ -35,58 +35,13 @@ jobs:
       - name: Import project
         run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
 
-      # The bot playthroughs (slow, ~1 min each) run in parallel in the "playthrough" job.
+      # --fixed-fps 60: every frame advances exactly 1/60 s but runs as fast as the
+      # CPU allows, so the whole suite (bot playthroughs included) takes ~40 s
+      # instead of ~4 min of real-time play.
       - name: Run tests
-        env:
-          TEST_SKIP: playthrough
         run: |
           set -o pipefail
-          ~/godot/godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
-
-      - name: Fail on script errors
-        run: |
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log test.log; then
-            echo "::error::GDScript errors found in logs"
-            exit 1
-          fi
-
-  # Scripted bot playthroughs, one job per level so they run side by side.
-  playthrough:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        level: [jungle_1_1, volcan_2_1, nuages_5_1]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Cache Godot
-        id: cache-godot
-        uses: actions/cache@v4
-        with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
-
-      - name: Download Godot
-        if: steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          chmod +x ~/godot/godot
-
-      - name: Import project
-        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
-
-      - name: Run playthrough
-        env:
-          TEST_ONLY: playthrough_${{ matrix.level }}
-        run: |
-          set -o pipefail
-          ~/godot/godot --headless --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
+          ~/godot/godot --headless --fixed-fps 60 --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
 
       - name: Fail on script errors
         run: |
@@ -343,7 +298,7 @@ jobs:
   # On main only: the browser version on GitHub Pages
   # (https://xela85.github.io/tiny-fury/). Pages source must be "GitHub Actions".
   pages:
-    needs: [test, playthrough, web-export]
+    needs: [test, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -383,7 +338,7 @@ jobs:
   # On main only: publish the exe to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury.exe) and drop older releases.
   release:
-    needs: [test, playthrough, windows-export, web-export]
+    needs: [test, windows-export, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

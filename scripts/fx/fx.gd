@@ -32,6 +32,10 @@ var _shake_camera: Camera2D
 
 var _hitstop_active := false
 var _hitstop_end_usec := 0
+## Tests run with `--fixed-fps 60` (faster than real time): the hitstop clock then
+## counts frames (1/60 s each) instead of wall-clock time. Set by tests/run_tests.gd.
+var frame_clock := false
+var _frame_clock_usec := 0
 var _time_scale_before_hitstop := 1.0
 
 var _confetti_texture: Texture2D
@@ -43,7 +47,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_update_hitstop(Time.get_ticks_usec())
+	if frame_clock:
+		_frame_clock_usec += 16_667
+	_update_hitstop(_now_usec())
 	_update_shake(delta)
 
 
@@ -105,7 +111,7 @@ func _update_shake(delta: float) -> void:
 ## while frozen extends the freeze; the original time scale is always restored.
 func hitstop(duration: float) -> void:
 	duration = clamp_hitstop(duration)
-	var end := Time.get_ticks_usec() + int(duration * 1_000_000.0)
+	var end := _now_usec() + int(duration * 1_000_000.0)
 	if not _hitstop_active:
 		_hitstop_active = true
 		_time_scale_before_hitstop = Engine.time_scale
@@ -113,6 +119,10 @@ func hitstop(duration: float) -> void:
 	else:
 		_hitstop_end_usec = maxi(_hitstop_end_usec, end)
 	Engine.time_scale = 0.0
+
+
+func _now_usec() -> int:
+	return _frame_clock_usec if frame_clock else Time.get_ticks_usec()
 
 
 func is_hitstop_active() -> bool:

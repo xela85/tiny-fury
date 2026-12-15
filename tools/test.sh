@@ -7,7 +7,7 @@ GODOT="${GODOT:-$HOME/godot/godot}"
 cd "$(dirname "$0")/.."
 mkdir -p build
 "$GODOT" --headless --path . --import > build/import.log 2>&1
-"$GODOT" --headless --path . -s res://tests/run_tests.gd > build/test.log 2>&1
+"$GODOT" --headless --fixed-fps 60 --path . -s res://tests/run_tests.gd > build/test.log 2>&1
 status=$?
 grep -hE "FAIL|SCRIPT ERROR|Parse Error" build/import.log build/test.log | head -40
 grep -E "^[0-9]+ tests, [0-9]+ failed" build/test.log || echo "no summary line (crash?) - see build/test.log"

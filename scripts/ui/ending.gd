@@ -13,7 +13,7 @@ const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const MUSIC := "nuages_loop"
 const SKY := preload("res://assets/sprites/tiles/nuages/painted/bg_1_sky.png")
 const CLOUDS := preload("res://assets/sprites/tiles/nuages/painted/bg_2_clouds.png")
-const HEROINE_FRAMES := preload("res://assets/sprites/heroine/heroine_frames.tres")
+const HEROINE_FRAMES := preload("res://assets/ai/heroine/heroine_ai_frames.tres")
 const OUTLINE := Color("#2b1a4a")
 const WORD_COLORS: Array[Color] = [Color("#ffd93b"), Color("#ff9f1c"), Color("#ff3b5c"), Color("#ff6fd8"), Color("#8ec5ff")]
 ## Presses are ignored for this long (a press still held from the last level).
@@ -55,8 +55,9 @@ func _ready() -> void:
 	blink.tween_property(prompt, "modulate:a", 1.0, 0.7)
 	_heroine = AnimatedSprite2D.new()
 	_heroine.sprite_frames = HEROINE_FRAMES
-	_heroine.scale = Vector2(3.5, 3.5)
-	_heroine.position = Vector2(view.x * 0.4, view.y - 340)
+	_heroine.scale = Vector2(0.75, 0.75)
+	_heroine.offset = Vector2(0, -261.5)
+	_heroine.position = Vector2(view.x * 0.4, view.y - 170)
 	_heroine.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_heroine_base = _heroine.position
 	add_child(_heroine)

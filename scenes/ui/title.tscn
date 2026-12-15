@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/ui/title.gd" id="1_title"]
 [ext_resource type="Script" path="res://scripts/ui/menu_icon.gd" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/bg_1_sky.png" id="3_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/bg_2_hills.png" id="4_hills"]
-[ext_resource type="Texture2D" path="res://assets/sprites/tiles/jungle/painted/bg_3_palms.png" id="5_palms"]
-[ext_resource type="SpriteFrames" path="res://assets/sprites/heroine/heroine_frames.tres" id="6_frames"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/jungle_far.jpg" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/jungle_mid.jpg" id="4_hills"]
+[ext_resource type="Texture2D" path="res://assets/ai/background/jungle_near.png" id="5_palms"]
+[ext_resource type="SpriteFrames" path="res://assets/ai/heroine/heroine_ai_frames.tres" id="6_frames"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -19,39 +19,42 @@ script = ExtResource("1_title")
 [node name="Background" type="Node2D" parent="."]
 
 [node name="Bg1Sky" type="Parallax2D" parent="Background"]
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344.5, 0)
 autoscroll = Vector2(-12, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg1Sky"]
 texture = ExtResource("3_sky")
 centered = false
+scale = Vector2(1.125, 1.125)
 
 [node name="Bg2Hills" type="Parallax2D" parent="Background"]
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344.5, 0)
 autoscroll = Vector2(-40, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg2Hills"]
 texture = ExtResource("4_hills")
 centered = false
+scale = Vector2(1.125, 1.125)
 
 [node name="Bg3Palms" type="Parallax2D" parent="Background"]
-repeat_size = Vector2(1920, 0)
+repeat_size = Vector2(2344.5, 0)
 autoscroll = Vector2(-90, 0)
 repeat_times = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="Background/Bg3Palms"]
 texture = ExtResource("5_palms")
 centered = false
+scale = Vector2(1.125, 1.125)
 
 [node name="Heroine" type="AnimatedSprite2D" parent="."]
 position = Vector2(960, 850)
-scale = Vector2(3.5, 3.5)
+scale = Vector2(0.66, 0.66)
 sprite_frames = ExtResource("6_frames")
 animation = &"idle"
 autoplay = "idle"
-offset = Vector2(0, -47)
+offset = Vector2(0, -261.5)
 z_index = 1
 
 [node name="Logo" type="VBoxContainer" parent="."]
@@ -72,9 +75,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -360.0
+offset_left = -200.0
 offset_top = -180.0
-offset_right = 360.0
+offset_right = 200.0
 offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 0

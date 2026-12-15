@@ -17,8 +17,9 @@ const SOUNDS: Array[String] = [
 	"roar", "boss_hit", "geyser", "splash", "bark", "krakoukass", "flex",
 	"stretch", "snap", "grow", "dig", "ufo", "boing",
 	"lever", "belt_turn", "candy_drop", "munch", "bubble", "mole_peek", "balloon_pop", "tide_swell",
+	"note", "drum_boom", "honk", "cheer",
 ]
-const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "nuages_loop"]
+const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
 ## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
@@ -85,6 +86,14 @@ func play(sound_name: String, pitch_jitter := DEFAULT_PITCH_JITTER) -> AudioStre
 	p.pitch_scale = jittered_pitch(randf_range(-1.0, 1.0), pitch_jitter)
 	p.play()
 	_record(sound_name)
+	return p
+
+
+## Plays effect `sound_name` at exactly `pitch` (musical notes: 1.0, 1.26, 1.5...).
+func play_pitched(sound_name: String, pitch: float) -> AudioStreamPlayer:
+	var p := play(sound_name, 0.0)
+	if p != null:
+		p.pitch_scale = pitch
 	return p
 
 

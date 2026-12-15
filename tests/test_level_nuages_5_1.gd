@@ -196,7 +196,7 @@ func test_level_loads_and_the_carried_star_waits() -> void:
 	await _tree.process_frame
 
 
-func test_moon_leads_to_the_clouds() -> void:
-	var moon: Node = load("res://scenes/levels/lune_8_1.tscn").instantiate()
-	assert_eq(moon.get("next_level"), SCENE, "the moon leads to the clouds:")
-	moon.free()
+func test_music_world_leads_to_the_clouds() -> void:
+	var music: Node = load("res://scenes/levels/musique_9_1.tscn").instantiate()
+	assert_eq(music.get("next_level"), SCENE, "the Music world leads to the clouds:")
+	music.free()

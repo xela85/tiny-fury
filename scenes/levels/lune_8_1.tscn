@@ -21,7 +21,7 @@
 script = ExtResource("1_svrev")
 music = &"lune_loop"
 level_id = "lune"
-next_level = "res://scenes/levels/nuages_5_1.tscn"
+next_level = "res://scenes/levels/musique_9_1.tscn"
 raptor_hue_shift = 0.25
 background_sway = 0.0
 

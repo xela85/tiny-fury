@@ -175,6 +175,10 @@ func _build() -> void:
 		sprite.position = Vector2(0, (GY + 3) * TILE - 1080)
 		_add(root, parallax, sprite, "Sprite2D")
 
+	var birds := Node2D.new()
+	birds.set_script(load("res://scripts/level/sky_birds.gd"))
+	_add(root, root, birds, "SkyBirds")
+
 	var props := _add(root, root, Node2D.new(), "Props")
 	for i in PROPS.size():
 		var pr: Array = PROPS[i]

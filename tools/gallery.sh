@@ -21,7 +21,8 @@ SHOTS=(
 	"06_plage|res://scenes/levels/plage_4_1.tscn|150|right|jump"
 	"07_jardin|res://scenes/levels/jardin_7_1.tscn|150|right|jump"
 	"07_bonbons|res://scenes/levels/bonbons_6_1.tscn|150|right|jump"
-	"08_nuages|res://scenes/levels/nuages_5_1.tscn|150|right|jump"
+	"08_lune|res://scenes/levels/lune_8_1.tscn|150|right|jump"
+	"09_nuages|res://scenes/levels/nuages_5_1.tscn|150|right|jump"
 )
 
 args=()

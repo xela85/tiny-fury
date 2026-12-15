@@ -27,14 +27,14 @@ func _on_belt(level: Node, col: int) -> bool:
 	return false
 
 
-func test_on_the_map_before_the_clouds() -> void:
+func test_on_the_map_before_the_moon() -> void:
 	var i := GameProgress.level_index("bonbons")
 	assert_true(i >= 0, "on the map")
-	assert_eq(GameProgress.LEVELS[i + 1]["id"], "nuages", "the clouds stay the finale:")
+	assert_eq(GameProgress.LEVELS[i + 1]["id"], "lune", "the moon comes next:")
 	var level: Node = load(SCENE).instantiate()
 	assert_eq(String(level.get(&"level_id")), "bonbons")
 	assert_eq(level.get(&"music"), &"bonbons_loop", "own music:")
-	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the clouds:")
+	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the moon:")
 	assert_true(level.get(&"jelly_enemies"), "gummy enemies")
 	level.free()
 	var jardin: Node = load("res://scenes/levels/jardin_7_1.tscn").instantiate()

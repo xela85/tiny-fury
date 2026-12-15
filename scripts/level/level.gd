@@ -254,6 +254,9 @@ func _setup_camera() -> void:
 	camera.zoom = camera_zoom
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 6.0
+	# With physics interpolation (project.godot) the camera follows the heroine's
+	# interpolated position on physics ticks: smooth scrolling at any refresh rate.
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	# Look a little ahead. A position (not `offset`) so the limits still apply.
 	camera.position = Vector2(160, -40)
 	camera.drag_horizontal_enabled = false

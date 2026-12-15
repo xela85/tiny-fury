@@ -313,7 +313,7 @@ func test_summit_geyser_reaches_the_big_star() -> void:
 	var level: Node = load(SCENE).instantiate()
 	_tree.root.add_child(level)
 	var player: CharacterBody2D = level.get_node("Player")
-	var pad: Node2D = level.get_node("Hazards/Geyser8")
+	var pad: Node2D = level.get_node("Hazards/Geyser9")
 	var star: Node2D = level.get_node("Pickups/BigStar2")
 	assert_true(star.position.y < pad.position.y - 250.0, "the star is high above the pad")
 	await _tree.physics_frame

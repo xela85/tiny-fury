@@ -91,7 +91,7 @@ const PLATFORMS: Array = [
 const BUOYS: Array = [
 	[30, 2, STEP],                               # Ki: fills the tide pool
 	[69, 2, BAR], [72, 2, BAR],                  # Sho: over the bar
-	[90, 2, -1], [93, 2, -1],                    # Sho: deep water
+	[90, 2, -1], [93, 3, -1],                    # Sho: deep water (one-tile gaps only)
 	[116, 2, BAR], [119, 2, BAR], [122, 2, BAR], # Sho: over the wide bar
 	[142, 2, -1], [145, 2, -1], [148, 3, -1],    # Ten: the jetty
 	[158, 2, -1], [161, 3, -1], [165, 2, -1],

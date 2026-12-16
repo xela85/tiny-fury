@@ -1,6 +1,6 @@
 # Tiny Fury — instructions pour les agents
 
-Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible : navigateur (GitHub Pages) uniquement, manette en priorité, clavier complet. Conception : `docs/GAME_DESIGN.md`, `docs/LEVEL_DESIGN.md`. Répondre à l'utilisatrice **en français**.
+Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible : navigateur (GitHub Pages) uniquement, manette en priorité, clavier complet. Conception : `docs/GAME_DESIGN.md`, `docs/LEVEL_DESIGN.md`, feuille de route `docs/ROADMAP.md` (tenue par le directeur de jeu). Répondre à l'utilisatrice **en français**.
 
 ## Règles d'or
 - **Fun avant défi** : pas de game over, checkpoints généreux. Un enfant de 6 ans doit finir chaque niveau.

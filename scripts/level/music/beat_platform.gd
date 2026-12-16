@@ -6,6 +6,7 @@ extends AnimatableBody2D
 ## above only. Origin at the middle of the top of the beam. Drawn in code.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Cull := preload("res://scripts/fx/cull.gd")
 
 signal sung(degree: int)
 
@@ -59,7 +60,8 @@ func _physics_process(delta: float) -> void:
 			Fx.sparkle(global_position + Vector2(0, -6), Beat.note_color(note), 8)
 			sung.emit(note)
 	_was_on = on
-	queue_redraw()
+	if Cull.on_screen(self, WIDTH + 260.0):
+		queue_redraw()
 
 
 func _draw() -> void:

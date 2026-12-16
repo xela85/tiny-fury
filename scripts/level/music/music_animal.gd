@@ -6,6 +6,7 @@ extends Node2D
 ## never an enemy. Origin at the feet. Drawn in code, one canvas item each.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Cull := preload("res://scripts/fx/cull.gd")
 
 ## "hamster", "frog", "bird", "bunny".
 @export var kind := "hamster"
@@ -39,6 +40,11 @@ static func hop(t: float, excited: float) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	# Purely visual: nothing to do (or draw) while off screen.
+	if not Cull.on_screen(self, 320.0 * size):
+		_notes.clear()
+		_was_near = false
+		return
 	_clock = Beat.follow(_clock, delta, Beat.music_position(get_tree()))
 	_excited = maxf(0.0, _excited - delta * 0.5)
 	var player := Beat.player_of(get_tree())

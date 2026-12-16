@@ -4,6 +4,7 @@ extends Node2D
 ## she hops out (the dip is one step deep). Origin at the left edge of the
 ## dip, on its floor; the water fills `width` px up to `depth` px.
 
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var width := 192.0
 @export var depth := 52.0
 
@@ -38,7 +39,8 @@ func _physics_process(delta: float) -> void:
 			if sfx != null and sfx.has_method(&"play"):
 				sfx.call(&"play", "splash")
 		_was_in = inside
-	queue_redraw()
+	if Cull.on_screen(self, width + 320.0):
+		queue_redraw()
 
 
 func _draw() -> void:

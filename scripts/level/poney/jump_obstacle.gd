@@ -22,6 +22,7 @@ const BUMP_COOLDOWN := 0.5
 @export var width := 120.0
 
 ## Hooves this far below the top still count as over (the pony is long).
+const Cull := preload("res://scripts/fx/cull.gd")
 const TOLERANCE := 14.0
 ## She rides back this far behind it: it stands up again.
 const RESET_DISTANCE := 260.0
@@ -91,7 +92,8 @@ func _physics_process(delta: float) -> void:
 		elif is_bumping(feet, global_position, height) and _bump_cd <= 0.0:
 			_bump()
 	_prev_x = feet.x
-	queue_redraw()
+	if Cull.on_screen(self, width + 420.0):
+		queue_redraw()
 
 
 ## Pure: is she pressed against the obstacle's side (feet below its top)?

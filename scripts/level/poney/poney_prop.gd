@@ -8,6 +8,7 @@ extends Node2D
 @export var kind := "fence"
 @export var size := 1.0
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const INK := Color("#3a2638")
 const WHITE := Color("#fffaf0")
 const FLAG_COLORS: Array[Color] = [Color("#e8304a"), Color("#ffd24a"), Color("#4fb3ff"), Color("#5fd36a"), Color("#ff7ab8")]
@@ -22,7 +23,7 @@ var _time := 0.0
 
 func _process(delta: float) -> void:
 	_time += delta
-	if kind in ["flags", "tree", "rosette"]:
+	if kind in ["flags", "tree", "rosette"] and Cull.on_screen(self, 450.0 + 64.0 * size):
 		queue_redraw()
 
 

@@ -24,12 +24,16 @@ const LEVELS: Array[Dictionary] = [
 const REWARDS: Array[Dictionary] = [
 	{"id": "hat", "stars": 15, "name": "Chapeau étoilé", "icon": "hat"},
 	{"id": "cape", "stars": 35, "name": "Cape de super-héroïne", "icon": "cape"},
-	{"id": "trail_hearts", "stars": 50, "name": "Traînée de cœurs", "icon": "hearts"},
-	{"id": "scream", "stars": 60, "name": "Hurlement géant", "icon": "scream"},
-	{"id": "trail_rainbow", "stars": 75, "name": "Traînée arc-en-ciel", "icon": "rainbow"},
-	{"id": "fury", "stars": 90, "name": "Colère express", "icon": "fury"},
-	{"id": "trail_stars", "stars": 105, "name": "Traînée d'étoiles", "icon": "stars"},
-	{"id": "crown", "stars": 120, "name": "Couronne en or", "icon": "crown"},
+	{"id": "trail_hearts", "stars": 60, "name": "Traînée de cœurs", "icon": "hearts"},
+	{"id": "scream", "stars": 100, "name": "Hurlement géant", "icon": "scream"},
+	{"id": "wings", "stars": 150, "name": "Ailes de fée", "icon": "wings"},
+	{"id": "trail_rainbow", "stars": 205, "name": "Traînée arc-en-ciel", "icon": "rainbow"},
+	{"id": "fury", "stars": 265, "name": "Colère express", "icon": "fury"},
+	{"id": "aura", "stars": 330, "name": "Aura scintillante", "icon": "aura"},
+	{"id": "trail_stars", "stars": 400, "name": "Traînée d'étoiles", "icon": "stars"},
+	{"id": "boots", "stars": 470, "name": "Bottes à étincelles", "icon": "boots"},
+	{"id": "halo", "stars": 540, "name": "Halo de cœurs", "icon": "halo"},
+	{"id": "crown", "stars": 620, "name": "Couronne en or", "icon": "crown"},
 ]
 
 ## Trails she can leave behind her (chosen on the map). id -> colours.

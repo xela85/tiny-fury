@@ -131,6 +131,8 @@ var fury := Fury.new()
 var stars := 0
 var hat: Node2D
 var cape: HeroCape
+var wings: HeroWings
+var _boot_sparks: CPUParticles2D
 ## Rewards: total stars = `reward_other` (banked in other levels) + the best of
 ## `reward_best` (banked here before) and the stars of this run.
 var reward_other := 0
@@ -392,6 +394,15 @@ func apply_rewards(party: bool) -> void:
 				scream.range_mult = GameProgress.SCREAM_RANGE_MULTIPLIER
 			"fury":
 				fury.gain_mult = GameProgress.FURY_GAIN_MULTIPLIER
+			"wings":
+				wings = HeroWings.new()
+				_wear(wings, Vector2(-8, -66), -1)
+			"aura":
+				_add_aura()
+			"boots":
+				_add_boot_sparks()
+			"halo":
+				_wear_on_head(HeroHalo.new())
 			"crown":
 				if hat != null:
 					hat.queue_free()
@@ -399,6 +410,52 @@ func apply_rewards(party: bool) -> void:
 				_wear_on_head(hat)
 		if party:
 			_reward_party(reward)
+
+
+## Twinkles drifting up around her (reward "aura").
+func _add_aura() -> void:
+	var p := CPUParticles2D.new()
+	p.name = "Aura"
+	p.amount = 18
+	p.lifetime = 1.2
+	p.local_coords = true
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 55.0
+	p.direction = Vector2(0, -1)
+	p.spread = 30.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 10.0
+	p.initial_velocity_max = 30.0
+	p.scale_amount_min = 4.0
+	p.scale_amount_max = 9.0
+	p.color = Color("#fff3a0")
+	var fade := Gradient.new()
+	fade.colors = PackedColorArray([Color(1, 1, 1, 0), Color.WHITE, Color(1, 1, 1, 0)])
+	p.color_ramp = fade
+	p.position = Vector2(0, -50)
+	p.z_index = 2
+	add_child(p)
+
+
+## Sparks at her feet while she runs on the ground (reward "boots").
+func _add_boot_sparks() -> void:
+	var p := CPUParticles2D.new()
+	p.name = "BootSparks"
+	p.amount = 14
+	p.lifetime = 0.4
+	p.local_coords = false
+	p.emitting = false
+	p.direction = Vector2(0, -1)
+	p.spread = 70.0
+	p.gravity = Vector2(0, 400)
+	p.initial_velocity_min = 80.0
+	p.initial_velocity_max = 180.0
+	p.scale_amount_min = 3.0
+	p.scale_amount_max = 6.0
+	p.color = Color("#ffd93b")
+	p.position = Vector2(0, 36)
+	add_child(p)
+	_boot_sparks = p
 
 
 ## Sparkles left behind her while she moves (the trail chosen on the map).
@@ -668,6 +725,12 @@ func _update_sprite() -> void:
 		cape.position.x = CAPE_OFFSET.x * facing
 		cape.position.y = CAPE_OFFSET.y + (RIDE_LIFT if pony != null else 0.0)
 		cape.speed_ratio = clampf(absf(velocity.x) / RUN_SPEED, 0.0, 1.0)
+	if wings != null:
+		wings.scale.x = float(facing)
+		wings.position.x = -8.0 * facing
+		wings.airborne = not is_on_floor()
+	if _boot_sparks != null:
+		_boot_sparks.emitting = is_on_floor() and absf(velocity.x) > RUN_SPEED * 0.5
 	var anim := animation_for(is_on_floor(), velocity, _hurt_timer > 0.0, powering)
 	if skiing and anim == &"idle":
 		anim = &"run" # on skis she always faces the slope, never stands front-on

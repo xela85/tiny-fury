@@ -424,7 +424,7 @@ func _draw_trail_choice(view: Vector2, font: Font) -> void:
 
 func _draw_rewards(view: Vector2, font: Font) -> void:
 	var count := GameProgress.REWARDS.size()
-	var slot := 132.0
+	var slot := 128.0
 	var x0 := view.x / 2 - slot * count / 2.0
 	var y := view.y - 92.0
 	var panel := Rect2(x0 - 20, y - 74, slot * count + 40, 150)
@@ -461,6 +461,18 @@ func _draw_reward_icon(icon: String, c: Vector2, won: bool) -> void:
 			var colors: Array = GameProgress.TRAILS["trail_" + icon]
 			for k in colors.size():
 				draw_circle(c + Vector2(-24 + k * (48.0 / colors.size()), 14 - k * 7), 8.0, (colors[k] as Color) * tint)
+		"wings":
+			for sgn in [-1.0, 1.0]:
+				draw_colored_polygon(PackedVector2Array([c + Vector2(sgn * 4, 2), c + Vector2(sgn * 18, -24), c + Vector2(sgn * 34, -10), c + Vector2(sgn * 28, 12)]), Color("#b9e4ff") * tint)
+		"aura":
+			for k in 5:
+				_draw_star(c + Vector2(cos(k * 1.3) * 22, sin(k * 1.3) * 18), 7.0 if tint.a > 0.5 else 5.0)
+		"boots":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -22), c + Vector2(6, -22), c + Vector2(8, 4), c + Vector2(26, 10), c + Vector2(26, 22), c + Vector2(-14, 22)]), Color("#7a4bd6") * tint)
+			draw_circle(c + Vector2(30, -12), 5.0, Color("#ffd93b") * tint)
+		"halo":
+			draw_arc(c + Vector2(0, -10), 24.0, 0.0, TAU, 20, Color("#ffd93b") * tint, 5.0)
+			draw_circle(c + Vector2(0, 12), 10.0, Color("#ff5fa2") * tint)
 		"crown":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-22, 16), c + Vector2(-24, -14), c + Vector2(-10, 0), c + Vector2(0, -22), c + Vector2(10, 0), c + Vector2(24, -14), c + Vector2(22, 16)]), Color("#ffc928") * tint)
 

@@ -15,13 +15,25 @@ func setup(tree: SceneTree) -> void:
 func test_rewards_thresholds() -> void:
 	assert_eq(GameProgress.rewards_for(0).size(), 0, "none at 0:")
 	assert_eq(GameProgress.rewards_for(15).size(), 1, "hat at 15:")
-	assert_eq(GameProgress.rewards_for(500).size(), GameProgress.REWARDS.size(), "all:")
+	assert_eq(GameProgress.rewards_for(700).size(), GameProgress.REWARDS.size(), "all:")
 	assert_eq(GameProgress.stars_to_next(10), 5, "5 to the hat:")
 	assert_eq(GameProgress.stars_to_next(999), 0, "nothing left:")
 	var last := 0
 	for reward in GameProgress.REWARDS:
 		assert_true(int(reward["stars"]) > last, "sorted thresholds")
 		last = int(reward["stars"])
+
+
+func test_rewards_spread_over_whole_game() -> void:
+	var all := 0
+	for level in GameProgress.LEVELS:
+		all += int(level["stars"])
+	assert_true(int(GameProgress.REWARDS[-1]["stars"]) >= all * 0.85, "last reward near the end")
+	assert_true(GameProgress.REWARDS.size() >= 12, "about 12 steps")
+	var ids := {}
+	for reward in GameProgress.REWARDS:
+		assert_true(not ids.has(reward["id"]), "unique id")
+		ids[reward["id"]] = true
 
 
 func test_reachable_with_all_stars() -> void:
@@ -76,9 +88,10 @@ func test_player_wears_rewards() -> void:
 	player.add_star(35)
 	assert_true(player.hat != null and player.cape != null, "hat and cape")
 	assert_eq(player.scream.range_mult, 1.0, "no giant scream yet:")
-	player.add_star(25)
+	player.add_star(65)
 	assert_eq(player.scream.range_mult, GameProgress.SCREAM_RANGE_MULTIPLIER, "giant scream:")
-	player.add_star(60)
+	player.add_star(520)
+	assert_true(player.wings != null and player.has_node("Aura") and player.has_node("BootSparks"), "wings, aura, boots")
 	assert_true(player.hat is HeroCrown, "crown replaces hat")
 	player.queue_free()
 	await _tree.process_frame
@@ -113,11 +126,11 @@ func test_map_scene_runs() -> void:
 
 func test_trails() -> void:
 	GameProgress.reset_all()
-	assert_eq(GameProgress.trails_for(49).size(), 0, "none below 50:")
-	assert_eq(GameProgress.trails_for(75).size(), 2, "two at 75:")
-	assert_eq(GameProgress.cycle_trail("", 75, 1), "trail_hearts", "first:")
-	assert_eq(GameProgress.cycle_trail("trail_rainbow", 75, 1), "", "wraps to none:")
-	assert_eq(GameProgress.cycle_trail("", 75, -1), "trail_rainbow", "back:")
+	assert_eq(GameProgress.trails_for(59).size(), 0, "none below 60:")
+	assert_eq(GameProgress.trails_for(205).size(), 2, "two at 205:")
+	assert_eq(GameProgress.cycle_trail("", 205, 1), "trail_hearts", "first:")
+	assert_eq(GameProgress.cycle_trail("trail_rainbow", 205, 1), "", "wraps to none:")
+	assert_eq(GameProgress.cycle_trail("", 205, -1), "trail_rainbow", "back:")
 	GameProgress.bank_level("jungle", 60, true)
 	GameProgress.set_chosen_trail("trail_hearts")
 	assert_eq(GameProgress.chosen_trail(), "trail_hearts", "saved:")

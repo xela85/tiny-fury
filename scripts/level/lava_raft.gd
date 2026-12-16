@@ -7,8 +7,8 @@ extends "res://scripts/level/moving_cloud.gd"
 ## home again. `trip_between` places the trip. Origin at the middle of the top
 ## surface. Drawn in code.
 
-## Ferry speed (px/s, mean over a one-way trip).
-const SPEED := 90.0
+## Ferry speed (px/s, mean over a one-way trip): brisk but gentle (#153).
+const SPEED := 150.0
 ## Seconds the raft stays at the far bank, empty, before it goes home.
 const RETURN_DELAY := 1.5
 ## An empty raft hurries home this many times faster.

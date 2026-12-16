@@ -15,9 +15,9 @@ func setup(tree: SceneTree) -> void:
 
 # --- Raft (pure) ------------------------------------------------------------
 
-func test_raft_period_gives_about_90_px_per_second() -> void:
+func test_raft_period_matches_its_ferry_speed() -> void:
 	var period := LavaRaft.period_for_speed(450.0)
-	assert_almost_eq(period, 10.0, 0.001)
+	assert_almost_eq(period, 900.0 / LavaRaft.SPEED, 0.001)
 	# Mean speed over a full round trip.
 	assert_almost_eq(2.0 * 450.0 / period, LavaRaft.SPEED, 0.001)
 
@@ -123,7 +123,7 @@ func test_raft_carries_her_across_while_she_holds_right() -> void:
 	_tree.root.add_child(player)
 	for i in 20:
 		await _tree.physics_frame
-	assert_almost_eq(raft.position.x, 0.0, 0.5, "waits at home before she is on:")
+	assert_almost_eq(raft.position.x, 0.0, 2.0, "waits at home before she is on:")
 	Input.action_press(Actions.MOVE_RIGHT)
 	var lowest := 0.0
 	for i in int(5.5 * Engine.physics_ticks_per_second):

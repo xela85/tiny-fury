@@ -60,3 +60,15 @@ func test_painted_moods() -> void:
 	assert_eq(Juice.motion_for(&"sleep"), Juice.Motion.IDLE, "sleep breathes")
 	assert_eq(Juice.motion_for(&"chew"), Juice.Motion.HAPPY, "chew is happy")
 	assert_eq(Juice.motion_for(&"happy"), Juice.Motion.HAPPY, "happy")
+
+
+func test_critters_replace_dinosaurs() -> void:
+	const Level := preload("res://scripts/level/level.gd")
+	for world: String in Level.CRITTERS:
+		for critter: String in Level.CRITTERS[world]:
+			if critter != "":
+				var path := "res://assets/ai/%s/%s_ai_frames.tres" % [critter, critter]
+				assert_true(ResourceLoader.exists(path), path)
+	assert_eq(Level.critter_for("jungle", Level.RaptorScene), "", "jungle keeps raptors")
+	assert_eq(Level.critter_for("banquise", Level.RaptorScene), "penguin", "penguins on ice")
+	assert_eq(Level.critter_for("banquise", Level.SpikedRaptorScene), "", "spiked stay")

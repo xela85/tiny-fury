@@ -16,7 +16,10 @@ On a essayé de générer chaque pose avec un modèle d'image (FLUX.2 klein en l
 - Une partie « front » laisse un trou dans le corps : il est rempli avec la couleur voisine. Garder le polygone du corps au plus juste.
 - Un personnage qui vole n'a pas de saut.
 
-## Suite
-Nettoyer les raccords (bras des dinos, trompe du mammouth, épaules des culturistes, pattes de l'ankylosaure), puis porter les poses dans un script Godot générique pour les ennemis, à la place de `scripts/fx/sprite_juice.gd`.
+## Dans le jeu
+- `python tools/export_enemy_rigs.py` écrit les parties (`assets/ai/<nom>/rig/`) et `scripts/enemies/rig_data.gd`. Le relancer après toute retouche de `tools/enemy_rigs.json`.
+- `scripts/fx/enemy_rig.gd` (créé par `sprite_juice.gd`) dessine marche, attente, saut (quand l'ennemi quitte le sol) et attaque (cri, aboiement, flexion). Les poses sonné, câlin, pleurs et aplati restent des images peintes.
+- Les mêmes mouvements sont dans l'aperçu Python : changer les deux ensemble.
+- `tools/rig_fill/<nom>.png` : le personnage repeint sans ses bras (ou trompe, ou pattes avant) par FLUX.2 klein en local, pour boucher proprement le corps sous ces parties.
 
 `assets/ai/krakoukass/rig_source.png` remplace, pour la découpe, l'image du jeu qui avait perdu le corps blanc au détourage (générée en local avec FLUX.2 klein 4B, Apache 2.0, à partir de `fly_1.png`).

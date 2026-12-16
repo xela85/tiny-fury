@@ -30,4 +30,5 @@ Générées en local sur une RTX 4070 avec ComfyUI v0.48.0 (portable Windows), s
 
 Seules les images générées sont dans le dépôt, aucun modèle ni outil.
 
+*/rig/ : parties découpées des images ci-dessus (tools/export_enemy_rigs.py) ; tools/rig_fill/ : retouches locales avec FLUX.2 klein 4B pour boucher le corps.
 krakoukass/rig_source.png : retouche locale de fly_1.png avec FLUX.2 klein 4B (huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8, Apache 2.0).

@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 SPEC = json.load(open("tools/enemy_rigs.json", encoding="utf-8"))
 OUT = Path(sys.argv[1])
-NAMES = sys.argv[2:] or list(SPEC)
+NAMES = [a for a in sys.argv[2:] if not a.startswith("--")] or list(SPEC)
 PAD, CELL = 260, 250
 FRAMES = {"walk": 16, "jump": 30, "attack": 30}
 
@@ -26,6 +26,18 @@ def mask(size, poly):
     m = Image.new("L", size, 0)
     ImageDraw.Draw(m).polygon([tuple(p) for p in poly], fill=255)
     return np.array(m) > 0
+
+
+# parts the klein picture really removed (tools/rig_fill/); the others keep the flat repaint
+FILLED = {"glacier": ("trunk",), "ankylosaure": ("leg",)}
+
+
+def keyed(rgb):
+    """RGBA of a picture on a flat background (colour = median of the border)."""
+    border = np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]])
+    dist = np.linalg.norm(rgb.astype(np.float32) - np.median(border, axis=0), axis=2)
+    a = np.clip((dist - 60) * 4, 0, 255).astype(np.uint8)
+    return np.dstack([rgb, a])
 
 
 def cut(name):
@@ -53,6 +65,14 @@ def cut(name):
         colours[labels[known]] = body[..., :3][known]
         fill = cv2.GaussianBlur(colours[labels], (0, 0), 5)
         body[..., :3] = np.where(hole[..., None], fill, body[..., :3])
+    fill = Path("tools/rig_fill") / f"{name}.png"
+    if fill.exists():
+        under = np.zeros_like(alpha)
+        for part, m in zip(spec["parts"], masks):
+            if part[1] in FILLED.get(name, ("arm",)):
+                under |= m
+        patch = keyed(np.array(Image.open(fill).convert("RGB")))
+        body = np.where(under[..., None], patch, body)
     pieces = []
     for (pname, role, phase, layer, pivot, _), m in zip(spec["parts"], masks):
         p = im.copy()
@@ -219,7 +239,8 @@ def render(name, anim, t, body, pieces):
 
 
 rigs = {n: cut(n) for n in NAMES}
-for anim, label in (("walk", "marche"), ("jump", "saut"), ("attack", "attaque")):
+ANIMS = () if "--cut-only" in sys.argv else (("walk", "marche"), ("jump", "saut"), ("attack", "attaque"))
+for anim, label in ANIMS:
     names = [n for n in NAMES if not (anim == "jump" and n in ("pterodactyl", "krakoukass"))]
     cols, count = 5, FRAMES[anim]
     tall = 330 if anim == "jump" else CELL

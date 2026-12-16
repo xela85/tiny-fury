@@ -25,7 +25,12 @@ const TRIP_TIME := 1.8
 ## Rope ends: the post (arena px from the left edge) and his mouth.
 const POST_X := 70.0
 const POST_TOP := 210.0
-const ROPE_HAND := Vector2(-212, -326)
+const ROPE_HAND := Vector2(-205, -318)
+## Painted Diplo: size of one picture pixel and where its feet are centred
+## (his mouth then lands on ROPE_HAND).
+const Painted := preload("res://scripts/fx/painted.gd")
+const K := 0.7
+const FEET := Vector2(-2, 0)
 ## The rope's highest point above the line between its ends (px).
 const TOP_SAG := 300.0
 ## Where the rope is lower than this above the grass at her place, she must
@@ -58,12 +63,21 @@ var _laugh := 0.0
 var _shoe_pop: Array[float] = []
 var _left := 0.0 ## arena left edge (global x)
 var _wall: StaticBody2D
+var _look: Node2D
+var _front: Node2D
 
 
 func _ready() -> void:
 	super()
 	_sprite.visible = false
 	_dust.visible = false
+	_look = Painted.make("diplo", K)
+	_look.position = FEET
+	_visual.add_child(_look)
+	# The rope, its handle and the horseshoes go in front of him.
+	_front = Node2D.new()
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 	for i in JUMPS:
 		_shoe_pop.append(0.0)
 	# A wall at his chest: she stays in front of him, on the rope's side.
@@ -284,17 +298,23 @@ func _draw() -> void:
 	var bob := 4.0 * sin(_wobble_time * 2.0)
 	if _laugh > 0.0:
 		bob += 6.0 * absf(sin(_wobble_time * 18.0))
+	_look.position = FEET + Vector2(0, sit * 0.5 + bob)
+	var anim := &"idle"
+	if hugging:
+		anim = &"hug"
+	elif phase == Phase.CALM:
+		anim = &"dizzy" # stars round his head
+	_look.call(&"show_anim", anim)
 	_draw_post()
 	_draw_rope_shadow()
-	_draw_tail(sit)
-	_draw_legs(sit)
-	_oval(Vector2(90, -150 + sit), Vector2(155, 88), BODY)
-	_oval(Vector2(70, -110 + sit), Vector2(110, 40), BELLY, false)
-	for s: Vector2 in [Vector2(60, -200), Vector2(120, -215), Vector2(180, -185), Vector2(100, -170)]:
-		draw_circle(s + Vector2(0, sit), 12.0, SPOTS)
-	var head := _draw_neck(sit, bob)
-	_draw_head(head)
+	_front.queue_redraw()
+
+
+func _draw_front() -> void:
 	_draw_rope()
+	var hand := to_local(mouth())
+	_front.draw_rect(Rect2(hand - Vector2(6, 16), Vector2(12, 26)), HANDLE)
+	_front.draw_rect(Rect2(hand - Vector2(6, 16), Vector2(12, 26)), INK, false, 2.0)
 	_draw_shoes()
 
 
@@ -338,12 +358,12 @@ func _rope_points() -> PackedVector2Array:
 
 func _draw_rope() -> void:
 	var pts := _rope_points()
-	draw_polyline(pts, ROPE_DARK, 9.0, true)
-	draw_polyline(pts, ROPE, 5.0, true)
+	_front.draw_polyline(pts, ROPE_DARK, 9.0, true)
+	_front.draw_polyline(pts, ROPE, 5.0, true)
 	if phase == Phase.TRIP and is_instance_valid(_player):
 		var at := to_local(_player.global_position + Vector2(0, 30))
-		draw_arc(at, 34.0, 0.0, TAU, 24, ROPE_DARK, 7.0, true)
-		draw_arc(at, 34.0, 0.0, TAU, 24, ROPE, 4.0, true)
+		_front.draw_arc(at, 34.0, 0.0, TAU, 24, ROPE_DARK, 7.0, true)
+		_front.draw_arc(at, 34.0, 0.0, TAU, 24, ROPE, 4.0, true)
 
 
 ## A shadow on the grass that darkens as the rope comes down.
@@ -359,105 +379,15 @@ func _draw_rope_shadow() -> void:
 	draw_rect(Rect2(x0, -6.0, x1 - x0, 10.0), col)
 
 
-func _draw_legs(sit: float) -> void:
-	for x: float in [0.0, 60.0, 150.0, 205.0]:
-		var back := x == 60.0 or x == 205.0
-		var c := BODY_DARK if back else BODY
-		var r := Rect2(x - 22.0, -110.0 + sit, 44.0, 110.0 - sit)
-		draw_rect(r, c)
-		draw_rect(r, INK, false, 3.0)
-		for k in 3:
-			draw_circle(Vector2(x - 12.0 + 12.0 * k, -4.0), 5.0, BELLY)
-		# Sporty wristbands.
-		draw_rect(Rect2(x - 22.0, -40.0 + sit * 0.3, 44.0, 12.0), BAND)
-
-
-func _draw_tail(sit: float) -> void:
-	var swish := 0.15 * sin(_wobble_time * 2.5)
-	var pts := PackedVector2Array()
-	var top := PackedVector2Array()
-	for i in 13:
-		var t := i / 12.0
-		var p := Vector2(220.0 + 190.0 * t, -170.0 + sit + 130.0 * t * t - 40.0 * sin(t * PI)).rotated(swish * t)
-		var w := lerpf(34.0, 4.0, t)
-		pts.append(p + Vector2(0, w))
-		top.append(p - Vector2(0, w))
-	top.reverse()
-	pts.append_array(top)
-	draw_colored_polygon(pts, BODY)
-	pts.append(pts[0])
-	draw_polyline(pts, INK, 3.0, true)
-
-
-## The long neck, from the shoulders up to the head. Returns the head centre.
-func _draw_neck(sit: float, bob: float) -> Vector2:
-	var turn := Vector2(cos(theta), sin(theta)) * 14.0 if phase == Phase.SWING else Vector2.ZERO
-	var start := Vector2(0, -190 + sit)
-	var head := Vector2(-170, -340 + sit + bob) + turn
-	var ctrl := Vector2(-40, -330 + sit)
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for i in 17:
-		var t := i / 16.0
-		var p := start.lerp(ctrl, t).lerp(ctrl.lerp(head, t), t)
-		var d := (ctrl.lerp(head, t) - start.lerp(ctrl, t)).normalized()
-		var n := Vector2(-d.y, d.x) * lerpf(44.0, 24.0, t)
-		left.append(p + n)
-		right.append(p - n)
-	right.reverse()
-	left.append_array(right)
-	draw_colored_polygon(left, BODY)
-	left.append(left[0])
-	draw_polyline(left, INK, 3.0, true)
-	return head
-
-
-func _draw_head(c: Vector2) -> void:
-	_oval(c, Vector2(52, 34), BODY, true, 0.12)
-	# Sweatband.
-	var band := PackedVector2Array([c + Vector2(-22, -30), c + Vector2(8, -34), c + Vector2(10, -20), c + Vector2(-20, -16)])
-	draw_colored_polygon(band, BAND)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(10, -30), c + Vector2(34, -36), c + Vector2(30, -22)]), BAND)
-	draw_circle(c + Vector2(-34, 8), 5.0, Color("#ff9cc4"))
-	if phase == Phase.CALM and not hugging:
-		# Dizzy: spiral eyes and stars turning round his head.
-		for e in [Vector2(-14, -8), Vector2(6, -10)]:
-			draw_arc(c + e, 8.0, 0.0, TAU * 1.5 + _wobble_time * 6.0, 16, INK, 2.5, true)
-		for i in 4:
-			var a := _wobble_time * 3.0 + TAU * i / 4.0
-			_star(c + Vector2(cos(a) * 70.0, -46.0 + sin(a) * 18.0), 10.0)
-	else:
-		draw_circle(c + Vector2(-14, -8), 9.0, Color.WHITE)
-		draw_circle(c + Vector2(-16, -8), 5.0, INK)
-		draw_circle(c + Vector2(-14, -10), 1.8, Color.WHITE)
-	# Smile (open and laughing when she is caught), the rope's wooden handle.
-	var m := c + Vector2(-42, 14)
-	if _laugh > 0.0 or hugging:
-		_oval(m + Vector2(8, 2), Vector2(14, 9), Color("#7a2a4a"))
-	else:
-		draw_arc(m + Vector2(10, -6), 14.0, PI * 0.15, PI * 0.85, 12, INK, 3.0, true)
-	var hand := to_local(mouth())
-	draw_rect(Rect2(hand - Vector2(6, 16), Vector2(12, 26)), HANDLE)
-	draw_rect(Rect2(hand - Vector2(6, 16), Vector2(12, 26)), INK, false, 2.0)
-
-
 func _draw_shoes() -> void:
 	for i in JUMPS:
 		var p := to_local(shoe_position(i))
 		var won := i < jumps
 		var s := 1.0 + 0.6 * _shoe_pop[i]
 		var col := SHOE if won else SHOE_EMPTY
-		draw_arc(p, 22.0 * s, -PI / 2.0 + 0.7, -PI / 2.0 + TAU - 0.7, 20, INK if won else Color(1, 1, 1, 0.2), 15.0 * s, true)
-		draw_arc(p, 22.0 * s, -PI / 2.0 + 0.7, -PI / 2.0 + TAU - 0.7, 20, col, 10.0 * s, true)
+		_front.draw_arc(p, 22.0 * s, -PI / 2.0 + 0.7, -PI / 2.0 + TAU - 0.7, 20, INK if won else Color(1, 1, 1, 0.2), 15.0 * s, true)
+		_front.draw_arc(p, 22.0 * s, -PI / 2.0 + 0.7, -PI / 2.0 + TAU - 0.7, 20, col, 10.0 * s, true)
 		if won:
 			for k in 4:
 				var a := -PI / 2.0 + 1.2 + k * (TAU - 2.4) / 3.0
-				draw_circle(p + Vector2.from_angle(a) * 22.0 * s, 2.2 * s, INK)
-
-
-func _star(at: Vector2, r: float) -> void:
-	var pts := PackedVector2Array()
-	for i in 10:
-		var a := -PI / 2.0 + TAU * i / 10.0
-		pts.append(at + Vector2(cos(a), sin(a)) * (r if i % 2 == 0 else r * 0.45))
-	draw_colored_polygon(pts, Color("#fff27a"))
+				_front.draw_circle(p + Vector2.from_angle(a) * 22.0 * s, 2.2 * s, INK)

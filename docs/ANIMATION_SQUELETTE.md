@@ -16,6 +16,9 @@ On a essayé de générer chaque pose avec un modèle d'image (FLUX.2 klein en l
 - Une partie « front » laisse un trou dans le corps : il est rempli avec la couleur voisine. Garder le polygone du corps au plus juste.
 - Un personnage qui vole n'a pas de saut.
 
+## Ennemis créés en code
+- `scripts/fx/painted.gd` crée le sprite et son squelette pour les personnages sans scène (hamster, boss Bonbons, Jardin, Lune, Musique, Poney). La soucoupe reste une image entière qui penche.
+
 ## Dans le jeu
 - `python tools/export_enemy_rigs.py` écrit les parties (`assets/ai/<nom>/rig/`) et `scripts/enemies/rig_data.gd`. Le relancer après toute retouche de `tools/enemy_rigs.json`.
 - `scripts/fx/enemy_rig.gd` (créé par `sprite_juice.gd`) dessine marche, attente, saut (quand l'ennemi quitte le sol) et attaque (cri, aboiement, flexion). Les poses sonné, câlin, pleurs et aplati restent des images peintes.

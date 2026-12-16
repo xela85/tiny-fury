@@ -6,6 +6,7 @@ extends Node2D
 ## never an enemy. Origin at the feet. Drawn in code, one canvas item each.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Painted := preload("res://scripts/fx/painted.gd")
 const Cull := preload("res://scripts/fx/cull.gd")
 
 ## "hamster", "frog", "bird", "bunny".
@@ -39,6 +40,29 @@ static func hop(t: float, excited: float) -> float:
 	return (10.0 + 22.0 * excited) * Beat.pulse(t)
 
 
+## The painted hamster that dances instead of a drawing (made on first use:
+## the hamster enemy sets `kind` after this node is ready).
+var _painted: Node2D
+
+
+func _dance_painted() -> void:
+	if _painted == null:
+		_painted = Painted.make("hamster", 0.4)
+		add_child(_painted)
+		_painted.call(&"show_anim", &"walk")
+	var t := _t()
+	var p := Beat.pulse(t)
+	# A full spin (a squash on x) every 4 beats when excited.
+	var spin := 1.0
+	if _excited > 0.3:
+		var bar := fposmod(t, 4.0 * Beat.beat_length())
+		if bar < Beat.beat_length():
+			spin = cos(bar / Beat.beat_length() * TAU)
+	_painted.position = Vector2(0, -hop(t, _excited)) * size
+	_painted.rotation = sin(t * TAU / Beat.beat_length() / 2.0) * 0.12
+	_painted.scale = Vector2((-size if flip else size) * spin, size * (1.0 - 0.1 * p))
+
+
 func _physics_process(delta: float) -> void:
 	# Purely visual: nothing to do (or draw) while off screen.
 	if not Cull.on_screen(self, 320.0 * size):
@@ -64,6 +88,8 @@ func _physics_process(delta: float) -> void:
 		n[1] += delta
 		n[0] += Vector2(sin(n[1] * 6.0) * 20.0, -70.0) * delta
 	_notes = _notes.filter(func(n: Array) -> bool: return n[1] < 1.1)
+	if kind == "hamster":
+		_dance_painted()
 	queue_redraw()
 
 
@@ -87,7 +113,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-size if flip else size, size))
 	match kind:
 		"hamster":
-			_hamster(t, p)
+			pass # painted (_dance_painted)
 		"frog":
 			_frog(t, p)
 		"bird":
@@ -120,38 +146,6 @@ func _eyes(c: Vector2, gap: float, r: float, happy: bool) -> void:
 		else:
 			draw_circle(e, r, Beat.EDGE)
 			draw_circle(e + Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color.WHITE)
-
-
-func _hamster(t: float, p: float) -> void:
-	var y := -hop(t, _excited)
-	var wiggle := sin(t * TAU / Beat.beat_length() / 2.0) * 0.25
-	# A full spin (a squash on x) every 4 beats when excited.
-	var spin := 1.0
-	if _excited > 0.3:
-		var bar := fposmod(t, 4.0 * Beat.beat_length())
-		if bar < Beat.beat_length():
-			spin = cos(bar / Beat.beat_length() * TAU)
-	draw_set_transform(Vector2(0, y) * size, wiggle, Vector2((-size if flip else size) * spin, size * (1.0 - 0.12 * p)))
-	# Feet, body, belly.
-	_outlined(Vector2(-14, -4), Vector2(10, 6), PINK)
-	_outlined(Vector2(14, -4), Vector2(10, 6), PINK)
-	_outlined(Vector2(0, -36), Vector2(34, 32), FUR)
-	_oval(Vector2(0, -30), Vector2(22, 22), FUR_LIGHT)
-	# Arms waving up on the beat.
-	for s in [-1.0, 1.0]:
-		var arm := Vector2(s * 30, -44) + Vector2(s * 14, -18 * p - 4)
-		draw_line(Vector2(s * 24, -40), arm, Beat.EDGE, 9.0)
-		draw_line(Vector2(s * 24, -40), arm, PINK, 5.0)
-	# Head with round ears and puffy cheeks.
-	for s in [-1.0, 1.0]:
-		_outlined(Vector2(s * 18, -88), Vector2(9, 9), FUR)
-		_oval(Vector2(s * 18, -88), Vector2(5, 5), PINK)
-	_outlined(Vector2(0, -70), Vector2(28, 22), FUR)
-	_oval(Vector2(-14, -64), Vector2(9, 7), FUR_LIGHT)
-	_oval(Vector2(14, -64), Vector2(9, 7), FUR_LIGHT)
-	_eyes(Vector2(0, -74), 10.0, 4.0, _excited > 0.3)
-	draw_circle(Vector2(0, -66), 3.5, PINK.darkened(0.3))
-	draw_arc(Vector2(0, -61), 5.0, 0.3, PI - 0.3, 6, Beat.EDGE, 2.0)
 
 
 func _frog(t: float, p: float) -> void:

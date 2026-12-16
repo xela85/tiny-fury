@@ -11,6 +11,10 @@ extends "res://scripts/enemies/trex_boss.gd"
 
 const Ball := preload("res://scripts/enemies/saucer/moon_ball.gd")
 const Bubble := preload("res://scripts/level/low_gravity.gd")
+const Painted := preload("res://scripts/fx/painted.gd")
+## Painted saucer: size of one picture pixel, and its bottom under the hull centre.
+const K := 0.8
+const BOTTOM := Vector2(0, 72)
 
 enum Phase { WAIT, FLY, HIT, LAND, CALM }
 
@@ -41,12 +45,21 @@ var _warn_left := 0.0
 var _centre_x := 0.0
 var _floor_y := 0.0
 var _sweep_time := 0.0
+var _look: Node2D
+var _front: Node2D
 
 
 func _ready() -> void:
 	super()
 	_sprite.visible = false
 	_dust.visible = false
+	_look = Painted.make("saucer", K)
+	_look.position = BOTTOM
+	_visual.add_child(_look)
+	# The doudou and the smoke go in front of the painted saucer.
+	_front = Node2D.new()
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 
 
 ## Pure: x of the saucer `t` s into its glide.
@@ -205,52 +218,32 @@ func _show_signal(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var tilt := sin(_phase_time * 30.0) * 0.15 if phase == Phase.HIT else sin(_wobble_time * 1.5) * 0.05
-	draw_set_transform(Vector2.ZERO, tilt, Vector2.ONE)
+	var tilt := _tilt()
+	_look.position = BOTTOM.rotated(tilt)
+	_look.rotation = tilt
+	_front.queue_redraw()
 	# Tractor glow under the saucer while it is about to drop.
 	if is_warning():
+		draw_set_transform(Vector2.ZERO, tilt, Vector2.ONE)
 		var a := 0.25 + 0.15 * sin(_wobble_time * 20.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-40, 30), Vector2(40, 30), Vector2(110, 260), Vector2(-110, 260)]),
+		draw_colored_polygon(PackedVector2Array([Vector2(-40, 70), Vector2(40, 70), Vector2(110, 300), Vector2(-110, 300)]),
 				Color(1.0, 0.95, 0.55, a + 0.1))
-	# Pilot in the dome: a little green dino with big eyes.
-	var happy := phase == Phase.CALM
-	var pilot := Vector2(0, -50)
-	draw_circle(pilot + Vector2(0, 10), 34.0, EDGE)
-	draw_circle(pilot + Vector2(0, 10), 30.0, PILOT)
-	for side in [-1.0, 1.0]:
-		var e := pilot + Vector2(side * 12.0, 0)
-		draw_circle(e, 10.0, Color.WHITE)
-		if phase == Phase.HIT:
-			draw_line(e + Vector2(-5, -5), e + Vector2(5, 5), EDGE, 3.0)
-			draw_line(e + Vector2(-5, 5), e + Vector2(5, -5), EDGE, 3.0)
-		else:
-			draw_circle(e + Vector2(0, 2), 5.0, EDGE)
-	if happy:
-		draw_arc(pilot + Vector2(0, 18), 12.0, 0.2, PI - 0.2, 10, EDGE, 4.0)
-		var wave := sin(_wobble_time * 8.0) * 0.5
-		draw_line(pilot + Vector2(28, 10), pilot + Vector2(56, -30).rotated(wave), PILOT, 10.0)
-	else:
-		draw_line(pilot + Vector2(-8, 22), pilot + Vector2(8, 22), EDGE, 4.0)
-	for k in 3:
-		draw_circle(pilot + Vector2(-14 + k * 14, -26 - (k % 2) * 6), 6.0, Color("#4fb85a"))
+
+
+func _tilt() -> float:
+	return sin(_phase_time * 30.0) * 0.15 if phase == Phase.HIT else sin(_wobble_time * 1.5) * 0.05
+
+
+func _draw_front() -> void:
+	_front.draw_set_transform(Vector2.ZERO, _tilt(), Vector2.ONE)
 	if hugging:
-		draw_circle(pilot + Vector2(0, 28), 18.0, Color("#8ec5ff"))
-	draw_circle(Vector2(0, -40), 64.0, DOME)
-	draw_arc(Vector2(0, -40), 64.0, PI, TAU, 24, EDGE, 5.0, true)
-	draw_circle(Vector2(-24, -72), 12.0, Color(1, 1, 1, 0.6))
-	# Hull.
-	draw_set_transform(Vector2(0, 0).rotated(tilt), tilt, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, 156.0, EDGE)
-	draw_circle(Vector2.ZERO, 150.0, HULL)
-	draw_circle(Vector2(0, 40), 120.0, HULL_DARK)
-	draw_set_transform(Vector2.ZERO, tilt, Vector2.ONE)
-	for i in 7:
-		var x := -120.0 + i * 40.0
-		var on := int(_wobble_time * 6.0 + i) % 2 == 0
-		var col := Color("#ff3b5c") if is_warning() and on else (Color("#ffd93b") if on else Color("#fff4b0"))
-		draw_circle(Vector2(x, 10.0 - absf(x) * 0.08), 9.0, EDGE)
-		draw_circle(Vector2(x, 10.0 - absf(x) * 0.08), 7.0, col)
+		_front.draw_circle(Vector2(0, -50), 20.0, EDGE)
+		_front.draw_circle(Vector2(0, -50), 17.0, Color("#8ec5ff"))
+	# Red lights blink before a drop.
+	if is_warning() and int(_wobble_time * 6.0) % 2 == 0:
+		for x: float in [-110.0, 0.0, 110.0]:
+			_front.draw_circle(Vector2(x, 4.0), 11.0, Color("#ff3b5c"))
 	if phase == Phase.LAND or phase == Phase.HIT:
 		for k in 3:
 			var t := fmod(_wobble_time * 1.5 + k * 0.33, 1.0)
-			draw_circle(Vector2(90 + t * 40.0, -10 - t * 120.0), 14.0 + t * 16.0, Color(0.6, 0.6, 0.7, 0.6 * (1.0 - t)))
+			_front.draw_circle(Vector2(90 + t * 40.0, -10 - t * 120.0), 14.0 + t * 16.0, Color(0.6, 0.6, 0.7, 0.6 * (1.0 - t)))

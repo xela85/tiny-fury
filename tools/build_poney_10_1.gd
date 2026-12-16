@@ -179,6 +179,11 @@ func _build() -> void:
 	birds.set_script(load("res://scripts/level/sky_birds.gd"))
 	_add(root, root, birds, "SkyBirds")
 
+	# Clouds on three depths, hot-air balloons and kites (#152).
+	var sky_life := Node2D.new()
+	sky_life.set_script(load("res://scripts/level/sky_life.gd"))
+	_add(root, root, sky_life, "SkyLife")
+
 	var props := _add(root, root, Node2D.new(), "Props")
 	for i in PROPS.size():
 		var pr: Array = PROPS[i]

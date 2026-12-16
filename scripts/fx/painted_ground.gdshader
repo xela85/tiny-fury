@@ -8,7 +8,7 @@ shader_type canvas_item;
 // 4 top open, 8 bottom open, 16 soil cell). Without a map the soil still gets its
 // world details, only the depth / edge effects are skipped.
 // soil_top: local y (0..64 in the tile) where soil starts; < 0 = not soil (stone, bridge...).
-// Styles: 0 jungle, 1 garden, 2 volcano, 3 ice, 4 beach, 5 candy, 6 moon, 7 clouds.
+// Styles: 0 jungle, 1 garden, 2 volcano, 3 ice, 4 beach, 5 candy, 6 moon, 7 clouds, 8 piano (music world), 9 riding-school sand (pony world).
 
 uniform float blotch_strength = 0.16;
 uniform float blotch_size = 260.0;
@@ -20,14 +20,16 @@ uniform bool has_map = false;
 uniform vec2 map_origin = vec2(0.0);
 uniform vec2 map_cells = vec2(1.0);
 
-const vec3 DEEP[8] = {
+const vec3 DEEP[10] = {
 	vec3(0.25, 0.14, 0.08), vec3(0.22, 0.12, 0.07), vec3(0.08, 0.03, 0.04), vec3(0.16, 0.27, 0.5),
-	vec3(0.62, 0.42, 0.24), vec3(0.45, 0.22, 0.13), vec3(0.2, 0.15, 0.38), vec3(0.6, 0.55, 0.82)
+	vec3(0.62, 0.42, 0.24), vec3(0.45, 0.22, 0.13), vec3(0.2, 0.15, 0.38), vec3(0.6, 0.55, 0.82),
+	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22)
 };
-const float DEEP_AMOUNT[8] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35};
-const vec3 STRATA[8] = {
+const float DEEP_AMOUNT[10] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4};
+const vec3 STRATA[10] = {
 	vec3(0.85, 0.62, 0.38), vec3(0.8, 0.55, 0.34), vec3(0.55, 0.22, 0.16), vec3(0.85, 0.94, 1.0),
-	vec3(1.0, 0.9, 0.7), vec3(1.0, 0.85, 0.9), vec3(0.75, 0.7, 0.95), vec3(1.0, 1.0, 1.0)
+	vec3(1.0, 0.9, 0.7), vec3(1.0, 0.85, 0.9), vec3(0.75, 0.7, 0.95), vec3(1.0, 1.0, 1.0),
+	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55)
 };
 
 varying vec2 world_pos;
@@ -148,6 +150,17 @@ vec3 details(vec3 col, vec2 wp, float depth) {
 				float rim = smoothstep(0.85, 1.0, r) * (1.0 - smoothstep(1.0, 1.25, r));
 				col = mix(col, col * 1.25 + 0.05, rim * clamp(d.y + 0.3, 0.0, 1.0));
 				col = mix(col, col * 0.8, rim * clamp(-d.y + 0.3, 0.0, 1.0));
+			} else if (style == 8) {
+				continue; // the piano keys are drawn in fragment()
+			} else if (style == 9) {
+				// straw: short pale dashes and a few darker wood chips
+				if (h.x > 0.5) continue;
+				float a = h.y * 3.1416;
+				vec2 dir = vec2(cos(a), sin(a));
+				float t = clamp(dot(rel, dir), -7.0, 7.0);
+				float dist = length(rel - dir * t);
+				vec3 sc = h2.x < 0.25 ? vec3(0.55, 0.36, 0.18) : vec3(1.0, 0.9, 0.52);
+				col = mix(col, sc, 1.0 - smoothstep(0.9, 1.7, dist));
 			} else {
 				// clouds: soft lighter puffs and a few twinkles
 				if (h.x > 0.35) continue;
@@ -175,6 +188,10 @@ void fragment() {
 	vec2 p = world_pos / blotch_size;
 	float n = vnoise(p) * 0.6 + vnoise(p * 2.7 + 13.0) * 0.3 + vnoise(p * 7.1 + 5.0) * 0.1;
 	c.rgb *= 1.0 + (n - 0.5) * 2.0 * blotch_strength;
+	if (style == 8 && c.g > c.r * 1.05 && c.g > c.b * 1.05) {
+		// the music meadow is cotton-candy pink, not green
+		c.rgb = vec3(c.g * 1.0, c.g * 0.42 + c.r * 0.15, c.g * 0.85 + c.b * 0.2);
+	}
 
 	if (soil_top >= 0.0) {
 		vec2 local = mod(world_pos, 64.0);
@@ -193,6 +210,23 @@ void fragment() {
 		float depth = above * 64.0 + local.y - surface;
 		bool in_soil = c.a > 0.99 && (soil_top <= 0.0 || local.y > soil_top + 5.0 || above > 0.0);
 		if (in_soil) {
+			float lum = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+			if (style == 8) {
+				// a giant piano: cream white keys, dark gaps, black keys from the top
+				c.rgb = vec3(0.97, 0.94, 0.86) * (0.9 + 0.1 * n);
+				float kx = world_pos.x / 48.0;
+				float k = floor(kx + 0.5);
+				float db = abs(world_pos.x - k * 48.0);
+				c.rgb *= 1.0 - (1.0 - smoothstep(0.5, 2.2, db)) * 0.55 * step(5.0, depth);
+				float gap = mod(k, 7.0);
+				bool black = gap != 3.0 && gap != 0.0;
+				if (black && db < 13.0 && depth > 8.0 && depth < 104.0) {
+					c.rgb = mix(vec3(0.07, 0.05, 0.13), vec3(0.28, 0.24, 0.4), smoothstep(8.0, 12.0, db) * 0.6);
+				}
+			} else if (style == 9) {
+				// riding-school sand: warm beige, lighter in the sun
+				c.rgb = vec3(0.93, 0.76, 0.5) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
+			}
 			// soft darkening with depth, and gentle wavy strata
 			float dd = clamp(depth / 360.0, 0.0, 1.0);
 			c.rgb = mix(c.rgb, DEEP[style], dd * dd * (3.0 - 2.0 * dd) * DEEP_AMOUNT[style]);

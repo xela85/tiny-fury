@@ -19,10 +19,9 @@ const SOIL := 16
 const STYLES := {
 	"jungle": 0, "jardin": 1, "volcano": 2, "ice": 3,
 	"beach": 4, "bonbons": 5, "lune": 6, "nuages": 7,
-	# The Music world's mint meadow wears the garden's flowers and tufts.
-	"musique": 1,
-	# The Pony world's meadow too.
-	"poney": 1,
+	# One look of their own (#150): a giant piano, a riding-school sand ring.
+	"musique": 8,
+	"poney": 9,
 }
 
 const SWAY := preload("res://scripts/fx/ground_sway.gdshader")
@@ -326,6 +325,18 @@ func _item(rng: RandomNumberGenerator, at: Vector2) -> void:
 				_crystal(at, Color("b46cff"), Color("f2dcff"), rng)
 			else:
 				_glow_dot(at, rng)
+		8: # music meadow: pink tufts and little flowers
+			if r < 0.55:
+				_tuft(at, Color("c04a96"), Color("ff9ad8"), rng.randf_range(10, 18), rng)
+			else:
+				_flower(at, [Color("ffffff"), Color("ffd23f"), Color("7fd8ff"), Color("b48cff")][rng.randi() % 4], rng)
+		9: # riding school: hay tufts, a few flowers
+			if r < 0.7:
+				_tuft(at, Color("b08a30"), Color("f4dc7e"), rng.randf_range(10, 18), rng)
+			elif r < 0.9:
+				_flower(at, [Color("ffffff"), Color("ffd23f"), Color("ff7eb6")][rng.randi() % 3], rng)
+			else:
+				_clover(at, rng)
 		_: # clouds
 			if r < 0.55:
 				_puff(at, rng)

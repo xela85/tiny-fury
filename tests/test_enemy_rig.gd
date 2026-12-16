@@ -72,3 +72,9 @@ func test_critters_replace_dinosaurs() -> void:
 	assert_eq(Level.critter_for("jungle", Level.RaptorScene), "", "jungle keeps raptors")
 	assert_eq(Level.critter_for("banquise", Level.RaptorScene), "penguin", "penguins on ice")
 	assert_eq(Level.critter_for("banquise", Level.SpikedRaptorScene), "", "spiked stay")
+
+
+func test_flying_critters_fly() -> void:
+	for bird in ["owl", "bee", "bat", "songbird"]:
+		assert_true(Rig.is_flyer(bird), "%s flies" % bird)
+	assert_true(not Rig.is_flyer("penguin"), "penguin walks")

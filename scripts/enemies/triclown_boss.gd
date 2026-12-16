@@ -7,10 +7,14 @@ extends "res://scripts/enemies/trex_boss.gd"
 ## wobbles and spins round the wire hanging by his tail, then climbs back,
 ## a little faster. Three bonks and he falls into the safety net, bounces,
 ## sits there dizzy: the doudou falls. He never hurts her, nothing is thrown;
-## a missed shot just falls back into the ring. Drawn in code.
+## a missed shot just falls back into the ring. A painted skeleton character (assets/ai/triclown);
+## wire, net and parasol are drawn in code.
 
 enum Phase { WAIT, WALK, TEETER, WOBBLE, FALL, CALM }
 
+const Painted := preload("res://scripts/fx/painted.gd")
+## Size of one picture pixel in the game.
+const K := 0.48
 const HITS := 3
 ## His feet on the wire, above the ring floor (px).
 const WIRE_Y := -600.0
@@ -31,13 +35,8 @@ const TEETER_EVERY := 3.2
 const TEETER_TIME := 0.9
 const FALL_TIME := 0.9
 
-const BODY := Color("#ff9a4a")
-const BODY_DARK := Color("#d9692a")
-const BELLY := Color("#ffe3b8")
 const RUFF: Array[Color] = [Color("#ff6f91"), Color("#ffd24a"), Color("#6fd0ff"), Color("#9be06a")]
 const NOSE := Color("#ff2d3d")
-const HORN := Color("#fff3d6")
-const HAT := Color("#7a4fd6")
 const INK := Color("#3a2638")
 const WIRE := Color("#4a3a52")
 const POST := Color("#e8394a")
@@ -51,6 +50,7 @@ var bonks := 0
 var dir := 1
 ## His feet's height above the ring floor (WIRE_Y on the wire, 0 in the net).
 var feet_y := WIRE_Y
+var _look: Node2D
 var _phase_time := 0.0
 var _teeter_clock := 0.0
 var _walk := 0.0
@@ -62,6 +62,9 @@ func _ready() -> void:
 	super()
 	_sprite.visible = false
 	_dust.visible = false
+	_look = Painted.make("triclown", K)
+	_look.position = Vector2(0, feet_y)
+	_visual.add_child(_look)
 	_find_left.call_deferred()
 
 
@@ -239,14 +242,21 @@ func _draw() -> void:
 		sway = 0.05 * sin(_walk * 1.3)
 	var bob := 0.0 if phase != Phase.WALK else 4.0 * absf(sin(_walk * 2.0))
 	var sit := phase == Phase.CALM
-	# He turns round the wire: the drawing rotates about his feet.
-	draw_set_transform(Vector2(0, feet_y - bob), sway + _spin, Vector2(float(dir), 1.0))
-	_draw_body(sit)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if sit:
-		for i in DIZZY_STARS:
-			var a := _wobble_time * 3.0 + i * TAU / DIZZY_STARS
-			_draw_star(Vector2(60.0 * dir, -200) + Vector2(cos(a) * 60.0, sin(a) * 18.0), 12.0)
+	# He turns round the wire: parasol and picture rotate about his feet.
+	_look.position = Vector2(0, feet_y - bob)
+	_look.rotation = sway + _spin
+	var anim := &"idle"
+	if hugging:
+		anim = &"hug"
+	elif sit:
+		anim = &"dizzy" # stars round his head
+	elif phase == Phase.WALK:
+		anim = &"walk"
+	_look.call(&"show_anim", anim, dir > 0)
+	if not sit:
+		draw_set_transform(Vector2(0, feet_y - bob), sway + _spin, Vector2(float(dir), 1.0))
+		_draw_parasol()
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_bonks()
 
 
@@ -281,67 +291,17 @@ func _draw_rig() -> void:
 	draw_line(Vector2(n0, net_y + 30), Vector2(n1, net_y + 30), NET, 3.0, true)
 
 
-func _oval(c: Vector2, r: Vector2, col: Color, outline := true) -> void:
-	var pts := PackedVector2Array()
-	for i in 28:
-		var t := i * TAU / 28.0
-		pts.append(c + Vector2(cos(t) * r.x, sin(t) * r.y))
-	draw_colored_polygon(pts, col)
-	if outline:
-		pts.append(pts[0])
-		draw_polyline(pts, INK, 4.0, true)
-
-
-func _draw_body(sit: bool) -> void:
-	var step := sin(_walk * 2.0) if phase == Phase.WALK else 0.0
-	# Tail, curling up behind.
-	var tail := PackedVector2Array([Vector2(-80, -70), Vector2(-150, -60 - 20 * step), Vector2(-175, -100), Vector2(-150, -88), Vector2(-80, -100)])
-	draw_colored_polygon(tail, BODY_DARK)
-	# Legs (on the wire, or sitting in the net).
-	for i in 4:
-		var lx: float = [-50.0, -20.0, 30.0, 60.0][i]
-		var lift := 0.0 if sit else (10.0 * step * (1 if i % 2 == 0 else -1))
-		var foot := Vector2(lx + (20.0 if sit else 0.0), (-10.0 if sit else 0.0) - maxf(0.0, lift))
-		draw_line(Vector2(lx, -55), foot, BODY_DARK if i < 2 else BODY, 22.0, true)
-		draw_circle(foot, 12.0, BELLY)
-	_oval(Vector2(0, -85), Vector2(92, 58), BODY)
-	_oval(Vector2(10, -62), Vector2(62, 22), BELLY, false)
-	for s: Vector2 in [Vector2(-40, -110), Vector2(0, -125), Vector2(40, -112)]:
-		draw_circle(s, 10.0, BODY_DARK)
-	# The parasol, held in a little front hand.
-	if not sit:
-		draw_line(Vector2(70, -90), Vector2(40, -250), INK, 4.0, true)
-		var canopy := PackedVector2Array()
-		for i in 13:
-			var t := PI + i * PI / 12.0
-			canopy.append(Vector2(40, -250) + Vector2(cos(t) * 80.0, sin(t) * 46.0))
-		for i in 12:
-			draw_colored_polygon(PackedVector2Array([Vector2(40, -250), canopy[i], canopy[i + 1]]), RUFF[i % 2])
-		draw_polyline(canopy, INK, 3.0, true)
-	# Frill = a clown's ruff: coloured scallops round the head.
-	var head := Vector2(105, -120)
-	for i in 9:
-		var t := -PI * 0.95 + i * PI * 1.1 / 8.0
-		draw_circle(head + Vector2(-30, -10) + Vector2(cos(t), sin(t)) * 62.0, 26.0, RUFF[i % RUFF.size()])
-	_oval(head + Vector2(-30, -10), Vector2(58, 58), Color("#fff3d6"), false)
-	# Head, horns, red nose, eye, smile.
-	_oval(head, Vector2(54, 42), BODY)
-	draw_colored_polygon(PackedVector2Array([head + Vector2(-10, -36), head + Vector2(12, -96), head + Vector2(10, -34)]), HORN)
-	draw_colored_polygon(PackedVector2Array([head + Vector2(10, -38), head + Vector2(36, -90), head + Vector2(26, -32)]), HORN)
-	draw_circle(head + Vector2(56, -4), 16.0, NOSE)
-	draw_circle(head + Vector2(51, -9), 5.0, Color(1, 1, 1, 0.6))
-	var eye := head + Vector2(14, -14)
-	if sit:
-		draw_arc(eye, 9.0, 0.0, TAU * 0.8, 10, INK, 3.0, true)
-	else:
-		draw_circle(eye, 11.0, Color.WHITE)
-		draw_circle(eye + Vector2(3, 1), 6.0, INK)
-	draw_arc(head + Vector2(22, 10), 20.0, 0.3, PI - 0.6, 10, INK, 4.0, true)
-	# Tiny top hat with a star.
-	var hat := head + Vector2(-34, -66)
-	draw_rect(Rect2(hat + Vector2(-30, 0), Vector2(60, 10)), HAT)
-	draw_rect(Rect2(hat + Vector2(-20, -40), Vector2(40, 42)), HAT)
-	_draw_star(hat + Vector2(0, -20), 9.0)
+## Held behind him, over his back.
+func _draw_parasol() -> void:
+	var top := Vector2(-30, -275)
+	draw_line(Vector2(20, -100), top, INK, 4.0, true)
+	var canopy := PackedVector2Array()
+	for i in 13:
+		var t := PI + i * PI / 12.0
+		canopy.append(top + Vector2(cos(t) * 80.0, sin(t) * 46.0))
+	for i in 12:
+		draw_colored_polygon(PackedVector2Array([top, canopy[i], canopy[i + 1]]), RUFF[i % 2])
+	draw_polyline(canopy, INK, 3.0, true)
 
 
 func _draw_bonks() -> void:

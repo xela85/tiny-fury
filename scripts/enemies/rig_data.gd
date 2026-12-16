@@ -139,4 +139,20 @@ const DATA := {
 		["leg_near", &"leg", 1, Vector2(400, 430), Vector2(347, 438)],
 		["head", &"head", 0, Vector2(190, 100), Vector2(0, 0)],
 	]},
+	"seal": {"size": Vector2(350, 314), "scale": 1.0, "pieces": [
+		["tail", &"tail", 0, Vector2(265, 265), Vector2(258, 245)],
+		["flipper_far", &"arm", 1, Vector2(62, 240), Vector2(25, 216)],
+		["body", &"body", 0, Vector2(0, 0), Vector2(45, 70)],
+		["head", &"head", 0, Vector2(130, 112), Vector2(0, 0)],
+		["flipper_near", &"arm", 0, Vector2(118, 215), Vector2(85, 202)],
+	]},
+	"triclown": {"size": Vector2(700, 491), "scale": 1.0, "pieces": [
+		["tail", &"tail", 0, Vector2(540, 250), Vector2(530, 225)],
+		["leg_front_far", &"leg", 1, Vector2(235, 375), Vector2(212, 371)],
+		["leg_hind_far", &"leg", 0, Vector2(435, 380), Vector2(405, 380)],
+		["body", &"body", 0, Vector2(0, 0), Vector2(193, 156)],
+		["leg_front_near", &"leg", 0, Vector2(275, 360), Vector2(233, 345)],
+		["leg_hind_near", &"leg", 1, Vector2(480, 330), Vector2(425, 320)],
+		["head", &"head", 0, Vector2(255, 230), Vector2(0, 0)],
+	]},
 }

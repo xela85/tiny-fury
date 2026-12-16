@@ -29,6 +29,7 @@ const BEAT_SCRIPT := "res://scripts/level/music/beat_platform.gd"
 const PROP_SCRIPT := "res://scripts/level/music/music_prop.gd"
 const AMBIENCE_SCRIPT := "res://scripts/fx/music_ambience.gd"
 const ANIMAL_SCRIPT := "res://scripts/level/music/music_animal.gd"
+const HAMSTER_SCRIPT := "res://scripts/enemies/hamster_enemy.gd"
 const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const STAR_SCENE := "res://scenes/pickups/star.tscn"
 const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
@@ -224,10 +225,16 @@ func _build() -> void:
 	var animals := _add(root, root, Node2D.new(), "Animals")
 	for i in ANIMALS.size():
 		var an: Array = ANIMALS[i]
-		var animal := Node2D.new()
-		animal.set_script(load(ANIMAL_SCRIPT))
+		# Hamsters are gentle enemies (stomp to pop); the others only play.
+		var animal: Node2D
+		if an[0] == "hamster":
+			animal = load(HAMSTER_SCRIPT).new()
+		else:
+			animal = Node2D.new()
+			animal.set_script(load(ANIMAL_SCRIPT))
 		animal.position = Vector2(float(an[1]) * TILE + TILE / 2.0, _feet_y(an[2]))
-		animal.set(&"kind", an[0])
+		if an[0] != "hamster":
+			animal.set(&"kind", an[0])
 		animal.set(&"size", float(an[3]))
 		animal.set(&"flip", bool(an[4]))
 		animal.set(&"delay", float(an[5]))

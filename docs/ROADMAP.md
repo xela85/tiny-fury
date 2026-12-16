@@ -22,9 +22,9 @@ Un monde ou une fonctionnalité est **fini** quand :
 |---|---|---|
 | J1 Contenu | 10 mondes jouables avec boss | fait |
 | J2 Cohérence visuelle | Tous les mondes en aquarelle (Jardin, Bonbons, Lune déjà peints sur captures ; raffinement optionnel #111, PC nécessaire) ; objets codés redessinés | presque fait |
-| J3 Progression | Étoiles → récompenses visibles qui donnent envie de rejouer. **Trou** : 698 étoiles au total, dernière récompense à 120 (#135) | en cours |
-| J4 Finesse | Boss battus par le bot (#136), poses cohérentes, musique variée à l'oreille | à faire |
-| J5 Rejouabilité | Étoiles manquantes visibles sur la carte, monde complet doré (#137), secrets | en cours |
+| J3 Progression | Étoiles → récompenses visibles qui donnent envie de rejouer. 12 paliers jusqu'à 620/698 (PR 139), anneaux sur la carte (PR 140) | fait (à confirmer par l'enfant) |
+| J4 Finesse | 10 boss battus par le bot, hebdo en CI (fait) ; poses cohérentes, musique à l'oreille, sol propre à chaque monde | en cours |
+| J5 Rejouabilité | Étoiles manquantes sur la carte, monde doré (fait) ; secrets | en cours |
 
 ## Arbitrage contenu / polish
 - Bug bloquant ou test rouge : toujours d'abord.
@@ -37,7 +37,8 @@ Un monde ou une fonctionnalité est **fini** quand :
 Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du directeur. ≤ 5 issues par tour, une PR par issue, captures gardées (2-3 par PR visuelle).
 
 ## Registre des risques et manques connus
-- Récompenses d'étoiles épuisées à 120/698 : 83 % du jeu sans récompense (#135).
+- Le sol (herbe + terre) est identique dans les 10 mondes : variété visuelle perdue.
+- Chute de la Plage (x 7330) survit à 2 tours : approche à changer.
 - Intérêt réel des étoiles jamais vérifié par l'enfant.
 - Boss et musique non jugés à l'oreille/manette : toujours « à confirmer ».
 - Poses (étourdie, rugissante) peu marquées sur certains personnages.
@@ -45,3 +46,4 @@ Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du dire
 ## Journal des décisions
 - 2026-12-16 : le directeur pilote cette feuille de route ; il ne crée plus seulement des issues de correction, il arbitre les jalons.
 - 2026-12-16 : tour 5. Audit : 10/10 mondes au boss (1 chute), 377 tests verts. Décision : J3 (récompenses étalées) avant tout nouveau contenu ; #111 non bloquant.
+- 2026-12-16 : tour 6. J3 clos (récompenses étalées). Écart visible = sol identique partout ; la chute de la Plage survit (changer d'approche) ; Musique tombe à l'arène. Piste feuilles de sprites cohérentes (ComfyUI sur Noisette) : en attente, groupée avec #111, non bloquante.

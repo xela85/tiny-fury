@@ -104,7 +104,7 @@ const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/diplo_boss.tscn"
 ## Diplo stands on the right of his arena, the rope's post on the left.
 const BOSS_START := 1650.0
-const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
+const NEXT_LEVEL := "res://scenes/levels/cirque_11_1.tscn"
 ## Wordless hint signs: [column, surface row, button, arrow].
 const SIGNS: Array = [[8, GY, "A", "up"], [236, GY, "A", "up"]]
 

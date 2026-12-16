@@ -30,7 +30,7 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 0.8392157, 0.91764706, 1, 1, 0.9529412,
 script = ExtResource("1_ih40g")
 music = &"poney_loop"
 level_id = "poney"
-next_level = "res://scenes/levels/nuages_5_1.tscn"
+next_level = "res://scenes/levels/cirque_11_1.tscn"
 raptor_hue_shift = 0.75
 pony = true
 

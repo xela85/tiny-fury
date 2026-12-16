@@ -259,6 +259,8 @@ func _physics_process(delta: float) -> void:
 ## Hurts the heroine (1 heart) from a hazard/enemy at `from_position`.
 ## Ignored while invincible or respawning. Returns true if the hit landed.
 func take_hit(from_position: Vector2, amount := 1) -> bool:
+	if hanging_on != null and hanging_on.is_in_group(&"cannons"):
+		return false # inside a circus cannon or flying from it: untouchable
 	if _respawning or is_super_furious() or not health.hit(amount):
 		return false
 	health_changed.emit(health.current, health.max_hearts)

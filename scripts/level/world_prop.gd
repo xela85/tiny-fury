@@ -7,6 +7,7 @@ extends Node2D
 ## worm, roots, gem.
 
 const Art := preload("res://scripts/fx/prop_art.gd")
+const Cull := preload("res://scripts/fx/cull.gd")
 @export_enum("sunflower", "watering_can", "mushroom", "fence", "snail",
 		"rocket", "flag", "crystal", "antenna", "crater",
 		"carrot", "worm", "roots", "gem") var kind := "sunflower":
@@ -24,7 +25,7 @@ var _time := 0.0
 
 func _process(delta: float) -> void:
 	_time += delta
-	if kind in ["sunflower", "rocket", "antenna", "crystal", "worm", "gem", "flag"]:
+	if kind in ["sunflower", "rocket", "antenna", "crystal", "worm", "gem", "flag"] and Cull.on_screen(self, 600.0 * size):
 		queue_redraw()
 
 

@@ -23,8 +23,9 @@ enum Phase { WAIT, PEEK, FOUND, DIG, CALM }
 ## Finds to win.
 const FINDS := 3
 ## Molehills, px from the arena's left edge (setup: left = min_x - 120).
-## The last one stands on the flower pot.
-const HILL_X: Array[float] = [430.0, 820.0, 1600.0, 1240.0]
+## The last one stands on the flower pot; the first two are left of it, on the
+## side of the magic seed, so she never ends up on the far side of the pot.
+const HILL_X: Array[float] = [1520.0, 820.0, 560.0, 1240.0]
 const POT_HILL := 3
 ## Where he hides for each find, in order.
 const ROUTE: Array[int] = [1, 2, 3]

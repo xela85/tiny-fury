@@ -19,8 +19,9 @@ const SOUNDS: Array[String] = [
 	"lever", "belt_turn", "candy_drop", "munch", "bubble", "mole_peek", "balloon_pop", "tide_swell",
 	"note", "drum_boom", "honk", "cheer",
 	"neigh", "clop", "bar_knock", "bar_clear", "whoosh", "plop",
+	"cannon",
 ]
-const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "nuages_loop"]
+const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
 ## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
@@ -41,7 +42,7 @@ const TONAL_ROOTS: Dictionary[String, int] = {"star": 0, "checkpoint": 0, "victo
 ## Tonic pitch class (0 = C) of each music track.
 const MUSIC_KEYS: Dictionary[String, int] = {
 	"jungle_loop": 2, "volcano_loop": 4, "ice_loop": 5, "beach_loop": 9, "nuages_loop": 3,
-	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "boss_loop": 0,
+	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "cirque_loop": 10, "boss_loop": 0,
 }
 ## Simultaneous effects; the oldest one is cut when all are busy.
 const POOL_SIZE := 8

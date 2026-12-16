@@ -255,6 +255,29 @@ func _diplo_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
 		jump(60)
 
 
+# ---- Circus: ride into a ring cannon, fire when he walks above ----
+
+func _triclown_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
+	var ring: Array[Node2D] = []
+	for c in arena.get_parent().get_node("Cannons").get_children():
+		if String(c.name).begins_with("RingCannon"):
+			ring.append(c as Node2D)
+	var inside: Node = player.get(&"hanging_on")
+	if inside != null:
+		if inside.call(&"is_loaded"):
+			var f: Vector3 = inside.flight(inside.call(&"mouth"), inside.call(&"landing"), 1.0)
+			var ahead: float = boss.global_position.x + boss.velocity_x() * f.z
+			if boss.is_walking() and absf(ahead - (inside as Node2D).global_position.x) < 80.0:
+				jump(10)
+		return
+	# Ride into the nearest ring cannon (any: he walks over all of them).
+	var best: Node2D = ring[0]
+	for c in ring:
+		if absf(c.global_position.x - player.global_position.x) < absf(best.global_position.x - player.global_position.x):
+			best = c
+	walk_to(player, best.global_position.x, 10.0)
+
+
 # ---- Sky: ride a wind current up to the balloons and pop them ----
 
 func _nuagosaure_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:

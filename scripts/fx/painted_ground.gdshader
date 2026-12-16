@@ -20,16 +20,16 @@ uniform bool has_map = false;
 uniform vec2 map_origin = vec2(0.0);
 uniform vec2 map_cells = vec2(1.0);
 
-const vec3 DEEP[10] = {
+const vec3 DEEP[11] = {
 	vec3(0.25, 0.14, 0.08), vec3(0.22, 0.12, 0.07), vec3(0.08, 0.03, 0.04), vec3(0.16, 0.27, 0.5),
 	vec3(0.62, 0.42, 0.24), vec3(0.45, 0.22, 0.13), vec3(0.2, 0.15, 0.38), vec3(0.6, 0.55, 0.82),
-	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22)
+	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22), vec3(0.42, 0.18, 0.2)
 };
-const float DEEP_AMOUNT[10] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4};
-const vec3 STRATA[10] = {
+const float DEEP_AMOUNT[11] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4, 0.45};
+const vec3 STRATA[11] = {
 	vec3(0.85, 0.62, 0.38), vec3(0.8, 0.55, 0.34), vec3(0.55, 0.22, 0.16), vec3(0.85, 0.94, 1.0),
 	vec3(1.0, 0.9, 0.7), vec3(1.0, 0.85, 0.9), vec3(0.75, 0.7, 0.95), vec3(1.0, 1.0, 1.0),
-	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55)
+	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55), vec3(1.0, 0.88, 0.6)
 };
 
 varying vec2 world_pos;
@@ -161,6 +161,13 @@ vec3 details(vec3 col, vec2 wp, float depth) {
 				float dist = length(rel - dir * t);
 				vec3 sc = h2.x < 0.25 ? vec3(0.55, 0.36, 0.18) : vec3(1.0, 0.9, 0.52);
 				col = mix(col, sc, 1.0 - smoothstep(0.9, 1.7, dist));
+			} else if (style == 10) {
+				// circus sawdust: little confetti squares in party colours
+				if (h.x > 0.45) continue;
+				vec2 q = abs(rel) - vec2(2.6);
+				float sq = length(max(q, 0.0));
+				vec3 cc = h2.x < 0.25 ? vec3(1.0, 0.43, 0.57) : (h2.x < 0.5 ? vec3(1.0, 0.82, 0.29) : (h2.x < 0.75 ? vec3(0.44, 0.82, 1.0) : vec3(0.61, 0.88, 0.42)));
+				col = mix(col, cc, (1.0 - smoothstep(0.0, 1.2, sq)) * 0.85);
 			} else {
 				// clouds: soft lighter puffs and a few twinkles
 				if (h.x > 0.35) continue;
@@ -226,6 +233,14 @@ void fragment() {
 			} else if (style == 9) {
 				// riding-school sand: warm beige, lighter in the sun
 				c.rgb = vec3(0.93, 0.76, 0.5) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
+			} else if (style == 10) {
+				// circus ring: warm sawdust under a red and cream striped ring curb
+				c.rgb = vec3(0.9, 0.68, 0.45) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
+				if (depth > 6.0 && depth < 40.0) {
+					float st = step(0.5, fract((world_pos.x + depth) / 56.0));
+					vec3 curb = mix(vec3(0.86, 0.2, 0.28), vec3(1.0, 0.93, 0.82), st);
+					c.rgb = mix(c.rgb, curb * (0.9 + 0.1 * n), smoothstep(6.0, 9.0, depth) * (1.0 - smoothstep(37.0, 40.0, depth)));
+				}
 			}
 			// soft darkening with depth, and gentle wavy strata
 			float dd = clamp(depth / 360.0, 0.0, 1.0);

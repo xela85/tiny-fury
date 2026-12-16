@@ -25,6 +25,7 @@ SHOTS=(
 	"10_musique|res://scenes/levels/musique_9_1.tscn|150|right|jump"
 	"11_poney|res://scenes/levels/poney_10_1.tscn|150|right|jump"
 	"12_nuages|res://scenes/levels/nuages_5_1.tscn|150|right|jump"
+	"13_cirque|res://scenes/levels/cirque_11_1.tscn|150|right|jump"
 )
 
 args=()

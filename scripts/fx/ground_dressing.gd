@@ -22,6 +22,7 @@ const STYLES := {
 	# One look of their own (#150): a giant piano, a riding-school sand ring.
 	"musique": 8,
 	"poney": 9,
+	"cirque": 10, # a circus ring: sawdust, confetti, red and cream curb
 }
 
 const SWAY := preload("res://scripts/fx/ground_sway.gdshader")
@@ -337,6 +338,13 @@ func _item(rng: RandomNumberGenerator, at: Vector2) -> void:
 				_flower(at, [Color("ffffff"), Color("ffd23f"), Color("ff7eb6")][rng.randi() % 3], rng)
 			else:
 				_clover(at, rng)
+		10: # circus ring: confetti flowers and star flowers, a few tufts
+			if r < 0.45:
+				_star_flower(at, rng)
+			elif r < 0.8:
+				_flower(at, [Color("ff6f91"), Color("ffd24a"), Color("6fd0ff"), Color("b48cff")][rng.randi() % 4], rng)
+			else:
+				_tuft(at, Color("b08a30"), Color("f4dc7e"), rng.randf_range(8, 14), rng)
 		_: # clouds
 			if r < 0.55:
 				_puff(at, rng)

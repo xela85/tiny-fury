@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Quality loop measurements (see docs/QUALITY_LOOP.md).
 #   tools/quality.sh bot [level]     bot playthrough metrics -> build/quality/bot.md
+#   tools/quality.sh boss [level]    bot FIGHTS the boss of every world -> build/quality/boss.md (weekly CI)
 #   tools/quality.sh shots           one screenshot per world (start + middle) -> build/quality/shots/
 #   tools/quality.sh all             both
 set -uo pipefail
@@ -30,6 +31,28 @@ if not rows or bad:
 PY
 }
 
+# The bot plays the boss fight too (tools/boss_bot.gd) and walks to the flag.
+# Report: time and hits taken per boss. Exit 1 if a boss is not beaten.
+boss() {
+	local arg=(--boss)
+	[ -n "${1:-}" ] && arg+=(--level="$1")
+	"$GODOT" --headless --fixed-fps 120 --path . -s res://tools/bot_run.gd -- "${arg[@]}" 2>&1 | grep '^BOT ' | sed 's/^BOT //' > build/quality/boss.jsonl
+	python3 - <<'PY'
+import json
+rows=[json.loads(l) for l in open("build/quality/boss.jsonl")]
+out=["| monde | boss | durée du combat (s) | coups reçus | chutes (niveau) | durée niveau (s) |","|---|---|---|---|---|---|"]
+for r in rows:
+    res=r.get("boss_result","?")
+    out.append("| %s | %s | %s | %s | %s | %s |"%(r["level"],"battu" if res in ("won","finish") else "NON BATTU (%s)"%res,r.get("boss_seconds","?"),r.get("boss_hits","?"),r.get("falls","?"),r.get("seconds","?")))
+open("build/quality/boss.md","w").write("\n".join(out)+"\n")
+print("\n".join(out))
+bad=[r["level"] for r in rows if r.get("boss_result") not in ("won","finish")]
+if not rows or bad:
+    print("BOSS FAILED: not beaten in %s"%(bad or "any world"))
+    raise SystemExit(1)
+PY
+}
+
 shots() {
 	for i in "${!LEVELS[@]}"; do
 		for x in 0 5000; do
@@ -43,6 +66,7 @@ shots() {
 }
 
 case "${1:-all}" in
+	boss) boss "${2:-}" ;;
 	bot) bot "${2:-}" ;;  # exit 1 if a world does not reach its boss
 	shots) shots ;;
 	all) bot; shots ;;

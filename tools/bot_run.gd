@@ -15,12 +15,18 @@ const STUCK_TICKS := 360 ## 3 s without progress = stuck
 
 var _only := ""
 var _max_seconds := 90.0
+## --boss: play the boss fight too (see boss_bot.gd) and walk to the flag.
+var _boss_mode := false
+const BossBot := preload("res://tools/boss_bot.gd")
+const BOSS_MAX_SECONDS := 150.0
 
 
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--level="):
 			_only = arg.get_slice("=", 1)
+		elif arg == "--boss":
+			_boss_mode = true
 		elif arg.begins_with("--max="):
 			_max_seconds = float(arg.get_slice("=", 1))
 	_run.call_deferred()
@@ -48,7 +54,8 @@ func _play(path: String) -> Dictionary:
 	root.add_child(level)
 	var player: CharacterBody2D = level.get_node("Player")
 	var ground: TileMapLayer = level.get_node("Ground")
-	var ev := {"falls": 0, "hits": 0, "pops": 0, "end": "timeout", "fall_at": [], "hit_at": []}
+	var frames := 0
+	var ev := {"frame": 0, "falls": 0, "hits": 0, "pops": 0, "end": "timeout", "fall_at": [], "hit_at": []}
 	player.fell.connect(func() -> void:
 		ev["falls"] += 1
 		ev["fall_at"].append(int(player.global_position.x)))
@@ -57,21 +64,39 @@ func _play(path: String) -> Dictionary:
 		ev["hit_at"].append(int(player.global_position.x)))
 	player.enemy_popped.connect(func(_a: Vector2) -> void: ev["pops"] += 1)
 	var arena := level.get_node_or_null("BossArena")
+	var fight := {"start": -1, "won": -1, "hits": 0, "strategy": true}
+	var bb := BossBot.new()
 	if arena != null:
-		arena.fight_started.connect(func() -> void: ev["end"] = "boss")
+		arena.fight_started.connect(func() -> void:
+			ev["end"] = "boss"
+			fight["start"] = ev["frame"])
+		arena.won.connect(func() -> void: fight["won"] = ev["frame"])
+	player.hurt.connect(func() -> void:
+		if fight["start"] >= 0 and fight["won"] < 0:
+			fight["hits"] += 1)
 	level.finished.connect(func() -> void: ev["end"] = "finish")
 	var hold := 0
 	var last_x := player.global_position.x
 	var still := 0
 	var stuck: Array[int] = []
 	var jumps := 0
-	var frames := 0
 	var max_x := player.global_position.x
-	for frame in int(_max_seconds * TICKS):
+	var total := int((_max_seconds + (BOSS_MAX_SECONDS if _boss_mode else 0.0)) * TICKS)
+	for frame in total:
 		await physics_frame
 		frames = frame
-		if ev["end"] != "timeout":
+		ev["frame"] = frame
+		if _boss_mode and fight["start"] >= 0 and ev["end"] != "finish":
+			if frames - fight["start"] > int(BOSS_MAX_SECONDS * TICKS) or not fight["strategy"]:
+				break
+			if fight["won"] < 0:
+				fight["strategy"] = bb.tick(player, arena, arena.boss)
+				continue
+		elif ev["end"] != "timeout":
 			break
+		if _boss_mode and fight["won"] >= 0 and not fight.has("stopped"):
+			fight["stopped"] = true
+			bb.stop()
 		var x := player.global_position.x
 		max_x = maxf(max_x, x)
 		if absf(x - last_x) < 2.0 and not player.is_respawning():
@@ -82,6 +107,18 @@ func _play(path: String) -> Dictionary:
 			still = 0
 			last_x = x
 		Input.action_release(Actions.POWER)
+		if _boss_mode and fight["won"] >= 0:
+			# The flag dropped in: walk to it (it may be behind her).
+			var flag := level.get_node_or_null("Finish")
+			if flag != null:
+				var d: float = flag.global_position.x - x
+				Input.action_release(Actions.MOVE_RIGHT if d < 0.0 else Actions.MOVE_LEFT)
+				Input.action_press(Actions.MOVE_RIGHT if d > 0.0 else Actions.MOVE_LEFT)
+				if (player.is_on_wall() or still > 60) and player.is_on_floor():
+					Input.action_press(Actions.JUMP)
+				else:
+					Input.action_release(Actions.JUMP)
+				continue
 		var reason := &"" if hold > 0 else _reason(level, player, ground)
 		Input.action_press(Actions.MOVE_RIGHT)
 		if hold > 0:
@@ -102,6 +139,7 @@ func _play(path: String) -> Dictionary:
 			jumps += 1
 	Input.action_release(Actions.MOVE_RIGHT)
 	Input.action_release(Actions.JUMP)
+	bb.stop()
 	var res := {
 		"end": ev["end"], "seconds": snappedf(float(frames) / TICKS, 0.1),
 		"falls": ev["falls"], "hits": ev["hits"], "jumps": jumps,
@@ -110,6 +148,14 @@ func _play(path: String) -> Dictionary:
 		"length_px": int(ground.get_used_rect().size.x * 64),
 		"end_x": int(player.global_position.x), "max_x": int(max_x),
 	}
+	if _boss_mode:
+		var started: int = fight["start"]
+		var won: int = fight["won"]
+		res["boss_result"] = "finish" if ev["end"] == "finish" else ("won" if won >= 0 else ("no_strategy" if not fight["strategy"] else ("timeout" if started >= 0 else "not_reached")))
+		res["boss_seconds"] = snappedf(float((won if won >= 0 else frames) - started) / TICKS, 0.1) if started >= 0 else 0.0
+		res["boss_hits"] = fight["hits"]
+		var flag := level.get_node_or_null("Finish")
+		res["finish_at"] = [int(flag.global_position.x), int(flag.global_position.y)] if flag != null else []
 	level.queue_free()
 	await physics_frame
 	return res

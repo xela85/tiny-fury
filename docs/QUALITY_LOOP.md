@@ -5,6 +5,7 @@ Critères de la joueuse : rendu peint à trait fin (pas rétro), musique moderne
 
 ## Outils
 - `tools/quality.sh bot [monde]` : un bot « enfant » (court à droite, saute aux murs, trous, pièges, ennemis) joue chaque monde sans interface (`tools/bot_run.gd`). Sortie : `build/quality/bot.md` (durée, x max atteint / longueur, chutes, coups, sauts, étoiles, endroits où il reste bloqué ou tombe).
+- `tools/quality.sh boss [monde]` : le bot COMBAT aussi le boss (`tools/boss_bot.gd`, une stratégie par boss, mêmes boutons qu'un enfant) puis va au drapeau. Sortie : `build/quality/boss.md` (durée du combat, coups reçus). Workflow `.github/workflows/boss-bot.yml` : chaque lundi + à la demande. Un boss « NON BATTU » = trop dur/confus (ou stratégie à corriger).
 - `tools/quality.sh shots` : une capture par monde (début + milieu) dans `build/quality/shots/` (à regarder avec Read).
 - `godot --headless --path . -s res://tools/level_stats.gd` : géométrie de chaque monde (plus grand trou, marches, ennemis, drapeaux), déterministe.
 - `tools/quality.sh all` : les deux.

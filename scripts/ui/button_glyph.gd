@@ -17,6 +17,8 @@ static func key_for(button: String) -> String:
 			return "J"
 		"down":
 			return "down"
+		"Y":
+			return "R"
 	return button
 
 

@@ -13,6 +13,7 @@ extends Control
 signal level_chosen(index: int)
 signal back_requested
 
+const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const HEROINE_FRAMES := preload("res://assets/ai/heroine/heroine_ai_frames.tres")
 
@@ -485,6 +486,14 @@ func _draw_reset_button(view: Vector2) -> void:
 	draw_arc(c, ar, -PI * 0.15, PI * 1.6, 32, Color.WHITE, 8.0, true)
 	var tip := c + Vector2(cos(-PI * 0.15), sin(-PI * 0.15)) * ar
 	draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, -22), tip + Vector2(26, 6), tip + Vector2(-20, 14)]), Color.WHITE)
+	# Which key to hold: R on the keyboard, the yellow Y button on the pad.
+	var hint := c + Vector2(0, -r - 44)
+	var yellow := Color("#f2c200")
+	if not ButtonGlyph.draw_key(self, "Y", hint, 24.0, yellow):
+		draw_circle(hint, 30.0, OUTLINE)
+		draw_circle(hint, 26.0, yellow)
+		var font := ThemeDB.fallback_font
+		draw_string(font, hint + Vector2(-11, 12), "Y", HORIZONTAL_ALIGNMENT_CENTER, 22, 36, Color.WHITE)
 	if reset_hold > 0.0:
 		var k := clampf(reset_hold / RESET_HOLD, 0.0, 1.0)
 		draw_arc(c, r + 10, -PI / 2, -PI / 2 + TAU * k, 48, Color("#ff5a4a"), 10.0, true)

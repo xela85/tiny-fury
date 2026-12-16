@@ -37,6 +37,7 @@ func test_device_detection() -> void:
 func test_key_caps() -> void:
 	assert_eq(ButtonGlyph.key_for("A"), "space")
 	assert_eq(ButtonGlyph.key_for("X"), "J")
+	assert_eq(ButtonGlyph.key_for("Y"), "R")
 	assert_true(ButtonGlyph.cap_size("space", 10).x > ButtonGlyph.cap_size("J", 10).x)
 
 

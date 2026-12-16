@@ -6,6 +6,10 @@ extends Node2D
 ## stars circling a dizzy head, hearts floating up from a happy boss.
 ## It only moves the sprite (position, rotation, scale around its feet), never
 ## "Visual", which the gameplay scripts squash and wobble themselves.
+## Enemies with a cutout skeleton (enemy_rig.gd) get it from here: it then
+## moves their pieces, and this node only adds the pop, stars and hearts.
+
+const EnemyRig := preload("res://scripts/fx/enemy_rig.gd")
 
 ## Which motion an animation gets.
 enum Motion { NONE, IDLE, WALK, FLY, SHOUT, DIZZY, HAPPY, JUMP }
@@ -16,6 +20,7 @@ enum Motion { NONE, IDLE, WALK, FLY, SHOUT, DIZZY, HAPPY, JUMP }
 @export var walk_rate := 2.2
 
 var _sprite: AnimatedSprite2D
+var _rig: EnemyRig
 var _base_scale := Vector2.ONE
 var _base_position := Vector2.ZERO
 var _time := 0.0
@@ -90,6 +95,11 @@ func _ready() -> void:
 	_base_position = _sprite.position
 	# Each enemy starts at its own point in the cycle.
 	_time = randf() * 10.0
+	var character := EnemyRig.character_for(_sprite.sprite_frames)
+	if character != "":
+		_rig = EnemyRig.new()
+		_rig.setup(_sprite, character)
+		_sprite.add_child(_rig)
 
 
 func _process(delta: float) -> void:
@@ -103,7 +113,8 @@ func _process(delta: float) -> void:
 		_motion = motion
 		queue_redraw()
 	_time += delta * maxf(_sprite.speed_scale, 0.1)
-	var p := pose(_motion, _time, walk_rate)
+	var rigged := _rig != null and _rig.update(delta)
+	var p := pose(Motion.NONE if rigged else _motion, _time, walk_rate)
 	var k := amount
 	_sprite.position = _base_position + (p[0] as Vector2) * k
 	_sprite.rotation = (p[1] as float) * k

@@ -4,6 +4,7 @@ extends Node2D
 ## and clouds of floating notes. Purely visual, no collision. Origin at the
 ## foot. Drawn in code.
 
+const Art := preload("res://scripts/fx/prop_art.gd")
 const Beat := preload("res://scripts/level/music/beat.gd")
 const Cull := preload("res://scripts/fx/cull.gd")
 
@@ -11,11 +12,7 @@ const Cull := preload("res://scripts/fx/cull.gd")
 @export var kind := "speaker"
 @export var size := 1.0
 
-const WOOD := Color("#9a5a35")
-const WOOD_DARK := Color("#6b3a22")
 const GOLD := Color("#ffd23f")
-const CONE := Color("#3a2a4a")
-const PIPE := Color("#e9d8ff")
 
 var _clock := 0.0
 
@@ -42,33 +39,18 @@ func _draw() -> void:
 			_notes()
 
 
-func _box(r: Rect2, col: Color, edge := 4.0) -> void:
-	draw_rect(r.grow(edge), Beat.EDGE)
-	draw_rect(r, col)
-
-
 func _speaker() -> void:
 	var p := Beat.pulse(_clock)
-	var s := 1.0 + 0.06 * p
-	_box(Rect2(-60, -190, 120, 190), WOOD)
-	draw_rect(Rect2(-60, -190, 120, 10), WOOD.lightened(0.25))
-	for c: Array in [[Vector2(0, -130), 38.0], [Vector2(0, -50), 26.0]]:
-		draw_circle(c[0], (c[1] + 6.0) * s, Beat.EDGE)
-		draw_circle(c[0], c[1] * s, CONE)
-		draw_circle(c[0], c[1] * 0.45 * s, CONE.lightened(0.3))
-		draw_circle(c[0] + Vector2(-6, -6), c[1] * 0.15, Color(1, 1, 1, 0.5))
+	Art.stand(self, "speaker", 195.0, size, Vector2.ZERO, Vector2(0.5, 1.0), 0.0, Vector2.ONE * (1.0 + 0.04 * p))
 	if p > 0.3:
 		for k in 2:
-			draw_arc(Vector2(0, -130), 60.0 + k * 22.0 + (1.0 - p) * 30.0, -0.6, 0.6, 8, Color(GOLD, p * 0.7), 4.0)
-			draw_arc(Vector2(0, -130), 60.0 + k * 22.0 + (1.0 - p) * 30.0, PI - 0.6, PI + 0.6, 8, Color(GOLD, p * 0.7), 4.0)
+			draw_arc(Vector2(0, -130), 70.0 + k * 22.0 + (1.0 - p) * 30.0, -0.6, 0.6, 8, Color(GOLD, p * 0.7), 4.0)
+			draw_arc(Vector2(0, -130), 70.0 + k * 22.0 + (1.0 - p) * 30.0, PI - 0.6, PI + 0.6, 8, Color(GOLD, p * 0.7), 4.0)
 
 
 func _metronome() -> void:
 	var swing := sin(PI * fposmod(_clock, 2.0 * Beat.beat_length()) / Beat.beat_length()) * 0.45
-	var body := PackedVector2Array([Vector2(-55, 0), Vector2(55, 0), Vector2(22, -210), Vector2(-22, -210)])
-	draw_colored_polygon(body, Beat.EDGE)
-	draw_colored_polygon(PackedVector2Array([Vector2(-48, -4), Vector2(48, -4), Vector2(18, -204), Vector2(-18, -204)]), WOOD)
-	draw_colored_polygon(PackedVector2Array([Vector2(-26, -30), Vector2(26, -30), Vector2(12, -170), Vector2(-12, -170)]), Color("#fff1d6"))
+	Art.stand(self, "metronome", 215.0, size)
 	var pivot := Vector2(0, -40)
 	var tip := pivot + Vector2(0, -175).rotated(swing)
 	draw_line(pivot, tip, Beat.EDGE, 8.0)
@@ -81,34 +63,17 @@ func _metronome() -> void:
 
 func _organ() -> void:
 	var p := Beat.pulse(_clock)
-	_box(Rect2(-230, -150, 460, 150), WOOD_DARK, 5.0)
-	draw_rect(Rect2(-230, -150, 460, 16), WOOD.lightened(0.2))
-	# Pipes: tall in the middle, each one pulses in turn.
+	Art.fit(self, "organ", Rect2(-210, -540, 420, 540))
+	# Notes pop out of the pipes in turn.
 	for i in 11:
-		var x := -200.0 + i * 40.0
 		var h := 230.0 + 160.0 * (1.0 - absf(i - 5.0) / 5.0)
-		var lit := p if (i + int(_clock / Beat.beat_length())) % 3 == 0 else 0.0
-		_box(Rect2(x - 14, -150 - h, 28, h), PIPE.lerp(Color.WHITE, lit * 0.6), 3.0)
-		draw_rect(Rect2(x - 14, -150 - h, 8, h), Color(1, 1, 1, 0.35))
-		draw_colored_polygon(PackedVector2Array([Vector2(x - 10, -175), Vector2(x + 10, -175), Vector2(x, -160)]), Beat.EDGE)
-		if lit > 0.5:
-			Beat.draw_quaver(self, Vector2(x + 6, -170 - h - 30.0 * (1.0 - lit)), 14.0, Beat.note_color(i), lit)
-	# Keyboard.
-	for k in 14:
-		draw_rect(Rect2(-196 + k * 28, -110, 26, 50), Color("#fffaf0"))
-	for k in [1, 2, 4, 5, 6, 8, 9, 11, 12]:
-		draw_rect(Rect2(-196 + k * 28 - 8, -110, 16, 30), Beat.EDGE)
+		if (i + int(_clock / Beat.beat_length())) % 3 == 0 and p > 0.5:
+			Beat.draw_quaver(self, Vector2(-150 + i * 30, -170 - h - 30.0 * (1.0 - p)), 14.0, Beat.note_color(i), p)
 
 
 func _gramophone() -> void:
-	var p := Beat.pulse(_clock)
-	_box(Rect2(-70, -70, 140, 70), WOOD)
-	draw_circle(Vector2(0, -80), 12.0, Beat.EDGE)
-	draw_line(Vector2(0, -80), Vector2(30, -150), Beat.EDGE, 10.0)
-	draw_line(Vector2(0, -80), Vector2(30, -150), GOLD.darkened(0.2), 6.0)
-	var horn := PackedVector2Array([Vector2(24, -146), Vector2(36, -156), Vector2(150 + 8 * p, -280 - 8 * p), Vector2(60 - 8 * p, -300 - 10 * p)])
-	draw_colored_polygon(horn, Beat.EDGE)
-	draw_colored_polygon(PackedVector2Array([Vector2(28, -148), Vector2(34, -153), Vector2(142 + 8 * p, -280 - 8 * p), Vector2(66 - 8 * p, -294 - 10 * p)]), GOLD)
+	Art.stand(self, "gramophone", 320.0, size, Vector2.ZERO, Vector2(0.38, 1.0), 0.0,
+			Vector2.ONE * (1.0 + 0.02 * Beat.pulse(_clock)))
 	Beat.draw_quaver(self, Vector2(120, -330 - 40.0 * Beat.phase(_clock)), 16.0, Beat.note_color(3), 1.0 - Beat.phase(_clock))
 
 

@@ -33,3 +33,4 @@ Seules les images générées sont dans le dépôt, aucun modèle ni outil.
 */rig/ : parties découpées des images ci-dessus (tools/export_enemy_rigs.py) ; tools/rig_fill/ : retouches locales avec FLUX.2 klein 4B pour boucher le corps.
 krakoukass/rig_source.png : retouche locale de fly_1.png avec FLUX.2 klein 4B (huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8, Apache 2.0).
 hamster/, baby_glouton/, taupinosaure/, saucer/, maestro/, diplo/ : images générées en local avec FLUX.2 klein 4B (huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8, Apache 2.0), détourées par script.
+props/ (décors) et assets/sprites/tiles/{bonbons,jardin,lune,musique,poney}/painted/ (fonds) : générés en local avec FLUX.2 klein 4B (Apache 2.0), détourés et raccordés par script. Ne pas relancer les anciens générateurs de ces fonds (tools/paint/), ils les écraseraient.

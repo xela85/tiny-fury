@@ -12,6 +12,7 @@ extends Node2D
 const BossScene := preload("res://scenes/enemies/trex_boss.tscn")
 const Boss := preload("res://scripts/enemies/trex_boss.gd")
 const Doudou := preload("res://scripts/fx/doudou.gd")
+const Fireworks := preload("res://scripts/fx/fireworks.gd")
 
 signal fight_started
 ## The doudou is back, the finish flag is open.
@@ -169,6 +170,9 @@ func _on_doudou_landed() -> void:
 	for i in 4:
 		Fx.confetti(boss.global_position + Vector2(-300 + 200 * i, -300), 90)
 	Fx.pop_text(boss.global_position + Vector2(0, -280), "Merci !", Color("#ff6fd8"))
+	# Feu d'artifice de victoire (+ petit ralenti) : le grand moment du niveau.
+	Fireworks.launch(self, boss.global_position + Vector2(0, -100), 12, 800.0, 0.3, 560.0)
+	Fx.slowmo(0.4, 0.9)
 	var finish := _finish()
 	if finish != null and finish.has_method(&"unlock"):
 		finish.call(&"unlock")

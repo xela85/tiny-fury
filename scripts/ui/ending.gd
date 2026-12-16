@@ -8,6 +8,7 @@ signal back_requested
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const Doudou := preload("res://scripts/fx/doudou.gd")
+const Fireworks := preload("res://scripts/fx/fireworks.gd")
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const MUSIC := "nuages_loop"
@@ -24,6 +25,7 @@ var is_leaving := false
 var input_grace := INPUT_GRACE
 var _age := 0.0
 var _confetti_time := 0.0
+var _firework_round := 0
 var _title: Label
 var _heroine: AnimatedSprite2D
 var _heroine_base := Vector2.ZERO
@@ -61,6 +63,7 @@ func _ready() -> void:
 	_heroine.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_heroine_base = _heroine.position
 	add_child(_heroine)
+	_fireworks()
 	_heroine.play(&"idle")
 	var doudou := Doudou.new()
 	doudou.position = Vector2(view.x * 0.6, view.y - 300)
@@ -89,6 +92,15 @@ func _process(delta: float) -> void:
 	if _confetti_time >= CONFETTI_INTERVAL:
 		_confetti_time = 0.0
 		_confetti()
+		_firework_round += 1
+		if _firework_round % 5 == 0:
+			_fireworks()
+
+
+## Grand feu d'artifice au-dessus de l'écran de fin.
+func _fireworks() -> void:
+	var view := get_viewport_rect().size
+	Fireworks.launch(self, Vector2(view.x * 0.5, view.y * 0.62), 10, view.x * 0.42, 0.3, view.y * 0.5)
 
 
 ## Pure: is `event` a press that leaves the ending?

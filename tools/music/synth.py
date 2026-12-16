@@ -292,7 +292,7 @@ SONGS = {
 		lead="bell", keys="pluck", motif=[(0, 0.5, 7), (0.5, 0.5, 6), (1, 0.5, 4), (1.5, 0.5, 6), (2, 1, 7),
 			(3.5, 0.5, 9), (4, 0.5, 8), (4.5, 0.5, 7), (5, 1, 4), (6, 0.5, 5), (6.5, 1.5, 4)],
 		drums="groove", perc="shaker", pad_oct=3),
-	"jardin_loop": dict(bpm=100, key=65, scale=[0, 2, 4, 5, 7, 9, 11], mode="sunny", snap=True,
+	"jardin_loop": dict(bpm=100, key=65, scale=[0, 2, 4, 5, 7, 9, 11], mode="sunny",
 		prog_a=["Fmaj9", "Dm7", "Bbmaj7", "C7sus"], prog_b=["Gm9", "Am7", "Bbmaj9", "C6"],
 		lead="pluck", keys="ep", motif=[(0, 0.5, 4), (0.5, 0.5, 2), (1, 1, 4), (2, 0.5, 5), (2.5, 0.5, 4),
 			(3, 1, 2), (4, 0.5, 0), (4.5, 0.5, 2), (5, 0.5, 4), (5.5, 1, 7), (7, 1, 6)],
@@ -312,7 +312,7 @@ SONGS = {
 		lead="steel", keys="pluck", motif=[(0, 0.75, 4), (0.75, 0.25, 4), (1, 0.75, 5), (1.75, 0.25, 4), (2, 1, 7),
 			(3.5, 0.5, 5), (4, 0.75, 4), (4.75, 0.25, 2), (5, 0.75, 4), (5.75, 0.25, 5), (6, 1.5, 4)],
 		drums="groove", perc="shaker", pad_oct=3),
-	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss", snap=True,
+	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss",
 		prog_a=["Cm9", "Abmaj7", "Eb6", "Bb7sus"], prog_b=["Fm9", "Abmaj9", "G7sus", "G7"],
 		lead="lead", keys="pluck", motif=[(0, 0.5, 0), (0.5, 0.5, 2), (1, 0.5, 4), (1.5, 1.5, 7), (3.5, 0.5, 6),
 			(4, 0.5, 4), (4.5, 0.5, 5), (5, 1, 4), (6, 0.5, 2), (6.5, 1.5, 4)],
@@ -435,7 +435,7 @@ def render(name):
 				lfn = INSTR[song["lead"]]
 				for (mb, ml, d) in vary(song["motif"], k, rng):
 					m = degree_note(song, d, 72)
-					if song.get("snap"):
+					if song.get("snap", True):
 						m = snap_note(m, prog[(bar + int(mb // 4)) % 4], song["pad_oct"])
 					b_mel.add(lfn(hz(m), ml * beat * 0.95, rng), tb + mb * beat, 0.6, pan=0.1)
 		# A drum fill-ish lift into each new section (except before the outro).

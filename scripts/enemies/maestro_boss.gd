@@ -13,6 +13,9 @@ extends "res://scripts/enemies/trex_boss.gd"
 
 const Pad := preload("res://scripts/enemies/maestro/music_pad.gd")
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Painted := preload("res://scripts/fx/painted.gd")
+## Painted conductor: size of one picture pixel.
+const K := 0.8
 
 enum Phase { WAIT, SHOW, LISTEN, CHEER, OOPS, CALM }
 
@@ -52,12 +55,20 @@ var _crest_glow := 0.0
 var _baton := 0.0
 ## Quavers flying out of his crest: [position, age, colour].
 var _notes: Array[Array] = []
+var _look: Node2D
+var _front: Node2D
 
 
 func _ready() -> void:
 	super()
 	_sprite.visible = false
 	_dust.visible = false
+	_look = Painted.make("maestro", K)
+	_visual.add_child(_look)
+	# His bubble and quavers go in front of him.
+	_front = Node2D.new()
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 	rng.seed = 1909
 	# The drums stand on the stage from the start (she sees them walking in).
 	_place_pads.call_deferred()
@@ -251,7 +262,7 @@ func is_showing() -> bool:
 
 
 func crest_tip() -> Vector2:
-	return global_position + Vector2(150, -380)
+	return global_position + Vector2(28, -398)
 
 
 # --- Contact: he never hurts and is never hit directly ---------------------
@@ -304,90 +315,30 @@ func _draw() -> void:
 			tilt = -0.18 * sin(minf(_phase_time * 4.0, PI))
 		Phase.CALM:
 			tilt = 0.25 * minf(_phase_time * 2.0, 1.0) if not hugging else 0.0
-	var happy := phase == Phase.CHEER or phase == Phase.CALM
 	# Podium.
 	draw_rect(Rect2(-130, -40, 260, 40), Beat.EDGE)
 	draw_rect(Rect2(-126, -36, 252, 34), Color("#9a5a35"))
 	draw_rect(Rect2(-126, -36, 252, 8), Color("#c98a55"))
-	draw_set_transform(Vector2(0, -40 + bob), 0.0, Vector2.ONE)
-	# Tail (behind, to the right) and legs.
-	draw_colored_polygon(PackedVector2Array([Vector2(40, -120), Vector2(200, -60 + 10.0 * sin(_wobble_time * 3.0)), Vector2(60, -60)]), Beat.EDGE)
-	draw_colored_polygon(PackedVector2Array([Vector2(48, -112), Vector2(188, -64 + 10.0 * sin(_wobble_time * 3.0)), Vector2(62, -68)]), BODY_DARK)
-	for lx in [-40.0, 30.0]:
-		draw_rect(Rect2(lx - 4, -70, 38, 70), Beat.EDGE)
-		draw_rect(Rect2(lx, -66, 30, 62), BODY_DARK)
-		draw_rect(Rect2(lx - 8, -12, 46, 12), Beat.EDGE)
-	# Body.
-	_oval(Vector2(0, -150), Vector2(96, 110), Beat.EDGE)
-	_oval(Vector2(0, -150), Vector2(90, 104), BODY)
-	_oval(Vector2(-18, -135), Vector2(54, 78), BELLY)
-	# Head and neck (leaning with `tilt`).
-	draw_set_transform(Vector2(0, -40 + bob) + Vector2(-10, -220), tilt, Vector2.ONE)
-	draw_rect(Rect2(-34, -60, 60, 80), Beat.EDGE)
-	draw_rect(Rect2(-30, -56, 52, 76), BODY)
-	_oval(Vector2(-30, -90), Vector2(74, 52), Beat.EDGE)
-	_oval(Vector2(-30, -90), Vector2(68, 46), BODY)
-	_oval(Vector2(-82, -78), Vector2(34, 26), BODY.lightened(0.1))
-	# The crest: a long curved horn going back, glowing with the note he plays.
-	var glow := _crest_color.lerp(CREST, 1.0 - _crest_glow)
-	var crest := PackedVector2Array()
-	var crest_in := PackedVector2Array()
-	for i in 12:
-		var t := i / 11.0
-		var p := Vector2(-10 + t * 170.0, -120 - t * 70.0 + t * t * 40.0)
-		crest.append(p + Vector2(0, -16 + t * 4.0))
-		crest_in.append(p + Vector2(0, 16 - t * 4.0))
-	crest_in.reverse()
-	var shape := crest + crest_in
-	draw_colored_polygon(shape, Beat.EDGE)
-	var inner := PackedVector2Array()
-	for p in shape:
-		inner.append(p.lerp(Vector2(70, -150), 0.08))
-	draw_colored_polygon(inner, glow)
+	_look.position = Vector2(0, -40 + bob)
+	_look.rotation = tilt
+	var anim := &"idle"
+	if phase == Phase.SHOW:
+		anim = &"walk" # he swings his arms while he conducts
+	elif phase == Phase.CHEER:
+		anim = &"roar"
+	elif hugging:
+		anim = &"hug"
+	_look.call(&"show_anim", anim)
+	_front.queue_redraw()
+
+
+func _draw_front() -> void:
+	# The tip of his crest glows with the note he plays.
 	if _crest_glow > 0.0:
-		draw_circle(Vector2(160, -150), 26.0 + 14.0 * _crest_glow, Color(_crest_color, 0.35 * _crest_glow))
-	# Eye(s) and smile.
-	var eye := Vector2(-48, -102)
-	draw_circle(eye, 16.0, Beat.EDGE)
-	draw_circle(eye, 13.0, Color.WHITE)
-	if happy:
-		draw_arc(eye + Vector2(0, 4), 8.0, PI + 0.3, TAU - 0.3, 8, Beat.EDGE, 4.0)
-	else:
-		var look := Vector2(-4, 2) if phase == Phase.LISTEN else Vector2(-2, -2)
-		draw_circle(eye + look, 7.0, Beat.EDGE)
-		draw_circle(eye + look + Vector2(-2, -3), 2.5, Color.WHITE)
-	draw_arc(Vector2(-84, -70), 20.0, 0.3, PI - 0.6, 10, Beat.EDGE, 4.0)
-	if phase == Phase.SHOW and _crest_glow > 0.5:
-		_oval(Vector2(-108, -72), Vector2(10, 8), Beat.EDGE)
-	draw_circle(Vector2(-60, -66), 8.0, Color(1.0, 0.5, 0.6, 0.5))
-	# Bow tie.
-	draw_set_transform(Vector2(0, -40 + bob), 0.0, Vector2.ONE)
-	for s in [-1.0, 1.0]:
-		draw_colored_polygon(PackedVector2Array([Vector2(-20, -215), Vector2(-20 + s * 36, -232), Vector2(-20 + s * 36, -196)]), Beat.EDGE)
-		draw_colored_polygon(PackedVector2Array([Vector2(-20, -215), Vector2(-20 + s * 31, -228), Vector2(-20 + s * 31, -200)]), TIE)
-	draw_circle(Vector2(-20, -215), 9.0, TIE.darkened(0.2))
-	# Arm with the baton (waves on each note he plays; raised when happy).
-	var arm_angle := -0.4 - 0.9 * _baton if not happy else -1.4 + 0.3 * sin(_wobble_time * 10.0)
-	var shoulder := Vector2(-60, -170)
-	var hand := shoulder + Vector2(-60, 0).rotated(arm_angle)
-	draw_line(shoulder, hand, Beat.EDGE, 20.0)
-	draw_line(shoulder, hand, BODY, 13.0)
-	var tip := hand + Vector2(-80, 0).rotated(arm_angle - 0.4)
-	draw_line(hand, tip, Beat.EDGE, 6.0)
-	draw_line(hand, tip, Color.WHITE, 3.0)
-	draw_circle(tip, 7.0, Color("#ffd93b"))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_front.draw_circle(to_local(crest_tip()), 30.0 + 18.0 * _crest_glow, Color(_crest_color, 0.6 * _crest_glow))
 	_draw_bubble()
 	for n in _notes:
-		Beat.draw_quaver(self, n[0] - global_position, 18.0, n[2], 1.0 - float(n[1]) / 1.4)
-
-
-func _oval(c: Vector2, r: Vector2, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 20:
-		var a := TAU * i / 20.0
-		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
-	draw_colored_polygon(pts, col)
+		Beat.draw_quaver(_front, n[0] - global_position, 18.0, n[2], 1.0 - float(n[1]) / 1.4)
 
 
 ## His bubble: the shapes of the notes as he plays them, then three slots
@@ -398,10 +349,10 @@ func _draw_bubble() -> void:
 	var centre := Vector2(-40, -470)
 	var size := Vector2(260, 100)
 	var r := Rect2(centre - size / 2.0, size)
-	draw_rect(r.grow(5.0), Beat.EDGE)
-	draw_rect(r, BUBBLE)
-	draw_colored_polygon(PackedVector2Array([centre + Vector2(10, 48), centre + Vector2(40, 48), centre + Vector2(40, 90)]), Beat.EDGE)
-	draw_colored_polygon(PackedVector2Array([centre + Vector2(15, 44), centre + Vector2(36, 44), centre + Vector2(37, 80)]), BUBBLE)
+	_front.draw_rect(r.grow(5.0), Beat.EDGE)
+	_front.draw_rect(r, BUBBLE)
+	_front.draw_colored_polygon(PackedVector2Array([centre + Vector2(10, 48), centre + Vector2(40, 48), centre + Vector2(40, 90)]), Beat.EDGE)
+	_front.draw_colored_polygon(PackedVector2Array([centre + Vector2(15, 44), centre + Vector2(36, 44), centre + Vector2(37, 80)]), BUBBLE)
 	for i in series.size():
 		var at := centre + Vector2((i - (series.size() - 1) / 2.0) * 80.0, 0)
 		var pad_i := series[i]
@@ -419,14 +370,14 @@ func _draw_bubble() -> void:
 				show = true
 			Phase.OOPS:
 				show = false
-		draw_circle(at, 32.0, Color(Beat.EDGE, 0.15))
+		_front.draw_circle(at, 32.0, Color(Beat.EDGE, 0.15))
 		if show:
-			Pad.draw_shape(self, shape_name, at, 26.0, Color(Beat.EDGE, alpha), 6.0)
-			Pad.draw_shape(self, shape_name, at, 26.0, Color(col, alpha))
+			Pad.draw_shape(_front, shape_name, at, 26.0, Color(Beat.EDGE, alpha), 6.0)
+			Pad.draw_shape(_front, shape_name, at, 26.0, Color(col, alpha))
 		if phase == Phase.LISTEN and i == got:
 			var b := 0.5 + 0.5 * sin(_wobble_time * 8.0)
-			draw_arc(at, 36.0, 0.0, TAU, 24, Color(Beat.EDGE, 0.4 + 0.4 * b), 4.0)
+			_front.draw_arc(at, 36.0, 0.0, TAU, 24, Color(Beat.EDGE, 0.4 + 0.4 * b), 4.0)
 	if phase == Phase.OOPS:
 		# A kind little "again" swirl instead of the shapes.
-		draw_arc(centre, 30.0, 0.0, PI * 1.6, 20, Beat.EDGE, 7.0)
-		draw_colored_polygon(PackedVector2Array([centre + Vector2(30, 6), centre + Vector2(16, -14), centre + Vector2(42, -12)]), Beat.EDGE)
+		_front.draw_arc(centre, 30.0, 0.0, PI * 1.6, 20, Beat.EDGE, 7.0)
+		_front.draw_colored_polygon(PackedVector2Array([centre + Vector2(30, 6), centre + Vector2(16, -14), centre + Vector2(42, -12)]), Beat.EDGE)

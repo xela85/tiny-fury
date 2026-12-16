@@ -18,7 +18,7 @@ const SOUNDS: Array[String] = [
 	"stretch", "snap", "grow", "dig", "ufo", "boing",
 	"lever", "belt_turn", "candy_drop", "munch", "bubble", "mole_peek", "balloon_pop", "tide_swell",
 	"note", "drum_boom", "honk", "cheer",
-	"neigh", "clop", "bar_knock", "bar_clear", "whoosh",
+	"neigh", "clop", "bar_knock", "bar_clear", "whoosh", "plop",
 	"cannon",
 ]
 const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "nuages_loop"]

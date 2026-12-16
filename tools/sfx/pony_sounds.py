@@ -4,6 +4,7 @@
   clop.wav      two hooves on grass: a round wooden "clip-clop"
   bar_knock.wav a jump bar knocked down: a hollow wooden "tonk" and a soft roll
   bar_clear.wav a bar cleared: a rising two-note chime with a sparkle
+  plop.wav      a dropping: a silly soft "ploup" with a little squelch
   whoosh.wav    the skipping rope going round: a soft airy "fwoo"
 Everything is low-passed with a soft attack: nothing sharp, nothing loud.
 Deterministic (fixed seeds). CC0, made for Tiny Fury.
@@ -73,6 +74,19 @@ def bar_clear() -> np.ndarray:
 	return out
 
 
+def plop() -> np.ndarray:
+	"""A round bubbly "ploup": a quick falling pitch, then a tiny wet wobble."""
+	t = tvec(0.34)
+	f = 520 * np.exp(-t * 9) + 110
+	body = tone(t, f, (1.0, 0.2)) * np.exp(-t * 11)
+	t2 = tvec(0.12)
+	wob = tone(t2, 190 + 60 * np.sin(2 * np.pi * 28 * t2), (1.0, 0.15)) * np.exp(-t2 * 22)
+	out = np.zeros(len(t))
+	add(out, body, 0.0)
+	add(out, wob * 0.5, 0.17)
+	return out
+
+
 def whoosh() -> np.ndarray:
 	rng = np.random.default_rng(21)
 	dur = 0.6
@@ -86,7 +100,7 @@ def whoosh() -> np.ndarray:
 
 if __name__ == "__main__":
 	for name, fn in [("neigh", neigh), ("clop", clop), ("bar_knock", bar_knock), ("bar_clear", bar_clear),
-			("whoosh", whoosh)]:
+			("plop", plop), ("whoosh", whoosh)]:
 		# Hooves clop all along the gallop: keep them quiet.
 		save(name, fn(), 0.28 if name == "clop" else 0.55)
 		print(name)

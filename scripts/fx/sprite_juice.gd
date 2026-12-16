@@ -34,7 +34,7 @@ var _pop := 0.0
 ## Pure: the motion of an animation, from its name.
 static func motion_for(anim: StringName) -> Motion:
 	match anim:
-		&"idle":
+		&"idle", &"sleep":
 			return Motion.IDLE
 		&"walk", &"run":
 			return Motion.WALK
@@ -44,7 +44,7 @@ static func motion_for(anim: StringName) -> Motion:
 			return Motion.SHOUT
 		&"dizzy", &"hurt":
 			return Motion.DIZZY
-		&"hug":
+		&"hug", &"chew", &"happy":
 			return Motion.HAPPY
 		&"jump", &"fall":
 			return Motion.JUMP

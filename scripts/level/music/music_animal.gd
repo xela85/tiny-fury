@@ -65,7 +65,12 @@ func _dance_painted() -> void:
 
 func _physics_process(delta: float) -> void:
 	# Purely visual: nothing to do (or draw) while off screen.
-	if not Cull.on_screen(self, 320.0 * size):
+	var seen := Cull.on_screen(self, 320.0 * size)
+	if _painted != null:
+		# Freezes its animation and skeleton too.
+		_painted.visible = seen
+		_painted.process_mode = Node.PROCESS_MODE_INHERIT if seen else Node.PROCESS_MODE_DISABLED
+	if not seen:
 		_notes.clear()
 		_was_near = false
 		return

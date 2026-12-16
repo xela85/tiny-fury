@@ -329,13 +329,13 @@ func _draw() -> void:
 	elif hugging:
 		anim = &"hug"
 	_look.call(&"show_anim", anim)
-	# The tip of his crest glows with the note he plays.
-	if _crest_glow > 0.0:
-		draw_circle(to_local(crest_tip()), 30.0 + 18.0 * _crest_glow, Color(_crest_color, 0.6 * _crest_glow))
 	_front.queue_redraw()
 
 
 func _draw_front() -> void:
+	# The tip of his crest glows with the note he plays.
+	if _crest_glow > 0.0:
+		_front.draw_circle(to_local(crest_tip()), 30.0 + 18.0 * _crest_glow, Color(_crest_color, 0.6 * _crest_glow))
 	_draw_bubble()
 	for n in _notes:
 		Beat.draw_quaver(_front, n[0] - global_position, 18.0, n[2], 1.0 - float(n[1]) / 1.4)

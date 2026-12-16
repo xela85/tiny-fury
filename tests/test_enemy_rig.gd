@@ -46,3 +46,17 @@ func test_loops_close() -> void:
 			var first := Rig.pose("raptor", mode, 0.0, role, 0, 400.0)
 			var last := Rig.pose("raptor", mode, 1.0, role, 0, 400.0)
 			assert_eq(first, last, "%s %s ends where it starts" % [mode, role])
+
+
+func test_painted_moods() -> void:
+	const Baby := preload("res://scripts/enemies/baby_art.gd")
+	const Mole := preload("res://scripts/enemies/mole_art.gd")
+	const Juice := preload("res://scripts/fx/sprite_juice.gd")
+	assert_eq(Baby.anim_for(Baby.Mood.CRY), &"cry", "baby cries")
+	assert_eq(Baby.anim_for(Baby.Mood.SLEEP), &"sleep", "baby sleeps")
+	assert_eq(Baby.anim_for(Baby.Mood.CHEW), &"chew", "baby chews")
+	assert_eq(Mole.anim_for(Mole.Mood.HAPPY), &"happy", "mole happy")
+	assert_eq(Mole.anim_for(Mole.Mood.THROW), &"roar", "mole throws")
+	assert_eq(Juice.motion_for(&"sleep"), Juice.Motion.IDLE, "sleep breathes")
+	assert_eq(Juice.motion_for(&"chew"), Juice.Motion.HAPPY, "chew is happy")
+	assert_eq(Juice.motion_for(&"happy"), Juice.Motion.HAPPY, "happy")

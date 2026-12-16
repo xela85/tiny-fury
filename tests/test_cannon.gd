@@ -28,6 +28,12 @@ func test_arc_lands_on_target() -> void:
 		assert_almost_eq(top.y, minf(from.y, to.y) - 220.0, 0.5, "rises arc_height above the higher end")
 
 
+func test_jumping_over_a_ground_cannon_still_loads() -> void:
+	assert_true(Cannon.catches(Vector2(10, -300), true), "hopping over the barrel: caught")
+	assert_false(Cannon.catches(Vector2(10, -300), false), "an air cannon only catches close to it")
+	assert_false(Cannon.catches(Vector2(200, -100), true), "not from far away")
+
+
 func _fake_player() -> CharacterBody2D:
 	var s := GDScript.new()
 	s.source_code = "extends CharacterBody2D\nvar hanging_on: Node = null\nvar controls_enabled := true\nvar facing := 1\n"

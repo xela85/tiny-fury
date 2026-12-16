@@ -26,6 +26,9 @@ const FLIGHT_GRAVITY := 2200.0
 const HALF_HEIGHT := 60.0
 ## Distance (px) from the barrel pivot that loads her: very generous.
 const CATCH_RADIUS := 84.0
+## Ground cannons: the column above the barrel that catches a jump over it.
+const CATCH_COLUMN_HALF_WIDTH := 72.0
+const CATCH_COLUMN_HEIGHT := 420.0
 const BARREL_LENGTH := 92.0
 ## Pivot above the cannon's origin (ground style).
 const PIVOT_GROUND := Vector2(0, -58)
@@ -104,6 +107,15 @@ static func arc_point(from: Vector2, f: Vector3, t: float) -> Vector2:
 	return from + Vector2(f.x * t, f.y * t + 0.5 * FLIGHT_GRAVITY * t * t)
 
 
+## Pure: does her centre at `rel` (from the pivot) get loaded? A ground
+## cannon also catches her jumping over it (a tall column above the
+## barrel): a child who hops over a cannon never lands in the pit behind it.
+static func catches(rel: Vector2, ground: bool) -> bool:
+	if rel.length() < CATCH_RADIUS:
+		return true
+	return ground and absf(rel.x) < CATCH_COLUMN_HALF_WIDTH and rel.y > -CATCH_COLUMN_HEIGHT and rel.y < 0.0
+
+
 func pivot() -> Vector2:
 	return global_position + (PIVOT_GROUND if style == "ground" else Vector2.ZERO)
 
@@ -164,7 +176,7 @@ func _try_catch(delta: float) -> void:
 		return
 	if p.has_method(&"is_respawning") and p.call(&"is_respawning"):
 		return
-	var near := p.global_position.distance_to(pivot()) < CATCH_RADIUS
+	var near := catches(p.global_position - pivot(), style == "ground")
 	if _resting:
 		if not near:
 			_resting = false

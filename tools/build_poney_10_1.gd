@@ -247,7 +247,7 @@ func _build() -> void:
 		_add(root, course, hay, "HayBales%d" % (i + 1))
 	for i in OBSTACLES.size():
 		var ob: Array = OBSTACLES[i]
-		var obstacle := Node2D.new()
+		var obstacle := StaticBody2D.new()
 		obstacle.set_script(load(OBSTACLE_SCRIPT))
 		obstacle.position = Vector2(float(ob[1]) * TILE, _feet_y(_surface_at(int(ob[1]))))
 		obstacle.set(&"kind", ob[0])

@@ -199,6 +199,43 @@ func _spawn_player() -> void:
 	player.respawned.connect(_on_player_respawned)
 
 
+## Fewer dinosaurs: outside the jungle and the volcano, the "Raptor*" and
+## "Pterodactyl*" markers are animals of the world (same behaviour), by
+## level_id: [walker, flyer] (assets/ai/<name>).
+const CRITTERS := {
+	"banquise": ["penguin", "owl"],
+	"bonbons": ["gummy", "bee"],
+	"jardin": ["ladybug", ""],
+	"lune": ["alien", "bat"],
+	"musique": ["frog", "songbird"],
+	"poney": ["goose", ""],
+	"cirque": ["monkey", ""],
+	"nuages": ["sheep", ""],
+}
+
+
+## Pure: the animal that replaces an enemy of `scene` in `level` ("" = none).
+## Spiked raptors stay: their helmet teaches the scream.
+static func critter_for(level: String, scene: PackedScene) -> String:
+	var pair: Array = CRITTERS.get(level, ["", ""])
+	if scene == RaptorScene:
+		return pair[0]
+	if scene == PterodactylScene:
+		return pair[1]
+	return ""
+
+
+## Swaps the picture of `enemy` before it enters the tree (its skeleton is
+## built from the frames). Walkers stand on the picture's bottom.
+static func _dress(enemy: Node, critter: String, flying: bool) -> void:
+	var sprite := enemy.get_node(^"Visual/AnimatedSprite2D") as AnimatedSprite2D
+	sprite.sprite_frames = load("res://assets/ai/%s/%s_ai_frames.tres" % [critter, critter])
+	sprite.animation = &"fly" if flying else &"walk"
+	sprite.autoplay = String(sprite.animation)
+	if not flying:
+		sprite.offset = Vector2(0, -sprite.sprite_frames.get_frame_texture(&"walk", 0).get_height() / 2.0)
+
+
 ## One enemy per marker: "Raptor*", "Crab*", "Bodybuilder*" and "SausageDog*"
 ## markers (at their feet), "Pterodactyl*" and "Krakoukass*" markers (centre of
 ## the flight), under an `Enemies` node.
@@ -231,10 +268,15 @@ func _spawn_enemies() -> void:
 		if "cycle_offset" in enemy:
 			# Neighbouring bodybuilders don't flex in sync.
 			enemy.set(&"cycle_offset", fposmod(marker.global_position.x / 211.0, 3.6))
+		var critter := critter_for(level_id, scene)
+		if critter != "":
+			_dress(enemy, critter, scene == PterodactylScene)
 		enemies.add_child(enemy)
-		if jelly_enemies and (scene == RaptorScene or scene == SpikedRaptorScene or scene == PterodactylScene):
+		if critter != "" or scene == SpikedRaptorScene:
+			continue # painted in its own colours
+		if jelly_enemies and (scene == RaptorScene or scene == PterodactylScene):
 			_jelly(enemy, raptor_hue_shift if scene != PterodactylScene else raptor_hue_shift + 0.3)
-		elif (scene == RaptorScene or scene == SpikedRaptorScene) and raptor_hue_shift != 0.0:
+		elif scene == RaptorScene and raptor_hue_shift != 0.0:
 			_tint(enemy, raptor_hue_shift)
 
 

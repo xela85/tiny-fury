@@ -38,6 +38,7 @@ var frame_clock := false
 var _frame_clock_usec := 0
 var _time_scale_before_hitstop := 1.0
 
+var _slowmo_tween: Tween
 var _confetti_texture: Texture2D
 
 
@@ -121,6 +122,25 @@ func hitstop(duration: float) -> void:
 	Engine.time_scale = 0.0
 
 
+## Ralenti de victoire : Engine.time_scale = `scale` pendant `duration` s
+## (temps réel), puis retour progressif à la normale. Ignoré pendant un hitstop.
+func slowmo(scale: float, duration: float) -> void:
+	if _slowmo_tween != null and _slowmo_tween.is_valid():
+		_slowmo_tween.kill()
+	if not _hitstop_active:
+		Engine.time_scale = clampf(scale, 0.1, 1.0)
+	_slowmo_tween = create_tween().set_ignore_time_scale(true)
+	_slowmo_tween.tween_interval(duration)
+	_slowmo_tween.tween_method(_set_slowmo, clampf(scale, 0.1, 1.0), 1.0, 0.35)
+
+
+func _set_slowmo(value: float) -> void:
+	if _hitstop_active:
+		_time_scale_before_hitstop = value
+	else:
+		Engine.time_scale = value
+
+
 func _now_usec() -> int:
 	return _frame_clock_usec if frame_clock else Time.get_ticks_usec()
 
@@ -142,6 +162,7 @@ func _update_hitstop(now_usec: int) -> void:
 
 
 func _exit_tree() -> void:
+	Engine.time_scale = 1.0 if _slowmo_tween != null and _slowmo_tween.is_valid() else Engine.time_scale
 	if _hitstop_active:
 		_hitstop_active = false
 		Engine.time_scale = _time_scale_before_hitstop

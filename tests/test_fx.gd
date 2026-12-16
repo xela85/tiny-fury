@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## Fx toolkit: pure shake/hitstop logic, and effect nodes freeing themselves.
 
 const FxScript := preload("res://scripts/fx/fx.gd")
+const Fireworks := preload("res://scripts/fx/fireworks.gd")
 
 var _tree: SceneTree
 
@@ -133,3 +134,19 @@ func test_no_words_in_the_game() -> void:
 	assert_false(node.get_child(0) is Label, "a word becomes a picture")
 	node.free()
 	fx.free()
+
+
+func test_slowmo_returns_to_normal() -> void:
+	Fx.slowmo(0.4, 0.05)
+	assert_eq(Engine.time_scale, 0.4)
+	for i in 120:
+		await _tree.process_frame
+	assert_eq(Engine.time_scale, 1.0)
+	Engine.time_scale = 1.0
+
+
+func test_fireworks_launch() -> void:
+	var fw: Node2D = Fireworks.launch(_tree.root, Vector2.ZERO, 2, 100.0, 0.05, 100.0)
+	assert_true(is_instance_valid(fw))
+	await _tree.process_frame
+	fw.queue_free()

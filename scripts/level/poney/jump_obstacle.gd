@@ -1,15 +1,18 @@
-extends Node2D
+extends StaticBody2D
 ## Show-jumping obstacle (Pony world): a bar on two striped stands, a hedge,
-## an oxer (two bars) or a little wall of painted blocks. It never blocks and
-## never hurts: the pony goes over or through.
+## an oxer (two bars) or a little wall of painted blocks. It is SOLID: the pony
+## is stopped (softly, no damage, nothing lost) if she does not jump over it.
 ## - Over it (hooves above its top when she passes its middle): a bright
 ##   "ding", sparkles and a star for her (once per obstacle).
-## - Through it: the bar falls on the grass with a hollow "tonk" (the blocks
-##   tumble), nothing lost. Ride back a little and it stands up again: one
-##   more try, as many as she wants.
+## - Into it: a soft "tonk", the obstacle wobbles, a puff of dust. Try again
+##   as many times as she wants.
 ## Origin on the ground at its middle. Drawn in code.
 
 enum State { UP, CLEARED, KNOCKED }
+
+## Thickness of the solid core (px): thin, so landing on top works too.
+const CORE_WIDTH := 24.0
+const BUMP_COOLDOWN := 0.5
 
 ## "bar", "hedge", "oxer" or "wall".
 @export var kind := "bar"
@@ -45,8 +48,18 @@ var _time := 0.0
 var _player: Node2D
 
 
+var _bump_cd := 0.0
+
+
 func _ready() -> void:
 	add_to_group(&"jump_obstacles")
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(CORE_WIDTH, height)
+	var collision := CollisionShape2D.new()
+	collision.name = "CollisionShape2D"
+	collision.shape = shape
+	collision.position = Vector2(0, -height / 2.0)
+	add_child(collision)
 
 
 ## Pure: is she over the obstacle (her `feet_y` above its `top_y`, + tolerance)?
@@ -66,23 +79,32 @@ func top_y() -> float:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_joy = maxf(0.0, _joy - delta * 1.5)
-	if state == State.KNOCKED:
-		_fall = minf(1.0, _fall + delta * 2.5)
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Node2D
 	if _player == null:
 		return
+	_bump_cd -= delta
 	var feet := _player.global_position + Vector2(0, 60)
 	if not is_nan(_prev_x):
-		if state == State.UP and crossed(_prev_x, feet.x, global_position.x):
-			if is_over(feet.y, top_y()):
-				_clear()
-			else:
-				_knock()
-		elif state != State.UP and feet.x < global_position.x - RESET_DISTANCE:
-			_stand_up()
+		if state != State.CLEARED and crossed(_prev_x, feet.x, global_position.x) and is_over(feet.y, top_y()):
+			_clear()
+		elif is_bumping(feet, global_position, height) and _bump_cd <= 0.0:
+			_bump()
 	_prev_x = feet.x
 	queue_redraw()
+
+
+## Pure: is she pressed against the obstacle's side (feet below its top)?
+static func is_bumping(feet: Vector2, base: Vector2, h: float) -> bool:
+	return feet.y > base.y - h + TOLERANCE and absf(feet.x - base.x) < CORE_WIDTH / 2.0 + 62.0
+
+
+func _bump() -> void:
+	_bump_cd = BUMP_COOLDOWN
+	_joy = 0.6
+	_sfx("bar_knock")
+	Fx.sparkle(global_position + Vector2(0, -height / 2.0), Color("#ffffff"), 8)
+	knocked.emit()
 
 
 func _clear() -> void:
@@ -97,19 +119,6 @@ func _clear() -> void:
 			_player.call(&"add_star", STAR_VALUE)
 		Fx.confetti(top, 24)
 	cleared.emit()
-
-
-func _knock() -> void:
-	state = State.KNOCKED
-	_fall = 0.0
-	_sfx("bar_knock")
-	knocked.emit()
-
-
-func _stand_up() -> void:
-	state = State.UP
-	_fall = 0.0
-	Fx.sparkle(global_position + Vector2(0, -height / 2.0), Color("#ffffff"), 10)
 
 
 func _sfx(sound: String) -> void:

@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Poney 10-1 (the riding school): she rides her pony all level and jumps
-## show-jumping obstacles. Obstacles never block nor hurt (over = a star,
+## show-jumping obstacles. Obstacles block (solid) but never hurt (over = a star,
 ## through = the bar falls and stands up again when she rides back). Fair
 ## layout, secrets, place on the map just before the cloud finale.
 
@@ -74,6 +74,9 @@ func test_obstacle_rules() -> void:
 	assert_true(Obstacle.is_over(400.0, 410.0), "hooves above the bar")
 	assert_true(Obstacle.is_over(420.0, 410.0), "a little below still counts (the pony is long)")
 	assert_false(Obstacle.is_over(500.0, 410.0), "through it")
+	assert_true(Obstacle.is_bumping(Vector2(95, 500), Vector2(100, 500), 90.0), "pressed against it")
+	assert_false(Obstacle.is_bumping(Vector2(95, 380), Vector2(100, 500), 90.0), "above it")
+	assert_false(Obstacle.is_bumping(Vector2(400, 500), Vector2(100, 500), 90.0), "far away")
 	assert_true(Water.in_water(Vector2(50, -10), 192.0, 52.0))
 	assert_false(Water.in_water(Vector2(50, -80), 192.0, 52.0), "jumped over it")
 	assert_false(Water.in_water(Vector2(250, -10), 192.0, 52.0), "past it")
@@ -144,22 +147,13 @@ func test_knock_then_clear_the_first_bar() -> void:
 	player.reset_physics_interpolation()
 	await _tree.physics_frame
 	Input.action_press(&"move_right")
-	for i in 120:
+	for i in 150:
 		await _tree.physics_frame
-		if int(bar.get(&"state")) != Obstacle.State.UP:
-			break
 	Input.action_release(&"move_right")
-	assert_eq(int(bar.get(&"state")), Obstacle.State.KNOCKED, "galloping through, the bar falls")
+	assert_true(player.global_position.x < bar.global_position.x, "galloping into it: stopped, solid")
+	assert_eq(int(bar.get(&"state")), Obstacle.State.UP, "not cleared")
 	assert_eq(player.health.current, hearts, "no heart lost")
 	var stars: int = player.stars
-	# Ride back: it stands up again.
-	Input.action_press(&"move_left")
-	for i in 120:
-		await _tree.physics_frame
-		if int(bar.get(&"state")) == Obstacle.State.UP:
-			break
-	Input.action_release(&"move_left")
-	assert_eq(int(bar.get(&"state")), Obstacle.State.UP, "it stands up again for one more try")
 	# Now jump it.
 	player.global_position = Vector2(bar.global_position.x - 260.0, player.global_position.y)
 	player.velocity = Vector2.ZERO

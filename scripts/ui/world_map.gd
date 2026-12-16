@@ -21,6 +21,7 @@ const MUSIC := "jungle_loop"
 const OUTLINE := Color("#2b1a4a")
 const GOLD := Color("#ffd93b")
 const NODE_RADIUS := 96.0
+const RING_STARS := 8
 ## Map space: first world this far from the left edge, then one every SPACING px.
 const MARGIN := 380.0
 const SPACING := 470.0
@@ -90,6 +91,9 @@ func _ready() -> void:
 		sfx.call(&"play_music", MUSIC)
 	if GameProgress.just_finished >= 0:
 		_celebrate.call_deferred()
+		var jf: Dictionary = GameProgress.LEVELS[GameProgress.just_finished]
+		if is_complete(jf["id"], GameProgress.best_stars(jf["id"])) and sfx != null and sfx.has_method(&"play"):
+			sfx.call(&"play", "star", 0.0)
 		GameProgress.just_finished = -1
 
 
@@ -146,11 +150,22 @@ static func move_selection(current: int, direction: int, done: Dictionary) -> in
 	return target if GameProgress.is_unlocked(target, done) else current
 
 
-## Pure: "12 / 30" counter text of a level.
-static func stars_text(id: String, best: int) -> String:
+## Pure: how many of the RING_STARS stars around a world are lit
+## (0 % -> 0, 25 % -> 2, 50 % -> 4, 75 % -> 6, 100 % -> 8). Any collected
+## star lights at least one; only a full world lights them all.
+static func ring_filled(id: String, best: int) -> int:
 	var index := GameProgress.level_index(id)
 	var max_stars := int(GameProgress.LEVELS[index]["stars"]) if index >= 0 else 0
-	return "%d / %d" % [mini(best, max_stars) if max_stars > 0 else best, max_stars]
+	if max_stars <= 0 or best <= 0:
+		return 0
+	if best >= max_stars:
+		return RING_STARS
+	return clampi(roundi(float(best) / max_stars * RING_STARS), 1, RING_STARS - 1)
+
+
+## Pure: is the world fully collected (golden medallion)?
+static func is_complete(id: String, best: int) -> bool:
+	return ring_filled(id, best) == RING_STARS
 
 
 ## Pure: is `event` a press that plays the selected level?
@@ -351,14 +366,44 @@ func _draw_level(i: int, view: Vector2, font: Font) -> void:
 	draw_circle(badge, 28.0, color)
 	_text(font, str(i + 1), badge + Vector2(0, 16), 44, Color.WHITE, 6)
 	if open:
-		var best := GameProgress.best_stars(level["id"])
-		var pill := Rect2(c.x - 108, c.y + r + 24, 216, 58)
-		draw_rect(pill, Color(0.17, 0.1, 0.29, 0.82))
-		draw_rect(pill, GOLD if done else color, false, 4.0)
-		_draw_star(Vector2(pill.position.x + 34, pill.position.y + 29), 20.0)
-		_text(font, stars_text(level["id"], best), Vector2(pill.position.x + 128, pill.position.y + 43), 36, GOLD, 6)
-	if done:
-		_draw_star(c + Vector2(r * 0.8, -r * 0.8), 36.0)
+		_draw_ring(c, r, GameProgress.best_stars(level["id"]), level["id"], i)
+
+
+## Ring of stars around a world: lit ones are gold, the rest are dim
+## outlines. A complete world gets a sparkling golden medallion.
+func _draw_ring(c: Vector2, r: float, best: int, id: String, index: int) -> void:
+	var filled := ring_filled(id, best)
+	var complete := filled == RING_STARS
+	var ring_r := r + 50.0
+	if complete:
+		var pulse := 0.5 + 0.5 * sin(_age * 3.0)
+		draw_arc(c, r + 22.0, 0.0, TAU, 64, Color(1, 0.85, 0.2, 0.55 + 0.3 * pulse), 10.0, true)
+	for k in RING_STARS:
+		var a := -PI / 2.0 + TAU * k / RING_STARS
+		var p := c + Vector2(cos(a), sin(a)) * ring_r
+		if k < filled:
+			_draw_star(p, 26.0 if complete else 21.0)
+		else:
+			_draw_star_dim(p, 18.0)
+	if complete:
+		for k in 5:
+			var phase := fposmod(_age * 0.9 + k * 0.2 + index * 0.13, 1.0)
+			var a := TAU * (k * 0.37 + index * 0.1) + _age * 0.5
+			var p := c + Vector2(cos(a), sin(a)) * (r + 8.0)
+			var sz := 10.0 * sin(phase * PI)
+			draw_line(p - Vector2(sz, 0), p + Vector2(sz, 0), Color.WHITE, 4.0)
+			draw_line(p - Vector2(0, sz), p + Vector2(0, sz), Color.WHITE, 4.0)
+
+
+func _draw_star_dim(c: Vector2, r: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var radius := r if i % 2 == 0 else r * 0.45
+		var a := -PI / 2 + i * PI / 5
+		pts.append(c + Vector2(cos(a), sin(a)) * radius)
+	draw_colored_polygon(pts, Color(0.17, 0.1, 0.29, 0.75))
+	pts.append(pts[0])
+	draw_polyline(pts, Color(1, 1, 1, 0.45), 3.0)
 
 
 func _draw_window(tex: Texture2D, c: Vector2, r: float, tint: Color) -> void:

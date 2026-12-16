@@ -19,6 +19,7 @@ Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible :
 - `.github/workflows/ci.yml` : tests, bot, captures, déploiement Pages. `.claude/agents/` rôles ; `docs/SOFTWARE_FACTORY.md` processus.
 
 ## Code
+- Personnages peints : animation en squelette découpé (une image coupée en parties), jamais de poses générées une à une. Voir `docs/ANIMATION_SQUELETTE.md`.
 - GDScript typé (`var x := ...`), tabulations, fichiers `snake_case.gd`, nœuds `PascalCase`, un script par racine de scène. `preload` dans un `const`.
 - Ne jamais mettre des centaines de `draw_*` dans un `_draw` couvrant le niveau (perfs) : maillages. Mesurer avec `tools/draw_calls.gd`, `tools/profile.gd`.
 - Décor dessiné en code et redessiné à chaque image (`queue_redraw()` animé) : ne redessiner que s'il est à l'écran (`scripts/fx/cull.gd`, `Cull.on_screen(self, marge)`) ; hors écran = coût CPU pour rien.

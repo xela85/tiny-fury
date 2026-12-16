@@ -34,3 +34,4 @@ Seules les images générées sont dans le dépôt, aucun modèle ni outil.
 krakoukass/rig_source.png : retouche locale de fly_1.png avec FLUX.2 klein 4B (huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8, Apache 2.0).
 hamster/, baby_glouton/, taupinosaure/, saucer/, maestro/, diplo/ : images générées en local avec FLUX.2 klein 4B (huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8, Apache 2.0), détourées par script.
 props/ (décors) et assets/sprites/tiles/{bonbons,jardin,lune,musique,poney}/painted/ (fonds) : générés en local avec FLUX.2 klein 4B (Apache 2.0), détourés et raccordés par script. Ne pas relancer les anciens générateurs de ces fonds (tools/paint/), ils les écraseraient.
+Cirque : seal/, triclown/, props/{tent,drum,bunch,popcorn,hoop,barrel,carriage}.png et assets/sprites/tiles/cirque/painted/bg_*.png, générés en local avec FLUX.2 klein 4B (Apache 2.0).

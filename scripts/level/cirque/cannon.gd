@@ -10,11 +10,12 @@ extends Node2D
 ## and A fires the way it points: aimed high = a secret; the auto-fire always
 ## takes the main path. Never a hurt, never a fall: the arc cannot miss.
 ## Origin: on the ground under the wheels (style "ground") or at the barrel
-## pivot (style "air"). Drawn in code.
+## pivot (style "air"). Painted (assets/ai/props).
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const Cull := preload("res://scripts/fx/cull.gd")
+const Art := preload("res://scripts/fx/prop_art.gd")
 
 signal loaded
 signal fired
@@ -45,12 +46,7 @@ const RIDE_OUT_HOLD := 0.35
 const RIDE_OUT_SPEED := Vector2(320.0, -520.0)
 const TRAIL_EVERY := 0.07
 
-const RED := Color("#e8394a")
-const RED_DARK := Color("#a51f36")
 const GOLD := Color("#ffd24a")
-const BLUE := Color("#3f7fe0")
-const BLUE_DARK := Color("#2a4f9e")
-const INK := Color("#3a2638")
 const A_BUTTON := Color("#3fbf4a")
 const BALLOONS: Array[Color] = [Color("#ff6f91"), Color("#ffd24a"), Color("#6fd0ff"), Color("#9be06a")]
 
@@ -315,29 +311,15 @@ func _draw() -> void:
 		wob = 0.08 * sin(_time * 30.0)
 	var a := aim + wob
 	var dir := Vector2.RIGHT.rotated(a)
-	var nrm := dir.orthogonal()
 	var recoil := -dir * 18.0 * _kick
 	var base := piv + recoil - dir * 34.0
-	var tip := piv + recoil + dir * BARREL_LENGTH
-	var w0 := 30.0
-	var w1 := 24.0 + 6.0 * _kick
-	var body := PackedVector2Array([base + nrm * w0, tip + nrm * w1, tip - nrm * w1, base - nrm * w0])
-	draw_colored_polygon(body, RED)
-	draw_polyline(_closed(body), INK, 4.0, true)
-	for k in [0.3, 0.62]:
-		var c := base.lerp(tip, k)
-		var w := lerpf(w0, w1, k)
-		draw_line(c + nrm * w, c - nrm * w, GOLD, 9.0, true)
-	# The mouth ring.
-	draw_line(tip + nrm * (w1 + 6.0), tip - nrm * (w1 + 6.0), GOLD, 14.0, true)
-	draw_circle(base, 16.0, RED_DARK)
-	_star(piv + recoil + dir * 30.0, 11.0, GOLD)
+	# The barrel swells when it fires.
+	draw_set_transform(piv + recoil, a, Vector2(1.0, 1.0 + 0.15 * _kick))
+	Art.fit(self, "barrel", Rect2(-44, -32, BARREL_LENGTH + 54.0, 64))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if style == "ground":
-		draw_rect(Rect2(-40, -26, 80, 26), BLUE_DARK)
-		for x in [-28.0, 28.0]:
-			draw_circle(Vector2(x, -18), 20.0, BLUE)
-			draw_arc(Vector2(x, -18), 20.0, 0.0, TAU, 20, INK, 3.0, true)
-			draw_circle(Vector2(x, -18), 6.0, GOLD)
+		# The picture without the second barrel on top of the cart.
+		Art.fit(self, "carriage", Rect2(-52, -46, 104, 48), Rect2(0, 0.27, 1, 0.73))
 	if is_loaded():
 		# Fuse spark at the back, and the A button over the barrel.
 		var spark := base - dir * 18.0
@@ -347,25 +329,7 @@ func _draw() -> void:
 
 
 func _draw_balloons(piv: Vector2) -> void:
-	for i in 3:
-		var off := Vector2((i - 1) * 46.0, -190.0 - 22.0 * float(i % 2)) + Vector2(0, 6.0 * sin(_time * 2.0 + i))
-		draw_line(piv + Vector2(0, -26), piv + off + Vector2(0, 34), Color(1, 1, 1, 0.8), 2.0, true)
-		draw_circle(piv + off, 34.0, BALLOONS[i % BALLOONS.size()])
-		draw_circle(piv + off + Vector2(-11, -12), 9.0, Color(1, 1, 1, 0.45))
-
-
-func _star(c: Vector2, r: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 10:
-		var rr := r if i % 2 == 0 else r * 0.45
-		pts.append(c + Vector2.UP.rotated(i * TAU / 10.0) * rr)
-	draw_colored_polygon(pts, col)
-
-
-static func _closed(p: PackedVector2Array) -> PackedVector2Array:
-	var q := p.duplicate()
-	q.append(p[0])
-	return q
+	Art.fit(self, "bunch", Rect2(piv + Vector2(-72 + 5.0 * sin(_time * 2.0), -262), Vector2(144, 240)))
 
 
 # Autoloads through the tree (this script is also loaded by the level builder).

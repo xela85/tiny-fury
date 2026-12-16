@@ -8,6 +8,7 @@ extends Control
 signal start_requested
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
+const Fireworks := preload("res://scripts/fx/fireworks.gd")
 
 const LEVEL_SCENE := "res://scenes/ui/world_map.tscn"
 const MUSIC := "jungle_loop"
@@ -17,7 +18,7 @@ const LOGO_COLORS: Array[Color] = [
 ]
 const OUTLINE := Color("#2b1a4a")
 ## Seconds of party between the press and the level.
-const START_DELAY := 0.9
+const START_DELAY := 1.7
 ## Presses are ignored for this long (a press still held from the last screen).
 const INPUT_GRACE := 0.25
 
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_heroine_scale = _heroine.scale
 	_stomp_loop()
 	_blink_prompt()
+	_ambient_fireworks()
 	var sfx := get_node_or_null(^"/root/Sfx")
 	if sfx != null and sfx.has_method(&"play_music"):
 		sfx.call(&"play_music", MUSIC)
@@ -105,6 +107,9 @@ func start() -> void:
 		fx.call(&"confetti", Vector2(view.x * 0.3, view.y * 0.75), 80)
 		fx.call(&"confetti", Vector2(view.x * 0.7, view.y * 0.75), 80)
 		fx.call(&"confetti", _heroine.global_position, 60)
+	# Feu d'artifice sur tout l'écran avant de partir vers la carte.
+	var size := get_viewport_rect().size
+	Fireworks.launch(self, Vector2(size.x * 0.5, size.y * 0.75), 9, size.x * 0.45, 0.14, size.y * 0.55)
 	# Big happy jump.
 	if _stomp != null:
 		_stomp.kill()
@@ -127,6 +132,18 @@ func start() -> void:
 		var go := create_tween()
 		go.tween_interval(START_DELAY)
 		go.tween_callback(_go_to_level)
+
+
+## Quelques fusées discrètes toutes les ~8 s derrière le logo.
+func _ambient_fireworks() -> void:
+	var loop := create_tween().set_loops()
+	loop.tween_interval(3.0)
+	loop.tween_callback(func() -> void:
+		if is_starting:
+			return
+		var size := get_viewport_rect().size
+		Fireworks.launch(self, Vector2(size.x * 0.5, size.y * 0.8), 3, size.x * 0.42, 0.45, size.y * 0.6))
+	loop.tween_interval(5.0)
 
 
 func _go_to_level() -> void:

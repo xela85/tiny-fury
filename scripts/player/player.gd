@@ -11,6 +11,7 @@ const FuryAura := preload("res://scripts/fx/fury_aura.gd")
 const Scream := preload("res://scripts/player/scream.gd")
 const ScreamWave := preload("res://scripts/fx/scream_wave.gd")
 const Shockwave := preload("res://scripts/fx/shockwave.gd")
+const Fireworks := preload("res://scripts/fx/fireworks.gd")
 const Pony := preload("res://scripts/player/pony.gd")
 
 ## Hearts changed (hit or refill). Hook for the HUD.
@@ -508,6 +509,10 @@ func _reward_party(reward: Dictionary) -> void:
 		create_tween().tween_property(hat, "scale", Vector2.ONE, 0.4) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Fx.confetti(global_position + HAT_OFFSET)
+	# Récompense : pluie de feux d'artifice au-dessus d'elle + onde de choc dorée.
+	Fireworks.launch(get_parent(), global_position + Vector2(0, -80), 5, 420.0, 0.2, 420.0)
+	Shockwave.launch(get_parent(), global_position + AURA_OFFSET, false)
+	Fx.shake(8.0, 0.3)
 	Fx.pop_text(global_position + Vector2(0, -150), "★ %s ! ★" % reward["name"])
 	Sfx.play("victory", 0.0)
 	reward_won.emit(String(reward["id"]))

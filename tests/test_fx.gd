@@ -150,3 +150,10 @@ func test_fireworks_launch() -> void:
 	assert_true(is_instance_valid(fw))
 	await _tree.process_frame
 	fw.queue_free()
+
+
+func test_shockwave_radius_grows() -> void:
+	var sw := preload("res://scripts/fx/shockwave.gd")
+	assert_almost_eq(sw.ring_radius(0.0), 0.0)
+	assert_true(sw.ring_radius(0.5) < sw.ring_radius(1.0))
+	assert_almost_eq(sw.ring_radius(2.0), sw.MAX_RADIUS)

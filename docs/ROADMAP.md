@@ -21,10 +21,10 @@ Un monde ou une fonctionnalité est **fini** quand :
 | Jalon | Contenu | Statut |
 |---|---|---|
 | J1 Contenu | 10 mondes jouables avec boss | fait |
-| J2 Cohérence visuelle | Tous les mondes en aquarelle (reste Jardin, Bonbons, Lune : #111, PC nécessaire) ; objets codés (liane, radeau, drapeaux) redessinés | en cours |
-| J3 Progression | Étoiles → récompenses visibles (chapeau, carte, déblocages) qui donnent envie de rejouer | à valider |
-| J4 Finesse | Boss jamais battus par le bot, poses cohérentes, musique variée à l'oreille | à faire |
-| J5 Rejouabilité | Secrets, mode « refaire un monde pour les étoiles manquantes », petites surprises | idées |
+| J2 Cohérence visuelle | Tous les mondes en aquarelle (Jardin, Bonbons, Lune déjà peints sur captures ; raffinement optionnel #111, PC nécessaire) ; objets codés redessinés | presque fait |
+| J3 Progression | Étoiles → récompenses visibles qui donnent envie de rejouer. **Trou** : 698 étoiles au total, dernière récompense à 120 (#135) | en cours |
+| J4 Finesse | Boss battus par le bot (#136), poses cohérentes, musique variée à l'oreille | à faire |
+| J5 Rejouabilité | Étoiles manquantes visibles sur la carte, monde complet doré (#137), secrets | en cours |
 
 ## Arbitrage contenu / polish
 - Bug bloquant ou test rouge : toujours d'abord.
@@ -37,10 +37,11 @@ Un monde ou une fonctionnalité est **fini** quand :
 Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du directeur. ≤ 5 issues par tour, une PR par issue, captures gardées (2-3 par PR visuelle).
 
 ## Registre des risques et manques connus
-- Décors Jardin/Bonbons/Lune non aquarelle (#111).
+- Récompenses d'étoiles épuisées à 120/698 : 83 % du jeu sans récompense (#135).
 - Intérêt réel des étoiles jamais vérifié par l'enfant.
 - Boss et musique non jugés à l'oreille/manette : toujours « à confirmer ».
 - Poses (étourdie, rugissante) peu marquées sur certains personnages.
 
 ## Journal des décisions
 - 2026-12-16 : le directeur pilote cette feuille de route ; il ne crée plus seulement des issues de correction, il arbitre les jalons.
+- 2026-12-16 : tour 5. Audit : 10/10 mondes au boss (1 chute), 377 tests verts. Décision : J3 (récompenses étalées) avant tout nouveau contenu ; #111 non bloquant.

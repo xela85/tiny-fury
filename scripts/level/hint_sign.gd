@@ -33,6 +33,8 @@ static func button_color(b: String) -> Color:
 			return Color("#3fbf4f")
 		"X":
 			return Color("#3f8fe8")
+		"B":
+			return Color("#e8503f")
 	return Color("#9a9a9a")
 
 

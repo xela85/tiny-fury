@@ -11,7 +11,9 @@ const MOVE_RIGHT := &"move_right"
 const MOVE_UP := &"move_up"
 const MOVE_DOWN := &"move_down"
 const JUMP := &"jump"
+## X / J: sonic scream (always available). B / K: rage (needs a full gauge).
 const POWER := &"power"
+const RAGE := &"rage"
 const PAUSE := &"pause"
 const RESET_PROGRESS := &"reset_progress"
 ## Godot's built-in menu actions, extended below so menus work with a pad.
@@ -139,7 +141,8 @@ static func register_actions() -> void:
 	# A (Xbox) / Cross (PlayStation)
 	_add_action(JUMP, [_key(KEY_SPACE), _joy_button(JOY_BUTTON_A)])
 	# X (Xbox) / Square (PlayStation)
-	_add_action(POWER, [_key(KEY_J), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_X)])
+	_add_action(POWER, [_key(KEY_J), _joy_button(JOY_BUTTON_X)])
+	_add_action(RAGE, [_key(KEY_K), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_B)])
 	_add_action(RESET_PROGRESS, [_key(KEY_R), _joy_button(JOY_BUTTON_Y)])
 	_add_action(PAUSE, [_key(KEY_ESCAPE), _key(KEY_P), _joy_button(JOY_BUTTON_START)])
 	# Menus (title screen, pause, map): A validates, B goes back, the d-pad

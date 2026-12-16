@@ -12,6 +12,7 @@ extends "res://tests/test_case.gd"
 ## erupts, then steers to the next ledge (and takes the optional big star). The fight is covered by test_trex_boss.gd.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
+const PowerBot := preload("res://tools/power_bot.gd")
 const Geyser := preload("res://scripts/hazards/geyser.gd")
 
 const SCENE := "res://scenes/levels/volcan_2_1.tscn"
@@ -79,7 +80,7 @@ func _jump_reason(level: Node, player: CharacterBody2D, ground: TileMapLayer) ->
 		var jump_max := BUSH_JUMP_MAX_FROM_ABOVE if high else BUSH_JUMP_MAX
 		if dx >= BUSH_JUMP_MIN and dx <= jump_max:
 			return &"bush"
-	for enemy in _live_enemies(level, "Raptor"):
+	for enemy in _live_enemies(level, "Raptor", false):
 		var dx := enemy.global_position.x - player.global_position.x
 		# Same level, or a bit lower (coming down stairs).
 		var dy := enemy.global_position.y - feet.y
@@ -196,12 +197,12 @@ func _volcano_plan(level: Node, player: CharacterBody2D, ground: TileMapLayer, c
 	return &"aim"
 
 
-func _live_enemies(level: Node, prefix: String) -> Array[Node2D]:
+func _live_enemies(level: Node, prefix: String, with_spiked := true) -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for enemy in level.get_node("Enemies").get_children():
 		var named := String(enemy.name).begins_with(prefix) \
 				or (prefix == "Raptor" and String(enemy.name).begins_with("SausageDog"))
-		if named and enemy.call(&"is_alive"):
+		if named and enemy.call(&"is_alive") and (with_spiked or not PowerBot.is_spiked(enemy)):
 			found.append(enemy)
 	return found
 
@@ -222,18 +223,20 @@ func test_bot_reaches_the_boss_arena() -> void:
 		print("     bot fell at %s" % player.global_position))
 	player.hurt.connect(func() -> void:
 		events["hits"] += 1
-		print("     bot hurt at %s" % player.global_position)
+		print("     frame ", Engine.get_physics_frames(), " bot hurt at %s" % player.global_position)
 		for e in level.get_node("Enemies").get_children():
 			if (e as Node2D).global_position.distance_to(player.global_position) < 200.0:
-				print("       near %s at %s" % [e.name, e.global_position]))
+				print("       near %s at %s alive=%s spiked=%s" % [e.name, e.global_position, e.is_alive(), PowerBot.is_spiked(e)]))
 	player.enemy_popped.connect(func(_at: Vector2) -> void: events["pops"] += 1)
 	level.get_node("BossArena").fight_started.connect(func() -> void:
 		events["finished_frame"] = Engine.get_physics_frames())
 	var start_frame := Engine.get_physics_frames()
 	var hold := 0
 	var furthest_x := player.global_position.x
+	var powers := PowerBot.new()
 	for frame in int(MAX_SECONDS * TICKS_PER_SECOND):
 		await _tree.physics_frame
+		powers.tick(player, _tree)
 		if events["finished_frame"] != -1:
 			break
 		var plan := _volcano_plan(level, player, ground, chimney)

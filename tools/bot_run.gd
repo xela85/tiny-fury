@@ -18,6 +18,7 @@ var _max_seconds := 90.0
 ## --boss: play the boss fight too (see boss_bot.gd) and walk to the flag.
 var _boss_mode := false
 const BossBot := preload("res://tools/boss_bot.gd")
+const PowerBot := preload("res://tools/power_bot.gd")
 const BOSS_MAX_SECONDS := 150.0
 
 
@@ -55,7 +56,7 @@ func _play(path: String) -> Dictionary:
 	var player: CharacterBody2D = level.get_node("Player")
 	var ground: TileMapLayer = level.get_node("Ground")
 	var frames := 0
-	var ev := {"frame": 0, "falls": 0, "hits": 0, "pops": 0, "end": "timeout", "fall_at": [], "hit_at": []}
+	var ev := {"frame": 0, "falls": 0, "hits": 0, "pops": 0, "screams": 0, "rages": 0, "end": "timeout", "fall_at": [], "hit_at": []}
 	player.fell.connect(func() -> void:
 		ev["falls"] += 1
 		ev["fall_at"].append(int(player.global_position.x)))
@@ -63,9 +64,12 @@ func _play(path: String) -> Dictionary:
 		ev["hits"] += 1
 		ev["hit_at"].append(int(player.global_position.x)))
 	player.enemy_popped.connect(func(_a: Vector2) -> void: ev["pops"] += 1)
+	player.screamed.connect(func() -> void: ev["screams"] += 1)
+	player.super_fury_started.connect(func() -> void: ev["rages"] += 1)
 	var arena := level.get_node_or_null("BossArena")
 	var fight := {"start": -1, "won": -1, "hits": 0, "strategy": true}
 	var bb := BossBot.new()
+	var powers := PowerBot.new()
 	if arena != null:
 		arena.fight_started.connect(func() -> void:
 			ev["end"] = "boss"
@@ -107,6 +111,7 @@ func _play(path: String) -> Dictionary:
 			still = 0
 			last_x = x
 		Input.action_release(Actions.POWER)
+		powers.tick(player, self)
 		if _boss_mode and fight["won"] >= 0:
 			# The flag dropped in: walk to it (it may be behind her).
 			var flag := level.get_node_or_null("Finish")
@@ -140,10 +145,11 @@ func _play(path: String) -> Dictionary:
 	Input.action_release(Actions.MOVE_RIGHT)
 	Input.action_release(Actions.JUMP)
 	bb.stop()
+	powers.stop()
 	var res := {
 		"end": ev["end"], "seconds": snappedf(float(frames) / TICKS, 0.1),
 		"falls": ev["falls"], "hits": ev["hits"], "jumps": jumps,
-		"stars": player.stars, "pops": ev["pops"], "stuck_at": stuck,
+		"stars": player.stars, "pops": ev["pops"], "screams": ev["screams"], "rages": ev["rages"], "stuck_at": stuck,
 		"fall_at": ev["fall_at"], "hit_at": ev["hit_at"],
 		"length_px": int(ground.get_used_rect().size.x * 64),
 		"end_x": int(player.global_position.x), "max_x": int(max_x),
@@ -203,6 +209,8 @@ func _reason(level: Node, player: CharacterBody2D, ground: TileMapLayer) -> Stri
 	for e in get_nodes_in_group("enemies"):
 		if not e.has_method("is_alive") or not e.call("is_alive"):
 			continue
+		if PowerBot.is_spiked(e):
+			continue # a stomp only bounces: the scream (PowerBot) pops it
 		var dx: float = (e as Node2D).global_position.x - player.global_position.x
 		var dy: float = (e as Node2D).global_position.y - feet.y
 		if dx >= 100.0 and dx <= 260.0 and dy > -40.0 and dy < 150.0:

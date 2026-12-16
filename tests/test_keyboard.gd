@@ -18,7 +18,7 @@ func test_zqsd_and_arrows_move_and_navigate_menus() -> void:
 	# Physical W/A/S/D = Z/Q/S/D on an AZERTY keyboard.
 	for pair in [[KEY_A, &"move_left"], [KEY_D, &"move_right"], [KEY_W, &"move_up"],
 			[KEY_S, &"move_down"], [KEY_A, &"ui_left"], [KEY_D, &"ui_right"],
-			[KEY_LEFT, &"ui_left"], [KEY_SPACE, &"jump"], [KEY_J, &"power"],
+			[KEY_LEFT, &"ui_left"], [KEY_SPACE, &"jump"], [KEY_J, &"power"], [KEY_K, &"rage"],
 			[KEY_ENTER, &"ui_accept"], [KEY_ESCAPE, &"pause"]]:
 		assert_true(_key_event(pair[0]).is_action_pressed(pair[1]), "%s -> %s" % [pair[0], pair[1]])
 

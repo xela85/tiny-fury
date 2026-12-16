@@ -8,6 +8,7 @@ extends SceneTree
 ## slippery ice tiles (atlas row 3, tile custom data "slippery").
 ## To chain another level after this one, set NEXT_LEVEL and re-run.
 
+const PowerProps := preload("res://tools/power_props.gd")
 const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
 const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
@@ -324,6 +325,7 @@ func _build() -> void:
 		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)
 		_add(root, markers, m, "Pterodactyl%d" % (i + 1))
 
+	PowerProps.apply(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:

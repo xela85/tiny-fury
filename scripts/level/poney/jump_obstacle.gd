@@ -19,6 +19,7 @@ enum State { UP, CLEARED, KNOCKED }
 @export var width := 120.0
 
 ## Hooves this far below the top still count as over (the pony is long).
+const Cull := preload("res://scripts/fx/cull.gd")
 const TOLERANCE := 14.0
 ## She rides back this far behind it: it stands up again.
 const RESET_DISTANCE := 260.0
@@ -82,7 +83,8 @@ func _physics_process(delta: float) -> void:
 		elif state != State.UP and feet.x < global_position.x - RESET_DISTANCE:
 			_stand_up()
 	_prev_x = feet.x
-	queue_redraw()
+	if Cull.on_screen(self, width + 420.0):
+		queue_redraw()
 
 
 func _clear() -> void:

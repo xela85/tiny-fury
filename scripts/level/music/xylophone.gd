@@ -10,6 +10,7 @@ extends Node2D
 ## canvas item.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Cull := preload("res://scripts/fx/cull.gd")
 
 signal note_played(index: int, degree: int)
 ## Every key of the row has sung at least once.
@@ -91,7 +92,8 @@ func _physics_process(delta: float) -> void:
 		n[1] += delta
 		n[0] += Vector2(sin(n[1] * 5.0) * 30.0, -90.0) * delta
 	_notes = _notes.filter(func(n: Array) -> bool: return n[1] < NOTE_LIFE)
-	queue_redraw()
+	if Cull.on_screen(self, KEY_SIZE.x * count + 320.0):
+		queue_redraw()
 
 
 ## Key `i` sings (she landed on it, or a test asks).

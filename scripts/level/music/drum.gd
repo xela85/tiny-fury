@@ -6,6 +6,7 @@ extends StaticBody2D
 ## Origin at the middle of its foot. Drawn in code.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Cull := preload("res://scripts/fx/cull.gd")
 
 signal boomed
 
@@ -58,7 +59,8 @@ func _physics_process(delta: float) -> void:
 		if on and not _was_on:
 			bounce(player)
 	_was_on = on
-	queue_redraw()
+	if Cull.on_screen(self, 420.0):
+		queue_redraw()
 
 
 func bounce(player: CharacterBody2D) -> void:

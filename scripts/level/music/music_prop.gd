@@ -5,6 +5,7 @@ extends Node2D
 ## foot. Drawn in code.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
+const Cull := preload("res://scripts/fx/cull.gd")
 
 ## "speaker", "metronome", "organ", "gramophone", "notes".
 @export var kind := "speaker"
@@ -20,6 +21,8 @@ var _clock := 0.0
 
 
 func _physics_process(delta: float) -> void:
+	if not Cull.on_screen(self, 360.0 * size):
+		return
 	_clock = Beat.follow(_clock, delta, Beat.music_position(get_tree()))
 	queue_redraw()
 

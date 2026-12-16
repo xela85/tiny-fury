@@ -106,6 +106,11 @@ const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const GEYSER_PERIOD := 3.0
 const GEYSER_ACTIVE := 1.5
 const GEYSER_WARNING := 1.0
+## The chimney geysers stay up longer (a 6-year-old never waits more than a
+## second on a floor; the bot waited 3 s, issue #153).
+const CHIMNEY_ACTIVE := 2.2
+const CHIMNEY_WARNING := 0.5
+const CHIMNEY_FIRST_COL := 143
 
 const SPAWN_COL := 3
 ## A flag at the start of each act and before each new idea (<= 25 columns).
@@ -119,7 +124,7 @@ const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/ankylosaure_boss.tscn"
 const BUSH_SCALE := 1.3
 ## No bush in the Ketsu run: a stomp on the raptor at 200 landed on it.
-const BUSH_COLS: Array = [[59, GY], [107, GY], [125, GY]]
+const BUSH_COLS: Array = [[59, GY], [110, GY], [125, GY]]
 ## Geysers: [column, surface row, phase 0..1]. All rhythmic (they launch only
 ## while erupting). Every pit has a raft: geysers only lift to stars and up
 ## the chimney.
@@ -167,7 +172,7 @@ const BOLTS: Array = [
 ## Enemy markers. Raptors / sausage dogs: [column, surface row] (on the ground).
 ## Pterodactyls: [column, row] (centre of flight). First dog alone, flat ground.
 const RAPTORS: Array = [[50, GY], [200, GY], [240, GY]]
-const SAUSAGE_DOGS: Array = [[14, GY], [97, GY], [130, GY], [236, GY]]
+const SAUSAGE_DOGS: Array = [[14, GY], [97, GY], [208, GY], [236, GY]]
 const PTERODACTYLS: Array = [[46, GY - 7], [130, GY - 7], [203, GY - 7]]
 ## Decorations: [texture name, column (float), surface row, flip].
 const DECOR: Array = [
@@ -399,8 +404,9 @@ func _build() -> void:
 		geyser.set_script(load(GEYSER_SCRIPT))
 		geyser.position = _feet(GEYSER_COLS[i][0], GEYSER_COLS[i][1])
 		geyser.set(&"rhythm_period", GEYSER_PERIOD)
-		geyser.set(&"rhythm_active", GEYSER_ACTIVE)
-		geyser.set(&"rhythm_warning", GEYSER_WARNING)
+		var in_chimney: bool = GEYSER_COLS[i][0] >= CHIMNEY_FIRST_COL
+		geyser.set(&"rhythm_active", CHIMNEY_ACTIVE if in_chimney else GEYSER_ACTIVE)
+		geyser.set(&"rhythm_warning", CHIMNEY_WARNING if in_chimney else GEYSER_WARNING)
 		geyser.set(&"rhythm_phase", float(GEYSER_COLS[i][2]))
 		_add(root, hazards, geyser, "Geyser%d" % (i + 1))
 

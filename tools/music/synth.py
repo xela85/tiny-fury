@@ -292,7 +292,7 @@ SONGS = {
 		lead="bell", keys="pluck", motif=[(0, 0.5, 7), (0.5, 0.5, 6), (1, 0.5, 4), (1.5, 0.5, 6), (2, 1, 7),
 			(3.5, 0.5, 9), (4, 0.5, 8), (4.5, 0.5, 7), (5, 1, 4), (6, 0.5, 5), (6.5, 1.5, 4)],
 		drums="groove", perc="shaker", pad_oct=3),
-	"jardin_loop": dict(bpm=100, key=65, scale=[0, 2, 4, 5, 7, 9, 10], mode="sunny",
+	"jardin_loop": dict(bpm=100, key=65, scale=[0, 2, 4, 5, 7, 9, 11], mode="sunny", snap=True,
 		prog_a=["Fmaj9", "Dm7", "Bbmaj7", "C7sus"], prog_b=["Gm9", "Am7", "Bbmaj9", "C6"],
 		lead="pluck", keys="ep", motif=[(0, 0.5, 4), (0.5, 0.5, 2), (1, 1, 4), (2, 0.5, 5), (2.5, 0.5, 4),
 			(3, 1, 2), (4, 0.5, 0), (4.5, 0.5, 2), (5, 0.5, 4), (5.5, 1, 7), (7, 1, 6)],
@@ -312,7 +312,7 @@ SONGS = {
 		lead="steel", keys="pluck", motif=[(0, 0.75, 4), (0.75, 0.25, 4), (1, 0.75, 5), (1.75, 0.25, 4), (2, 1, 7),
 			(3.5, 0.5, 5), (4, 0.75, 4), (4.75, 0.25, 2), (5, 0.75, 4), (5.75, 0.25, 5), (6, 1.5, 4)],
 		drums="groove", perc="shaker", pad_oct=3),
-	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss",
+	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss", snap=True,
 		prog_a=["Cm9", "Abmaj7", "Eb6", "Bb7sus"], prog_b=["Fm9", "Abmaj9", "G7sus", "G7"],
 		lead="lead", keys="pluck", motif=[(0, 0.5, 0), (0.5, 0.5, 2), (1, 0.5, 4), (1.5, 1.5, 7), (3.5, 0.5, 6),
 			(4, 0.5, 4), (4.5, 0.5, 5), (5, 1, 4), (6, 0.5, 2), (6.5, 1.5, 4)],
@@ -328,6 +328,18 @@ def degree_note(song, deg, octave_base):
 	sc = song["scale"]
 	o, i = divmod(deg, 7)
 	return octave_base + song["key"] - 60 + 12 * o + sc[i]
+
+
+def snap_note(m, chord_name, octave):
+	"""Move a melody note that grates (a semitone) against a sounding chord tone
+	onto the nearest chord tone; notes already in the chord are left alone."""
+	pcs = {c % 12 for c in chord(chord_name, octave)}
+	if m % 12 in pcs or not any((m - p) % 12 in (1, 11) for p in pcs):
+		return m
+	for off in (-1, 1, -2, 2):
+		if (m + off) % 12 in pcs:
+			return m + off
+	return m
 
 
 def vary(motif, k, rng):
@@ -423,6 +435,8 @@ def render(name):
 				lfn = INSTR[song["lead"]]
 				for (mb, ml, d) in vary(song["motif"], k, rng):
 					m = degree_note(song, d, 72)
+					if song.get("snap"):
+						m = snap_note(m, prog[(bar + int(mb // 4)) % 4], song["pad_oct"])
 					b_mel.add(lfn(hz(m), ml * beat * 0.95, rng), tb + mb * beat, 0.6, pan=0.1)
 		# A drum fill-ish lift into each new section (except before the outro).
 		t0 += nbars * 4 * beat

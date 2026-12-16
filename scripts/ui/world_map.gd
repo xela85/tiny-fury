@@ -33,6 +33,8 @@ const BLEND := 150.0
 const SCROLL_SPEED := 6.0
 const INPUT_GRACE := 0.3
 const GO_DELAY := 0.8
+const RESET_HOLD := 2.5
+const RESET_RADIUS := 56.0
 ## Painted art of each world (what its level shows): far sky and middle
 ## layer for the panorama, and the layer shown in its round window.
 const ART := {
@@ -56,6 +58,8 @@ var hero_map_pos := Vector2.ZERO
 ## Map-space x at the left edge of the screen.
 var scroll := 0.0
 var _age := 0.0
+var reset_hold := 0.0
+var _mouse_hold := false
 var _done := {}
 var _total := 0
 var _heroine: AnimatedSprite2D
@@ -105,6 +109,7 @@ func _celebrate() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	_update_reset(delta)
 	var target := scroll_target(selected, get_viewport_rect().size)
 	scroll = lerpf(scroll, target, 1.0 - exp(-SCROLL_SPEED * delta))
 	_place_heroine()
@@ -120,6 +125,37 @@ func _trail_fx() -> void:
 	var fx := get_node_or_null(^"/root/Fx")
 	if fx != null and fx.has_method(&"sparkle"):
 		fx.call(&"sparkle", _heroine.global_position)
+
+
+static func reset_button_center(view: Vector2) -> Vector2:
+	return Vector2(100, view.y - 100)
+
+
+## Long press (R / pad Y / mouse held on the button) forgets all progress.
+func _update_reset(delta: float) -> void:
+	if is_leaving:
+		return
+	var holding := _mouse_hold or Input.is_action_pressed(Actions.RESET_PROGRESS)
+	if not holding:
+		reset_hold = maxf(reset_hold - delta * 3.0, 0.0)
+		return
+	reset_hold += delta
+	if reset_hold >= RESET_HOLD:
+		reset_hold = 0.0
+		_mouse_hold = false
+		do_reset()
+
+
+func do_reset() -> void:
+	GameProgress.reset_all()
+	var fx := get_node_or_null(^"/root/Fx")
+	if fx != null and fx.has_method(&"sparkle"):
+		fx.call(&"sparkle", _heroine.global_position)
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"play"):
+		sfx.call(&"play", "star", 0.0)
+	if get_tree().current_scene == self:
+		get_tree().reload_current_scene()
 
 
 # --- Pure helpers ------------------------------------------------------------
@@ -202,6 +238,11 @@ func hero_position(index: int) -> Vector2:
 # --- Input --------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var centre := reset_button_center(get_viewport_rect().size)
+		_mouse_hold = event.pressed and event.position.distance_to(centre) <= RESET_RADIUS * 1.4
+		if _mouse_hold:
+			return
 	if _age < input_grace or is_leaving:
 		return
 	if is_step_event(event, Actions.UI_LEFT, Actions.MOVE_LEFT):
@@ -278,6 +319,7 @@ func _draw() -> void:
 	_draw_total(view, font)
 	_draw_trail_choice(view, font)
 	_draw_rewards(view, font)
+	_draw_reset_button(view)
 
 
 ## Each world's sky and hills fill its slice of the panorama; neighbours
@@ -433,6 +475,21 @@ func _draw_cloud(c: Vector2, r: float) -> void:
 
 
 ## Bouncing arrows at the screen edges when more worlds wait that way.
+func _draw_reset_button(view: Vector2) -> void:
+	var c := reset_button_center(view)
+	var r := RESET_RADIUS
+	draw_circle(c, r, Color(0.17, 0.1, 0.29, 0.8))
+	draw_arc(c, r, 0.0, TAU, 48, GOLD if reset_hold <= 0.0 else Color(1, 1, 1, 0.5), 5.0, true)
+	# Circular arrow.
+	var ar := r * 0.5
+	draw_arc(c, ar, -PI * 0.15, PI * 1.6, 32, Color.WHITE, 8.0, true)
+	var tip := c + Vector2(cos(-PI * 0.15), sin(-PI * 0.15)) * ar
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(-4, -22), tip + Vector2(26, 6), tip + Vector2(-20, 14)]), Color.WHITE)
+	if reset_hold > 0.0:
+		var k := clampf(reset_hold / RESET_HOLD, 0.0, 1.0)
+		draw_arc(c, r + 10, -PI / 2, -PI / 2 + TAU * k, 48, Color("#ff5a4a"), 10.0, true)
+
+
 func _draw_edge_arrows(view: Vector2) -> void:
 	var bob := sin(_age * 5.0) * 8.0
 	var y := view.y * ROAD_Y + 170.0

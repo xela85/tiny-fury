@@ -1,0 +1,58 @@
+name: Boss bot
+
+# Weekly (and on demand): the play-test bot FIGHTS the boss of every world
+# (tools/boss_bot.gd) and walks to the flag. Tells us if a boss is too hard or
+# confusing: fight time and hits taken per world in the run summary.
+# Not part of the CI of each PR (the normal `playtest` job stops at the arena).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  boss-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import > import.log 2>&1
+
+      - name: Bot fights every boss
+        run: |
+          set -o pipefail
+          tools/quality.sh boss 2>&1 | tee boss.log
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Boss bot (combats complets)" >> "$GITHUB_STEP_SUMMARY"
+          cat build/quality/boss.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "pas de résultat" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boss-bot
+          path: build/quality/

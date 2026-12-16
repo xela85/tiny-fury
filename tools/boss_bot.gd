@@ -1,0 +1,287 @@
+extends RefCounted
+## Boss strategies of the play-test bot (tools/bot_run.gd --boss). One method
+## per boss family: it presses the same buttons a child would (move, jump,
+## scream) and may read the boss' public state, like a child reads his signals.
+## `tick()` is called once per physics frame while the fight is on.
+
+const Actions := preload("res://scripts/autoload/input_setup.gd")
+
+var _jump_hold := 0
+var _since_jump := 0
+var _state := {} ## per-fight scratch memory of a strategy
+
+
+## Releases everything, runs the strategy of `boss`; false = no strategy yet.
+func tick(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> bool:
+	Input.action_release(Actions.MOVE_LEFT)
+	Input.action_release(Actions.MOVE_RIGHT)
+	Input.action_release(Actions.POWER)
+	_since_jump += 1
+	if _jump_hold > 0:
+		_jump_hold -= 1
+		if _jump_hold == 0:
+			Input.action_release(Actions.JUMP)
+	var script_name: String = boss.get_script().resource_path.get_file().get_basename()
+	var m := "_" + script_name
+	if not has_method(m):
+		return false
+	call(m, player, arena, boss)
+	if OS.get_environment("BOT_DEBUG") != "":
+		_state["n"] = int(_state.get("n", 0)) + 1
+		if _state["n"] % 120 == 0:
+			print("BOSSDBG player=", player.global_position, " floor=", player.is_on_floor(), " boss=", boss.global_position, " ", boss.get("phase"), " ", boss.get("seed").growth if boss.get("seed") else "")
+	return true
+
+
+func stop() -> void:
+	for a in [Actions.MOVE_LEFT, Actions.MOVE_RIGHT, Actions.JUMP, Actions.POWER]:
+		Input.action_release(a)
+
+
+# ---- primitives ----------------------------------------------------------
+
+## Walk towards `x`; true when within `tol` px.
+func walk_to(player: Node2D, x: float, tol := 30.0) -> bool:
+	var dx := x - player.global_position.x
+	if absf(dx) <= tol:
+		return true
+	Input.action_press(Actions.MOVE_RIGHT if dx > 0.0 else Actions.MOVE_LEFT)
+	return false
+
+
+func jump(hold := 30) -> void:
+	if _jump_hold == 0 and _since_jump > 12:
+		Input.action_press(Actions.JUMP)
+		_jump_hold = hold
+		_since_jump = 0
+
+
+func scream() -> void:
+	Input.action_press(Actions.POWER)
+
+
+func _left(arena: Node2D) -> float:
+	return arena.global_position.x
+
+
+func _right(arena: Node2D) -> float:
+	return arena.global_position.x + arena.width
+
+
+# ---- T-Rex (Jungle): he bonks the wall when charging, then stun = stomp ----
+
+func _trex_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
+	var dx := boss.global_position.x - player.global_position.x
+	if boss.brain.is_vulnerable():
+		stomp(player, boss)
+	elif boss.brain.state == boss.Brain.State.CHARGE:
+		# Let him run past: hop over him when he is close.
+		if absf(dx) < 260.0 and player.is_on_floor():
+			jump()
+	else:
+		# Wait on the side with the most room behind him.
+		var far := _left(arena) + 300.0 if boss.global_position.x > (_left(arena) + _right(arena)) / 2.0 else _right(arena) - 300.0
+		walk_to(player, far, 40.0)
+
+
+## Run at a stunned/sitting boss and land on his head.
+func stomp(player: CharacterBody2D, boss: Node2D, reach := 230.0) -> void:
+	var dx := boss.global_position.x - player.global_position.x
+	if absf(dx) > reach:
+		walk_to(player, boss.global_position.x, 10.0)
+	elif player.is_on_floor():
+		jump()
+		walk_to(player, boss.global_position.x, 10.0)
+	else:
+		walk_to(player, boss.global_position.x, 10.0)
+
+
+# ---- Volcano: he sits on a vent (tickle = stomp), then lies on his back ----
+
+func _ankylosaure_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if boss.phase == boss.Phase.SIT or boss.phase == boss.Phase.BACK:
+		stomp(player, boss)
+	else:
+		_keep_away(player, boss)
+
+
+## Back off while the boss is walking about (dangerous to touch).
+func _keep_away(player: Node2D, boss: Node2D, dist := 450.0) -> void:
+	var dx := player.global_position.x - boss.global_position.x
+	if absf(dx) < dist:
+		Input.action_press(Actions.MOVE_RIGHT if dx > 0.0 else Actions.MOVE_LEFT)
+
+
+# ---- Ice: break the sled blocks (scream), then jump on the caught Yéti ----
+
+func _glacier_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
+	if boss.phase == boss.Phase.CAUGHT:
+		stomp(player, boss)
+		return
+	var near: Node2D = null
+	for b in player.get_tree().get_nodes_in_group(&"enemies"):
+		if b is Node2D and b.get_script() != null and b.get_script().resource_path.ends_with("sled_block.gd") and not b.flying and not b.is_broken:
+			if near == null or absf(b.global_position.x - player.global_position.x) < absf(near.global_position.x - player.global_position.x):
+				near = b
+	if near == null:
+		walk_to(player, _left(arena) + 700.0, 60.0)
+		return
+	var dx := near.global_position.x - player.global_position.x
+	if absf(dx) < 400.0:
+		scream()
+	if absf(dx) < 140.0:
+		jump()
+
+
+# ---- Beach: grab the orange band and run away until it snaps back ----
+
+func _bodybuilder_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	var band: Node2D = boss.band
+	if band.state == band.State.HELD:
+		Input.action_press(Actions.MOVE_RIGHT if player.global_position.x > boss.global_position.x else Actions.MOVE_LEFT)
+	elif band.state == band.State.REST:
+		walk_to(player, band.handle.x, 20.0)
+
+
+# ---- Garden: touch the molehill that shakes; climb the beanstalk for the last one ----
+
+func _mole_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if boss.phase == boss.Phase.CALM:
+		return
+	var pot_x: float = boss.pot.global_position.x
+	var top_y: float = boss.pot.global_position.y - boss.POT_SIZE.y
+	var feet_y := player.global_position.y + 60.0
+	var tx := boss.global_position.x
+	var px := player.global_position.x
+	if px < pot_x - 110.0 and (tx > pot_x + 110.0 or boss.finds >= 2):
+		# The hill is beyond or on the flower pot: grow the beanstalk and ride it.
+		if not boss.seed.grown:
+			walk_to(player, boss.seed.global_position.x, 15.0)
+		elif feet_y > top_y + 40.0:
+			# Ride the lift if it is still coming; else climb the ladder leaves.
+			if boss.seed.growth < 1.0:
+				walk_to(player, boss.seed.global_position.x, 15.0)
+			elif walk_to(player, boss.seed.global_position.x - 88.0, 12.0) and player.is_on_floor():
+				jump()
+		else:
+			walk_to(player, tx, 15.0)
+	elif px > pot_x + 110.0 and boss.finds >= 2:
+		# Last hill on the pot, she is on the far side: try the scream from a jump.
+		if walk_to(player, pot_x + 150.0, 20.0):
+			Input.action_press(Actions.MOVE_LEFT)
+			if absf(player.velocity.y) < 150.0 and not player.is_on_floor():
+				scream() # at the top of the jump
+			jump(90)
+	elif boss.phase == boss.Phase.PEEK:
+		walk_to(player, tx, 15.0)
+
+
+# ---- Moon: bat the glowing balls back into the saucer ----
+
+func _saucer_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	var ball: Node2D = null
+	for b in boss.balls:
+		if is_instance_valid(b) and not b.sent and not b.done:
+			ball = b
+			break
+	if ball == null:
+		return
+	var dx := ball.global_position.x - player.global_position.x
+	var dy := player.global_position.y - ball.global_position.y
+	walk_to(player, ball.global_position.x, 25.0)
+	if dy < 260.0 and absf(dx) < 260.0:
+		scream()
+	if dy < 300.0 and absf(dx) < 100.0 and player.is_on_floor():
+		jump()
+
+
+# ---- Candy: bump the lit jar from below; pull the lever when the belt runs backwards ----
+
+func _baby_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if boss.belt.direction != 1:
+		if walk_to(player, boss.lever.global_position.x, 20.0):
+			scream()
+		return
+	if boss.candy != null:
+		# Keep off the belt while the candy rides to his mouth.
+		return
+	var jar: Node2D = boss.jars[boss.jar_for_meal(boss.meals)]
+	var dx := jar.global_position.x - player.global_position.x
+	walk_to(player, jar.global_position.x, 20.0)
+	if absf(dx) < 60.0 and player.is_on_floor():
+		jump()
+
+
+# ---- Music: repeat the series of drums by landing on them ----
+
+func _maestro_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if boss.phase != boss.Phase.LISTEN or boss.got >= boss.series.size():
+		return
+	var pad: Node2D = boss.pads[boss.series[boss.got]]
+	if OS.get_environment("BOT_DEBUG") != "" and Engine.get_physics_frames() % 120 == 0:
+		print("MAEDBG series=", boss.series, " got=", boss.got, " pad=", pad.global_position, " player=", player.global_position)
+	var dx := pad.global_position.x - player.global_position.x
+	var feet_y: float = player.global_position.y + player.SIZE.y / 2.0
+	var on_it: bool = player.is_on_floor() and absf(dx) < 60.0 and feet_y < pad.global_position.y - 40.0
+	if on_it:
+		jump(8) # hop on the spot: a new landing
+		return
+	if not player.is_on_floor():
+		walk_to(player, pad.global_position.x, 10.0)
+		return
+	# Hop over a drum standing in the way (landing on it would play its note).
+	for other in boss.pads:
+		if other == pad:
+			continue
+		var ox: float = other.global_position.x - player.global_position.x
+		if ox * dx > 0.0 and absf(ox) < absf(dx) and absf(ox) < 150.0 + 40.0:
+			jump()
+			walk_to(player, pad.global_position.x, 10.0)
+			return
+	if absf(dx) > 90.0 and absf(dx) < 210.0:
+		jump()
+	walk_to(player, pad.global_position.x, 10.0)
+
+
+# ---- Pony: hop over the rope as it sweeps the grass ----
+
+func _diplo_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
+	walk_to(player, _left(arena) + 700.0, 40.0)
+	if boss.phase != boss.Phase.SWING or not player.is_on_floor():
+		return
+	var to_ground: float = TAU - fposmod(boss.theta, TAU)
+	var time_left: float = to_ground * boss.period_for(boss.jumps) / TAU
+	if time_left < 0.3 and time_left > 0.05:
+		jump(60)
+
+
+# ---- Sky: ride a wind current up to the balloons and pop them ----
+
+func _nuagosaure_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if boss.balloons.is_empty():
+		return
+	var target: Vector2 = boss.balloon_position(0)
+	var best := INF
+	for i in boss.balloons.size():
+		var p: Vector2 = boss.balloon_position(i)
+		if player.global_position.distance_to(p) < best:
+			best = player.global_position.distance_to(p)
+			target = p
+	var inside := false
+	for c in boss.currents:
+		var cx: float = c.global_position.x + c.size.x / 2.0
+		if absf(player.global_position.x - cx) < c.size.x / 2.0 - 10.0 and player.global_position.y > c.global_position.y - 100.0:
+			inside = true
+	var airborne := not player.is_on_floor()
+	if not inside and not airborne or (not inside and player.global_position.y > target.y + 500.0):
+		# Walk into the nearest wind column.
+		var cur: Node2D = boss.currents[0]
+		for c in boss.currents:
+			if absf(c.global_position.x - target.x) < absf(cur.global_position.x - target.x):
+				cur = c
+		walk_to(player, cur.global_position.x + cur.size.x / 2.0, 15.0)
+		return
+	walk_to(player, target.x, 12.0)
+	jump(40)
+	if absf(target.x - player.global_position.x) < 200.0 and absf(target.y - player.global_position.y) < 100.0:
+		scream()

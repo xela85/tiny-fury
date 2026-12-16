@@ -51,6 +51,7 @@ var dir := 1
 ## His feet's height above the ring floor (WIRE_Y on the wire, 0 in the net).
 var feet_y := WIRE_Y
 var _look: Node2D
+var _parasol: Node2D
 var _phase_time := 0.0
 var _teeter_clock := 0.0
 var _walk := 0.0
@@ -62,6 +63,10 @@ func _ready() -> void:
 	super()
 	_sprite.visible = false
 	_dust.visible = false
+	# Under _visual like the picture: same squash and tint; added first = behind.
+	_parasol = Node2D.new()
+	_parasol.draw.connect(_draw_parasol)
+	_visual.add_child(_parasol)
 	_look = Painted.make("triclown", K)
 	_look.position = Vector2(0, feet_y)
 	_visual.add_child(_look)
@@ -253,10 +258,10 @@ func _draw() -> void:
 	elif phase == Phase.WALK:
 		anim = &"walk"
 	_look.call(&"show_anim", anim, dir > 0)
-	if not sit:
-		draw_set_transform(Vector2(0, feet_y - bob), sway + _spin, Vector2(float(dir), 1.0))
-		_draw_parasol()
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_parasol.visible = not sit
+	_parasol.position = _look.position
+	_parasol.rotation = _look.rotation
+	_parasol.queue_redraw()
 	_draw_bonks()
 
 
@@ -293,16 +298,16 @@ func _draw_rig() -> void:
 
 ## Held behind him, over his back.
 func _draw_parasol() -> void:
-	var top := Vector2(-30, -275)
-	draw_line(Vector2(20, -100), top, INK, 4.0, true)
+	var side := float(dir)
+	var top := Vector2(-30.0 * side, -275)
+	_parasol.draw_line(Vector2(20.0 * side, -100), top, INK, 4.0, true)
 	var canopy := PackedVector2Array()
 	for i in 13:
 		var t := PI + i * PI / 12.0
 		canopy.append(top + Vector2(cos(t) * 80.0, sin(t) * 46.0))
 	for i in 12:
-		draw_colored_polygon(PackedVector2Array([top, canopy[i], canopy[i + 1]]), RUFF[i % 2])
-	draw_polyline(canopy, INK, 3.0, true)
-
+		_parasol.draw_colored_polygon(PackedVector2Array([top, canopy[i], canopy[i + 1]]), RUFF[i % 2])
+	_parasol.draw_polyline(canopy, INK, 3.0, true)
 
 func _draw_bonks() -> void:
 	# Three red noses above the ring: one lights up per bonk.

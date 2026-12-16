@@ -13,6 +13,7 @@ const MOVE_DOWN := &"move_down"
 const JUMP := &"jump"
 const POWER := &"power"
 const PAUSE := &"pause"
+const RESET_PROGRESS := &"reset_progress"
 ## Godot's built-in menu actions, extended below so menus work with a pad.
 const UI_ACCEPT := &"ui_accept"
 const UI_CANCEL := &"ui_cancel"
@@ -139,6 +140,7 @@ static func register_actions() -> void:
 	_add_action(JUMP, [_key(KEY_SPACE), _joy_button(JOY_BUTTON_A)])
 	# X (Xbox) / Square (PlayStation)
 	_add_action(POWER, [_key(KEY_J), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_X)])
+	_add_action(RESET_PROGRESS, [_key(KEY_R), _joy_button(JOY_BUTTON_Y)])
 	_add_action(PAUSE, [_key(KEY_ESCAPE), _key(KEY_P), _joy_button(JOY_BUTTON_START)])
 	# Menus (title screen, pause, map): A validates, B goes back, the d-pad
 	# moves the focus. The left stick is NOT bound here: `_process` turns it

@@ -153,3 +153,14 @@ func test_trails() -> void:
 	player.queue_free()
 	await _tree.process_frame
 	GameProgress.reset_all()
+
+
+func test_reset_button_forgets_progress() -> void:
+	GameProgress.persist = false
+	GameProgress.bank_level("jungle", 20, true)
+	assert_true(GameProgress.total_stars() > 0)
+	var map: Node = load("res://scenes/ui/world_map.tscn").instantiate()
+	_tree.root.add_child(map)
+	map.do_reset()
+	assert_eq(GameProgress.total_stars(), 0)
+	map.queue_free()

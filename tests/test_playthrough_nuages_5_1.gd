@@ -6,6 +6,7 @@ extends "res://tests/test_case.gd"
 ## the sky tower. It must reach the Nuagosaure arena without ever falling.
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
+const PowerBot := preload("res://tools/power_bot.gd")
 const Vine := preload("res://scripts/level/vine.gd")
 
 const SCENE := "res://scenes/levels/nuages_5_1.tscn"
@@ -70,8 +71,10 @@ func test_bot_rides_the_wind_to_the_boss() -> void:
 	level.get_node("BossArena").fight_started.connect(func() -> void: events["fight"] = true)
 	var hold := 0
 	var frames := 0
+	var powers := PowerBot.new()
 	for frame in int(MAX_SECONDS * TICKS_PER_SECOND):
 		await _tree.physics_frame
+		powers.tick(player, _tree)
 		frames = frame
 		if events["fight"]:
 			break

@@ -23,6 +23,9 @@ const HudScene := preload("res://scenes/ui/hud.tscn")
 const Hud := preload("res://scripts/ui/hud.gd")
 const CheckpointScript := preload("res://scripts/level/checkpoint.gd")
 const RaptorScene := preload("res://scenes/enemies/raptor.tscn")
+const SpikedRaptorScene := preload("res://scenes/enemies/spiked_raptor.tscn")
+const RageGateScript := preload("res://scripts/level/rage_gate.gd")
+const FuryGemScript := preload("res://scripts/level/fury_gem.gd")
 const PterodactylScene := preload("res://scenes/enemies/pterodactyl.tscn")
 const CrabScene := preload("res://scenes/enemies/crab.tscn")
 const BodybuilderScene := preload("res://scenes/enemies/bodybuilder.tscn")
@@ -108,6 +111,7 @@ func _ready() -> void:
 	if pony:
 		player.mount_pony()
 	_spawn_enemies()
+	_spawn_power_props()
 	_setup_camera()
 	_sway_background()
 	GroundDressing.dress(self)
@@ -208,7 +212,7 @@ func _spawn_enemies() -> void:
 	for marker in markers:
 		var scene: PackedScene = null
 		if String(marker.name).begins_with("Raptor"):
-			scene = RaptorScene
+			scene = SpikedRaptorScene if marker.get_meta(&"spiked", false) else RaptorScene
 		elif String(marker.name).begins_with("Pterodactyl"):
 			scene = PterodactylScene
 		elif String(marker.name).begins_with("Crab"):
@@ -228,10 +232,34 @@ func _spawn_enemies() -> void:
 			# Neighbouring bodybuilders don't flex in sync.
 			enemy.set(&"cycle_offset", fposmod(marker.global_position.x / 211.0, 3.6))
 		enemies.add_child(enemy)
-		if jelly_enemies and (scene == RaptorScene or scene == PterodactylScene):
-			_jelly(enemy, raptor_hue_shift if scene == RaptorScene else raptor_hue_shift + 0.3)
-		elif scene == RaptorScene and raptor_hue_shift != 0.0:
+		if jelly_enemies and (scene == RaptorScene or scene == SpikedRaptorScene or scene == PterodactylScene):
+			_jelly(enemy, raptor_hue_shift if scene != PterodactylScene else raptor_hue_shift + 0.3)
+		elif (scene == RaptorScene or scene == SpikedRaptorScene) and raptor_hue_shift != 0.0:
 			_tint(enemy, raptor_hue_shift)
+
+
+## Power props from the `PowerMarkers` children: "RageGate*" (a boulder wall
+## that only the rage breaks) and "FuryGem*" (a crystal that fills the gauge).
+func _spawn_power_props() -> void:
+	var markers := get_node_or_null(^"PowerMarkers")
+	if markers == null:
+		return
+	var props := Node2D.new()
+	props.name = "PowerProps"
+	add_child(props)
+	for marker in markers.get_children():
+		var prop: Node2D = null
+		if String(marker.name).begins_with("RageGate"):
+			prop = StaticBody2D.new()
+			prop.set_script(RageGateScript)
+		elif String(marker.name).begins_with("FuryGem"):
+			prop = Area2D.new()
+			prop.set_script(FuryGemScript)
+		if prop == null:
+			continue
+		prop.name = marker.name
+		props.add_child(prop)
+		prop.global_position = (marker as Node2D).global_position
 
 
 ## Recolours every sprite of `enemy` (hit flashes restore this material).

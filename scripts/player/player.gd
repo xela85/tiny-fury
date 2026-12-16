@@ -33,8 +33,7 @@ signal hurt
 signal fury_changed(value: int, max_value: int)
 ## The fury meter just became full ("press POWER!"). Hook for sounds / FX.
 signal fury_full
-## Kept for the HUD "not yet" wobble. No longer emitted: POWER with a
-## non-full meter is a sonic scream now (the scream is the feedback).
+## RAGE (B) pressed with a non-full meter: the HUD gauge wobbles.
 signal fury_not_ready
 ## Super fury started / ended (full meter + POWER).
 signal super_fury_started
@@ -534,11 +533,13 @@ func start_super_fury() -> bool:
 
 
 func _update_fury(delta: float) -> void:
-	if controls_enabled and Input.is_action_just_pressed(Actions.POWER):
+	if controls_enabled and Input.is_action_just_pressed(Actions.RAGE):
 		if fury.can_activate():
 			start_super_fury()
 		else:
-			start_scream()
+			fury_not_ready.emit()
+	if controls_enabled and Input.is_action_just_pressed(Actions.POWER):
+		start_scream()
 	_update_scream(delta)
 	if powering:
 		_power_timer -= delta

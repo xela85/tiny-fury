@@ -19,6 +19,7 @@ extends SceneTree
 ## long fast belt over a huge pit that goes the wrong way until she pulls the
 ## lever. Ketsu 186-205: the way down to the high-chair arena (206-235).
 
+const PowerProps := preload("res://tools/power_props.gd")
 const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
 const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
@@ -295,6 +296,7 @@ func _build() -> void:
 		_marker(root, markers, "Pterodactyl%d" % (i + 1),
 				Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE))
 
+	PowerProps.apply(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:

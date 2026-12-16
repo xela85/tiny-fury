@@ -129,7 +129,10 @@ func _check_player_contact() -> void:
 		if player.is_super_furious():
 			pop(player.global_position)
 		elif is_stomp(player.global_position, player.velocity.y, global_position, _stomp_line()):
-			pop(player.global_position)
+			if _stomp_pops():
+				pop(player.global_position)
+			else:
+				_on_stomp_resisted(player)
 			player.stomp_bounce(Input.is_action_pressed(Actions.JUMP))
 		elif player.take_hit(global_position):
 			_on_hit_player(player)
@@ -146,6 +149,16 @@ func _move(_delta: float) -> void:
 ## while she falls = stomp.
 func _stomp_line() -> float:
 	return 0.0
+
+
+## False for an enemy a stomp cannot pop (spiked helmet): she just bounces off
+## without harm and needs her scream (X).
+func _stomp_pops() -> bool:
+	return true
+
+
+func _on_stomp_resisted(_player: Player) -> void:
+	pass
 
 
 ## Centre of the enemy's body (confetti spot).

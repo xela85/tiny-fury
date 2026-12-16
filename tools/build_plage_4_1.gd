@@ -20,6 +20,7 @@ extends SceneTree
 
 ## Gameplay scripts use the Fx autoload, which only exists once the tree is
 ## running: they are loaded in _build() (deferred), not preloaded.
+const PowerProps := preload("res://tools/power_props.gd")
 const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
 const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
@@ -394,6 +395,7 @@ func _build() -> void:
 		m.position = _feet(col, row) if row >= 0 else Vector2(col * TILE + TILE / 2.0, LOW_Y - 14.0)
 		_add(root, markers, m, "Bodybuilder%d" % (i + 1))
 
+	PowerProps.apply(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:

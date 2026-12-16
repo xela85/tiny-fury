@@ -20,6 +20,7 @@ extends SceneTree
 ## a stream, a bale tower (secret star), a pit. Ketsu 201-239: the grand
 ## course in front of the tribune, then Diplo's skipping rope (240-269).
 
+const PowerProps := preload("res://tools/power_props.gd")
 const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
 const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
@@ -318,6 +319,7 @@ func _build() -> void:
 	for i in RAPTORS.size():
 		_marker(root, markers, "Raptor%d" % (i + 1), _feet(RAPTORS[i][0], RAPTORS[i][1]))
 
+	PowerProps.apply(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:

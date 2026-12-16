@@ -1,6 +1,9 @@
 extends Control
 ## Fury gauge drawn in code: a fat rounded bar that fills orange -> red,
-## flashes when full ("press POWER!") and pulses while super furious.
+## flashes when full (with the rage button B / K next to it) and pulses while super furious.
+
+const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
+const HintSign := preload("res://scripts/level/hint_sign.gd")
 
 const BG := Color(0.17, 0.1, 0.29, 0.92)
 ## Light halo around the bar: readable on dark skies too (Lune, quality round 3).
@@ -10,7 +13,7 @@ const FILL_LOW := Color("#ffb13b")
 const FILL_HIGH := Color("#ff3b3b")
 const FLASH := Color("#fff27a")
 const FLASH_PERIOD := 0.3
-## "Not yet!" wobble when POWER is pressed with a non-full meter.
+## "Not yet!" wobble when RAGE is pressed with a non-full meter.
 const WOBBLE_AMPLITUDE := 10.0
 const WOBBLE_TIME := 0.35
 const WOBBLE_SHAKES := 3.0
@@ -96,3 +99,20 @@ func _draw() -> void:
 	# Shine on top of the bar.
 	draw_rect(Rect2(inner.position + Vector2(inner.size.y / 2, 4),
 			Vector2(maxf(inner.size.x - inner.size.y, 0.0), 6)), Color(1, 1, 1, 0.35))
+	_draw_rage_button(rect)
+
+
+## When the gauge is full: the rage button (B pad / K key) pulses at its end,
+## the wordless "press this now".
+func _draw_rage_button(rect: Rect2) -> void:
+	if not full or super_active:
+		return
+	var c := Vector2(rect.end.x + 34.0, rect.get_center().y)
+	var r := 20.0 * (1.0 + 0.12 * sin(_time * 10.0))
+	var colour := HintSign.button_color("B")
+	if ButtonGlyph.draw_key(self, "B", c, r, colour):
+		return
+	draw_circle(c, r + 4.0, OUTLINE)
+	draw_circle(c, r, colour)
+	draw_string(ThemeDB.fallback_font, c + Vector2(-r * 0.4, r * 0.4), "B",
+			HORIZONTAL_ALIGNMENT_CENTER, r * 0.8, int(r * 1.2), Color.WHITE)

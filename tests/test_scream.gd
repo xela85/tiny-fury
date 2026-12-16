@@ -184,7 +184,7 @@ func test_scream_skips_popped_enemies_and_respects_cooldown() -> void:
 	await _tree.process_frame
 
 
-func test_power_button_screams_or_starts_super_fury() -> void:
+func test_power_button_screams_and_rage_button_starts_super_fury() -> void:
 	var spawned := _spawn()
 	var level: Node2D = spawned[0]
 	var player: CharacterBody2D = spawned[1]
@@ -198,10 +198,10 @@ func test_power_button_screams_or_starts_super_fury() -> void:
 	assert_true(level.get_node_or_null("ScreamWave") != null, "wave drawn in the level")
 	await _frames(int(Scream.COOLDOWN * TICKS_PER_SECOND) + 2)
 	player.add_fury(Fury.MAX)
-	Input.action_press(Actions.POWER)
+	Input.action_press(Actions.RAGE)
 	await _frames(2)
-	Input.action_release(Actions.POWER)
-	assert_true(player.is_super_furious(), "full meter: super fury")
+	Input.action_release(Actions.RAGE)
+	assert_true(player.is_super_furious(), "full meter: RAGE starts the super fury")
 	assert_eq(screams[0], 1, "no scream when the super fury starts")
 	level.queue_free()
 	await _tree.process_frame

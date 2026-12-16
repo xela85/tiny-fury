@@ -92,7 +92,7 @@ func test_super_fury_with_power_button() -> void:
 	player.fury_full.connect(func() -> void: events.append("full"))
 	await _frames(5)
 
-	# Not full: POWER is a sonic scream (issue #11), not the super fury.
+	# Not full: POWER is a sonic scream (issue #11); RAGE needs a full meter.
 	var screams := [0]
 	player.screamed.connect(func() -> void: screams[0] += 1)
 	Input.action_press(Actions.POWER)
@@ -101,15 +101,20 @@ func test_super_fury_with_power_button() -> void:
 	assert_false(player.is_super_furious(), "needs a full meter")
 	assert_eq(screams[0], 1, "POWER with a non-full meter screams:")
 	assert_false(gauge.is_wobbling(), "no 'not yet' wobble: the scream is the feedback")
+	Input.action_press(Actions.RAGE)
+	await _frames(2)
+	Input.action_release(Actions.RAGE)
+	assert_false(player.is_super_furious(), "rage needs a full meter")
+	assert_true(gauge.is_wobbling(), "'not yet' wobble on RAGE")
 
 	player.add_fury(Fury.MAX)
 	player.add_fury(Fury.GAIN_BOLT)
 	await _frames(2)
 	assert_eq(events, ["full"] as Array[String], "fury_full once:")
 	assert_true(gauge.full, "gauge flashes when full")
-	Input.action_press(Actions.POWER)
+	Input.action_press(Actions.RAGE)
 	await _frames(2)
-	Input.action_release(Actions.POWER)
+	Input.action_release(Actions.RAGE)
 	assert_true(player.is_super_furious(), "super fury started")
 	assert_eq(events, ["full", "start"] as Array[String])
 	var aura: Node2D = player.get_node("FuryAura")

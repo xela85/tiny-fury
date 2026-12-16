@@ -19,6 +19,7 @@ extends SceneTree
 ## up to the launch pad (16 tiles up), a crater leap at the top. Ketsu
 ## 187-235: the long gentle float down, then the saucer arena (236-265).
 
+const PowerProps := preload("res://tools/power_props.gd")
 const LEVEL_SCRIPT := "res://scripts/level/level.gd"
 const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
 const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
@@ -290,6 +291,7 @@ func _build() -> void:
 		_marker(root, markers, "%s%d" % [FLYER_PREFIX, i + 1],
 				Vector2(FLYERS[i][0] * TILE + TILE / 2.0, FLYERS[i][1] * TILE))
 
+	PowerProps.apply(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	if err == OK:

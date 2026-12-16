@@ -20,7 +20,16 @@ Un jeu de plateforme à défilement horizontal où une petite fille de 6 ans, pl
 - **Jauge de colère** : se remplit quand elle saute sur des ennemis, ramasse des éclairs ou se fait toucher. Pleine, elle déclenche une **super colère** (quelques secondes d'invincibilité, tout explose à son contact).
 - Nom : *à choisir* (pourquoi pas le prénom de votre enfant ?).
 
-## Pouvoirs (débloqués au fil des mondes)
+## Pouvoirs : une touche = un pouvoir (en vigueur)
+| Pouvoir | Manette / clavier | Quand il est nécessaire |
+|---|---|---|
+| Saut | A / Espace | Pop des ennemis ordinaires en leur sautant dessus |
+| **Hurlement** | X / J | Toujours dispo, gratuit. Seul moyen de faire pop les **raptors à casque à pointes** (sauter dessus fait juste rebondir, sans dégât) ; casse aussi la glace de la Banquise |
+| **Colère** | B / K | Jauge pleine. Seul moyen de briser les **murs de gros rochers** ; un **cristal de colère** juste avant remplit la jauge d'un coup (jamais de blocage). Le mur dépense la colère (elle s'éteint ~0,6 s après) |
+
+Apprentissage sans texte : la 1re fois, une bulle avec le pictogramme de la touche flotte au-dessus du casque ou du mur, jusqu'à ce que le pouvoir soit utilisé. La jauge pleine affiche la touche B. Placement automatique dans les 10 builders par `tools/power_props.gd` (un raptor sur deux est à pointes ; 1 à 2 murs sur sol plat, loin des pièges). Le bot (`tools/power_bot.gd`) hurle et déclenche la colère.
+
+## Pouvoirs envisagés (anciennes idées)
 | Pouvoir | Bouton | Effet |
 |---|---|---|
 | Saut rebond | A sur un ennemi | Écrase l'ennemi, rebondit plus haut |

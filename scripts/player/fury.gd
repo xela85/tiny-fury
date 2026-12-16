@@ -48,6 +48,12 @@ func activate() -> bool:
 	return true
 
 
+## Cuts the super fury short: at most `seconds` are left (a gate just burst).
+func shorten(seconds: float) -> void:
+	if is_super():
+		super_left = minf(super_left, seconds)
+
+
 ## Advances the super fury timer. Returns true on the frame it ends.
 func tick(delta: float) -> bool:
 	if not is_super():

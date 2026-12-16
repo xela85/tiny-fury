@@ -230,23 +230,23 @@ def sfx_scream() -> np.ndarray:
 
 
 def sfx_checkpoint() -> np.ndarray:
-	# Happy rising major arpeggio (C E G C).
-	return lowpass(arpeggio([72, 76, 79, 84], 0.09, "square", duty=0.25, decay=0.8)
+	# Happy rising arpeggio, tonic + fifth only (C G C G): fits major and minor music.
+	return lowpass(arpeggio([72, 79, 84, 91], 0.09, "square", duty=0.25, decay=0.8)
 		+ 0.0, 7000)
 
 
 def sfx_victory() -> np.ndarray:
-	# Short fanfare: G C E G ... C (held) with a harmony line.
+	# Short fanfare on tonic + fifth only (no third: fits major and minor music).
 	lead = np.concatenate([
-		arpeggio([67, 72, 76, 79], 0.11, "square", duty=0.25, decay=0.8),
-		arpeggio([76], 0.11, "square", duty=0.25, decay=0.8),
+		arpeggio([67, 72, 79, 72], 0.11, "square", duty=0.25, decay=0.8),
+		arpeggio([79], 0.11, "square", duty=0.25, decay=0.8),
 		arpeggio([79], 0.11, "square", duty=0.25, decay=0.8),
 		arpeggio([84], 0.6, "square", duty=0.25, decay=1.0),
 	])
 	harm = np.concatenate([
-		arpeggio([60, 64, 67, 72], 0.11, "triangle", decay=0.8),
-		arpeggio([72, 76], 0.11, "triangle", decay=0.8),
-		arpeggio([76], 0.6, "triangle", decay=1.0),
+		arpeggio([55, 60, 67, 72], 0.11, "triangle", decay=0.8),
+		arpeggio([67, 72], 0.11, "triangle", decay=0.8),
+		arpeggio([72], 0.6, "triangle", decay=1.0),
 	])
 	return lowpass(mix((lead, 0.6), (harm, 0.5)), 7000)
 
@@ -263,7 +263,7 @@ def sfx_respawn() -> np.ndarray:
 	# Heroine pops back in: soft "bloop" up then a twinkly sine arpeggio
 	# (distinct from the star coin chime). No noise, so the rng order is kept.
 	bloop = tone(220, 660, 0.12, "triangle") * adsr(int(0.12 * SR), 0.004, 0.08, 0.5, 0.03)
-	twinkle = arpeggio([79, 83, 86, 91], 0.06, "sine", decay=0.9)
+	twinkle = arpeggio([79, 86, 91, 98], 0.06, "sine", decay=0.9)
 	return lowpass(np.concatenate([bloop, twinkle]), 7000)
 
 

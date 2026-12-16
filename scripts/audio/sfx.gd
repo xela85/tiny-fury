@@ -35,6 +35,14 @@ const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
 	&"respawned": "respawn",
 	&"fell": "splash",
 }
+## Musical effects are written in C (respawn in G); play() transposes them to
+## the key of the music playing, so they never clash with it (tonic + fifth only).
+const TONAL_ROOTS: Dictionary[String, int] = {"star": 0, "checkpoint": 0, "victory": 0, "fury_full": 0, "respawn": 7}
+## Tonic pitch class (0 = C) of each music track.
+const MUSIC_KEYS: Dictionary[String, int] = {
+	"jungle_loop": 2, "volcano_loop": 4, "ice_loop": 5, "beach_loop": 9, "nuages_loop": 3,
+	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "boss_loop": 0,
+}
 ## Simultaneous effects; the oldest one is cut when all are busy.
 const POOL_SIZE := 8
 const DEFAULT_PITCH_JITTER := 0.08
@@ -85,6 +93,8 @@ func play(sound_name: String, pitch_jitter := DEFAULT_PITCH_JITTER) -> AudioStre
 	var p := _pick_player()
 	p.stream = stream
 	p.pitch_scale = jittered_pitch(randf_range(-1.0, 1.0), pitch_jitter)
+	if TONAL_ROOTS.has(sound_name):
+		p.pitch_scale = tonal_pitch(TONAL_ROOTS[sound_name], MUSIC_KEYS.get(_music_name, TONAL_ROOTS[sound_name]))
 	p.play()
 	_record(sound_name)
 	return p
@@ -96,6 +106,15 @@ func play_pitched(sound_name: String, pitch: float) -> AudioStreamPlayer:
 	if p != null:
 		p.pitch_scale = pitch
 	return p
+
+
+## Pure: pitch ratio that moves a sound written on pitch class `root` to the
+## tonic `key` by the shortest way (-6..+5 semitones).
+static func tonal_pitch(root: int, key: int) -> float:
+	var shift := posmod(key - root, 12)
+	if shift > 5:
+		shift -= 12
+	return pow(2.0, shift / 12.0)
 
 
 ## Name of the last effect played ("" if none yet).

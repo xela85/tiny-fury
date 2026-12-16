@@ -83,7 +83,7 @@ const CAVE: Array = [108, 112, 11, 13]
 const PLATFORMS: Array = [
 	[14, 16, DRY - 3],
 	[67, 68, STEP], [75, 76, STEP],     # steps down to / up from the bar
-	[113, 114, STEP], [123, 124, STEP],
+	[123, 124, STEP],
 	[106, 108, 7], [109, 111, 4], [106, 108, 1], # lighthouse balconies (secret 2)
 	[167, 168, 9],                      # step from the last jetty buoy up to the boat deck (#89)
 ]
@@ -92,7 +92,7 @@ const BUOYS: Array = [
 	[30, 2, STEP],                               # Ki: fills the tide pool
 	[69, 2, BAR], [72, 2, BAR],                  # Sho: over the bar
 	[90, 2, -1], [93, 3, -1],                    # Sho: deep water (one-tile gaps only)
-	[116, 2, BAR], [119, 2, BAR], [122, 2, BAR], # Sho: over the wide bar
+	[113, 2, BAR], [116, 2, BAR], [119, 2, BAR], [122, 2, BAR], # Sho: over the wide bar; the first buoy replaces the drowned step (#149)
 	[142, 2, -1], [145, 2, -1], [148, 3, -1],    # Ten: the jetty
 	[158, 2, -1], [161, 3, -1], [165, 2, -1],
 ]

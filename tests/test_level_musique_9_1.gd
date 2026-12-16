@@ -210,8 +210,14 @@ func test_dancing_hamsters_and_animal_musicians() -> void:
 	var level: Node = load(SCENE).instantiate()
 	var kinds := {}
 	for a in level.get_node("Animals").get_children():
+		if a is Enemy:
+			continue
 		kinds[String(a.get(&"kind"))] = int(kinds.get(String(a.get(&"kind")), 0)) + 1
-	assert_true(int(kinds.get("hamster", 0)) >= 10, "a lot of dancing hamsters")
+	var hamsters := 0
+	for a in level.get_node("Animals").get_children():
+		if a is Enemy:
+			hamsters += 1
+	assert_true(hamsters >= 10, "a lot of dancing hamsters, now enemies")
 	for k in ["frog", "bird", "bunny"]:
 		assert_true(kinds.has(k), "a %s playing music" % k)
 	assert_true(Animal.hop(0.0, 1.0) > Animal.hop(0.0, 0.0), "they dance more when she comes")
@@ -237,3 +243,17 @@ func test_music_shaders() -> void:
 	assert_true(bg_mat != null and bg_mat.get_shader_parameter(&"pulse") != null, "backgrounds pulse on the beat")
 	level.queue_free()
 	await _tree.process_frame
+
+
+## Hamsters are real (gentle) enemies: in the group, pop when stomped, turn at ledges.
+func test_hamster_enemy_contract() -> void:
+	const Ham := preload("res://scripts/enemies/hamster_enemy.gd")
+	assert_eq(Ham.next_direction(1, 0.0, 0.0, false, false), -1, "turns at a ledge")
+	assert_eq(Ham.next_direction(1, 100.0, 0.0, false, true), -1, "turns when too far from home")
+	assert_eq(Ham.next_direction(-1, 100.0, 0.0, false, true), -1, "walks back home")
+	var h := Ham.new()
+	_tree.root.add_child(h)
+	await _tree.process_frame
+	assert_true(h.is_in_group(&"enemies") and h.is_alive(), "alive enemy")
+	h.pop()
+	assert_true(not h.is_alive(), "popped")

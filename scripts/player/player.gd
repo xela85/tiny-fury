@@ -10,6 +10,7 @@ const Fury := preload("res://scripts/player/fury.gd")
 const FuryAura := preload("res://scripts/fx/fury_aura.gd")
 const Scream := preload("res://scripts/player/scream.gd")
 const ScreamWave := preload("res://scripts/fx/scream_wave.gd")
+const Shockwave := preload("res://scripts/fx/shockwave.gd")
 const Pony := preload("res://scripts/player/pony.gd")
 
 ## Hearts changed (hit or refill). Hook for the HUD.
@@ -520,8 +521,9 @@ func start_super_fury() -> bool:
 	_aura.set_active(true)
 	powering = true
 	_power_timer = POWER_POSE_TIME
-	Fx.shake(HIT_SHAKE, HIT_SHAKE_TIME)
-	Fx.confetti(global_position, 40)
+	Fx.shake(22.0, 0.5)
+	Fx.confetti(global_position, 80)
+	Shockwave.launch(get_parent(), global_position + AURA_OFFSET)
 	super_fury_started.emit()
 	return true
 

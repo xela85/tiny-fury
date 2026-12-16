@@ -36,6 +36,9 @@ var _head: Node2D
 var _tail: Node2D
 var _legs: Array[Node2D] = []
 var _clop_phase := 0.0
+## Seconds until the next dropping (she is delighted, so it is fairly often).
+var _poop_in := 4.0
+const Crottin := preload("res://scripts/fx/crottin.gd")
 
 
 func _ready() -> void:
@@ -132,6 +135,28 @@ func _process(delta: float) -> void:
 		if floorf(gallop_phase / TAU) != floorf(_clop_phase / TAU):
 			_sfx("clop")
 	_clop_phase = gallop_phase
+	_poop_in -= delta
+	if _poop_in <= 0.0 and on_floor:
+		_poop_in = next_poop_delay(randf())
+		_drop_crottin()
+
+
+## Pure: seconds before the next dropping, from a random number 0..1.
+static func next_poop_delay(r: float) -> float:
+	return lerpf(6.0, 12.0, clampf(r, 0.0, 1.0))
+
+
+## A dropping falls out of the pony's behind onto the ground behind it.
+func _drop_crottin() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var c := Crottin.new()
+	scene.add_child(c)
+	# The tail root is at x = -62 in pony space (to_global follows any flip).
+	c.global_position = to_global(Vector2(-70, 0))
+	# The pony looks back, a little embarrassed.
+	_head.rotation = -0.25
 
 
 func _sfx(sound: String) -> void:

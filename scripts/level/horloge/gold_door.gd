@@ -14,7 +14,9 @@ const REACH := 120.0
 const OPEN_TIME := 1.2
 const GOLD := Color("#ffd24a")
 const GOLD_DARK := Color("#b07a1e")
-const GOLD_LIGHT := Color("#fff0b0")
+const PICTURE := preload("res://assets/sprites/tiles/horloge/painted/door.png")
+const LOCK := preload("res://assets/sprites/tiles/horloge/painted/lock.png")
+const EMBLEM := preload("res://assets/sprites/tiles/horloge/painted/gear_small.png")
 const INK := Color("#3a2414")
 
 signal opened
@@ -92,7 +94,7 @@ func _set_slid(v: float) -> void:
 func _draw() -> void:
 	# The lock: an empty gear outline that pulses (until the gear is in).
 	var lc := lock_offset
-	draw_circle(lc, 46.0, Color(INK, 0.55))
+	draw_texture_rect(LOCK, Rect2(lc - Vector2(50, 50), Vector2(100, 100)), false)
 	if not is_open:
 		var pulse := 0.6 + 0.4 * sin(_t * 5.0)
 		var dashed := PackedVector2Array()
@@ -112,17 +114,9 @@ func _draw() -> void:
 	var up := height * _slid
 	var r := Rect2(-WIDTH / 2.0, -height, WIDTH, height - up)
 	draw_rect(Rect2(r.position + Vector2(6, 0), r.size), Color(0, 0, 0, 0.2))
-	draw_rect(r, GOLD_DARK)
-	for i in 3:
-		var x := -WIDTH / 2.0 + 6 + i * 17.0
-		draw_rect(Rect2(x, -height, 10, height - up), GOLD)
-		draw_rect(Rect2(x, -height, 3, height - up), GOLD_LIGHT)
-	for k in 4:
-		var y := -height + (k + 0.5) * (height / 4.0)
-		if y < -up:
-			draw_rect(Rect2(-WIDTH / 2.0, y - 5, WIDTH, 10), GOLD_DARK)
+	draw_rect(r.grow_side(SIDE_LEFT, -4.0).grow_side(SIDE_RIGHT, -4.0), Color(GOLD_DARK, 0.85))
+	var size := Vector2(PICTURE.get_size())
+	draw_texture_rect_region(PICTURE, r, Rect2(0, size.y * _slid, size.x, size.y * (1.0 - _slid)))
 	var emblem := Vector2(0, -height / 2.0 - up)
 	if emblem.y < 0.0:
-		draw_circle(emblem, 22.0, INK)
-		draw_circle(emblem, 18.0, GOLD)
-		draw_circle(emblem, 6.0, INK)
+		draw_texture_rect(EMBLEM, Rect2(emblem - Vector2(26, 26), Vector2(52, 52)), false)

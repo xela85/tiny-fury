@@ -4,7 +4,7 @@ extends StaticBody2D
 ## can always jump up through it. Chevrons on the belt slide in its direction
 ## so the child SEES where it goes. Belts sharing a `chain` (> 0) are flipped
 ## together by a lollipop lever (candy_lever.gd). Origin at the middle of the
-## top surface. Drawn in code.
+## top surface. Painted, moved in code.
 
 signal flipped(direction: int)
 
@@ -16,10 +16,11 @@ const RIDE_TOLERANCE := 10.0
 const PLAYER_HALF_WIDTH := 28.0
 const PLAYER_FEET := 60.0
 const CHEVRON_GAP := 48.0
-const BELT := Color("#7a4a2e")
-const BELT_DARK := Color("#4a2a1a")
 const CHEVRON := Color("#ffd6ea")
-const ROLLER := Color("#ff8fc4")
+const BELT := preload("res://assets/ai/bonbons/belt.png")
+const ROLLER := preload("res://assets/ai/bonbons/roller.png")
+const WAFER := preload("res://assets/ai/bonbons/wafer.png")
+const Painted := preload("res://scripts/fx/painted_bar.gd")
 const EDGE := Color("#2b1a1a")
 
 @export var tiles := 6
@@ -111,12 +112,15 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	var w := width()
 	var half := w / 2.0
-	var rect := Rect2(-half, 0, w, THICKNESS)
 	if depth > THICKNESS:
-		draw_rect(Rect2(-half + 6, THICKNESS - 4, w - 12, depth - THICKNESS + 4), Color("#b07a4a"))
-		draw_rect(Rect2(-half + 6, THICKNESS - 4, w - 12, depth - THICKNESS + 4), EDGE, false, 3.0)
-	draw_rect(Rect2(-half, 4, w, THICKNESS - 4), BELT_DARK)
-	draw_rect(Rect2(-half, 0, w, THICKNESS - 10), BELT)
+		# Waffle biscuits under the belt, down into the ground.
+		var h := depth - THICKNESS + 4.0
+		var x0 := -half + 6.0
+		var step := (w - 12.0) / tiles
+		for i in tiles:
+			draw_texture_rect(WAFER, Rect2(x0 + i * step, THICKNESS - 4.0, step, h), false)
+	# The chocolate belt, a bit dark so the chevrons stand out.
+	Painted.bar(self, BELT, Rect2(-half, 0, w, THICKNESS), Color(0.78, 0.7, 0.68))
 	# Chevrons sliding the way the belt goes.
 	var x := -half + _scroll - CHEVRON_GAP
 	var tint := CHEVRON.lerp(Color.WHITE, _flip_flash / 0.4)
@@ -124,15 +128,16 @@ func _draw() -> void:
 		var cx := x
 		if cx > -half + 10.0 and cx < half - 10.0:
 			var d := float(direction)
-			var pts := PackedVector2Array([Vector2(cx - 8 * d, 5), Vector2(cx + 6 * d, 12),
-					Vector2(cx - 8 * d, 19), Vector2(cx - 2 * d, 12)])
+			var pts := PackedVector2Array([Vector2(cx - 9 * d, 6), Vector2(cx + 7 * d, 16),
+					Vector2(cx - 9 * d, 26), Vector2(cx - 2 * d, 16)])
 			draw_colored_polygon(pts, tint)
+			pts.append(pts[0])
+			draw_polyline(pts, EDGE, 2.0, true)
 		x += CHEVRON_GAP
-	# Candy rollers at both ends, turning.
+	# Candy rollers at both ends, turning the way it goes.
+	var a := direction * _scroll / CHEVRON_GAP * TAU
+	var r := THICKNESS / 2.0 + 2.0
 	for side in [-1.0, 1.0]:
-		var c := Vector2(side * (half - 4.0), THICKNESS / 2.0)
-		draw_circle(c, THICKNESS / 2.0 + 2.0, EDGE)
-		draw_circle(c, THICKNESS / 2.0 - 1.0, ROLLER)
-		var a := _scroll / CHEVRON_GAP * TAU
-		draw_line(c, c + Vector2(cos(a), sin(a)) * 12.0, Color.WHITE, 4.0, true)
-	draw_rect(rect, EDGE, false, 3.0)
+		draw_set_transform(Vector2(side * (half - 4.0), THICKNESS / 2.0), a)
+		draw_texture_rect(ROLLER, Rect2(-r, -r, 2.0 * r, 2.0 * r), false)
+	draw_set_transform(Vector2.ZERO)

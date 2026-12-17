@@ -5,15 +5,15 @@
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
 
-## Piliers et note actuelle (1-5) — tour 7, 2026-12-17
+## Piliers et note actuelle (1-5) — tour 8, 2026-12-17
 | Pilier | Note | Constat |
 |---|---|---|
-| Plaisir & sensations | 4 | 11 boss ; manette à confirmer. |
-| Variété | 5 | 11 mondes, sols et boss propres à chacun. |
-| Accessibilité (6 ans, seule) | 3 | Sol de la Musique qui disparaît par intermittence (#151). |
-| Progression | 4 | 12 paliers, anneaux sur la carte ; intérêt réel à confirmer. |
-| Image & son | 4 | Cirque, Musique, Lune superbes ; #111 (PC) en attente. |
-| Stabilité | 3 | 423 tests verts mais le bot Musique échoue par intermittence en CI. |
+| Plaisir & sensations | 4 | 12 boss battus par le bot ; manette à confirmer. |
+| Variété | 5 | 12 mondes, mécaniques et boss propres (rembobinage de l'Horloge). |
+| Accessibilité (6 ans, seule) | 4 | 12/12 au boss, 0 chute ; #151 réglé. |
+| Progression | 4 | 12 paliers, anneaux ; intérêt réel à confirmer. |
+| Image & son | 4 | Cirque/Musique superbes ; sol du Cirque et fond de l'Horloge en aplat ; #111 (PC) en attente. |
+| Stabilité | 4 | 444 tests verts ; Nuages « non atteint » en passage complet du bot de boss. |
 
 ## À garder
 - Les décors aquarelle et les personnages détourés à contours nets.
@@ -21,18 +21,21 @@ Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit 
 - Le principe « la mécanique attend l'enfant » (radeau, liane, marée) : à appliquer partout.
 - Tenir droite suffit pour avancer partout (cheminée du Volcan comprise).
 
-## Plan en cours (tour 7, 2026-12-17)
+## Plan en cours (tour 8, 2026-12-17)
 | # | Priorité | Score | Issue |
 |---|---|---|---|
-| 1 | Musique : la collision de `Ground` disparaît par intermittence (a survécu à 2 tours : changer d'approche, chercher la cause moteur, pas un réglage de niveau) | 5×2÷2 = 5 | #151 |
+| 1 | Nuages non atteint après l'Horloge dans le bot de boss (fuite d'état entre niveaux ?) | 4×2÷2 = 4 | #181 |
+| 2 | Horloge : fond peint (monde le moins beau) | 3×3÷2 = 4,5 | #183 |
+| 3 | Cirque : sol peint au lieu d'un aplat | 3×3÷2 = 4,5 | #182 |
 
-Rien d'autre ne passe le seuil d'impact : pas de nouvelle issue (voir le rapport `docs/playtests/2026-12-17-auto.md`). Mesure au tour 8 : 0 chute Musique sur 5 passes du bot ; job `playtest` CI vert. #111 reste en attente (PC).
+Pari du tour : aucun nouveau monde ; finir la finition des 2 derniers mondes ajoutés. Mesure au tour 9 : `quality.sh boss` 12/12 et captures Cirque/Horloge sans aplat.
 
 ## Idées en attente (pas maintenant)
 - Redessiner en style IA les objets encore dessinés en code (liane, radeau, drapeaux, panneaux).
 - Test CI « le bot atteint le boss partout » (trop long pour chaque PR ; à envisager en tâche nocturne).
 
 ## Historique
+- 2026-12-17 : tour 8 → 12/12 au boss, 0 chute ; plan #181-183 (stabilité des enchaînements, finition Cirque et Horloge).
 - 2026-12-17 : tour 7 → 11 mondes au boss, sols propres réglés, reste la collision de la Musique (#151).
 - 2026-12-16 : tour 6 → J3 clos (PR 139-141, 148) ; nouveau plan ci-dessus.
 - 2026-12-16 : tour 5 → audit des 10 mondes, trou de progression trouvé (#135-137).

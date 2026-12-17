@@ -1,11 +1,10 @@
 """Raw watercolour paintings of the clock world (FLUX.2 klein 4B, Apache 2.0) from
 a local ComfyUI (headless, 127.0.0.1:8188). horloge.py then cuts and assembles
 them into the game textures.
-usage: python tools/paint/horloge_gen.py <rawdir> [name ...]   env SEEDS=7,21
+usage: python tools/paint/horloge_gen.py <rawdir> [name ...]
 """
 import io
 import json
-import os
 import sys
 import time
 import urllib.parse
@@ -13,34 +12,51 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 API = "http://127.0.0.1:8188"
-STYLE = (" Soft watercolour and gouache painting for a children's storybook, visible paper grain and pigment washes, "
-         "warm honey, amber and walnut colours, gentle warm light, hand-painted volume. No text, no letters, no numbers, "
-         "no characters, no animals, no frame.")
-ALONE = (" One single object, seen perfectly straight from the front, flat 2D game asset, whole object visible with a "
-         "margin around it, on a perfectly flat solid pure green #00FF00 background, no ground, no cast shadow.")
+# Moonlit indigo tower against warm brass: the cool / warm contrast also keeps
+# the golden ground easy to read.
+STYLE = (" Masterful storybook illustration, rich watercolour and gouache, luminous glazes, visible paper grain, dramatic but "
+         "gentle light, deep indigo and teal shadows against warm golden glow, intricate clockwork details, magical and "
+         "enchanting, for a children's game. No text, no letters, no numbers, no people, no animals.")
+PART = " Masterful storybook illustration, rich watercolour and gouache, luminous highlights, visible paper grain. No text, no letters, no numbers."
+ALONE = (" One single object seen straight from the front, whole object visible with a margin, on a perfectly flat solid pure "
+         "green #00FF00 background, no cast shadow.")
 
-# name: (width, height, keyed, description)
+# name: (width, height, style, keyed, seed, description)
 ASSETS = {
-    "wall": (1792, 1024, False, "A perfectly flat wall of tall vertical dark walnut wood planks seen straight from the front, the planks fill the whole "
-             "picture from edge to edge, soft golden candle glow in the middle, a few soft diagonal shafts of light, quiet, low contrast, "
-             "no objects, no furniture."),
-    "gear_a": (1024, 1024, True, "A big brass clockwork gear wheel with square teeth all around and five spokes, perfectly round."),
-    "gear_b": (1024, 1024, True, "A brass clockwork cog wheel with many small teeth and six curved spokes, perfectly round."),
-    "gear_c": (1024, 1024, True, "An old copper clockwork gear with eight thick teeth, four round holes and a centre axle, perfectly round."),
-    "weight": (640, 1536, True, "A cuckoo clock weight: a carved brown wooden pine cone hanging from a long straight vertical brass chain that goes up to the top edge."),
-    "beam": (1536, 512, True, "A long straight horizontal old wooden beam with round brass rivets and two brass bands, from left edge to right edge."),
-    "floor": (1024, 1024, False, "A flat surface of warm honey-brown wooden floor boards seen straight from the front, four horizontal planks "
-              "stacked, wood grain and knots, a few small brass nails, the texture fills the whole picture, even light."),
-    "trim": (1536, 512, True, "A long straight horizontal polished brass rail with a row of round rivets, like the edge trim of a clock, from left edge to right edge, thin."),
-    "face": (1024, 1024, True, "A round antique clock dial: cream parchment face with twelve plain dots instead of numbers, no hands, in a carved walnut and brass ring."),
-    "plank": (1536, 512, True, "A short thick horizontal wooden plank platform with a brass cap at each end, perfectly level, seen straight from the side."),
-    "bob": (1024, 1024, True, "A round polished brass pendulum disc with an engraved sun in the middle."),
-    "tile": (1024, 1024, True, "A square floor tile: a cream parchment mini clock dial with two thin black hands and four plain tick marks, "
-             "inside a square light wooden frame."),
+    "window": (1792, 1024, STYLE, False, 29, "Inside a magical giant clock tower at night: in the centre one enormous round stained glass "
+               "clock window with delicate golden tracery and plain dots instead of numbers, a starry moonlit blue sky glowing "
+               "through the glass, around it dark carved wooden gothic arches and beams fading into deep indigo shadow at all "
+               "edges, faint giant gears in the darkness, soft rays of moonlight."),
+    "cluster": (1024, 1024, STYLE, True, 5, "An ornate cluster of three interlocking antique brass and copper clockwork gears with elegant "
+                "curled filigree spokes, engraved, with small blue gem bearings, gleaming golden highlights."),
+    "wheel": (1024, 1024, STYLE, True, 17, "One large ornate antique golden clock wheel with filigree sun and moon spokes and fine teeth "
+              "all around, engraved brass, perfectly round, gleaming."),
+    "lantern": (640, 1536, STYLE, True, 17, "An ornate hanging brass lantern with glowing warm amber glass, hanging from a long straight "
+                "vertical chain that goes up to the top edge."),
+    "bell": (1024, 1024, STYLE, True, 5, "A big antique bronze bell with engraved patterns hanging from a carved dark wooden yoke."),
+    "trim": (1536, 512, STYLE, True, 5, "A long straight horizontal ornate polished gold rail with engraved art nouveau scrollwork and "
+             "small blue enamel dots, from left edge to right edge, thin."),
+    "floor": (1024, 1024, STYLE, False, 17, "A flat surface of rich warm chestnut wooden boards seen straight from the front, four "
+              "horizontal planks stacked, delicate golden inlay scrolls, small brass nails, the texture fills the whole picture, "
+              "even light."),
+    "gear": (1024, 1024, PART, True, 17, "One ornate antique golden gear wheel with regular square teeth all around, six curled filigree "
+             "spokes and a blue gem in the centre, perfectly round, no clock hands."),
+    "gear_small": (1024, 1024, PART, True, 5, "One ornate antique golden gear wheel with regular square teeth all around, six curled "
+                   "filigree spokes and a blue gem in the centre, perfectly round, no clock hands."),
+    "plank": (1536, 512, PART, True, 5, "A short thick horizontal carved chestnut wood platform with ornate polished gold caps at each end "
+              "and a thin gold top edge, perfectly level, seen straight from the side."),
+    "face": (1024, 1024, PART, True, 7, "A round antique clock dial: cream parchment face with twelve plain dots instead of numbers, no "
+             "hands, in a carved walnut and brass ring."),
+    "bob": (1024, 1024, PART, True, 21, "A round polished brass pendulum disc with an engraved sun in the middle."),
+    "tile": (1024, 1024, PART, True, 7, "A square floor tile: a cream parchment mini clock dial with two thin black hands and four plain "
+             "tick marks, inside a square light wooden frame."),
 }
+# The model still writes roman numerals on the window: a second pass removes them.
+CLEAN_WINDOW = ("Edit the image: remove every roman numeral, letter and number from the clock window and replace them with plain "
+                "glowing stained glass and tiny golden stars. Keep everything else exactly the same.", 9)
 
 
 def graph(prompt, seed, w, h):
@@ -77,21 +93,33 @@ def render(g):
         time.sleep(1)
 
 
+def edit_graph(image: Path, prompt, seed, w, h):
+    """graph() that repaints an existing picture (FLUX.2 reference latent)."""
+    name = f"horloge_{image.name}"
+    body = io.BytesIO(image.read_bytes()).getvalue()
+    boundary = uuid.uuid4().hex
+    form = (f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="{name}"\r\n'
+            "Content-Type: image/png\r\n\r\n").encode() + body + (
+            f'\r\n--{boundary}\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n--{boundary}--\r\n').encode()
+    urllib.request.urlopen(urllib.request.Request(f"{API}/upload/image", form,
+                                                  {"Content-Type": f"multipart/form-data; boundary={boundary}"}))
+    g = graph(prompt, seed, w, h)
+    g["img"] = {"class_type": "LoadImage", "inputs": {"image": name}}
+    g["lat"] = {"class_type": "VAEEncode", "inputs": {"pixels": ["img", 0], "vae": ["vae", 0]}}
+    for key, source in (("p", "pos"), ("q", "neg")):
+        g[key] = {"class_type": "ReferenceLatent", "inputs": {"conditioning": [source, 0], "latent": ["lat", 0]}}
+    g["guide"]["inputs"].update(positive=["p", 0], negative=["q", 0])
+    return g
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    seeds = [int(s) for s in os.environ.get("SEEDS", "7,21").split(",")]
     for name in sys.argv[2:] or list(ASSETS):
-        w, h, keyed, what = ASSETS[name]
-        row = Image.new("RGB", (480 * len(seeds), 400), (60, 60, 60))
-        for k, seed in enumerate(seeds):
-            im = render(graph(what + STYLE + (ALONE if keyed else ""), seed, w, h))
-            im.save(out / f"{name}_{seed}.png")
-            thumb = im.copy()
-            thumb.thumbnail((480, 400))
-            row.paste(thumb, (480 * k, 0))
-        ImageDraw.Draw(row).text((6, 4), f"{name} {seeds}", fill=(0, 0, 0))
-        row.save(out / f"pick_{name}.jpg", quality=85)
+        w, h, style, keyed, seed, what = ASSETS[name]
+        render(graph(what + style + (ALONE if keyed else ""), seed, w, h)).save(out / f"{name}.png")
+        if name == "window":
+            render(edit_graph(out / "window.png", *CLEAN_WINDOW, w, h)).save(out / "window.png")
         print(name, flush=True)
 
 

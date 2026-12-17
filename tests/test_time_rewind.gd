@@ -24,6 +24,8 @@ func setup(tree: SceneTree) -> void:
 func test_rewind_speeds_up_after_a_second() -> void:
 	assert_eq(TimeRewind.speed_for(0.2), 1)
 	assert_eq(TimeRewind.speed_for(1.5), TimeRewind.FAST_SPEED)
+	assert_eq(TimeRewind.speed_for(4.0), TimeRewind.FASTER_SPEED)
+	assert_true(TimeRewind.HISTORY_SECONDS >= 30.0, "30 s of past")
 
 
 func test_golden_things_are_immune() -> void:

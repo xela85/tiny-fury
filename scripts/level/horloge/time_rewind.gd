@@ -21,10 +21,13 @@ const Prompt := preload("res://scripts/level/horloge/rewind_prompt.gd")
 
 const GROUP := &"time_rewind"
 ## Seconds of history kept.
-const HISTORY_SECONDS := 12.0
-## After this long holding the button, it rewinds FAST_SPEED times faster.
+const HISTORY_SECONDS := 30.0
+## After this long holding the button, it rewinds FAST_SPEED times faster,
+## then FASTER_SPEED after FASTER_AFTER (30 s of past in ~12 s of holding).
 const FAST_AFTER := 1.0
 const FAST_SPEED := 2
+const FASTER_AFTER := 3.0
+const FASTER_SPEED := 3
 ## Meta on a node (or `rewind_immune` property) that time does not touch.
 const IMMUNE := &"rewind_immune"
 ## A drop of this many px (top of the jump to landing) shows the rewind bubble.
@@ -62,6 +65,8 @@ static func find(node: Node) -> Node:
 ## Pure: how many snapshots one physics frame of rewind eats after holding
 ## the button `held_s` seconds.
 static func speed_for(held_s: float) -> int:
+	if held_s >= FASTER_AFTER:
+		return FASTER_SPEED
 	return FAST_SPEED if held_s >= FAST_AFTER else 1
 
 

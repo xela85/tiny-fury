@@ -3,11 +3,17 @@
 [ext_resource type="Shader" path="res://scripts/fx/painted_ground.gdshader" id="1_qdmr7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/tiles/horloge/painted/horloge_atlas.png" id="2_ohroa"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/horloge/painted/floor.png" id="3_floor"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tiles/horloge/painted/trim.png" id="4_trim"]
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_3hrpv"]
 shader = ExtResource("1_qdmr7")
 shader_parameter/blotch_strength = null
 shader_parameter/blotch_size = null
 shader_parameter/soil_top = 26.0
+shader_parameter/textured = true
+shader_parameter/floor_tex = ExtResource("3_floor")
+shader_parameter/trim_tex = ExtResource("4_trim")
 shader_parameter/pebble_density = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_trs3g"]
@@ -15,6 +21,9 @@ shader = ExtResource("1_qdmr7")
 shader_parameter/blotch_strength = null
 shader_parameter/blotch_size = null
 shader_parameter/soil_top = 0.0
+shader_parameter/textured = true
+shader_parameter/floor_tex = ExtResource("3_floor")
+shader_parameter/trim_tex = ExtResource("4_trim")
 shader_parameter/pebble_density = null
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xtql7"]

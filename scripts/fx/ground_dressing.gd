@@ -346,13 +346,9 @@ func _item(rng: RandomNumberGenerator, at: Vector2) -> void:
 				_flower(at, [Color("ff6f91"), Color("ffd24a"), Color("6fd0ff"), Color("b48cff")][rng.randi() % 4], rng)
 			else:
 				_tuft(at, Color("b08a30"), Color("f4dc7e"), rng.randf_range(8, 14), rng)
-		11: # clock: little brass cogs, screws and springs on the floor boards
-			if r < 0.45:
+		11: # clock: a few little brass cogs on the floor boards
+			if r < 0.3:
 				_cog(at, rng)
-			elif r < 0.75:
-				_rock(at, rng.randf_range(3, 5), Color("8a6224"), Color("ffd98a"))
-			else:
-				_spring(at, rng)
 		_: # clouds
 			if r < 0.55:
 				_puff(at, rng)
@@ -375,14 +371,6 @@ func _cog(at: Vector2, rng: RandomNumberGenerator) -> void:
 	_poly(pts, Color("b88a3a"))
 	_disc(c, r * 0.3, Color("5a3a18"))
 	_disc(c + Vector2(-r * 0.3, -r * 0.2), r * 0.18, Color("ffe7a6"))
-
-
-func _spring(at: Vector2, rng: RandomNumberGenerator) -> void:
-	var h := rng.randf_range(10.0, 16.0)
-	_shadow(at, 10.0)
-	for i in 5:
-		var y := -i * h / 5.0
-		_seg(at + Vector2(-5, y), at + Vector2(5, y - h / 10.0), Color("d8d0c0"), 2.0)
 
 
 static func _ellipse(c: Vector2, rx: float, ry: float, half := false) -> PackedVector2Array:

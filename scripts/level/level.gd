@@ -226,6 +226,7 @@ const CRITTERS := {
 	"musique": ["frog", "songbird"],
 	"poney": ["goose", ""],
 	"cirque": ["monkey", ""],
+	"horloge": ["alarm_clock", ""],
 	"nuages": ["sheep", ""],
 }
 
@@ -285,6 +286,13 @@ func _spawn_enemies() -> void:
 			# Neighbouring bodybuilders don't flex in sync.
 			enemy.set(&"cycle_offset", fposmod(marker.global_position.x / 211.0, 3.6))
 		var critter := critter_for(level_id, scene)
+		if scene == RaptorScene and marker.has_meta(&"critter"):
+			critter = marker.get_meta(&"critter")
+		if critter == "windup_mouse":
+			enemy.set(&"scurry", true) # runs in bursts, like a wind-up toy
+		if critter in ["alarm_clock", "windup_mouse"]:
+			# Smaller pictures than the others: drawn bigger, to read well.
+			(enemy.get_node(^"Visual/AnimatedSprite2D") as Node2D).scale = Vector2(0.4, 0.4)
 		if critter != "":
 			_dress(enemy, critter, scene == PterodactylScene)
 		enemies.add_child(enemy)

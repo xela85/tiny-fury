@@ -541,10 +541,18 @@ metadata/spiked = true
 
 [node name="Raptor3" type="Marker2D" parent="EnemyMarkers" unique_id=2103905170]
 position = Vector2(672, -2298)
+metadata/critter = "windup_mouse"
 
 [node name="Raptor4" type="Marker2D" parent="EnemyMarkers" unique_id=2125105725]
 position = Vector2(992, -2298)
 metadata/spiked = true
+
+[node name="Raptor5" type="Marker2D" parent="EnemyMarkers"]
+position = Vector2(1632, -1530)
+
+[node name="Raptor6" type="Marker2D" parent="EnemyMarkers"]
+position = Vector2(1056, -2682)
+metadata/critter = "windup_mouse"
 
 [node name="PowerMarkers" type="Node2D" parent="." unique_id=516618023]
 

@@ -19,6 +19,10 @@ uniform sampler2D cell_map : filter_nearest, repeat_disable;
 uniform bool has_map = false;
 uniform vec2 map_origin = vec2(0.0);
 uniform vec2 map_cells = vec2(1.0);
+// Painted ground textures (clock world): wood boards, and the rail on top.
+uniform bool textured = false;
+uniform sampler2D floor_tex : repeat_enable, filter_linear;
+uniform sampler2D trim_tex : repeat_enable, filter_linear;
 
 const vec3 DEEP[12] = {
 	vec3(0.25, 0.14, 0.08), vec3(0.22, 0.12, 0.07), vec3(0.08, 0.03, 0.04), vec3(0.16, 0.27, 0.5),
@@ -240,6 +244,9 @@ void fragment() {
 			} else if (style == 9) {
 				// riding-school sand: warm beige, lighter in the sun
 				c.rgb = vec3(0.93, 0.76, 0.5) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
+			} else if (style == 11 && textured) {
+				// clock: painted honey boards (depth shading below)
+				c.rgb = texture(floor_tex, vec2(world_pos.x / 512.0, depth / 128.0)).rgb * (0.95 + 0.1 * n);
 			} else if (style == 11) {
 				// clock: honey wood planks (staggered joints, grain) under a brass trim with rivets
 				float row = floor(depth / 32.0);
@@ -280,7 +287,7 @@ void fragment() {
 			c.rgb = mix(c.rgb, DEEP[style], dd * dd * (3.0 - 2.0 * dd) * DEEP_AMOUNT[style]);
 			float wave = depth + 22.0 * vnoise(vec2(world_pos.x / 120.0, above));
 			float band = abs(fract(wave / 58.0) - 0.5) * 2.0;
-			c.rgb = mix(c.rgb, STRATA[style] * (0.6 + 0.4 * n), (1.0 - smoothstep(0.0, 0.14, band)) * 0.13 * step(14.0, depth));
+			c.rgb = mix(c.rgb, STRATA[style] * (0.6 + 0.4 * n), (1.0 - smoothstep(0.0, 0.14, band)) * 0.13 * step(14.0, depth) * (textured ? 0.0 : 1.0));
 			// cracks (volcano glows, ice and moon only lines)
 			if (style == 2 || style == 3 || style == 6) {
 				float cd = crack_dist(world_pos / (style == 6 ? 120.0 : 85.0)) * 85.0;
@@ -335,7 +342,19 @@ void fragment() {
 					c.rgb = mix(c.rgb, vec3(0.96, 0.9, 0.76), 1.0 - smoothstep(-0.5, 0.5, bone));
 				}
 			}
-			c.rgb = details(c.rgb, world_pos, depth);
+			if (!textured) {
+				c.rgb = details(c.rgb, world_pos, depth);
+			}
+		}
+		// painted rail along the top of the grass tiles (feet stand on it)
+		if (textured && soil_top > 0.0 && above < 0.5) {
+			if (local.y >= 6.0 && local.y < 24.0) {
+				c = vec4(texture(trim_tex, vec2(world_pos.x / float(textureSize(trim_tex, 0).x), (local.y - 6.0) / 18.0)).rgb, 1.0);
+			} else if (local.y < 6.0) {
+				c.a = 0.0;
+			} else if (local.y < soil_top + 5.0) {
+				c = vec4(texture(floor_tex, vec2(world_pos.x / 512.0, (local.y - soil_top) / 128.0)).rgb * 0.7, 1.0);
+			}
 		}
 		if (flags != 0) {
 			// shade near exposed sides and bottom, for volume

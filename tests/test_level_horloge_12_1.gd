@@ -118,3 +118,21 @@ func test_lesson_pit_never_forgets_the_bridge() -> void:
 	assert_eq(tr.history.size(), n, "no new snapshots while she waits")
 	level.queue_free()
 	await _tree.process_frame
+
+
+func test_clock_enemies() -> void:
+	const Level := preload("res://scripts/level/level.gd")
+	const Raptor := preload("res://scripts/enemies/raptor.gd")
+	assert_eq(Level.critter_for("horloge", Level.RaptorScene), "alarm_clock", "alarm clocks walk")
+	assert_eq(Level.critter_for("horloge", Level.SpikedRaptorScene), "", "spiked stay")
+	assert_eq(Raptor.scurry_speed(0.1), 0.0, "the mouse winds up first")
+	assert_true(Raptor.scurry_speed(1.0) > Raptor.SPEED, "then dashes")
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	await _tree.physics_frame
+	var mouse: Node = level.get_node("Enemies/Raptor3")
+	assert_true(mouse.get(&"scurry"), "wind-up mouse scurries")
+	var frames: SpriteFrames = mouse.get_node("Visual/AnimatedSprite2D").sprite_frames
+	assert_eq(frames.resource_path, "res://assets/ai/windup_mouse/windup_mouse_ai_frames.tres")
+	level.queue_free()
+	await _tree.process_frame

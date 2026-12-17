@@ -5,6 +5,8 @@ extends Node2D
 const ClockPlatform := preload("res://scripts/level/horloge/clock_platform.gd")
 const Cull := preload("res://scripts/fx/cull.gd")
 
+const BOB_TEX := preload("res://assets/sprites/tiles/horloge/painted/bob.png")
+
 @export var length := 320.0
 @export var period := 3.2
 @export var amplitude := 0.6
@@ -13,7 +15,6 @@ const Cull := preload("res://scripts/fx/cull.gd")
 
 const ROD := Color("#8a6a3a")
 const BRASS := Color("#e2b85a")
-const BRASS_DARK := Color("#a07432")
 const INK := Color("#3a2414")
 
 var platform: AnimatableBody2D
@@ -45,9 +46,6 @@ func _draw() -> void:
 	draw_line(-side, end - dir * 40.0 - side, INK, 2.0, true)
 	# The brass bob, just above the plank.
 	var bob := end - dir * 40.0
-	draw_circle(bob, 36.0, INK)
-	draw_circle(bob, 32.0, BRASS_DARK)
-	draw_circle(bob + Vector2(-6, -6), 24.0, BRASS)
-	draw_circle(bob + Vector2(-12, -12), 8.0, Color(1, 0.97, 0.8, 0.8))
+	draw_texture_rect(BOB_TEX, Rect2(bob - Vector2(36, 36), Vector2(72, 72)), false)
 	draw_circle(Vector2.ZERO, 14.0, INK)
 	draw_circle(Vector2.ZERO, 10.0, BRASS)

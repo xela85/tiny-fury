@@ -13,9 +13,9 @@ extends SceneTree
 ## scripts/level/cirque/cannon.gd). She rides into a cannon, A fires her (or
 ## it fires by itself), she flies on a fixed arc that cannot miss.
 ## Ki 0-48: one cannon over a pit too wide to jump. Sho 49-125: a cannon up
-## a tower too tall to jump (aimed higher at times: secret), a swinging
-## cannon (aimed high = a secret platform). Ten 126-205: a chain of three
-## cannons hanging from balloons over the big pit. Ketsu 206-239: the parade
+## a tower too tall to jump (its barrel swings: fired steeply = a secret star at the top
+## of the arc), a swinging cannon (aimed high = a secret platform). Ten 126-205: a chain of three
+## cannons (the last one swings too) over the big pit. Ketsu 206-239: the parade
 ## in front of the audience, then Triclown's high wire (240-269): three
 ## cannons in the ring, fire when he walks above.
 
@@ -54,7 +54,6 @@ const GROUND: Array = [
 	[0, 15, GY, 3],          # Ki: the circus entrance, cannon 1; pit 16-29
 	[30, 58, GY, 3],         # Ki: a seal, a hoop; Sho: cannon 2 at the tower foot
 	[59, 70, GY - 8, 11],    # Sho: the tower (8 tiles: only the cannon gets up)
-	[66, 68, GY - 11, 3],    # Sho: secret drum on the tower (big star)
 	[71, 74, GY - 4, 7],     # Sho: steps down
 	[75, 90, GY, 3],         # Sho: the swinging cannon; pit 91-101
 	[96, 99, GY - 8, 1],     # Sho: secret platform over the pit (big star)
@@ -68,12 +67,11 @@ const GROUND: Array = [
 ## waits at its top).
 const CANNONS: Array = [
 	["Cannon1", 13, GY, "ground", 33, GY, -1, 0, 260.0, 0.0],
-	["Cannon2", 54, GY, "ground", 63, GY - 8, 67, GY - 11, 200.0, 160.0],
+	["Cannon2", 54, GY, "ground", 63, GY - 8, -2, 0, 200.0, 320.0],
 	["Cannon3", 86, GY, "ground", 106, GY, 97, GY - 8, 220.0, 120.0],
 	["Cannon4", 126, GY, "ground", -1, 0, -1, 0, 160.0, 0.0],
 	["Cannon5", 137, GY - 5.0, "air", -1, 0, -1, 0, 200.0, 0.0],
-	["Cannon6", 148, GY - 7.0, "air", -1, 0, -2, 0, 160.0, 460.0],
-	["Cannon7", 159, GY - 4.0, "air", 177, GY, -1, 0, 260.0, 0.0],
+	["Cannon6", 159, GY - 4.0, "air", 177, GY, -2, 0, 260.0, 460.0],
 	# The boss ring: straight up to the high wire, fired with A only.
 	["RingCannon1", 245, GY, "ring", 245, GY - 8.75, -1, 0, 1.0, 0.0],
 	["RingCannon2", 253, GY, "ring", 253, GY - 8.75, -1, 0, 1.0, 0.0],
@@ -129,10 +127,9 @@ const STAR_POINTS: Array = [[72.0, GY - 5.2], [73.5, GY - 5.2], [176.0, GY - 1.2
 const FLIGHT_STARS: Array[float] = [0.3, 0.5, 0.7]
 ## Big stars (worth 5), one per secret: [column (float), row (float)].
 const BIG_STARS: Array = [
-	[67.0, GY - 12.5],   # secret 1: the tower cannon, fired when aimed high
 	[97.5, GY - 9.5],    # secret 2: the swinging cannon, fired when aimed high
 ]
-## Secret 3 is added at the top of Cannon6's high arc (fired when aimed high).
+## The secrets of Cannon2 and Cannon6 sit at the top of their high arc (fired when aimed steeply).
 const BOLTS: Array = [[48, GY, 60], [108, GY, 60], [180, GY, 60], [230, GY, 60]]
 ## Enemy markers. Ground walkers: [column, surface row] (at their feet).
 const RAPTORS: Array = [[37, GY], [116, GY], [196, GY]]

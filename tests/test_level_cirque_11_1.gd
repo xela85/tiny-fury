@@ -65,6 +65,15 @@ func test_every_cannon_lands_safely() -> void:
 	level.free()
 
 
+func test_no_star_inside_the_ground() -> void:
+	var level: Node = load(SCENE).instantiate()
+	var ground: TileMapLayer = level.get_node("Ground")
+	for s in level.get_node("Pickups").get_children():
+		if s.get("value") != null:
+			assert_false(_solid(ground, (s as Node2D).position), "%s is in the open (not inside a block)" % s.name)
+	level.free()
+
+
 func test_pits_only_under_cannons_and_flags_close() -> void:
 	var level: Node = load(SCENE).instantiate()
 	var ground: TileMapLayer = level.get_node("Ground")

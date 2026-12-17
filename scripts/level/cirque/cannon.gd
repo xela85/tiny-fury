@@ -6,9 +6,10 @@ extends Node2D
 ## fixed arc that always lands on `target` (her feet, relative to the
 ## cannon), spinning, in a trail of confetti. A cannon in the air (style
 ## "air", hung under balloons) catches her at the end of an arc: chains of
-## cannons. With an `alt_target` the barrel swings slowly between both aims
-## and A fires the way it points: aimed high = a secret; the auto-fire always
-## takes the main path. Never a hurt, never a fall: the arc cannot miss.
+## cannons. With an `alt_target` the barrel keeps swinging slowly between both
+## aims, even while she is loaded: A fires the aim it is closest to (timing!),
+## dots show where it would land, and a child who does nothing is fired when
+## the barrel comes back to the main path (the safe one). Never a hurt, never a fall: the arc cannot miss.
 ## Origin: on the ground under the wheels (style "ground") or at the barrel
 ## pivot (style "air"). Painted (assets/ai/props).
 
@@ -79,6 +80,7 @@ var _trail := 0.0
 var _kick := 0.0
 var _use_alt := false
 var _out_hold := 0.0
+var _swing := 0.0 ## 0 = main aim, 1 = second aim
 
 
 func _ready() -> void:
@@ -147,10 +149,10 @@ func is_loaded() -> bool:
 func _physics_process(delta: float) -> void:
 	_time += delta
 	_kick = maxf(0.0, _kick - delta * 3.0)
+	if has_alt() and not flying:
+		_swing = 0.5 - 0.5 * cos(_time * TAU / SWING_PERIOD)
+		aim = lerp_angle(_angle_for(false), _angle_for(true), _swing)
 	if rider == null:
-		if has_alt():
-			var s := 0.5 - 0.5 * cos(_time * TAU / SWING_PERIOD)
-			aim = lerp_angle(_angle_for(false), _angle_for(true), s)
 		_try_catch(delta)
 	elif not is_instance_valid(rider) or rider.get(&"hanging_on") != self:
 		_drop()
@@ -209,7 +211,7 @@ func _wait_fire(delta: float) -> void:
 		fire(false)
 	elif pressed and _held >= 0.05:
 		fire(has_alt() and _swing_is_high())
-	elif auto_fire and _held >= AUTO_FIRE:
+	elif auto_fire and _held >= AUTO_FIRE and (not has_alt() or _swing < 0.1):
 		fire(false)
 	elif not auto_fire:
 		var dir: float = Input.get_axis(Actions.MOVE_LEFT, Actions.MOVE_RIGHT) if rider.get(&"controls_enabled") else 0.0
@@ -326,6 +328,20 @@ func _draw() -> void:
 		draw_circle(spark, 6.0 + 3.0 * absf(sin(_time * 25.0)), Color(1.0, 0.85, 0.3))
 		var pulse := 0.55 + 0.45 * absf(sin(_time * 6.0))
 		ButtonGlyph.draw_key(self, "A", piv + Vector2(0, -96), 16.0, A_BUTTON, pulse)
+		if has_alt():
+			_draw_preview()
+
+
+## Gold dots along the arc the barrel would fire now (the nearest aim).
+func _draw_preview() -> void:
+	var alt := _swing_is_high()
+	var h := alt_arc_height if alt else arc_height
+	var f0 := flight(pivot(), landing(alt), h)
+	var start := pivot() + Vector2(f0.x, f0.y).normalized() * BARREL_LENGTH
+	var f := flight(start, landing(alt), h)
+	for i in range(1, 9):
+		var pt := arc_point(start, f, f.z * float(i) / 9.0) - global_position
+		draw_circle(pt, 7.0 - 0.4 * i, Color(GOLD, 0.85 - 0.07 * i))
 
 
 func _draw_balloons(piv: Vector2) -> void:

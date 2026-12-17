@@ -9,6 +9,8 @@ extends StaticBody2D
 const TimeRewind := preload("res://scripts/level/horloge/time_rewind.gd")
 const Cull := preload("res://scripts/fx/cull.gd")
 
+const TILE_TEX := preload("res://assets/sprites/tiles/horloge/painted/tile.png")
+
 const TILE := 64.0
 ## Seconds standing on it before it falls.
 const DELAY := 0.5
@@ -20,9 +22,6 @@ const GOLD := Color("#ffd24a")
 ## Seconds the pieces take to fall out of sight / to fly back up.
 const FALL_TIME := 1.2
 const GRAVITY := 1800.0
-const FACE := Color("#fbf1d8")
-const EDGE := Color("#c9a46a")
-const INK := Color("#3a2414")
 const CRACK := Color("#8a6a4a")
 
 signal collapsed
@@ -142,14 +141,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2(i * TILE + TILE / 2.0, row * TILE + TILE / 2.0) + off, rot)
 		var a := 1.0 - s * 0.6
 		var r := Rect2(-TILE / 2.0, -TILE / 2.0, TILE, TILE)
-		draw_rect(r, Color(GOLD if mended else EDGE, a))
-		draw_rect(r.grow(-5), Color(FACE, a))
-		# A little clock dial on each tile.
-		draw_arc(Vector2.ZERO, 18.0, 0, TAU, 16, Color(INK, a * 0.6), 2.0, true)
-		for q in 4:
-			var ang := q * PI / 2.0
-			draw_line(Vector2(cos(ang), sin(ang)) * 12.0, Vector2(cos(ang), sin(ang)) * 17.0, Color(INK, a * 0.7), 2.0)
-		draw_line(Vector2.ZERO, Vector2(0, -12).rotated(seed * TAU), Color(INK, a), 2.5)
+		draw_texture_rect(TILE_TEX, r, false, Color(GOLD if mended else Color.WHITE, a))
 		if shaky or s > 0.0:
 			draw_line(Vector2(-20, -24), Vector2(4, 2), Color(CRACK, a), 2.0)
 			draw_line(Vector2(4, 2), Vector2(22, 20), Color(CRACK, a), 2.0)

@@ -9,11 +9,13 @@ extends Node2D
 
 const TimeRewind := preload("res://scripts/level/horloge/time_rewind.gd")
 
+const GEAR_TEX := preload("res://assets/sprites/tiles/horloge/painted/gear.png")
+const SMALL_GEAR_TEX := preload("res://assets/sprites/tiles/horloge/painted/gear_small.png")
+const FACE_TEX := preload("res://assets/sprites/tiles/horloge/painted/face.png")
 const BRASS := Color("#d9a94a")
 const BRASS_LIGHT := Color("#ffe39a")
 const BRASS_DARK := Color("#8a5e22")
 const INK := Color("#3a2414")
-const FACE := Color("#fbf1d8")
 
 @export var kind := "gear"
 @export var size := 120.0
@@ -100,46 +102,18 @@ func _draw_gear() -> void:
 					d * (spoke_length - 6.0) - side, d * (spoke_length - 6.0) + side]), BRASS_DARK)
 			draw_circle(d * (spoke_length - 6.0), 14.0, BRASS_DARK)
 			draw_circle(d * (spoke_length - 6.0), 8.0, BRASS_LIGHT)
-	var outline := gear_outline(r, teeth_for(r))
-	var shadow := PackedVector2Array()
-	for p in outline:
-		shadow.append(p + Vector2(6, 8))
-	draw_colored_polygon(shadow, Color(0, 0, 0, 0.18))
-	draw_colored_polygon(outline, BRASS_DARK)
-	var inner := PackedVector2Array()
-	for p in outline:
-		inner.append(p * 0.93)
-	draw_colored_polygon(inner, BRASS)
-	# Spokes between round windows.
-	draw_circle(Vector2.ZERO, r * 0.7, BRASS_DARK)
-	draw_circle(Vector2.ZERO, r * 0.66, Color("#5a3a1a"))
-	for i in spokes:
-		var a := i * TAU / spokes
-		var d := Vector2(cos(a), sin(a))
-		var side := d.orthogonal() * maxf(6.0, r * 0.09)
-		draw_colored_polygon(PackedVector2Array([side, -side, d * r * 0.68 - side, d * r * 0.68 + side]), BRASS)
-	draw_circle(Vector2.ZERO, r * 0.24, BRASS_DARK)
-	draw_circle(Vector2.ZERO, r * 0.2, BRASS)
-	draw_circle(Vector2.ZERO, r * 0.08, INK)
-	# A warm highlight on the top-left of the rim.
-	draw_arc(Vector2.ZERO, r * 0.8, PI * 1.05, PI * 1.45, 12, BRASS_LIGHT, maxf(3.0, r * 0.05), true)
-	draw_polyline(outline + PackedVector2Array([outline[0]]), INK, 2.0, true)
+	# Painted brass gear (big: spoked wheel, small: pierced disc) and its shadow.
+	var tex: Texture2D = GEAR_TEX if r >= 85.0 else SMALL_GEAR_TEX
+	var rect := Rect2(-r, -r, r * 2.0, r * 2.0)
+	draw_texture_rect(tex, Rect2(rect.position + Vector2(6, 8), rect.size), false, Color(0, 0, 0, 0.25))
+	draw_texture_rect(tex, rect, false)
 
 
 func _draw_clock() -> void:
-	var r := size
-	draw_circle(Vector2(6, 8), r + 14.0, Color(0, 0, 0, 0.2))
-	draw_circle(Vector2.ZERO, r + 14.0, Color("#6a3e22"))
-	draw_circle(Vector2.ZERO, r + 8.0, BRASS)
-	draw_circle(Vector2.ZERO, r, FACE)
-	for i in 12:
-		var a := i * TAU / 12.0
-		var d := Vector2(cos(a), sin(a))
-		if i % 3 == 0:
-			draw_circle(d * r * 0.82, r * 0.07, INK)
-		else:
-			draw_line(d * r * 0.78, d * r * 0.9, INK, maxf(2.0, r * 0.03), true)
-	draw_circle(Vector2.ZERO, r * 0.08, BRASS_DARK)
+	var r := size + 14.0
+	var rect := Rect2(-r, -r, r * 2.0, r * 2.0)
+	draw_texture_rect(FACE_TEX, Rect2(rect.position + Vector2(6, 8), rect.size), false, Color(0, 0, 0, 0.25))
+	draw_texture_rect(FACE_TEX, rect, false)
 
 
 func _draw_hand(h: Node2D) -> void:

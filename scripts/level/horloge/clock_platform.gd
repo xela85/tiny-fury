@@ -6,12 +6,10 @@ extends AnimatableBody2D
 
 const TimeRewind := preload("res://scripts/level/horloge/time_rewind.gd")
 
+const PLANK_TEX := preload("res://assets/sprites/tiles/horloge/painted/plank.png")
+
 const THICKNESS := 26.0
 const TILE := 64.0
-const WOOD := Color("#c98a4a")
-const WOOD_DARK := Color("#7a4a26")
-const BRASS := Color("#e2b85a")
-const INK := Color("#3a2414")
 
 ## "orbit" or "swing".
 @export var mode := "orbit"
@@ -75,12 +73,4 @@ func _draw() -> void:
 	var half := tiles * TILE / 2.0
 	var r := Rect2(-half, 0, tiles * TILE, THICKNESS)
 	draw_rect(Rect2(r.position + Vector2(0, 6), r.size), Color(0, 0, 0, 0.18))
-	draw_rect(r, WOOD_DARK)
-	draw_rect(Rect2(r.position + Vector2(3, 3), r.size - Vector2(6, 12)), WOOD)
-	for i in range(1, tiles):
-		var x := -half + i * TILE
-		draw_line(Vector2(x, 4), Vector2(x, THICKNESS - 6), WOOD_DARK, 2.0)
-	for sx: float in [-half + 12.0, half - 12.0]:
-		draw_rect(Rect2(sx - 12, -2, 24, THICKNESS + 2), BRASS)
-		draw_circle(Vector2(sx, THICKNESS / 2.0 - 2), 4.0, INK)
-	draw_line(Vector2(-half, 1), Vector2(half, 1), Color(1, 0.9, 0.7, 0.6), 2.0)
+	draw_texture_rect(PLANK_TEX, Rect2(-half, -2, tiles * TILE, THICKNESS + 6.0), false)

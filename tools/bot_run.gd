@@ -41,7 +41,7 @@ func _run() -> void:
 		progress.persist = false
 	var scenes: Array[Array] = []
 	for entry in load("res://scripts/progress.gd").LEVELS:
-		if _only == "" or entry["id"] == _only:
+		if _only == "" or entry["id"] in _only.split(","):
 			scenes.append([entry["id"], entry["scene"]])
 	for s in scenes:
 		var result := await _play(s[1])

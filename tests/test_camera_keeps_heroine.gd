@@ -37,7 +37,10 @@ func test_heroine_stays_on_screen_at_the_top_of_every_world() -> void:
 		player.reset_physics_interpolation()
 		var camera: Camera2D = level.camera
 		camera.reset_smoothing()
-		# The camera follows on physics ticks (physics interpolation).
+		# The camera follows on physics ticks (physics interpolation); the
+		# anchor shifts it on the first tick, then smoothing is reset.
+		await _tree.physics_frame
+		camera.reset_smoothing()
 		for i in 5:
 			await _tree.physics_frame
 		var view_h: float = level.get_viewport_rect().size.y / camera.zoom.y

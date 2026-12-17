@@ -18,9 +18,11 @@ const SEEDS: Array = [
 	[Vector2(0.18, 0.7), Vector2(0.45, 0.2), Vector2(0.74, 0.9), Vector2(0.95, 0.4)],
 	[Vector2(0.12, 0.5), Vector2(0.55, 0.85), Vector2(0.83, 0.15)],
 ]
-const BALLOON_COLORS: Array[Color] = [Color("#ff6f91"), Color("#ffc145")]
+const CLOUD := preload("res://assets/ai/plein_air/cloud.png")
+const BALLOONS: Array[Texture2D] = [preload("res://assets/ai/plein_air/balloon.png"),
+		preload("res://assets/ai/plein_air/balloon2.png")]
+const KITE := preload("res://assets/ai/plein_air/kite.png")
 const KITE_COLORS: Array[Color] = [Color("#7a5cff"), Color("#ff7a3d")]
-const SHAPE := [Vector3(-60.0, 8.0, 46.0), Vector3(-20.0, -14.0, 58.0), Vector3(32.0, -6.0, 52.0), Vector3(72.0, 10.0, 38.0)]
 
 var _time := 0.0
 var _cam_x := 0.0
@@ -60,32 +62,22 @@ func _draw() -> void:
 
 
 func _cloud(at: Vector2, k: float, col: Color) -> void:
-	for c: Vector3 in SHAPE:
-		draw_circle(at + Vector2(c.x, c.y) * k, c.z * k, col)
-	draw_rect(Rect2(at + Vector2(-60.0, 8.0) * k, Vector2(132.0, 46.0) * k), col)
+	draw_texture_rect(CLOUD, Rect2(at + Vector2(-108.0, -70.0) * k, Vector2(220.0, 128.0) * k), false, col)
 
 
 func _balloon(i: int) -> void:
 	var x := wrapped_x(0.2 + 0.5 * i, _cam_x, 0.18, 14.0 + 4.0 * i, _time, 200.0)
 	var y := 150.0 + 150.0 * i + 14.0 * sin(_time * 0.6 + i * 2.0)
-	var col := BALLOON_COLORS[i]
-	var r := 46.0
-	draw_circle(Vector2(x, y), r, col)
-	draw_circle(Vector2(x - 14.0, y), r * 0.5, col.lightened(0.35))
-	draw_line(Vector2(x - 20.0, y + r - 6.0), Vector2(x - 12.0, y + r + 28.0), Color("#6b4a2b"), 3.0)
-	draw_line(Vector2(x + 20.0, y + r - 6.0), Vector2(x + 12.0, y + r + 28.0), Color("#6b4a2b"), 3.0)
-	draw_rect(Rect2(x - 15.0, y + r + 26.0, 30.0, 20.0), Color("#a9743d"))
-
+	draw_texture_rect(BALLOONS[i], Rect2(x - 50.0, y - 50.0, 100.0, 174.0), false)
 
 func _kite(i: int) -> void:
 	var x := wrapped_x(0.55 + 0.35 * i, _cam_x, 0.3, 22.0 + 6.0 * i, _time, 160.0)
 	var y := 120.0 + 170.0 * i + 24.0 * sin(_time * 0.9 + i * 1.7)
 	var col := KITE_COLORS[i]
 	var tilt := 0.25 * sin(_time * 1.3 + i)
-	var pts := PackedVector2Array([Vector2(0, -34), Vector2(24, 0), Vector2(0, 38), Vector2(-24, 0)])
-	for j in pts.size():
-		pts[j] = pts[j].rotated(tilt) + Vector2(x, y)
-	draw_colored_polygon(pts, col)
+	draw_set_transform(Vector2(x, y), tilt)
+	draw_texture_rect(KITE, Rect2(-26, -38, 52, 80), false, col)
+	draw_set_transform(Vector2.ZERO)
 	var tail := PackedVector2Array()
 	for t in 6:
 		tail.append(Vector2(x + 6.0 * sin(_time * 3.0 + t) - 4.0 * t, y + 38.0 + 16.0 * t))

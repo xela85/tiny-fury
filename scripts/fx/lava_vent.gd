@@ -1,12 +1,12 @@
 extends Node2D
 ## A geyser hole in the volcano boss arena (the "Bouchon" fight). Drawn in
-## code: a rock mound with a glowing mouth. `heat` (0..1) makes it glow and
+## painted: a rock mound with a glowing mouth. `heat` (0..1) makes it glow and
 ## bubble while the boss sits on it; `erupt()` blows a big lava-and-steam
 ## column. Origin on the ground, at the middle of the hole.
 
 const WIDTH := 230.0
 const HEIGHT := 46.0
-const ROCK := Color("#5b3a2e")
+const PICTURE := preload("res://assets/ai/plein_air/mound.png")
 const ROCK_DARK := Color("#3a231b")
 const GLOW := Color("#ff8a2b")
 const HOT := Color("#fff27a")
@@ -74,15 +74,7 @@ func erupt() -> void:
 
 func _draw() -> void:
 	var wob := sin(_t * 30.0) * 2.0 * heat
-	var mound := PackedVector2Array([
-		Vector2(-WIDTH * 0.5, 0), Vector2(-WIDTH * 0.38, -HEIGHT * 0.7), Vector2(-WIDTH * 0.22, -HEIGHT),
-		Vector2(WIDTH * 0.22, -HEIGHT), Vector2(WIDTH * 0.38, -HEIGHT * 0.7), Vector2(WIDTH * 0.5, 0)])
-	for i in mound.size():
-		mound[i].x += wob
-	draw_colored_polygon(mound, ROCK)
-	var outline := mound.duplicate()
-	outline.append(mound[0])
-	draw_polyline(outline, ROCK_DARK, 4.0, true)
+	draw_texture_rect(PICTURE, Rect2(-WIDTH * 0.5 + wob, -HEIGHT - 12.0, WIDTH, HEIGHT + 12.0), false)
 	# The glowing mouth: brighter and pulsing as it heats up.
 	var pulse := 0.5 + 0.5 * sin(_t * (4.0 + heat * 14.0))
 	var glow := GLOW.lerp(HOT, heat * pulse)

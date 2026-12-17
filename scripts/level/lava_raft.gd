@@ -5,10 +5,13 @@ extends "res://scripts/level/moving_cloud.gd"
 ## rim at both ends stops her from walking off into the lava (she can still
 ## jump). At the far bank it waits; once empty for `RETURN_DELAY` s it goes
 ## home again. `trip_between` places the trip. Origin at the middle of the top
-## surface. Drawn in code.
+## surface. Painted, moved in code.
 
 ## Ferry speed (px/s, mean over a one-way trip): brisk but gentle (#153).
 const SPEED := 150.0
+const SLAB := preload("res://assets/ai/plein_air/slab.png")
+const RIM := preload("res://assets/ai/plein_air/rim.png")
+const Painted := preload("res://scripts/fx/painted_bar.gd")
 ## Seconds the raft stays at the far bank, empty, before it goes home.
 const RETURN_DELAY := 1.5
 ## An empty raft hurries home this many times faster.
@@ -155,15 +158,9 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var half := tiles * TILE / 2.0
-	var ink := Color("#1d1210")
 	# Hot glow bleeding under the slab.
-	draw_rect(Rect2(-half + 8.0, THICKNESS - 6.0, half * 2.0 - 16.0, 10.0), Color("#ff6a1f", 0.55))
-	var body := PackedVector2Array([
-		Vector2(-half, 0), Vector2(half, 0), Vector2(half - 6.0, THICKNESS - 6.0),
-		Vector2(half - 22.0, THICKNESS), Vector2(-half + 22.0, THICKNESS), Vector2(-half + 6.0, THICKNESS - 6.0)])
-	draw_colored_polygon(body, Color("#3a2a2a"))
-	draw_rect(Rect2(-half, 0.0, half * 2.0, 7.0), Color("#5d4545"))
-	draw_polyline(PackedVector2Array([body[0], body[1], body[2], body[3], body[4], body[5], body[0]]), ink, 4.0, true)
+	draw_rect(Rect2(-half + 8.0, THICKNESS - 4.0, half * 2.0 - 16.0, 10.0), Color("#ff6a1f", 0.55))
+	Painted.bar(self, SLAB, Rect2(-half, -3.0, half * 2.0, THICKNESS + 6.0))
 	# Glowing cracks, breathing slowly.
 	var glow := 0.75 + 0.25 * sin(_glow_time * 2.5)
 	var crack := Color("#ff9a2a", glow)
@@ -177,6 +174,4 @@ func _draw() -> void:
 	if rims_up(_progress, _target):
 		for side in [-1.0, 1.0]:
 			var rx: float = side * (half - RIM_WIDTH / 2.0)
-			var rim := Rect2(rx - RIM_WIDTH / 2.0 - 2.0, -RIM_HEIGHT + 6.0, RIM_WIDTH + 4.0, RIM_HEIGHT - 6.0)
-			draw_rect(rim, Color("#5d4545"))
-			draw_rect(rim, ink, false, 3.0)
+			draw_texture_rect(RIM, Rect2(rx - RIM_WIDTH / 2.0 - 5.0, -RIM_HEIGHT + 2.0, RIM_WIDTH + 10.0, RIM_HEIGHT), false)

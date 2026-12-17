@@ -6,7 +6,7 @@ extends StaticBody2D
 ##   "ding", sparkles and a star for her (once per obstacle).
 ## - Into it: a soft "tonk", the obstacle wobbles, a puff of dust. Try again
 ##   as many times as she wants.
-## Origin on the ground at its middle. Drawn in code.
+## Origin on the ground at its middle. Painted, moved in code.
 
 enum State { UP, CLEARED, KNOCKED }
 
@@ -29,11 +29,11 @@ const RESET_DISTANCE := 260.0
 const STAR_VALUE := 1
 const POLE := Color("#e8304a")
 const POLE_2 := Color("#fffaf0")
-const STAND := Color("#fffaf0")
-const STAND_STRIPE := Color("#4fb3ff")
 const FLAG_COLORS: Array[Color] = [Color("#e8304a"), Color("#ffd24a"), Color("#4fb3ff"), Color("#5fd36a")]
-const HEDGE := Color("#4f9a3a")
-const HEDGE_LIGHT := Color("#7cc85a")
+const STAND_PICTURE := preload("res://assets/ai/plein_air/stand.png")
+const POLE_PICTURE := preload("res://assets/ai/plein_air/pole.png")
+const HEDGE_PICTURE := preload("res://assets/ai/plein_air/hedge.png")
+const BLOCK_PICTURE := preload("res://assets/ai/plein_air/block.png")
 const INK := Color("#3a2638")
 
 signal cleared
@@ -138,7 +138,7 @@ func _draw() -> void:
 			_hedge(-w + 10.0, w - 10.0, height - 18.0)
 			_stand(-w)
 			_stand(w)
-			_pole(-w, w, height, POLE_2, STAND_STRIPE)
+			_pole(-w, w, height, POLE_2, Color("#4fb3ff"))
 		"oxer":
 			_stand(-w)
 			_stand(w)
@@ -160,13 +160,7 @@ func _draw() -> void:
 ## A wing stand: a white post with blue stripes and a little flag on top.
 func _stand(x: float) -> void:
 	var h := height + 26.0
-	draw_rect(Rect2(x - 6.0, -h, 12.0, h), STAND)
-	var y := -h + 8.0
-	while y < -4.0:
-		draw_rect(Rect2(x - 6.0, y, 12.0, 8.0), STAND_STRIPE)
-		y += 22.0
-	draw_rect(Rect2(x - 6.0, -h, 12.0, h), INK, false, 2.0)
-	draw_rect(Rect2(x - 12.0, -6.0, 24.0, 6.0), INK)
+	draw_texture_rect(STAND_PICTURE, Rect2(x - 14.0, -h, 28.0, h), false)
 	var wave := 4.0 * sin(_time * 5.0 + x * 0.05) + 10.0 * _joy * sin(_time * 22.0)
 	var c := FLAG_COLORS[posmod(int(x / 37.0 + height), FLAG_COLORS.size())]
 	var tip := Vector2(x + 26.0, -h - 6.0 + wave * 0.3)
@@ -189,32 +183,18 @@ func _pole(x0: float, x1: float, h: float, c1: Color, c2: Color, fall_scale := 1
 		a.y += wob
 		b.y -= wob
 	var dir := (b - a).normalized()
-	var n := Vector2(-dir.y, dir.x) * 7.0
-	var length := a.distance_to(b)
-	var seg := length / 6.0
+	var seg := a.distance_to(b) / 6.0
+	var size := Vector2(POLE_PICTURE.get_size())
+	draw_set_transform(a, dir.angle())
 	for i in 6:
-		var p0 := a + dir * seg * i
-		var p1 := a + dir * seg * (i + 1)
-		draw_colored_polygon(PackedVector2Array([p0 - n, p1 - n, p1 + n, p0 + n]), c1 if i % 2 == 0 else c2)
-	draw_polyline(PackedVector2Array([a - n, b - n, b + n, a + n, a - n]), INK, 2.0)
-
+		draw_texture_rect_region(POLE_PICTURE, Rect2(seg * i, -8.0, seg, 16.0),
+				Rect2(size.x / 6.0 * i, 0, size.x / 6.0, size.y), c1 if i % 2 == 0 else c2)
+	draw_set_transform(Vector2.ZERO)
 
 func _hedge(x0: float, x1: float, h: float) -> void:
-	var pts := PackedVector2Array([Vector2(x0, 0)])
-	var steps := 7
-	for i in steps + 1:
-		var t := float(i) / steps
-		var x := lerpf(x0, x1, t)
-		pts.append(Vector2(x, -h + 10.0 * absf(sin(t * PI * 3.5)) - 4.0 * sin(_time * 2.0 + t * 5.0)))
-	pts.append(Vector2(x1, 0))
-	draw_colored_polygon(pts, HEDGE)
-	draw_polyline(pts, INK, 2.0)
-	for i in 5:
-		var x := lerpf(x0 + 14.0, x1 - 14.0, i / 4.0)
-		draw_circle(Vector2(x, -h * 0.55 + 8.0 * (i % 2)), 9.0, HEDGE_LIGHT)
-		if i % 2 == 0:
-			draw_circle(Vector2(x + 6.0, -h * 0.75), 4.0, Color("#ff7ab8"))
-
+	# It breathes a little in the breeze.
+	var tall := (h + 4.0) * (1.0 + 0.04 * sin(_time * 2.0))
+	draw_texture_rect(HEDGE_PICTURE, Rect2(x0, -tall, x1 - x0, tall), false)
 
 ## A little wall of painted blocks: they tumble when knocked.
 func _wall(x0: float, x1: float) -> void:
@@ -234,9 +214,6 @@ func _wall(x0: float, x1: float) -> void:
 			var centre := Vector2(x0 + bw * (c + 0.5) + (bw * 0.5 if r % 2 else 0.0) - (bw * 0.25 if r % 2 else 0.0),
 					-bh * (r + 0.5)) + off
 			var col := POLE if (r + c) % 2 == 0 else POLE_2
-			var hx := Vector2(cos(spin), sin(spin)) * (bw * 0.5 - 1.0)
-			var hy := Vector2(-sin(spin), cos(spin)) * (bh * 0.5 - 1.0)
-			var quad := PackedVector2Array([centre - hx - hy, centre + hx - hy, centre + hx + hy, centre - hx + hy])
-			draw_colored_polygon(quad, col)
-			quad.append(quad[0])
-			draw_polyline(quad, INK, 1.5)
+			draw_set_transform(centre, spin)
+			draw_texture_rect(BLOCK_PICTURE, Rect2(-bw * 0.5, -bh * 0.5, bw, bh), false, col)
+	draw_set_transform(Vector2.ZERO)

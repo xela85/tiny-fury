@@ -1,11 +1,11 @@
 extends Area2D
 ## Bouncy cloud (trampoline, never a hazard): landing on it launches the
-## heroine high into the sky. Origin on the surface it sits on. Drawn in code.
+## heroine high into the sky. Origin on the surface it sits on. Painted.
 
 const LAUNCH_VELOCITY := -1300.0
 const SIZE := Vector2(110, 40)
 const COOLDOWN := 0.4
-const PUFFS: Array[Vector3] = [Vector3(-34, -22, 24), Vector3(-6, -32, 30), Vector3(26, -24, 26), Vector3(48, -14, 16), Vector3(-52, -12, 16)]
+const PICTURE := preload("res://assets/ai/plein_air/happy_cloud.png")
 
 var _cooldown := 0.0
 var _time := 0.0
@@ -60,13 +60,4 @@ func _draw() -> void:
 	var sy := 1.0 - 0.35 * _squash
 	var sx := 1.0 + 0.2 * _squash
 	var bob := sin(_time * 3.0) * 1.5
-	for puff in PUFFS:
-		var c := Vector2(puff.x * sx, puff.y * sy + bob)
-		draw_circle(c + Vector2(0, 3), puff.z * sy, Color("#9fb4e6"))
-	for puff in PUFFS:
-		var c := Vector2(puff.x * sx, puff.y * sy + bob)
-		draw_circle(c, puff.z * sy * 0.92, Color("#ffffff"))
-	# A little happy face.
-	draw_circle(Vector2(-10, -26 * sy), 3.0, Color("#3b3b5c"))
-	draw_circle(Vector2(10, -26 * sy), 3.0, Color("#3b3b5c"))
-	draw_arc(Vector2(0, -22 * sy), 8.0, 0.2, PI - 0.2, 8, Color("#3b3b5c"), 2.0)
+	draw_texture_rect(PICTURE, Rect2(-70.0 * sx, -66.0 * sy + bob, 140.0 * sx, 70.0 * sy), false)

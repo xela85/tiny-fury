@@ -1,10 +1,10 @@
 extends Node2D
 ## A few little birds crossing the empty sky, slowly, so the sky is alive.
-## Purely visual. Follows the camera, drawn as 4 tiny polylines (cheap).
+## Purely visual. Follows the camera, 4 tiny pictures (cheap).
 
 const COUNT := 4
 const SKY_BAND := Vector2(90.0, 360.0)
-const COLOR := Color(0.15, 0.17, 0.32, 0.9)
+const PICTURE := preload("res://assets/ai/plein_air/swallow.png")
 
 var _time := 0.0
 var _seed: Array[Vector2] = []
@@ -29,5 +29,8 @@ func _draw() -> void:
 		var s := _seed[i]
 		var x := fposmod(s.x + _time * (28.0 + 6.0 * i), 2200.0) - 140.0
 		var y := s.y + 10.0 * sin(_time * 0.9 + i * 2.0)
-		var flap := sin(_time * 6.0 + i * 1.7) * 7.0
-		draw_polyline(PackedVector2Array([Vector2(x - 26.0, y - flap * 2.0), Vector2(x, y), Vector2(x + 26.0, y - flap * 2.0)]), COLOR, 5.0)
+		# Wings beating: the picture is squashed and stretched.
+		var flap := sin(_time * 6.0 + i * 1.7)
+		draw_set_transform(Vector2(x, y), 0.0, Vector2(1.0, 0.35 + 0.75 * flap))
+		draw_texture_rect(PICTURE, Rect2(-32, -13, 64, 26), false)
+	draw_set_transform(Vector2.ZERO)

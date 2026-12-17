@@ -15,6 +15,8 @@ signal landed(rock: Node2D)
 @export var stays := 0.0
 @export var color := Color("#7a5a48")
 @export var warn_color := Color("#ff6b3b")
+## What falls.
+@export var picture: Texture2D = preload("res://assets/ai/plein_air/boulder.png")
 
 var is_boulder := false
 var _t := 0.0
@@ -81,6 +83,4 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, r, 0.0, TAU, 32, Color(warn_color, 0.9), 6.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var base := Vector2(0, -h - radius * 0.6)
-	draw_circle(base, radius * 0.6, color)
-	draw_circle(base + Vector2(-14, -16), radius * 0.2, color.lightened(0.3))
-	draw_arc(base, radius * 0.6, 0.0, TAU, 24, color.darkened(0.5), 4.0)
+	draw_texture_rect(picture, Rect2(base - Vector2.ONE * radius * 0.65, Vector2.ONE * radius * 1.3), false)

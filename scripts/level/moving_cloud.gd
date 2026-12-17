@@ -1,7 +1,7 @@
 extends AnimatableBody2D
 ## Moving cloud platform: glides between its spawn point and spawn + `travel`
 ## (a smooth back-and-forth), one-way so she can jump up through it. The
-## heroine rides along. Origin at the middle of the top surface. Drawn in code.
+## heroine rides along. Origin at the middle of the top surface. Painted.
 
 ## Offset of the far end of the trip (px).
 @export var travel := Vector2(320, 0)
@@ -14,6 +14,7 @@ extends AnimatableBody2D
 
 const THICKNESS := 28.0
 const TILE := 64.0
+const CLOUD := preload("res://assets/ai/plein_air/cloud.png")
 
 var _origin := Vector2.ZERO
 var _time := 0.0
@@ -57,12 +58,6 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var half := tiles * TILE / 2.0
-	var n := tiles * 2
-	for i in n:
-		var x := -half + (i + 0.5) * (tiles * TILE / n)
-		var r := 22.0 + 6.0 * sin(i * 1.7)
-		draw_circle(Vector2(x, 14.0 + 4), r, Color("#9fb4e6"))
-	for i in n:
-		var x := -half + (i + 0.5) * (tiles * TILE / n)
-		var r := 22.0 + 6.0 * sin(i * 1.7)
-		draw_circle(Vector2(x, 12.0), r * 0.9, Color("#ffffff"))
+	for i in tiles:
+		var tall := 58.0 + 5.0 * sin(i * 1.7)
+		draw_texture_rect(CLOUD, Rect2(-half + i * TILE - 16.0, 44.0 - tall, TILE + 32.0, tall), false)

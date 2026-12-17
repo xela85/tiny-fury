@@ -5,15 +5,15 @@
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
 
-## Piliers et note actuelle (1-5) — tour 6, 2026-12-16
+## Piliers et note actuelle (1-5) — tour 7, 2026-12-17
 | Pilier | Note | Constat |
 |---|---|---|
-| Plaisir & sensations | 4 | 10 boss battus par le bot ; manette à confirmer. |
-| Variété | 4 | Mécaniques et boss tous différents, mais le sol est le même partout. |
-| Accessibilité (6 ans, seule) | 4 | Boss atteint partout ; chutes Plage x 7330 et Musique (arène). |
-| Progression | 4 | 12 paliers jusqu'à 620/698, anneaux d'étoiles sur la carte ; intérêt réel à confirmer. |
-| Image & son | 4 | Musique et Lune très beaux ; Jardin en aplats, ciel du Poney vide. |
-| Stabilité | 5 | 385 tests verts, bot des boss hebdomadaire. |
+| Plaisir & sensations | 4 | 11 boss ; manette à confirmer. |
+| Variété | 5 | 11 mondes, sols et boss propres à chacun. |
+| Accessibilité (6 ans, seule) | 3 | Sol de la Musique qui disparaît par intermittence (#151). |
+| Progression | 4 | 12 paliers, anneaux sur la carte ; intérêt réel à confirmer. |
+| Image & son | 4 | Cirque, Musique, Lune superbes ; #111 (PC) en attente. |
+| Stabilité | 3 | 423 tests verts mais le bot Musique échoue par intermittence en CI. |
 
 ## À garder
 - Les décors aquarelle et les personnages détourés à contours nets.
@@ -21,22 +21,19 @@ Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit 
 - Le principe « la mécanique attend l'enfant » (radeau, liane, marée) : à appliquer partout.
 - Tenir droite suffit pour avancer partout (cheminée du Volcan comprise).
 
-## Plan en cours (tour 6, 2026-12-16)
+## Plan en cours (tour 7, 2026-12-17)
 | # | Priorité | Score | Issue |
 |---|---|---|---|
-| 1 | Plage : la chute à x 7330 survit à 2 tours, changer l'approche (filet/plateforme, pas un réglage) | 4×3÷1 = 12 | #149 |
-| 2 | Sol propre à chaque monde (pari audacieux : tuiles de sol par thème) | 4×2÷2 = 4 | #150 |
-| 3 | Musique : plus de chute à l'arène du boss (3 chutes au bot) | 3×3÷1 = 9 | #151 |
-| 4 | Poney : ciel vide, décor en hauteur | 3×2÷1 = 6 | #152 |
-| 5 | Volcan : niveau le plus long, 9 sauts ; ajouter un rythme | 3×2÷2 = 3 | #153 |
+| 1 | Musique : la collision de `Ground` disparaît par intermittence (a survécu à 2 tours : changer d'approche, chercher la cause moteur, pas un réglage de niveau) | 5×2÷2 = 5 | #151 |
 
-Mesure au tour 7 : 0 chute Plage et Musique au bot ; 10 sols différents sur les captures. #111 reste en attente (PC).
+Rien d'autre ne passe le seuil d'impact : pas de nouvelle issue (voir le rapport `docs/playtests/2026-12-17-auto.md`). Mesure au tour 8 : 0 chute Musique sur 5 passes du bot ; job `playtest` CI vert. #111 reste en attente (PC).
 
 ## Idées en attente (pas maintenant)
 - Redessiner en style IA les objets encore dessinés en code (liane, radeau, drapeaux, panneaux).
 - Test CI « le bot atteint le boss partout » (trop long pour chaque PR ; à envisager en tâche nocturne).
 
 ## Historique
+- 2026-12-17 : tour 7 → 11 mondes au boss, sols propres réglés, reste la collision de la Musique (#151).
 - 2026-12-16 : tour 6 → J3 clos (PR 139-141, 148) ; nouveau plan ci-dessus.
 - 2026-12-16 : tour 5 → audit des 10 mondes, trou de progression trouvé (#135-137).
 - 2026-12-12 : musique rétro, boss semblables, étoiles inutiles, rendu insuffisant → carte et étoiles (PR 54), refonte des 5 niveaux (PR 65+), style IA (PR 71-76).

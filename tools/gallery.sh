@@ -27,7 +27,7 @@ SHOTS=(
 	"12_nuages|res://scenes/levels/nuages_5_1.tscn|150|right|jump"
 	"13_cirque|res://scenes/levels/cirque_11_1.tscn|150|right|jump"
 	"14_horloge|res://scenes/levels/horloge_12_1.tscn|150|right|jump"
-	"15_coucou|res://scenes/levels/horloge_12_1.tscn|210|at=2420,-2700"
+	"15_coucou|res://scenes/levels/horloge_12_1.tscn|96|at=2420,-2700"
 )
 
 args=()
@@ -35,7 +35,7 @@ for shot in "${SHOTS[@]}"; do
 	args+=("--shot=$shot")
 done
 status=0
-if ! xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 --resolution 960x540 -s res://tools/screenshot.gd -- \
+if ! xvfb-run -a "$GODOT" --path . --rendering-driver opengl3 --resolution 960x540 --fixed-fps 60 -s res://tools/screenshot.gd -- \
 	--jpg --width=960 "${args[@]}"; then
 	echo "::warning::some screenshots failed"
 	status=1

@@ -34,6 +34,7 @@ const SausageDogScene := preload("res://scenes/enemies/sausage_dog.tscn")
 const KrakoukassScene := preload("res://scenes/enemies/krakoukass.tscn")
 const PauseMenuScene := preload("res://scenes/ui/pause_menu.tscn")
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
+const TimeRewind := preload("res://scripts/level/horloge/time_rewind.gd")
 ## Where "Menu" in the pause menu goes (a path, not a preload: the title
 ## screen itself leads back here).
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
@@ -63,11 +64,15 @@ const MAP_SCENE := "res://scenes/ui/world_map.tscn"
 @export var background_sway := 1.0
 ## Pony world: she rides her pony for the whole level (Player.mount_pony).
 @export var pony := false
+## Clock world: hold LB / RB (L) to rewind time (scripts/level/horloge/time_rewind.gd).
+@export var rewind := false
 
 var player: Player
 var camera: Camera2D
 var hud: Hud
 var pause_menu: PauseMenu
+## The time-rewind controller (null unless `rewind`).
+var time_rewind: TimeRewind
 ## Sky (px) the camera may show above the highest tiles: a jump + a beanstalk.
 const CAMERA_HEADROOM := 832.0
 ## Level bounds in pixels (from the Ground tiles).
@@ -111,6 +116,14 @@ func _ready() -> void:
 	_spawn_player()
 	if pony:
 		player.mount_pony()
+	if rewind:
+		time_rewind = TimeRewind.new()
+		time_rewind.name = "TimeRewind"
+		add_child(time_rewind)
+		time_rewind.bind(player)
+		var arena := get_node_or_null(^"BossArena")
+		if arena != null and arena.has_signal(&"fight_started"):
+			arena.connect(&"fight_started", time_rewind.clear_history)
 	_spawn_enemies()
 	_spawn_power_props()
 	_setup_camera()

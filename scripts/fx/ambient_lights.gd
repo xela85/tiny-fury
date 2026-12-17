@@ -21,6 +21,7 @@ const PRESETS := {
 	"lune": {"n": 40, "colors": ["#e4ecff", "#ffffff", "#cfd8ff"], "size": [18.0, 54.0], "speed": 1.4, "drift": 0.0, "band": [0.0, 0.8], "mode": "twinkle", "alpha": 0.95},
 	"musique": {"n": 24, "colors": ["#ff5b6e", "#ffa13b", "#ffd93b", "#5fd36a", "#4fb3ff", "#9b7bff"], "size": [50.0, 110.0], "speed": 1.0, "drift": 18.0, "band": [0.0, 1.0], "mode": "beat", "alpha": 0.8},
 	"poney": {"n": 24, "colors": ["#ffe9a0", "#fff7d0", "#ffd27a"], "size": [30.0, 74.0], "speed": 0.8, "drift": 20.0, "band": [0.1, 0.68], "mode": "float", "alpha": 0.8},
+	"horloge": {"n": 26, "colors": ["#ffe3a0", "#ffd27a", "#fff2cf"], "size": [24.0, 60.0], "speed": 0.5, "drift": 14.0, "band": [0.0, 1.0], "mode": "float", "alpha": 0.7},
 	"cirque": {"n": 0, "colors": ["#ff5b6e", "#ffd93b", "#4fb3ff", "#5fd36a", "#ff7ad9"], "size": [70.0, 70.0], "speed": 1.0, "drift": 0.0, "band": [0.0, 1.0], "mode": "garland", "alpha": 0.95},
 	"nuages": {"n": 28, "colors": ["#fff2b8", "#ffffff", "#ffd9ec"], "size": [30.0, 80.0], "speed": 1.1, "drift": 16.0, "band": [0.0, 1.0], "mode": "twinkle", "alpha": 0.85},
 }

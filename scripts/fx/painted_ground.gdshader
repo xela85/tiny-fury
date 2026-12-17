@@ -8,7 +8,7 @@ shader_type canvas_item;
 // 4 top open, 8 bottom open, 16 soil cell). Without a map the soil still gets its
 // world details, only the depth / edge effects are skipped.
 // soil_top: local y (0..64 in the tile) where soil starts; < 0 = not soil (stone, bridge...).
-// Styles: 0 jungle, 1 garden, 2 volcano, 3 ice, 4 beach, 5 candy, 6 moon, 7 clouds, 8 piano (music world), 9 riding-school sand (pony world).
+// Styles: 0 jungle, 1 garden, 2 volcano, 3 ice, 4 beach, 5 candy, 6 moon, 7 clouds, 8 piano (music world), 9 riding-school sand (pony world), 10 circus ring, 11 clock (honey wood planks, brass trim).
 
 uniform float blotch_strength = 0.16;
 uniform float blotch_size = 260.0;
@@ -20,16 +20,16 @@ uniform bool has_map = false;
 uniform vec2 map_origin = vec2(0.0);
 uniform vec2 map_cells = vec2(1.0);
 
-const vec3 DEEP[11] = {
+const vec3 DEEP[12] = {
 	vec3(0.25, 0.14, 0.08), vec3(0.22, 0.12, 0.07), vec3(0.08, 0.03, 0.04), vec3(0.16, 0.27, 0.5),
 	vec3(0.62, 0.42, 0.24), vec3(0.45, 0.22, 0.13), vec3(0.2, 0.15, 0.38), vec3(0.6, 0.55, 0.82),
-	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22), vec3(0.42, 0.18, 0.2)
+	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22), vec3(0.42, 0.18, 0.2), vec3(0.22, 0.12, 0.07)
 };
-const float DEEP_AMOUNT[11] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4, 0.45};
-const vec3 STRATA[11] = {
+const float DEEP_AMOUNT[12] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4, 0.45, 0.45};
+const vec3 STRATA[12] = {
 	vec3(0.85, 0.62, 0.38), vec3(0.8, 0.55, 0.34), vec3(0.55, 0.22, 0.16), vec3(0.85, 0.94, 1.0),
 	vec3(1.0, 0.9, 0.7), vec3(1.0, 0.85, 0.9), vec3(0.75, 0.7, 0.95), vec3(1.0, 1.0, 1.0),
-	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55), vec3(1.0, 0.88, 0.6)
+	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55), vec3(1.0, 0.88, 0.6), vec3(1.0, 0.82, 0.45)
 };
 
 varying vec2 world_pos;
@@ -161,6 +161,13 @@ vec3 details(vec3 col, vec2 wp, float depth) {
 				float dist = length(rel - dir * t);
 				vec3 sc = h2.x < 0.25 ? vec3(0.55, 0.36, 0.18) : vec3(1.0, 0.9, 0.52);
 				col = mix(col, sc, 1.0 - smoothstep(0.9, 1.7, dist));
+			} else if (style == 11) {
+				// clock: tiny brass screw heads here and there
+				if (h.x > 0.2) continue;
+				float r = length(rel);
+				vec3 brass = mix(vec3(0.55, 0.38, 0.14), vec3(1.0, 0.85, 0.45), clamp(0.5 - rel.y * 0.15, 0.0, 1.0));
+				col = mix(col, brass, 1.0 - smoothstep(3.0, 4.2, r));
+				col = mix(col, vec3(0.3, 0.2, 0.08), (1.0 - smoothstep(0.6, 1.4, abs(rel.x - rel.y * 0.3))) * (1.0 - smoothstep(2.4, 3.2, r)));
 			} else if (style == 10) {
 				// circus sawdust: little confetti squares in party colours
 				if (h.x > 0.45) continue;
@@ -233,6 +240,21 @@ void fragment() {
 			} else if (style == 9) {
 				// riding-school sand: warm beige, lighter in the sun
 				c.rgb = vec3(0.93, 0.76, 0.5) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
+			} else if (style == 11) {
+				// clock: honey wood planks (staggered joints, grain) under a brass trim with rivets
+				float row = floor(depth / 32.0);
+				float px = world_pos.x + row * 83.0;
+				float joint = abs(fract(px / 192.0) - 0.5) * 192.0;
+				float grain = vnoise(vec2(world_pos.x / 70.0, depth / 6.0 + row * 7.0));
+				c.rgb = vec3(0.78, 0.5, 0.27) * (0.55 + 0.9 * lum) * (0.86 + 0.22 * grain);
+				c.rgb *= 1.0 - (1.0 - smoothstep(0.5, 2.0, fract(depth / 32.0) * 32.0)) * 0.3 * step(20.0, depth);
+				c.rgb *= 1.0 - (1.0 - smoothstep(0.0, 1.8, 96.0 - joint)) * 0.35 * step(20.0, depth);
+				if (depth > 4.0 && depth < 20.0) {
+					vec3 brass = mix(vec3(0.62, 0.44, 0.16), vec3(1.0, 0.86, 0.48), 1.0 - smoothstep(4.0, 18.0, depth));
+					c.rgb = mix(c.rgb, brass * (0.92 + 0.12 * n), smoothstep(4.0, 6.0, depth) * (1.0 - smoothstep(18.0, 20.0, depth)));
+					float rv = length(vec2(mod(world_pos.x, 48.0) - 24.0, depth - 12.0));
+					c.rgb = mix(c.rgb, vec3(1.0, 0.95, 0.7), 1.0 - smoothstep(2.5, 3.6, rv));
+				}
 			} else if (style == 10) {
 				// circus ring: warm sawdust under a red and cream striped ring curb
 				c.rgb = vec3(0.9, 0.68, 0.45) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);

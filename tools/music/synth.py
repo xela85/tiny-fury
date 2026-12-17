@@ -317,6 +317,13 @@ SONGS = {
 		lead="bell", keys="pluck", motif=[(0, 0.5, 4), (0.5, 0.5, 5), (1, 0.5, 4), (1.5, 0.5, 2), (2, 1, 0),
 			(3, 0.5, 4), (3.5, 0.5, 7), (4, 0.5, 9), (4.5, 0.5, 7), (5, 0.5, 5), (5.5, 0.5, 4), (6, 1.5, 2)],
 		drums="groove", perc="shaker", pad_oct=3),
+	# World 12, the giant cuckoo clock: a music box (bells over soft plucks),
+	# the hi-hat ticks like a clock. Also exported reversed (time rewind).
+	"horloge_loop": dict(bpm=104, key=68, scale=[0, 2, 4, 5, 7, 9, 11], mode="playful",
+		prog_a=["Abmaj9", "Fm7", "Dbmaj7", "Eb6"], prog_b=["Bbm9", "Cm7", "Dbmaj9", "Eb7sus"],
+		lead="bell", keys="pluck", motif=[(0, 0.5, 7), (0.5, 0.5, 4), (1, 0.5, 2), (1.5, 0.5, 4), (2, 1, 7),
+			(3, 0.5, 9), (3.5, 0.5, 7), (4, 0.5, 4), (4.5, 0.5, 5), (5, 0.5, 4), (5.5, 0.5, 2), (6, 1.5, 0)],
+		drums="light", perc="hat", pad_oct=3),
 	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss",
 		prog_a=["Cm9", "Abmaj7", "Eb6", "Bb7sus"], prog_b=["Fm9", "Abmaj9", "G7sus", "G7"],
 		lead="lead", keys="pluck", motif=[(0, 0.5, 0), (0.5, 0.5, 2), (1, 0.5, 4), (1.5, 1.5, 7), (3.5, 0.5, 6),
@@ -480,9 +487,27 @@ def write_ogg(name, x):
 				os.path.join(OUT, name + ".ogg")], check=True)
 
 
+## Tracks also exported played backwards (<name>_rev.ogg): the Clock world
+## plays them while she rewinds time (scripts/audio/sfx.gd, music_rewind).
+REVERSED = ["horloge_loop", "boss_loop"]
+
+
+def write_reversed(name):
+	src = os.path.join(OUT, name + ".ogg")
+	subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", "areverse", "-c:a", "libvorbis", "-q:a", "3",
+			os.path.join(OUT, name + "_rev.ogg")], check=True)
+
+
 if __name__ == "__main__":
+	if sys.argv[1:2] == ["--rev"]:
+		for nm in sys.argv[2:] or REVERSED:
+			write_reversed(nm)
+			print("%s_rev" % nm)
+		sys.exit(0)
 	names = sys.argv[1:] or list(SONGS)
 	for nm in names:
 		x = render(nm)
 		write_ogg(nm, x)
+		if nm in REVERSED:
+			write_reversed(nm)
 		print("%s: %.0f s, %d KB" % (nm, len(x) / SR, os.path.getsize(os.path.join(OUT, nm + ".ogg")) // 1024))

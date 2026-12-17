@@ -77,6 +77,9 @@ static func camera_centre(left_x: float, arena_width: float, bottom_y: float, vi
 
 ## Music of every boss fight.
 const BOSS_MUSIC := "boss_loop"
+## Bottom of the locked camera, in px below the arena floor (0 = the bottom
+## of the level: arenas at ground level). For an arena up a tower (Clock).
+@export var camera_bottom := 0.0
 ## Music of this fight; empty = silence (the Music world's boss is a duel
 ## of notes: they must be heard).
 @export var fight_music := BOSS_MUSIC
@@ -141,7 +144,9 @@ func _lock_camera() -> void:
 		view /= old.zoom
 	var bottom := global_position.y + 300.0
 	var level := get_parent()
-	if level != null and level.get(&"bounds") is Rect2:
+	if camera_bottom > 0.0:
+		bottom = global_position.y + camera_bottom
+	elif level != null and level.get(&"bounds") is Rect2:
 		bottom = (level.get(&"bounds") as Rect2).end.y
 	camera = Camera2D.new()
 	camera.name = "ArenaCamera"

@@ -163,6 +163,9 @@ var hanging_on: Node2D = null
 var skiing := false
 ## Her pony when she rides one (mount_pony()), else null.
 var pony: Node2D = null
+## Clock world: time is rewinding (scripts/level/horloge/time_rewind.gd moves
+## her along her past; her own physics waits).
+var rewinding := false
 @onready var _rig: HeroineRig = $Visual/Rig
 
 
@@ -196,6 +199,9 @@ func set_respawn_point(point: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if rewinding:
+		_update_sprite()
+		return
 	if _respawning:
 		_respawn_timer -= delta
 		if _respawn_timer <= 0.0:

@@ -21,6 +21,8 @@ static func key_for(button: String) -> String:
 			return "K"
 		"Y":
 			return "R"
+		"LB":
+			return "L"
 	return button
 
 

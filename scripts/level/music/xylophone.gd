@@ -87,7 +87,10 @@ func _physics_process(delta: float) -> void:
 	for i in keys.size():
 		_dip[i] = maxf(0.0, _dip[i] - delta)
 		var down := DIP * sin(PI * _dip[i] / DIP_TIME) if _dip[i] > 0.0 else 0.0
-		keys[i].position = key_rest(i) + Vector2(0, down + (3.0 if i == _standing else 0.0))
+		var key_pos := key_rest(i) + Vector2(0, down + (3.0 if i == _standing else 0.0))
+		# A static body is only moved when it really moves (a write every frame stirs the physics server).
+		if not keys[i].position.is_equal_approx(key_pos):
+			keys[i].position = key_pos
 	for n in _notes:
 		n[1] += delta
 		n[0] += Vector2(sin(n[1] * 5.0) * 30.0, -90.0) * delta

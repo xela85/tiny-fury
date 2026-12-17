@@ -20,7 +20,7 @@ Un monde ou une fonctionnalité est **fini** quand :
 ## Jalons
 | Jalon | Contenu | Statut |
 |---|---|---|
-| J1 Contenu | 10 mondes jouables avec boss | fait |
+| J1 Contenu | 11 mondes jouables avec boss (Cirque ajouté) | fait |
 | J2 Cohérence visuelle | Tous les mondes en aquarelle (Jardin, Bonbons, Lune déjà peints sur captures ; raffinement optionnel #111, PC nécessaire) ; objets codés redessinés | presque fait |
 | J3 Progression | Étoiles → récompenses visibles qui donnent envie de rejouer. 12 paliers jusqu'à 620/698 (PR 139), anneaux sur la carte (PR 140) | fait (à confirmer par l'enfant) |
 | J4 Finesse | 10 boss battus par le bot, hebdo en CI (fait) ; poses cohérentes, musique à l'oreille, sol propre à chaque monde | en cours |
@@ -37,7 +37,7 @@ Un monde ou une fonctionnalité est **fini** quand :
 Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du directeur. ≤ 5 issues par tour, une PR par issue, captures gardées (2-3 par PR visuelle).
 
 ## Registre des risques et manques connus
-- Le sol (herbe + terre) est identique dans les 10 mondes : variété visuelle perdue.
+- Collision du sol de la Musique intermittente (#151) : prioritaire, bot CI instable.
 - Chute de la Plage (x 7330) survit à 2 tours : approche à changer.
 - Intérêt réel des étoiles jamais vérifié par l'enfant.
 - Boss et musique non jugés à l'oreille/manette : toujours « à confirmer ».
@@ -47,3 +47,4 @@ Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du dire
 - 2026-12-16 : le directeur pilote cette feuille de route ; il ne crée plus seulement des issues de correction, il arbitre les jalons.
 - 2026-12-16 : tour 5. Audit : 10/10 mondes au boss (1 chute), 377 tests verts. Décision : J3 (récompenses étalées) avant tout nouveau contenu ; #111 non bloquant.
 - 2026-12-16 : tour 6. J3 clos (récompenses étalées). Écart visible = sol identique partout ; la chute de la Plage survit (changer d'approche) ; Musique tombe à l'arène. Piste feuilles de sprites cohérentes (ComfyUI sur Noisette) : en attente, groupée avec #111, non bloquante.
+- 2026-12-17 : tour 7. 11/11 mondes au boss, sols propres réglés. Décision : stabilité d'abord, #151 est la seule priorité (cause moteur, TileMapLayer/quadrants) ; pas de nouveau contenu tant qu'elle n'est pas close.

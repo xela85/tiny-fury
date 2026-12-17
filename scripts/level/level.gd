@@ -13,6 +13,7 @@ extends Node2D
 ## The finish flag was reached (party started). Hook for menus / next level.
 signal finished
 
+const CameraAnchor := preload("res://scripts/level/camera_anchor.gd")
 const HueShift := preload("res://scripts/fx/hue_shift.gdshader")
 const Jelly := preload("res://scripts/fx/jelly.gdshader")
 const BgSway := preload("res://scripts/fx/bg_sway.gdshader")
@@ -358,6 +359,9 @@ func _setup_camera() -> void:
 	camera.limit_smoothed = true
 	player.add_child(camera)
 	camera.reset_smoothing.call_deferred()
+	var anchor := CameraAnchor.new()
+	anchor.name = "CameraAnchor"
+	add_child(anchor)
 
 
 ## Invisible walls at both ends so she never walks out of the level.

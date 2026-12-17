@@ -13,6 +13,7 @@ const BossScene := preload("res://scenes/enemies/trex_boss.tscn")
 const Boss := preload("res://scripts/enemies/trex_boss.gd")
 const Doudou := preload("res://scripts/fx/doudou.gd")
 const Fireworks := preload("res://scripts/fx/fireworks.gd")
+const BossSpotlight := preload("res://scripts/fx/boss_spotlight.gd")
 
 signal fight_started
 ## The doudou is back, the finish flag is open.
@@ -41,6 +42,7 @@ var boss: Boss
 var camera: Camera2D
 var doudou: Doudou
 var _wall: StaticBody2D
+var spotlight: CanvasLayer
 
 
 func _ready() -> void:
@@ -91,12 +93,22 @@ func start_fight() -> void:
 	if player != null and player.has_method(&"set_respawn_point"):
 		player.call(&"set_respawn_point", global_position + Vector2(respawn_depth, -64))
 	_shoo_small_enemies()
+	_start_spotlight(player)
 	boss.start_fight()
 	if fight_music == "":
 		_stop_music()
 	else:
 		_music(fight_music)
 	fight_started.emit()
+
+
+## The stage dims, a soft spotlight follows the boss (and a small one the heroine).
+func _start_spotlight(player: Node2D) -> void:
+	spotlight = BossSpotlight.new()
+	spotlight.boss = boss
+	spotlight.player = player
+	add_child(spotlight)
+	spotlight.light_up()
 
 
 func _close_wall() -> void:
@@ -146,6 +158,8 @@ func _shoo_small_enemies() -> void:
 
 
 func _on_boss_calmed() -> void:
+	if is_instance_valid(spotlight):
+		spotlight.light_down()
 	var tween := create_tween()
 	tween.tween_interval(PARTY_DELAY)
 	tween.tween_callback(_drop_doudou)

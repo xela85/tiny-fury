@@ -17,6 +17,7 @@ const HueShift := preload("res://scripts/fx/hue_shift.gdshader")
 const Jelly := preload("res://scripts/fx/jelly.gdshader")
 const BgSway := preload("res://scripts/fx/bg_sway.gdshader")
 const GroundDressing := preload("res://scripts/fx/ground_dressing.gd")
+const AmbientLights := preload("res://scripts/fx/ambient_lights.gd")
 const Player := preload("res://scripts/player/player.gd")
 const PlayerScene := preload("res://scenes/player/player.tscn")
 const HudScene := preload("res://scenes/ui/hud.tscn")
@@ -115,6 +116,7 @@ func _ready() -> void:
 	_setup_camera()
 	_sway_background()
 	GroundDressing.dress(self)
+	AmbientLights.add_to(self)
 	hud = HudScene.instantiate() as Hud
 	hud.name = "HUD"
 	add_child(hud)

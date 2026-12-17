@@ -3,7 +3,7 @@ extends AnimatableBody2D
 ## tide it floats up level with the sand and carries the heroine; at low tide
 ## it sinks with the water, or rests on the sand under it (`floor_y`). One-way
 ## (she can jump up through it). Origin at the middle of its top surface.
-## Drawn in code.
+## Painted.
 
 ## Width in tiles.
 @export var tiles := 2
@@ -20,9 +20,7 @@ const THICKNESS := 26.0
 const FREEBOARD := 10.0
 const BOB_HEIGHT := 3.0
 const BOB_SPEED := 2.2
-const RED := Color("#ff5a4e")
-const RED_DARK := Color("#b0302a")
-const WHITE := Color("#fff8ec")
+const PICTURE := preload("res://assets/ai/objets/buoy.png")
 
 var _tide: Node2D
 var _time := 0.0
@@ -81,22 +79,6 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var w := tiles * TILE - 8.0
 	var half := w / 2.0
-	var r := THICKNESS / 2.0 + 4.0
 	# A fat rounded float with stripes, and a soft ripple under it.
 	draw_rect(Rect2(-half - 6, THICKNESS - 4, w + 12, 6), Color(1, 1, 1, 0.45))
-	_capsule(Vector2(0, THICKNESS / 2.0 + 2), half, r + 3, RED_DARK)
-	_capsule(Vector2(0, THICKNESS / 2.0), half, r, RED)
-	var stripes := maxi(2, tiles * 2)
-	for i in stripes:
-		if i % 2 == 1:
-			continue
-		var x0 := -half + w * float(i) / stripes + 6.0
-		var sw := w / stripes - 6.0
-		draw_rect(Rect2(x0, 2, sw, THICKNESS - 4), WHITE)
-	draw_line(Vector2(-half + 10, 4), Vector2(half - 10, 4), Color(1, 1, 1, 0.6), 3.0, true)
-
-
-func _capsule(c: Vector2, half: float, r: float, col: Color) -> void:
-	draw_rect(Rect2(c.x - half + r, c.y - r, (half - r) * 2.0, r * 2.0), col)
-	draw_circle(c + Vector2(-half + r, 0), r, col)
-	draw_circle(c + Vector2(half - r, 0), r, col)
+	draw_texture_rect(PICTURE, Rect2(-half - 4, -2, w + 8, THICKNESS + 10), false)

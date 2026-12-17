@@ -17,7 +17,7 @@ const RETURN_SPEED := 1100.0
 ## Her body (centre) touches the ball within this distance (px).
 const TOUCH_REACH := 95.0
 const SCREAM_REACH := 300.0
-const EDGE := Color("#2b1a3a")
+const PICTURE := preload("res://assets/ai/objets/moon.png")
 
 var floor_y := 0.0
 var player: Node2D
@@ -106,8 +106,5 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 60.0, 0, TAU, 32, Color("#b48cff"), 5.0, true)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_circle(Vector2.ZERO, RADIUS + 14.0, Color(1.0, 0.7, 0.95, 0.25))
-	draw_circle(Vector2.ZERO, RADIUS + 4.0, EDGE)
-	draw_circle(Vector2.ZERO, RADIUS, Color("#ffd6f4"))
-	draw_circle(Vector2(8, 10), 9.0, Color("#e8a6d8"))
-	draw_circle(Vector2(-12, 4), 6.0, Color("#e8a6d8"))
-	draw_circle(Vector2(-10, -14), 10.0, Color(1, 1, 1, 0.8))
+	var r := RADIUS + 4.0
+	draw_texture_rect(PICTURE, Rect2(-r, -r, 2.0 * r, 2.0 * r), false)

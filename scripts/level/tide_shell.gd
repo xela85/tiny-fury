@@ -2,11 +2,9 @@ extends Node2D
 ## Tide shell: a big pink conch lying on the sand. Two seconds before the sea
 ## starts to move it glows, hums softly and puffs bubbles, with a little arrow
 ## showing which way the water will go (up = rising). Wordless: a child learns
-## "the shell shines -> the sea moves". Origin on the sand. Drawn in code.
+## "the shell shines -> the sea moves". Origin on the sand. Painted.
 
-const SHELL := Color("#ffb3c7")
-const SHELL_DARK := Color("#d9718e")
-const INSIDE := Color("#fff1e0")
+const PICTURE := preload("res://assets/ai/objets/shell.png")
 const GLOW := Color("#fff27a")
 
 var _tide: Node2D
@@ -38,18 +36,7 @@ func _draw() -> void:
 	if _glow > 0.0:
 		var pulse := 0.6 + 0.4 * sin(_time * 10.0)
 		draw_circle(Vector2(0, -26), 46.0 * (0.8 + 0.2 * pulse), Color(GLOW, 0.35 * _glow))
-	var pts := PackedVector2Array()
-	for i in 13:
-		var a := PI + PI * float(i) / 12.0
-		pts.append(Vector2(cos(a) * 34.0, sin(a) * 30.0 - 4.0))
-	pts.append(Vector2(30, 2))
-	pts.append(Vector2(-30, 2))
-	draw_colored_polygon(pts, SHELL)
-	draw_polyline(pts, SHELL_DARK, 3.0, true)
-	for k in 5:
-		var x := -24.0 + 12.0 * k
-		draw_line(Vector2(x * 0.3, -2), Vector2(x, -26 + absf(x) * 0.3), SHELL_DARK, 2.0, true)
-	draw_circle(Vector2(0, -2), 8.0, INSIDE)
+	draw_texture_rect(PICTURE, Rect2(-36, -60, 72, 62), false)
 	if _glow > 0.05 and _tide != null:
 		var dir := arrow_for(_tide.call(&"rising_next"))
 		var c := Vector2(0, -86) + dir * sin(_time * 6.0) * 4.0

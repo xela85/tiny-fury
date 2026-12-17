@@ -15,7 +15,7 @@ const FAR_SCALE := 0.45
 const PUSH := Vector2(-380, -380)
 const FILL := Color(0.75, 0.93, 1.0, 0.95)
 const EDGE := Color("#3f7fae")
-const SHINE := Color(1, 1, 1, 0.8)
+const PICTURE := preload("res://assets/ai/objets/ice.png")
 
 var start := Vector2.ZERO
 var land := Vector2.ZERO
@@ -147,13 +147,11 @@ func _burst(amount: int) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2(-SIZE / 2.0, -SIZE), Vector2(SIZE, SIZE))
-	draw_rect(r, FILL)
-	draw_rect(r, EDGE, false, 5.0)
-	# Cracks (it breaks easily!) and a shine.
+	draw_texture_rect(PICTURE, r, false)
+	# Cracks (it breaks easily!).
 	var c := r.get_center()
 	draw_polyline(PackedVector2Array([c + Vector2(-26, -20), c + Vector2(-4, -2), c + Vector2(-12, 18)]), EDGE, 3.0)
 	draw_polyline(PackedVector2Array([c + Vector2(-4, -2), c + Vector2(22, 6)]), EDGE, 3.0)
-	draw_line(r.position + Vector2(12, 14), r.position + Vector2(34, 10), SHINE, 5.0)
 	# Snow puffs at the bottom while it slides.
 	if not flying:
 		var k := fmod(_t * 8.0, 1.0)

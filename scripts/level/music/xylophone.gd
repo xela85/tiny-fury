@@ -20,7 +20,8 @@ const KEY_SIZE := Vector2(104, 28)
 const DIP := 10.0
 const DIP_TIME := 0.25
 const NOTE_LIFE := 1.2
-const PEG := Color("#f4e3b5")
+const PICTURE := preload("res://assets/ai/musique/key.png")
+const Painted := preload("res://scripts/fx/painted_bar.gd")
 
 @export var count := 6
 ## Distance between the left edges of two keys (px).
@@ -134,15 +135,9 @@ func _draw() -> void:
 		var degree := degree_of(i, count, rise, first_note)
 		var col := Beat.note_color(degree)
 		var r := Rect2(keys[i].position, KEY_SIZE)
-		# Little shadow, then the bar with a lit top and its two pegs.
-		draw_rect(Rect2(r.position + Vector2(4, 8), r.size), Color(0, 0, 0, 0.18))
-		draw_rect(r.grow(3.0), Beat.EDGE)
-		draw_rect(r, col)
-		draw_rect(Rect2(r.position + Vector2(4, 3), Vector2(r.size.x - 8, 7)), col.lightened(0.35))
-		draw_rect(Rect2(r.position + Vector2(0, r.size.y - 7), Vector2(r.size.x, 7)), col.darkened(0.2))
-		for px in [16.0, r.size.x - 16.0]:
-			draw_circle(r.position + Vector2(px, r.size.y / 2.0), 5.0, Beat.EDGE)
-			draw_circle(r.position + Vector2(px, r.size.y / 2.0), 3.5, PEG)
+		# Little shadow, then the painted bar in the colour of its note.
+		Painted.bar(self, PICTURE, Rect2(r.position + Vector2(1, 5), r.size).grow(3.0), Color(0, 0, 0, 0.18))
+		Painted.bar(self, PICTURE, r.grow(3.0), col)
 		if played[i]:
 			var glow := 0.25 + 0.15 * sin(_time * 4.0 + i)
 			draw_rect(Rect2(r.position + Vector2(10, -6), Vector2(r.size.x - 20, 4)), Color(1, 1, 0.8, glow))

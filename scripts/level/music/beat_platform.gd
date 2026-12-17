@@ -10,6 +10,10 @@ const Cull := preload("res://scripts/fx/cull.gd")
 
 signal sung(degree: int)
 
+const BEAM := preload("res://assets/ai/musique/beam.png")
+const HEAD := preload("res://assets/ai/musique/head.png")
+const Painted := preload("res://scripts/fx/painted_bar.gd")
+
 const WIDTH := 176.0
 const THICK := 24.0
 ## Height of each hop (px).
@@ -67,19 +71,11 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	var col := Beat.note_color(note)
 	var w := WIDTH / 2.0
-	var lit := col.lerp(Color.WHITE, 0.35 + _glow)
+	var lit := col.lerp(Color.WHITE, _glow)
 	# Stems down to two note heads.
 	for sx in [-w + 18.0, w - 18.0]:
 		draw_line(Vector2(sx, THICK - 2), Vector2(sx, THICK + STEM), Beat.EDGE, 9.0)
 		draw_line(Vector2(sx, THICK - 2), Vector2(sx, THICK + STEM), col.darkened(0.15), 5.0)
-		var head := PackedVector2Array()
-		for i in 14:
-			var a := TAU * i / 14.0
-			head.append(Vector2(sx - 16.0, THICK + STEM + 4.0) + Vector2(cos(a) * 24.0, sin(a) * 16.0).rotated(-0.4))
-		draw_colored_polygon(head, col)
-		draw_polyline(head + PackedVector2Array([head[0]]), Beat.EDGE, 3.0)
+		draw_texture_rect(HEAD, Rect2(sx - 43.0, THICK + STEM - 22.0, 52, 51), false, col)
 	# The beam (the platform).
-	var beam := Rect2(-w, 0, WIDTH, THICK)
-	draw_rect(beam.grow(3.0), Beat.EDGE)
-	draw_rect(beam, col)
-	draw_rect(Rect2(-w + 4, 3, WIDTH - 8, 7), lit)
+	Painted.bar(self, BEAM, Rect2(-w, 0, WIDTH, THICK).grow(4.0), lit)

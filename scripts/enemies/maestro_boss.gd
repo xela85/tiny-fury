@@ -14,6 +14,8 @@ extends "res://scripts/enemies/trex_boss.gd"
 const Pad := preload("res://scripts/enemies/maestro/music_pad.gd")
 const Beat := preload("res://scripts/level/music/beat.gd")
 const Painted := preload("res://scripts/fx/painted.gd")
+const PaintedBar := preload("res://scripts/fx/painted_bar.gd")
+const PODIUM := preload("res://assets/ai/musique/podium.png")
 ## Painted conductor: size of one picture pixel.
 const K := 0.8
 
@@ -316,9 +318,7 @@ func _draw() -> void:
 		Phase.CALM:
 			tilt = 0.25 * minf(_phase_time * 2.0, 1.0) if not hugging else 0.0
 	# Podium.
-	draw_rect(Rect2(-130, -40, 260, 40), Beat.EDGE)
-	draw_rect(Rect2(-126, -36, 252, 34), Color("#9a5a35"))
-	draw_rect(Rect2(-126, -36, 252, 8), Color("#c98a55"))
+	PaintedBar.bar(self, PODIUM, Rect2(-134, -44, 268, 46))
 	_look.position = Vector2(0, -40 + bob)
 	_look.rotation = tilt
 	var anim := &"idle"

@@ -3,7 +3,8 @@ extends Node2D
 ## hamsters that dance (hop, wiggle, spin), a frog on a drum, a bird that
 ## sings, a bunny with a trumpet. When the heroine comes close they get
 ## excited (bigger hops, sparkles, a note). Purely visual, no collision,
-## never an enemy. Origin at the feet. Drawn in code, one canvas item each.
+## never an enemy. Origin at the feet. Painted (assets/ai/musique/), moved in
+## code, one canvas item each.
 
 const Beat := preload("res://scripts/level/music/beat.gd")
 const Painted := preload("res://scripts/fx/painted.gd")
@@ -19,14 +20,16 @@ const Cull := preload("res://scripts/fx/cull.gd")
 
 ## She comes this close (px): they cheer.
 const NEAR := 260.0
-const FUR := Color("#f2b36b")
-const FUR_LIGHT := Color("#fff1d6")
-const PINK := Color("#ff9db5")
-const FROG := Color("#6fd36a")
-const BIRD := Color("#4fb3ff")
-const BUNNY := Color("#f4f0ff")
-const BRASS := Color("#ffd23f")
-
+const FROG := Color("#8ccf5a")
+const FROG_PICTURE := preload("res://assets/ai/musique/frog.png")
+const DRUM := preload("res://assets/ai/musique/drum.png")
+const STICK := preload("res://assets/ai/musique/stick.png")
+const BIRD := preload("res://assets/ai/musique/bird.png")
+const BIRD_OPEN := preload("res://assets/ai/musique/bird_open.png")
+const BUNNY := preload("res://assets/ai/musique/bunny.png")
+const TRUMPET := preload("res://assets/ai/musique/trumpet.png")
+## Row of the bird picture just under its perch: above bobs, below stays.
+const PERCH_ROW := 101.0
 var _clock := 0.0
 var _excited := 0.0
 var _was_near := false
@@ -107,7 +110,7 @@ func _mouth() -> Vector2:
 		"bird":
 			return Vector2(24, -70)
 		"bunny":
-			return Vector2(60, -60)
+			return Vector2(70, -80)
 		_:
 			return Vector2(0, -90)
 
@@ -130,88 +133,43 @@ func _draw() -> void:
 		Beat.draw_quaver(self, n[0], 11.0, Beat.note_color(n[2]), 1.0 - float(n[1]) / 1.1)
 
 
-func _oval(c: Vector2, r: Vector2, col: Color, rot := 0.0) -> void:
-	var pts := PackedVector2Array()
-	for i in 16:
-		var a := TAU * i / 16.0
-		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y).rotated(rot))
-	draw_colored_polygon(pts, col)
-
-
-func _outlined(c: Vector2, r: Vector2, col: Color, rot := 0.0) -> void:
-	_oval(c, r + Vector2(3, 3), Beat.EDGE, rot)
-	_oval(c, r, col, rot)
-
-
-func _eyes(c: Vector2, gap: float, r: float, happy: bool) -> void:
-	for s in [-1.0, 1.0]:
-		var e := c + Vector2(s * gap, 0)
-		if happy:
-			draw_arc(e + Vector2(0, 2), r, PI + 0.4, TAU - 0.4, 6, Beat.EDGE, 3.0)
-		else:
-			draw_circle(e, r, Beat.EDGE)
-			draw_circle(e + Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color.WHITE)
-
-
 func _frog(t: float, p: float) -> void:
-	# A little drum, the frog behind it hitting it with two sticks.
-	_outlined(Vector2(0, -50), Vector2(26, 34), FROG)
-	_oval(Vector2(0, -44), Vector2(16, 22), Color("#d8f5c8"))
-	for s in [-1.0, 1.0]:
-		_outlined(Vector2(s * 14, -86), Vector2(11, 11), FROG)
-		_oval(Vector2(s * 14, -87), Vector2(7, 7), Color.WHITE)
-		draw_circle(Vector2(s * 14, -86), 3.5, Beat.EDGE)
-	draw_arc(Vector2(0, -68), 12.0, 0.3, PI - 0.3, 8, Beat.EDGE, 3.0)
-	var drum := Rect2(-34, -36, 68, 36)
-	draw_rect(drum.grow(3.0), Beat.EDGE)
-	draw_rect(drum, Color("#e8484f"))
-	draw_rect(Rect2(-34, -36, 68, 7), BRASS)
-	_oval(Vector2(0, -38), Vector2(34, 7), Color("#fff6e0"))
+	# The frog behind its little drum, hitting it with two sticks.
+	draw_texture_rect(FROG_PICTURE, Rect2(-39, -102 + 3.0 * p, 78, 89 - 3.0 * p), false)
+	draw_texture_rect(DRUM, Rect2(-36, -44, 72, 44), false)
+	var base := Transform2D(0.0, Vector2(-size if flip else size, size), 0.0, Vector2.ZERO)
 	for s in [-1.0, 1.0]:
 		var up := (1.0 - p) if s < 0.0 else Beat.pulse(t + Beat.beat_length() / 2.0)
-		var hand := Vector2(s * 26, -56 + 8.0 * (1.0 - up))
+		var hand := Vector2(s * 30, -56 + 8.0 * (1.0 - up))
 		var tip := hand + Vector2(-s * 18, 10.0 + 14.0 * (1.0 - up))
-		draw_line(hand, tip, Beat.EDGE, 4.0)
-		draw_circle(tip, 4.0, BRASS)
-		_outlined(hand, Vector2(6, 6), FROG)
+		draw_set_transform_matrix(base * Transform2D((tip - hand).angle(), hand))
+		draw_texture_rect(STICK, Rect2(-6, -4, hand.distance_to(tip) + 11.0, 8), false)
+		draw_set_transform_matrix(base)
+		draw_circle(hand, 7.5, Beat.EDGE)
+		draw_circle(hand, 5.5, FROG)
 
 
-func _bird(t: float, p: float) -> void:
-	# A perch, the bird bobbing and singing, beak opening on the beat.
-	draw_line(Vector2(0, 0), Vector2(0, -34), Beat.EDGE, 8.0)
-	draw_line(Vector2(-22, -34), Vector2(26, -34), Beat.EDGE, 7.0)
-	var y := -4.0 * p
-	_outlined(Vector2(-14, -56 + y), Vector2(14, 7), BIRD.darkened(0.2), 0.5)
-	_outlined(Vector2(0, -54 + y), Vector2(20, 18), BIRD)
-	_oval(Vector2(4, -50 + y), Vector2(11, 11), Color("#fff1c9"))
-	_outlined(Vector2(10, -78 + y), Vector2(14, 13), BIRD)
-	var open := 4.0 + 7.0 * p
-	draw_colored_polygon(PackedVector2Array([Vector2(20, -80 + y), Vector2(36, -78 + y - open * 0.3), Vector2(22, -76 + y)]), BRASS)
-	draw_colored_polygon(PackedVector2Array([Vector2(20, -76 + y), Vector2(34, -74 + y + open * 0.5), Vector2(22, -73 + y)]), BRASS.darkened(0.2))
-	draw_circle(Vector2(12, -82 + y), 3.0, Beat.EDGE)
-	draw_line(Vector2(6, -90 + y), Vector2(2, -100 + y + 4.0 * p), Beat.EDGE, 3.0)
+func _bird(_t_now: float, p: float) -> void:
+	# A perch, the bird bobbing and singing, beak open on the beat.
+	var picture := BIRD_OPEN if p > 0.5 else BIRD
+	var full := Vector2(picture.get_size())
+	var k := 104.0 / full.y
+	var x := -full.x * k / 2.0
+	var perch := -104.0 + PERCH_ROW * k
+	draw_texture_rect_region(picture, Rect2(x, perch - 1.0, full.x * k, -perch + 1.0),
+			Rect2(0, PERCH_ROW, full.x, full.y - PERCH_ROW))
+	var lift := 4.0 * p
+	draw_texture_rect_region(picture, Rect2(x, -104.0 - lift, full.x * k, PERCH_ROW * k + lift),
+			Rect2(0, 0, full.x, PERCH_ROW))
 
 
 func _bunny(t: float, p: float) -> void:
-	var y := -6.0 * p
-	for s in [-1.0, 1.0]:
-		_outlined(Vector2(s * 12, -4), Vector2(12, 6), BUNNY)
-	_outlined(Vector2(0, -38 + y), Vector2(24, 30), BUNNY)
-	_oval(Vector2(0, -34 + y), Vector2(14, 18), Color("#ffe3ec"))
-	var tilt := sin(t * TAU / Beat.beat_length() / 2.0) * 0.12
-	for s in [-1.0, 1.0]:
-		_outlined(Vector2(s * 10, -108 + y), Vector2(7, 22), BUNNY, s * 0.2 + tilt)
-		_oval(Vector2(s * 10, -108 + y), Vector2(3, 15), PINK, s * 0.2 + tilt)
-	_outlined(Vector2(0, -76 + y), Vector2(22, 19), BUNNY)
-	_eyes(Vector2(-2, -80 + y), 9.0, 3.5, _excited > 0.3)
-	draw_circle(Vector2(6, -70 + y), 3.0, PINK.darkened(0.2))
-	# Trumpet, its bell swelling on the beat.
-	var mouth := Vector2(16, -66 + y)
-	draw_line(mouth, mouth + Vector2(30, 4), Beat.EDGE, 8.0)
-	draw_line(mouth, mouth + Vector2(30, 4), BRASS, 4.0)
-	var bell := mouth + Vector2(30, 4)
-	var r := 9.0 + 5.0 * p
-	draw_colored_polygon(PackedVector2Array([bell + Vector2(0, -3), bell + Vector2(16, -r), bell + Vector2(16, r), bell + Vector2(0, 3)]), Beat.EDGE)
-	draw_colored_polygon(PackedVector2Array([bell + Vector2(1, -2), bell + Vector2(14, -r + 2), bell + Vector2(14, r - 2), bell + Vector2(1, 2)]), BRASS)
-	for s in [-1.0, 1.0]:
-		_outlined(mouth + Vector2(8 + s * 4, 10), Vector2(5, 5), BUNNY)
+	# Bobbing on the beat and swaying, the trumpet's bell swelling.
+	var y := 6.0 * p
+	var tilt := sin(t * TAU / Beat.beat_length() / 2.0) * 0.08
+	var base := Transform2D(0.0, Vector2(-size if flip else size, size), 0.0, Vector2.ZERO)
+	draw_set_transform_matrix(base * Transform2D(tilt, Vector2.ZERO))
+	draw_texture_rect(BUNNY, Rect2(-36, -130 - y, 72, 130 + y), false)
+	var s := 1.0 + 0.18 * p
+	draw_texture_rect(TRUMPET, Rect2(20, -73 - y - 13.0 * s, 56 * s, 25 * s), false)
+	draw_set_transform_matrix(base)

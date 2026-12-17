@@ -77,6 +77,32 @@ func test_load_fire_and_land() -> void:
 	await _tree.process_frame
 
 
+func test_swinging_cannon_keeps_swinging_and_fires_nearest_aim() -> void:
+	var cannon: Cannon = Cannon.new()
+	cannon.position = Vector2(200, 600)
+	cannon.target = Vector2(900, 0)
+	cannon.alt_target = Vector2(500, -300)
+	_tree.root.add_child(cannon)
+	var p := _fake_player()
+	p.position = Vector2(120, 540)
+	_tree.root.add_child(p)
+	await _tree.physics_frame
+	await _tree.physics_frame
+	assert_true(cannon.is_loaded(), "loaded")
+	var seen := {}
+	for i in 330: # a bit over 2.6 s at 120 Hz: the barrel moves while she waits
+		await _tree.physics_frame
+		seen[snappedf(cannon.aim, 0.05)] = true
+		if cannon.flying:
+			break
+	assert_true(seen.size() > 3, "the barrel swings while loaded")
+	var landed_main: bool = cannon.flying and not cannon._use_alt
+	assert_true(landed_main, "no input: fired on the main (safe) aim")
+	p.queue_free()
+	cannon.queue_free()
+	await _tree.process_frame
+
+
 func test_ring_cannon_waits_for_a() -> void:
 	var cannon: Cannon = Cannon.new()
 	cannon.position = Vector2(200, 600)

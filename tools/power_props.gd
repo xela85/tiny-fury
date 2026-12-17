@@ -84,6 +84,12 @@ static func _add_gates(root: Node) -> void:
 		for h in node.get_children():
 			if h is Node2D and (h as Node2D).position.x > 0.0:
 				avoid.append((h as Node2D).position.x)
+				# A cannon flies her over what is between: keep gates (and their
+				# crystal) away from where it lands too.
+				for key in [&"target", &"alt_target"]:
+					var landing: Variant = h.get(key)
+					if landing is Vector2 and landing != Vector2.ZERO:
+						avoid.append((h as Node2D).position.x + (landing as Vector2).x)
 	for group in TIMED_NODES:
 		var node := root.get_node_or_null(group)
 		if node == null:

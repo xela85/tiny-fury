@@ -11,7 +11,7 @@ OUT=build/screenshots
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
-# name|scene|frame[|right][|jump] — all shots are taken in ONE Godot launch (faster on CI).
+# name|scene|frame[|right][|jump][|at=x,y] — all shots are taken in ONE Godot launch (faster on CI).
 SHOTS=(
 	"01_titre|res://scenes/ui/title.tscn|60"
 	"02_carte|res://scenes/ui/world_map.tscn|60"
@@ -27,6 +27,7 @@ SHOTS=(
 	"12_nuages|res://scenes/levels/nuages_5_1.tscn|150|right|jump"
 	"13_cirque|res://scenes/levels/cirque_11_1.tscn|150|right|jump"
 	"14_horloge|res://scenes/levels/horloge_12_1.tscn|150|right|jump"
+	"15_coucou|res://scenes/levels/horloge_12_1.tscn|210|at=2420,-2700"
 )
 
 args=()

@@ -18,6 +18,7 @@ extends SceneTree
 ##                                    repeatable: several scenes in ONE Godot launch (much faster
 ##                                    than one launch per scene); one frame each, saved as <name>.
 ##                                    "right" / "jump" are optional. --jpg, --width apply to all.
+##                                    "at=2420,-2700" teleports the heroine there first (boss arenas).
 ## Images are written to build/screenshots/<prefix>_<frame>.png (or .jpg).
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
@@ -81,6 +82,10 @@ func _parse_args(args: PackedStringArray) -> void:
 				"name": parts[0], "scene": parts[1], "frame": int(parts[2]),
 				"right": parts.has("right"), "jump": parts.has("jump"),
 			})
+			for part in parts:
+				if part.begins_with("at="):
+					var at := part.trim_prefix("at=").split(",")
+					_shots.back()["at"] = Vector2(float(at[0]), float(at[1]))
 		elif arg.begins_with("--prefix="):
 			_prefix = arg.trim_prefix("--prefix=")
 		else:
@@ -109,6 +114,9 @@ func _run() -> void:
 		_hold_right = shot["right"]
 		_jump = shot["jump"]
 		_name = shot["name"]
+		var at: Vector2 = shot.get("at", Vector2(_start_x, _start_y))
+		_start_x = at.x
+		_start_y = at.y
 		if not await _take(shot["scene"], frames):
 			ok = false
 	quit(0 if ok else 1)

@@ -43,3 +43,10 @@ func test_spotlight_soft_edge() -> void:
 	assert_eq(Spot.light_at(500.0, 500.0), 0.0)
 	var mid := Spot.light_at(300.0, 500.0)
 	assert_true(mid > 0.0 and mid < 1.0, "smooth between")
+
+
+func test_spotlight_only_at_the_circus() -> void:
+	var Arena := load("res://scripts/level/boss_arena.gd")
+	assert_true(Arena.spotlight_wanted("res://scenes/levels/cirque_11_1.tscn"))
+	assert_false(Arena.spotlight_wanted("res://scenes/levels/jungle_1_1.tscn"))
+	assert_false(Arena.spotlight_wanted(""))

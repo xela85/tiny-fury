@@ -102,8 +102,17 @@ func start_fight() -> void:
 	fight_started.emit()
 
 
-## The stage dims, a soft spotlight follows the boss (and a small one the heroine).
+## Pure: only the Circus level has the stage-show spotlight on its boss.
+static func spotlight_wanted(level_scene_path: String) -> bool:
+	return level_scene_path.get_file().begins_with("cirque_")
+
+
+## The stage goes dark, a cone of light follows the boss (and a small one the heroine).
 func _start_spotlight(player: Node2D) -> void:
+	# Only the Circus boss (Triclown) has its stage-show spotlight.
+	var level := get_parent()
+	if level == null or not spotlight_wanted(level.scene_file_path):
+		return
 	spotlight = BossSpotlight.new()
 	spotlight.boss = boss
 	spotlight.player = player

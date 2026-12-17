@@ -1,14 +1,17 @@
 extends CanvasLayer
-## Boss fight mood: the stage dims and a soft spotlight follows the boss (a smaller one
-## follows the heroine so she never gets lost). Alpha overlay only, see spotlight.gdshader.
+## Boss fight mood, like a stage show: the room goes almost black and a real cone of light
+## falls on the boss and follows him (a small dim glow follows the heroine so she never gets
+## lost). Alpha overlay only, see spotlight.gdshader.
 ## Layer 5: above the world, below the watercolor filter (9) and the HUD (10).
 ## Added by boss_arena.gd when the fight starts, faded out when the boss is calmed.
 
 const Shader_ := preload("res://scripts/fx/spotlight.gdshader")
 const FADE_IN := 1.2
 const FADE_OUT := 1.0
-## The boss is lit around his middle, not his feet (px above his origin).
-const BOSS_LIFT := 140.0
+## Half-width (px, at 1080p) of the cone where it reaches the floor, and where it starts
+## above the top of the screen.
+const CONE_RADIUS := 360.0
+const APEX_ABOVE := 400.0
 const HERO_LIFT := 70.0
 ## A bit of life: the beam breathes (fraction of the radius).
 const SHIMMER := 0.025
@@ -83,10 +86,10 @@ func _follow() -> void:
 	var win := get_viewport().get_visible_rect().size
 	var k := win.y / 1080.0
 	if is_instance_valid(boss):
-		var p := xf * (boss.global_position + Vector2(0, -BOSS_LIFT))
-		_mat.set_shader_parameter(&"boss_pos", p)
-		_mat.set_shader_parameter(&"boss_radius", Vector2(620, 560) * k * scale)
+		_mat.set_shader_parameter(&"boss_pos", xf * boss.global_position)
+		_mat.set_shader_parameter(&"cone_radius", CONE_RADIUS * k * scale)
+		_mat.set_shader_parameter(&"apex_y", -APEX_ABOVE * k)
 	if is_instance_valid(player):
 		_mat.set_shader_parameter(&"hero_pos", xf * (player.global_position + Vector2(0, -HERO_LIFT)))
-		_mat.set_shader_parameter(&"hero_radius", Vector2(300, 300) * k * scale)
+		_mat.set_shader_parameter(&"hero_radius", Vector2(230, 230) * k * scale)
 	_mat.set_shader_parameter(&"shimmer", shimmer(_clock))

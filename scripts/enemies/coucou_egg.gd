@@ -99,6 +99,18 @@ func crack() -> void:
 
 func _draw() -> void:
 	var a := age()
+	if a < CRACK_AT and _rewinding():
+		# Flying back AT him: golden glow + a trail of ghost eggs behind it
+		# (the way it came from), bigger on the last stretch into the beak.
+		draw_set_transform(Vector2.ZERO, -rotation)
+		for k in range(4, 0, -1):
+			var g := path(a + k * 0.06, from, to, floor_left) - global_position
+			draw_circle(g, RADIUS * (0.95 - k * 0.12), Color(1, 0.8, 0.2, 0.55 - k * 0.1))
+		draw_circle(Vector2.ZERO, RADIUS + 16.0, Color(1, 0.85, 0.3, 0.5))
+		draw_arc(Vector2.ZERO, RADIUS + 16.0, 0, TAU, 20, Color(1, 0.6, 0.1, 0.8), 3.0, true)
+		draw_set_transform(Vector2.ZERO)
+		var big := 1.0 + 0.5 * clampf(1.0 - a / 0.4, 0.0, 1.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * big)
 	if a < CRACK_AT:
 		var pts := PackedVector2Array()
 		for k in 20:
@@ -111,6 +123,7 @@ func _draw() -> void:
 		draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 2.5, true)
 		if a > CRACK_AT - 0.6:
 			draw_polyline(PackedVector2Array([Vector2(-18, 0), Vector2(-8, -6), Vector2(0, 2), Vector2(8, -6), Vector2(18, 0)]), INK, 2.0, true)
+		draw_set_transform(Vector2.ZERO)
 		return
 	# A chick hopping off (upright, fading).
 	var u := (a - CRACK_AT) / (GONE_AT - CRACK_AT)

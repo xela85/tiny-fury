@@ -147,3 +147,9 @@ func test_cassette_whirr_rises_with_speed() -> void:
 	assert_true(ResourceLoader.exists("res://assets/audio/sfx/tape.wav"), "tape loop")
 	assert_true(SfxScript.tape_pitch(3.0) > SfxScript.tape_pitch(2.0))
 	assert_true(SfxScript.tape_pitch(2.0) > SfxScript.tape_pitch(1.0))
+
+
+func test_egg_knocks_coucou_back() -> void:
+	# The returning egg visibly hits him: a jolt back into his clock, then still.
+	assert_true(Coucou.knockback(1.0).x > 50.0, "knocked back at the hit")
+	assert_eq(Coucou.knockback(0.0), Vector2.ZERO, "still afterwards")

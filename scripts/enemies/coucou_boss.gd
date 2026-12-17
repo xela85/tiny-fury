@@ -38,6 +38,9 @@ const FALL_TIME := 1.0
 const MIN_THROW_DIST := 360.0
 ## After this long without a swallowed egg, a bubble shows LB + egg arrow.
 const HINT_AFTER := 9.0
+## The "BONK!" when an egg flies back into his beak: how long his reaction
+## lasts (knocked back, egg bulging down his throat, shocked eyes, a burst).
+const GULP_TIME := 1.1
 
 const WOOD := Color("#7a4a26")
 const WOOD_DARK := Color("#4a2a16")
@@ -50,6 +53,7 @@ const BELLY := Color("#fff1d0")
 const BEAK := Color("#ffc23a")
 const CREST := Color("#ff7a3a")
 const INK := Color("#2b1d3a")
+const SHELL_TINT := Color("#fff6e0")
 
 signal swallowed(count: int)
 
@@ -65,6 +69,8 @@ var _since_hit := 0.0
 var _fall_y := 0.0
 var _flap := 0.0
 var _hint_shown := false
+## 1 just after an egg flew back into his beak, down to 0 over GULP_TIME.
+var gulp := 0.0
 ## Nothing happens before she walks into the arena.
 var active := false
 
@@ -103,6 +109,16 @@ func is_dizzy() -> bool:
 	return phase == Phase.DIZZY or phase == Phase.CALM or phase == Phase.FALL
 
 
+## Pure: how far the egg knocks him back (into his clock and up), 1 = it
+## just hit, 0 = over: a sharp jolt, then a wobble back into place.
+static func knockback(g: float) -> Vector2:
+	if g <= 0.0:
+		return Vector2.ZERO
+	var k := 1.0 - g
+	var jolt := exp(-k * 4.0) * cos(k * 14.0)
+	return Vector2(70.0, -24.0) * jolt
+
+
 ## Pure: when he throws, by seconds out, after `swallowed_count` eggs.
 static func throws_for(swallowed_count: int) -> Array[float]:
 	return THROWS_CROSS if swallowed_count >= CROSS_FROM else THROWS
@@ -122,6 +138,7 @@ static func throw_target(bx: float, px: float, lo: float, hi: float) -> float:
 
 func _physics_process(delta: float) -> void:
 	_wobble_time += delta
+	gulp = move_toward(gulp, 0.0, delta / GULP_TIME)
 	if not active:
 		queue_redraw()
 		return
@@ -199,12 +216,18 @@ func _throw() -> void:
 ## An egg flew back into his beak (rewind). True if it counts.
 func swallow(_egg: Node) -> bool:
 	if not can_swallow(phase):
-		Fx.sparkle(beak(), GOLD, 8)
+		# Still a visible BONK (he gulps it), it just doesn't count twice.
+		if phase != Phase.CALM:
+			gulp = 1.0
+			_sfx("egg_back", 1.1)
+		Fx.sparkle(beak(), GOLD, 12)
 		return false
 	hits += 1
 	brain.hits = hits
 	_since_hit = 0.0
 	_hint_shown = false
+	gulp = 1.0
+	Fx.hitstop(0.08)
 	_sfx("egg_back", 1.0)
 	_sfx("boss_hit", 1.1)
 	Fx.sparkle(beak(), Color("#fff27a"), 30)
@@ -291,6 +314,7 @@ func _draw() -> void:
 	elif out > 0.02:
 		_draw_spring(DOOR + Vector2(-26, 0), body + Vector2(40, 0))
 	if out > 0.02 or phase == Phase.CALM:
+		body += knockback(gulp)
 		_draw_bird(body)
 	_draw_door()
 	_draw_hits()
@@ -371,7 +395,9 @@ func _draw_spring(a: Vector2, b: Vector2) -> void:
 func _draw_bird(c: Vector2) -> void:
 	var dizzy := phase == Phase.DIZZY or phase == Phase.CALM or phase == Phase.FALL
 	var sq := _visual.scale
-	var r := 62.0
+	var k := 1.0 - gulp
+	# Swallowing: his body swells as the egg goes down (gulp 1 -> 0).
+	var r := 62.0 * (1.0 + (0.16 * sin(PI * minf(k / 0.7, 1.0)) if gulp > 0.0 else 0.0))
 	# Golden glow: time does not touch him.
 	draw_circle(c, r + 26.0 + 4.0 * sin(_wobble_time * 4.0), Color(1, 0.85, 0.3, 0.18))
 	# Tail feathers.
@@ -390,6 +416,12 @@ func _draw_bird(c: Vector2) -> void:
 		var t := i * TAU / 20.0
 		belly.append(c + Vector2(-14 + cos(t) * r * 0.55, 16 + sin(t) * r * 0.6))
 	draw_colored_polygon(belly, BELLY)
+	if gulp > 0.0 and k < 0.7:
+		# The egg, seen bulging down from the beak into his belly.
+		var u := k / 0.7
+		var eg := c + Vector2(-r + 10.0, 6.0).lerp(Vector2(-10.0, 22.0), u)
+		draw_circle(eg, 22.0 * (1.0 - 0.3 * u), Color(SHELL_TINT, 0.9))
+		draw_arc(eg, 22.0 * (1.0 - 0.3 * u), 0, TAU, 16, Color(INK, 0.5), 2.0, true)
 	# Crest: three dino spikes.
 	for i in 3:
 		var base := c + Vector2(-20 + i * 24.0, -r * 0.85)
@@ -400,11 +432,15 @@ func _draw_bird(c: Vector2) -> void:
 	var wb := c + Vector2(14, 4)
 	draw_colored_polygon(PackedVector2Array([wb, wb + Vector2(46, -10).rotated(fl), wb + Vector2(40, 26).rotated(fl), wb + Vector2(0, 30)]), FEATHER_DARK)
 	# Eyes (big, round) and beak (wide open when throwing or swallowing).
+	var shocked := gulp > 0.45
 	for ex: float in [-30.0, 2.0]:
 		var e := c + Vector2(ex, -18)
-		draw_circle(e, 17.0, Color.WHITE)
-		draw_arc(e, 17.0, 0, TAU, 18, INK, 2.5, true)
-		if dizzy:
+		var er := 23.0 if shocked else 17.0
+		draw_circle(e, er, Color.WHITE)
+		draw_arc(e, er, 0, TAU, 18, INK, 2.5, true)
+		if shocked:
+			draw_circle(e, 4.0, INK) # tiny pupils: "!!"
+		elif dizzy:
 			draw_arc(e, 8.0, _flap * 8.0, _flap * 8.0 + 4.5, 10, INK, 3.0, true)
 		else:
 			draw_circle(e + Vector2(-4, 2), 8.0, INK)
@@ -415,11 +451,27 @@ func _draw_bird(c: Vector2) -> void:
 			gape = maxf(gape, 1.0 - absf(_phase_time - t) / 0.3)
 	if phase == Phase.DIZZY and _phase_time < 0.4:
 		gape = 1.0
+	if gulp > 0.75:
+		gape = 1.4
 	var bk := c + Vector2(-r + 4, 6)
 	draw_colored_polygon(PackedVector2Array([bk + Vector2(14, -16), bk + Vector2(-58, -4 - 10 * gape), bk + Vector2(10, 2)]), BEAK)
 	draw_colored_polygon(PackedVector2Array([bk + Vector2(10, 2), bk + Vector2(-48, 6 + 18 * gape), bk + Vector2(14, 16)]), Color("#f0a020"))
-	# Rosy cheek.
-	draw_circle(c + Vector2(-34, 14), 10.0, Color(1, 0.5, 0.55, 0.5))
+	# Rosy cheek (puffed and red when the egg hits).
+	draw_circle(c + Vector2(-34, 14), 10.0 + 8.0 * gulp, Color(1, 0.45, 0.5, 0.5 + 0.3 * gulp))
+	if gulp > 0.6:
+		# "BONK!": a gold burst at the beak where the egg went in.
+		var at := bk + Vector2(-40, 4)
+		var g2 := (gulp - 0.6) / 0.4
+		var pts := PackedVector2Array()
+		for i in 16:
+			var rr := (48.0 if i % 2 == 0 else 22.0) * (1.6 - 0.6 * g2)
+			pts.append(at + Vector2.from_angle(i * TAU / 16.0 + 0.2) * rr)
+		draw_colored_polygon(pts, Color(1, 0.93, 0.35, g2))
+		draw_polyline(pts + PackedVector2Array([pts[0]]), Color(1, 0.55, 0.1, g2), 3.0, true)
+		# Little shock lines around his head.
+		for i in 5:
+			var d := Vector2.from_angle(-PI * 0.9 + i * 0.4)
+			draw_line(c + d * (r + 18.0), c + d * (r + 40.0), Color(INK, g2), 4.0, true)
 	if dizzy:
 		for i in 3:
 			var ang := _flap * 3.0 + i * TAU / 3.0

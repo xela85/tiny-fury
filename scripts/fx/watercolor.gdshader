@@ -3,7 +3,7 @@ shader_type canvas_item;
 // paper grain, slightly wobbly pigment edges, darker pigment pooling at colour edges,
 // soft blotchy colour variation and a touch of granulation. Cheap: 5 screen taps + value noise.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float intensity : hint_range(0.0, 1.0) = 1.0;
 uniform vec2 view_size = vec2(1920.0, 1080.0);
 // Canvas transform of the level camera, so pigment blotches stick to the world.
@@ -17,6 +17,14 @@ uniform float grain_strength = 0.10;
 uniform float paper_mix = 0.10;
 // Keep colours vivid for kids: paper and pooling slightly dull them.
 uniform float saturation = 1.12;
+// Light (per world mood, see watercolor.gd): soft bloom around bright parts, slanting
+// light shafts from the top, a gentle vignette and a colour grade.
+uniform float bloom = 0.3;
+uniform float bloom_threshold = 0.6;
+uniform float shafts = 0.0;
+uniform vec3 shaft_color : source_color = vec3(1.0, 0.95, 0.75);
+uniform float vignette = 0.2;
+uniform vec3 grade : source_color = vec3(1.0, 1.0, 1.0);
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -76,6 +84,26 @@ void fragment() {
 	float paper = fibres * 0.6 + grain * 0.4;
 	col *= 1.0 + paper * 2.0 * grain_strength * intensity;
 	col = mix(col, col * paper_color + (1.0 - col) * paper_color * 0.15, paper_mix * intensity);
+
+	// Bloom: the blurred bright parts glow back over the picture ("screen" blend keeps colours).
+	vec3 blur = textureLod(screen_tex, SCREEN_UV, 3.0).rgb * 0.4
+			+ textureLod(screen_tex, SCREEN_UV, 5.0).rgb * 0.35
+			+ textureLod(screen_tex, SCREEN_UV, 7.0).rgb * 0.25;
+	vec3 glow = max(blur - vec3(bloom_threshold), vec3(0.0)) * (bloom * 2.6);
+	col = 1.0 - (1.0 - col) * (1.0 - clamp(glow, 0.0, 0.85));
+
+	// Light shafts: slow slanting beams, strongest at the top of the screen.
+	if (shafts > 0.0) {
+		float r = SCREEN_UV.x + SCREEN_UV.y * 0.5;
+		float beams = (0.5 + 0.5 * sin(r * 9.0 + TIME * 0.2)) * (0.5 + 0.5 * sin(r * 23.0 - TIME * 0.13 + 1.7));
+		float fade = pow(clamp(1.0 - SCREEN_UV.y, 0.0, 1.0), 1.4);
+		col += shaft_color * beams * beams * fade * shafts * 0.55;
+	}
+
+	// Vignette and colour grade.
+	float edge_dist = length((SCREEN_UV - 0.5) * vec2(1.15, 1.0));
+	col *= 1.0 - smoothstep(0.38, 1.0, edge_dist) * vignette;
+	col *= mix(vec3(1.0), grade, intensity);
 
 	col = mix(vec3(luma(col)), col, mix(1.0, saturation, intensity));
 	COLOR = vec4(clamp(col, 0.0, 1.0), 1.0);

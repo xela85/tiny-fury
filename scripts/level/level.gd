@@ -131,6 +131,9 @@ func _ready() -> void:
 	_sway_background()
 	GroundDressing.dress(self)
 	AmbientLights.add_to(self)
+	var filter := get_node_or_null(^"/root/Watercolor")
+	if filter != null and filter.has_method(&"set_world"):
+		filter.call(&"set_world", AmbientLights.world_of(scene_file_path))
 	hud = HudScene.instantiate() as Hud
 	hud.name = "HUD"
 	add_child(hud)
@@ -439,3 +442,10 @@ func restart() -> void:
 	player.controls_enabled = true
 	player.set_respawn_point(spawn_point())
 	player.respawn()
+
+
+func _exit_tree() -> void:
+	# Menus get the default light again.
+	var filter := get_node_or_null(^"/root/Watercolor")
+	if filter != null and filter.has_method(&"set_world"):
+		filter.call(&"set_world", "")

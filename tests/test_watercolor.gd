@@ -42,3 +42,18 @@ func test_world_scale_follows_camera_zoom() -> void:
 	assert_almost_eq(WatercolorScript.world_scale_of(Transform2D.IDENTITY), 1.0)
 	assert_almost_eq(WatercolorScript.world_scale_of(Transform2D(0.0, Vector2(2.0, 2.0), 0.0, Vector2(50, 0))), 2.0)
 	assert_almost_eq(WatercolorScript.world_scale_of(Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)), 1.0)
+
+
+func test_every_world_with_lights_has_a_mood() -> void:
+	for world: String in ["jungle", "volcan", "banquise", "plage", "bonbons", "jardin", "lune", "musique", "poney", "horloge", "cirque", "nuages"]:
+		assert_true(WatercolorScript.MOODS.has(world), "mood for %s" % world)
+	assert_almost_eq(float(WatercolorScript.mood_for("title")["shafts"]), 0.0)
+
+
+func test_set_world_feeds_the_shader() -> void:
+	var filter: CanvasLayer = WatercolorScript.new()
+	_tree.root.add_child(filter)
+	filter.set_world("horloge")
+	var mat := (filter.get_node("Filter") as ColorRect).material as ShaderMaterial
+	assert_almost_eq(float(mat.get_shader_parameter("shafts")), float(WatercolorScript.MOODS["horloge"]["shafts"]))
+	filter.free()

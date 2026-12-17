@@ -15,6 +15,9 @@ var _on := false
 var _t := 0.0
 var _veil: ColorRect
 var _clock: Control
+## Frames left drawing the (invisible) veil at level start, so WebGL compiles
+## its shader then and not on the first rewind (that was a hitch).
+var _warmup := 3
 
 
 func _ready() -> void:
@@ -31,7 +34,7 @@ func _ready() -> void:
 	_clock.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clock.draw.connect(_draw_clock)
 	add_child(_clock)
-	visible = false
+	visible = true
 
 
 func set_on(on: bool) -> void:
@@ -42,6 +45,11 @@ func set_on(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if _warmup > 0:
+		_warmup -= 1
+		(_veil.material as ShaderMaterial).set_shader_parameter(&"amount", 0.0)
+		if _warmup > 0 or _on:
+			return
 	amount = move_toward(amount, 1.0 if _on else 0.0, delta * FADE)
 	if amount <= 0.0 and not _on:
 		visible = false

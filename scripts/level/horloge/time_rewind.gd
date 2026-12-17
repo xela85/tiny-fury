@@ -85,6 +85,12 @@ func _ready() -> void:
 	_prompt = Prompt.new()
 	_prompt.name = "RewindPrompt"
 	add_child(_prompt)
+	# Load the backwards music now, not on the first press (web freeze).
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"prepare_rewind"):
+		var level := get_parent()
+		var track: Variant = level.get(&"music") if level != null else null
+		sfx.call(&"prepare_rewind", [String(track) if track != null else "", "boss_loop"])
 
 
 func bind(p: CharacterBody2D) -> void:

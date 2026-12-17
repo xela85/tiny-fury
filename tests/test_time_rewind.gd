@@ -119,3 +119,17 @@ func test_holding_rewind_brings_her_back() -> void:
 	assert_true(not bool(tr.get(&"rewinding")), "stops on release")
 	level.queue_free()
 	await _tree.process_frame
+
+
+func test_backwards_music_is_ready_before_the_first_rewind() -> void:
+	# Regression: on the web the reversed song was decoded on the first press
+	# (a long freeze). The level now loads it up front.
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	await _tree.process_frame
+	var sfx: Node = _tree.root.get_node("Sfx")
+	var cache: Dictionary = sfx.get(&"_rev_cache")
+	assert_true(cache.has("horloge_loop"), "level music reversed in advance")
+	assert_true(cache.has("boss_loop"), "boss music reversed in advance")
+	level.queue_free()
+	await _tree.process_frame

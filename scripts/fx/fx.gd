@@ -36,6 +36,10 @@ var _hitstop_end_usec := 0
 ## counts frames (1/60 s each) instead of wall-clock time. Set by tests/run_tests.gd.
 var frame_clock := false
 var _frame_clock_usec := 0
+## Quasi gel, pas 0 : avec un delta nul, Godot calcule la vitesse d'une
+## plateforme mobile (nuage, radeau) en divisant par 0 → position NaN pour la
+## joueuse qui est dessus (bot Nuages, tour 8).
+const HITSTOP_TIME_SCALE := 0.0001
 var _time_scale_before_hitstop := 1.0
 
 var _slowmo_tween: Tween
@@ -108,7 +112,7 @@ func _update_shake(delta: float) -> void:
 
 # --- Hitstop ----------------------------------------------------------------
 
-## Freezes the game for 40..120 ms (Engine.time_scale = 0). Calling it again
+## Freezes the game for 40..120 ms (quasi gel : Engine.time_scale = HITSTOP_TIME_SCALE). Calling it again
 ## while frozen extends the freeze; the original time scale is always restored.
 func hitstop(duration: float) -> void:
 	duration = clamp_hitstop(duration)
@@ -119,7 +123,7 @@ func hitstop(duration: float) -> void:
 		_hitstop_end_usec = end
 	else:
 		_hitstop_end_usec = maxi(_hitstop_end_usec, end)
-	Engine.time_scale = 0.0
+	Engine.time_scale = HITSTOP_TIME_SCALE
 
 
 ## Ralenti de victoire : Engine.time_scale = `scale` pendant `duration` s

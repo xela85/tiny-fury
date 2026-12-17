@@ -59,6 +59,16 @@ func test_hitstop_duration_is_clamped() -> void:
 	assert_almost_eq(FxScript.clamp_hitstop(1.0), 0.12)
 
 
+func test_hitstop_never_sets_a_zero_time_scale() -> void:
+	# time_scale 0 -> delta 0 -> NaN platform velocity (nuage mobile) -> joueuse en NaN.
+	var fx := _make_fx()
+	Engine.time_scale = 1.0
+	fx.hitstop(0.05)
+	assert_true(Engine.time_scale > 0.0, "hitstop keeps a tiny positive scale")
+	fx._update_hitstop(Time.get_ticks_usec() + 1_000_000)
+	assert_almost_eq(Engine.time_scale, 1.0, 0.001, "restored:")
+
+
 func test_hitstop_restores_time_scale_after_repeated_calls() -> void:
 	var fx := _make_fx()
 	Engine.time_scale = 1.0

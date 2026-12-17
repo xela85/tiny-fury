@@ -62,6 +62,10 @@ var _music_name := ""
 ## (`<name>_rev`, made by tools/music/synth.py --rev).
 var _music_rev: AudioStreamPlayer
 var music_rewinding := false
+## Reversed tracks already loaded (and registered as Web Audio samples on the
+## web), by music name: loading one on the first rewind froze the game.
+var _rev_cache: Dictionary[String, AudioStream] = {}
+var _rev_speed := -1.0
 ## Names of the last HISTORY_SIZE effects played, oldest first (debug ring buffer).
 var history: Array[String] = []
 
@@ -182,20 +186,48 @@ static func mirror_position(pos: float, length: float) -> float:
 	return fposmod(length - pos, length)
 
 
+## Loads the reversed versions of these tracks NOW (level start) so the
+## first rewind never stutters. On the web, music plays as Web Audio samples:
+## a track is decoded whole on its first play, which took a long freeze for a
+## 2-minute song. Registering it here pays that while the level loads.
+func prepare_rewind(track_names: Array) -> void:
+	for n in track_names:
+		var track := String(n)
+		if track == "" or _rev_cache.has(track):
+			continue
+		var rev := load_stream(MUSIC_DIR, track + "_rev")
+		if rev == null:
+			continue
+		set_loop(rev, true)
+		if OS.has_feature("web") and AudioServer.has_method(&"register_stream_as_sample") \
+				and not AudioServer.is_stream_registered_as_sample(rev):
+			AudioServer.register_stream_as_sample(rev)
+		_rev_cache[track] = rev
+
+
+func _rev_stream() -> AudioStream:
+	if _music_name == "":
+		return null
+	if not _rev_cache.has(_music_name):
+		prepare_rewind([_music_name])
+	return _rev_cache.get(_music_name)
+
+
 ## Time rewind (Clock world): `on` swaps the music for the same track played
 ## backwards, from the mirrored position, so releasing picks the song up
 ## exactly where the rewind left it. `speed` = rewind speed (pitch), 0 pauses.
 ## Without a reversed file the music just slows down and drops in pitch.
+## Called every physics frame: only changes cost anything.
 func music_rewind(on: bool, speed := 1.0) -> void:
 	if _music == null or _music.stream == null:
 		return
-	var rev := load_stream(MUSIC_DIR, _music_name + "_rev") if _music_name != "" else null
 	if on and not music_rewinding:
 		music_rewinding = true
+		_rev_speed = -1.0
+		var rev := _rev_stream()
 		if rev == null:
 			_music.pitch_scale = 0.7
 			return
-		set_loop(rev, true)
 		var length := _music.stream.get_length()
 		var pos := _music.get_playback_position() if _music.playing else 0.0
 		_music.stream_paused = true
@@ -214,8 +246,9 @@ func music_rewind(on: bool, speed := 1.0) -> void:
 			_music.play(mirror_position(rpos, length))
 		else:
 			_music.stream_paused = false
-	if on and (_music_rev.playing or _music_rev.stream_paused):
-		_music_rev.stream_paused = on and speed <= 0.0
+	if on and speed != _rev_speed and (_music_rev.playing or _music_rev.stream_paused):
+		_rev_speed = speed
+		_music_rev.stream_paused = speed <= 0.0
 		_music_rev.pitch_scale = maxf(0.5, speed)
 
 

@@ -8,7 +8,8 @@ const Cull := preload("res://scripts/fx/cull.gd")
 @export var width := 192.0
 @export var depth := 52.0
 
-const WATER := Color(0.36, 0.7, 1.0, 0.82)
+const PICTURE := preload("res://assets/ai/plein_air/water.png")
+const WATER := Color(1, 1, 1, 0.85)
 const WATER_LIGHT := Color(0.8, 0.94, 1.0, 0.9)
 const SPLASH := Color("#bfe6ff")
 
@@ -18,6 +19,7 @@ var _was_in := false
 
 func _ready() -> void:
 	z_index = 1 # over her hooves: she wades in it
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 
 
 ## Pure: is a point (feet) in the water (local x in [0, width], below surface)?
@@ -51,7 +53,11 @@ func _draw() -> void:
 		pts.append(Vector2(x, -depth + 3.0 * sin(_time * 3.0 + x * 0.05)))
 	pts.append(Vector2(width, 0))
 	pts.append(Vector2(0, 0))
-	draw_colored_polygon(pts, WATER)
+	var uvs := PackedVector2Array()
+	for p in pts:
+		# The painted ripples flow along.
+		uvs.append(Vector2((p.x + _time * 24.0) / 256.0, (p.y + depth) / 64.0 * 0.95))
+	draw_colored_polygon(pts, WATER, uvs, PICTURE)
 	for i in 3:
 		var x := fposmod(_time * 40.0 + i * width / 3.0, width - 30.0) + 6.0
 		draw_line(Vector2(x, -depth + 12.0), Vector2(x + 22.0, -depth + 12.0), WATER_LIGHT, 3.0)

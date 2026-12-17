@@ -1,6 +1,6 @@
 extends Area2D
 ## Friendly lava geyser: stepping on it launches the heroine high into the air
-## (a trampoline, never a hazard). Placeholder drawn in code.
+## (a trampoline, never a hazard). Painted mound, effects drawn in code.
 ## With `rhythm_period` > 0 it erupts in a rhythm: active for `rhythm_active`
 ## seconds, then at rest, with a clear WARNING (bubbles, smoke, wobble, a
 ## filling ring) during the last `rhythm_warning` seconds of the rest. It
@@ -21,6 +21,7 @@ enum State { ACTIVE, REST, WARNING }
 const LAUNCH_VELOCITY := -1350.0
 const SIZE := Vector2(96, 40)
 const COOLDOWN := 0.4
+const PICTURE := preload("res://assets/ai/plein_air/mound.png")
 
 var _cooldown := 0.0
 var _puff_time := 0.0
@@ -148,18 +149,18 @@ func launch(body: Node2D) -> void:
 
 func _draw() -> void:
 	if rhythm_period <= 0.0:
-		_draw_mound(1.0 + 0.15 * sin(_puff_time * 6.0), Color("#8a4b2f"), Color("#ffcf4a"), 0.0)
+		_draw_mound(1.0 + 0.15 * sin(_puff_time * 6.0), Color.WHITE, Color("#ffcf4a"), 0.0)
 		_draw_chevrons()
 		return
 	var ink := Color("#2b1a12")
 	match _state:
 		State.REST:
 			# Cold, sleepy mound: dark rock, dim ember.
-			_draw_mound(0.7, Color("#5c3a2c"), Color("#8a4b2f"), 0.0)
+			_draw_mound(0.7, Color(0.65, 0.6, 0.6), Color("#8a4b2f"), 0.0)
 		State.WARNING:
 			var p := warning_progress(_time, rhythm_period, rhythm_warning, rhythm_phase)
 			var wobble := sin(_puff_time * 45.0) * (1.0 + 4.0 * p)
-			_draw_mound(0.8 + 0.5 * p, Color("#8a4b2f").lerp(Color("#d9622b"), p), Color("#ffcf4a"), wobble)
+			_draw_mound(0.8 + 0.5 * p, Color.WHITE.lerp(Color(1.3, 0.9, 0.75), p), Color("#ffcf4a"), wobble)
 			# Bubbles popping on top of the mound.
 			for i in 4:
 				var b := fposmod(_puff_time * (1.2 + 0.4 * i) + i * 0.27, 1.0)
@@ -178,19 +179,15 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([Vector2(-10, -SIZE.y), Vector2(-6, top + 20.0),
 					Vector2(6, top + 20.0), Vector2(10, -SIZE.y)]), Color("#ffe27a", 0.9))
 			draw_circle(Vector2(0, top), 20.0, Color("#ffcf4a", 0.9))
-			_draw_mound(1.15, Color("#8a4b2f"), Color("#ffcf4a"), 0.0)
+			_draw_mound(1.15, Color.WHITE, Color("#ffcf4a"), 0.0)
 
 
-func _draw_mound(pulse: float, rock: Color, glow: Color, wobble: float) -> void:
-	var w := SIZE.x / 2
-	var ink := Color("#2b1a12")
-	var shape := PackedVector2Array([
-		Vector2(-w, 0), Vector2(-w * 0.6 + wobble, -SIZE.y * pulse),
-		Vector2(w * 0.6 + wobble, -SIZE.y * pulse), Vector2(w, 0)])
-	draw_colored_polygon(shape, rock)
-	draw_polyline(shape, ink, 4.0, true)
-	draw_circle(Vector2(wobble, -SIZE.y * pulse), 16.0, glow)
-
+func _draw_mound(pulse: float, tint: Color, glow: Color, wobble: float) -> void:
+	var h := SIZE.y * pulse
+	draw_texture_rect(PICTURE, Rect2(-SIZE.x / 2.0 - 4.0 + wobble, -h - 6.0, SIZE.x + 8.0, h + 6.0), false, tint)
+	draw_set_transform(Vector2(wobble, -h), 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2.ZERO, 15.0, glow)
+	draw_set_transform(Vector2.ZERO)
 
 ## Friendly "jump on me!" chevrons bobbing above it (it is a trampoline).
 func _draw_chevrons() -> void:

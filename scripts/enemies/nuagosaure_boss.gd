@@ -196,6 +196,7 @@ func _drop_hail() -> void:
 	hail.fall_time = 0.2
 	hail.radius = 60.0
 	hail.color = Color("#cfe9ff")
+	hail.picture = preload("res://assets/ai/plein_air/hail.png")
 	hail.warn_color = Color("#8ee3ff")
 	get_parent().add_child(hail)
 	hail.global_position = Vector2(global_position.x, _ground_y)

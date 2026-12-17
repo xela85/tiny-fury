@@ -15,8 +15,8 @@ const ROLL_SPEED := 110.0
 const CRACK_AT := 3.6
 const GONE_AT := 4.6
 const RADIUS := 26.0
-const SHELL := Color("#fff6e0")
-const SPOT := Color("#9ad0e0")
+const PICTURE := preload("res://assets/ai/coucou/egg.png")
+const CHICK := preload("res://assets/ai/coucou/chick.png")
 const INK := Color("#2b1d3a")
 
 var boss: Node
@@ -112,15 +112,7 @@ func _draw() -> void:
 		var big := 1.0 + 0.5 * clampf(1.0 - a / 0.4, 0.0, 1.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * big)
 	if a < CRACK_AT:
-		var pts := PackedVector2Array()
-		for k in 20:
-			var t := k * TAU / 20.0
-			pts.append(Vector2(cos(t) * RADIUS * 0.85, sin(t) * RADIUS - (5.0 if sin(t) < 0.0 else 0.0)))
-		draw_colored_polygon(pts, SHELL)
-		draw_circle(Vector2(-6, -8), 5.0, SPOT)
-		draw_circle(Vector2(8, 4), 4.0, SPOT)
-		draw_circle(Vector2(-2, 12), 3.0, SPOT)
-		draw_polyline(pts + PackedVector2Array([pts[0]]), INK, 2.5, true)
+		draw_texture_rect(PICTURE, Rect2(-23, -33, 46, 63), false)
 		if a > CRACK_AT - 0.6:
 			draw_polyline(PackedVector2Array([Vector2(-18, 0), Vector2(-8, -6), Vector2(0, 2), Vector2(8, -6), Vector2(18, 0)]), INK, 2.0, true)
 		draw_set_transform(Vector2.ZERO)
@@ -128,9 +120,5 @@ func _draw() -> void:
 	# A chick hopping off (upright, fading).
 	var u := (a - CRACK_AT) / (GONE_AT - CRACK_AT)
 	draw_set_transform(Vector2(-40.0 * u, -absf(sin(u * 12.0)) * 30.0), -rotation)
-	var al := 1.0 - u
-	draw_circle(Vector2.ZERO, 16.0, Color(1, 0.88, 0.3, al))
-	draw_circle(Vector2(-6, -4), 3.0, Color(INK, al))
-	draw_colored_polygon(PackedVector2Array([Vector2(-14, 0), Vector2(-24, 3), Vector2(-14, 6)]), Color(1, 0.55, 0.1, al))
-	draw_arc(Vector2(0, 14), 18.0, PI * 1.1, PI * 1.9, 8, Color(SHELL, al), 6.0)
+	draw_texture_rect(CHICK, Rect2(-22, -34, 44, 57), false, Color(1, 1, 1, 1.0 - u))
 	draw_set_transform(Vector2.ZERO)

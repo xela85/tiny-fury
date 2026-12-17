@@ -9,7 +9,8 @@ extends "res://scripts/enemies/trex_boss.gd"
 ## A rewind always brings him out of his house (he wonders what is going on),
 ## so a returning egg never hits a closed door. Eggs only bump her while they
 ## fall on her (never when rolling), and rewinding gives the heart back.
-## Drawn in code (case, chalet, spring, bird).
+## Painted pictures (assets/ai/coucou/), moved in code: one bird whose face
+## changes, a flapping wing, swinging pendulum, turning hands, opening doors.
 
 enum Phase { HIDDEN, OUT, DIZZY, FALL, CALM }
 
@@ -42,18 +43,22 @@ const HINT_AFTER := 9.0
 ## lasts (knocked back, egg bulging down his throat, shocked eyes, a burst).
 const GULP_TIME := 1.1
 
-const WOOD := Color("#7a4a26")
-const WOOD_DARK := Color("#4a2a16")
-const WOOD_LIGHT := Color("#b07a44")
-const ROOF := Color("#5a3a22")
 const GOLD := Color("#ffd24a")
-const FEATHER := Color("#5fb0c8")
-const FEATHER_DARK := Color("#3a7a98")
-const BELLY := Color("#fff1d0")
-const BEAK := Color("#ffc23a")
-const CREST := Color("#ff7a3a")
 const INK := Color("#2b1d3a")
-const SHELL_TINT := Color("#fff6e0")
+const BIRD := preload("res://assets/ai/coucou/bird.png")
+const BIRD_OPEN := preload("res://assets/ai/coucou/bird_open.png")
+const BIRD_SHOCKED := preload("res://assets/ai/coucou/bird_shocked.png")
+const BIRD_DIZZY := preload("res://assets/ai/coucou/bird_dizzy.png")
+const WING := preload("res://assets/ai/coucou/wing.png")
+const CHALET := preload("res://assets/ai/coucou/chalet.png")
+const CASE := preload("res://assets/ai/coucou/case.png")
+const DOORS := preload("res://assets/ai/coucou/door.png")
+const EGG := preload("res://assets/ai/coucou/egg.png")
+const BOB := preload("res://assets/sprites/tiles/horloge/painted/bob.png")
+## Screen px per picture px of the bird, and where its body centre is.
+const BIRD_SCALE := 0.535
+const BIRD_CENTRE := Vector2(215, 210)
+const BIRD_OFFSET := Vector2(14, 14)
 
 signal swallowed(count: int)
 
@@ -323,62 +328,36 @@ func _draw() -> void:
 
 
 func _draw_case() -> void:
-	# The tall clock case standing on the floor.
-	var w := 150.0
-	draw_rect(Rect2(-w / 2.0 + 8, DOOR.y + 120, w, -DOOR.y - 120), Color(0, 0, 0, 0.18))
-	draw_rect(Rect2(-w / 2.0, DOOR.y + 110, w, -DOOR.y - 110), WOOD_DARK)
-	draw_rect(Rect2(-w / 2.0 + 10, DOOR.y + 120, w - 20, -DOOR.y - 130), WOOD)
-	# Its glass window with the pendulum (his own time: golden, immune).
-	var win := Rect2(-44, DOOR.y + 200, 88, 300)
-	draw_rect(win, Color("#2a1a10"))
-	var a := 0.35 * sin(_wobble_time * 2.6)
-	var top := Vector2(0, win.position.y + 10)
-	var bob := top + Vector2(sin(a), cos(a)) * 250.0
-	draw_line(top, bob, GOLD, 4.0, true)
-	draw_circle(bob, 26.0, GOLD)
-	draw_circle(bob + Vector2(-7, -7), 9.0, Color("#fff3c0"))
-	draw_rect(win, Color(1, 1, 1, 0.08))
-	draw_rect(Rect2(-w / 2.0 - 12, -24, w + 24, 24), WOOD_DARK)
-	# The chalet on top.
-	var cw := 260.0
-	var base := DOOR.y + 120
-	draw_rect(Rect2(-cw / 2.0, DOOR.y - 110, cw, 230), WOOD)
-	for i in 6:
-		draw_line(Vector2(-cw / 2.0 + 10 + i * 48.0, DOOR.y - 100), Vector2(-cw / 2.0 + 10 + i * 48.0, base - 6), WOOD_LIGHT, 3.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-cw / 2.0 - 40, DOOR.y - 100), Vector2(0, DOOR.y - 250),
-			Vector2(cw / 2.0 + 40, DOOR.y - 100), Vector2(cw / 2.0 + 20, DOOR.y - 80), Vector2(0, DOOR.y - 215),
-			Vector2(-cw / 2.0 - 20, DOOR.y - 80)]), ROOF)
-	# Carved leaves along the roof and a little bird on top.
-	for i in 7:
-		var x := -cw / 2.0 - 20 + i * (cw + 40) / 6.0
-		var y := DOOR.y - 90 - (1.0 - absf(x) / (cw / 2.0 + 20)) * 125.0
-		draw_circle(Vector2(x, y), 12.0, Color("#3a6a2a"))
-	# The clock face under the door.
-	var fc := Vector2(0, DOOR.y + 70)
-	draw_circle(fc, 40.0, GOLD)
-	draw_circle(fc, 34.0, Color("#fbf1d8"))
+	# The tall clock case standing on the floor (the chalet hides its top).
+	draw_rect(Rect2(-86, DOOR.y + 200, 190, -DOOR.y - 200), Color(0, 0, 0, 0.18))
+	draw_texture_rect(CASE, Rect2(-95, -543, 190, 543), false)
+	# The pendulum (his own time: golden, immune).
+	var a := 0.25 * sin(_wobble_time * 2.6)
+	var top := Vector2(0, -440)
+	var bob := top + Vector2(sin(a), cos(a)) * 270.0
+	draw_line(top, bob, GOLD, 5.0, true)
+	draw_texture_rect(BOB, Rect2(bob - Vector2(32, 32), Vector2(64, 64)), false)
+	# The chalet on top, its hands turning.
+	draw_texture_rect(CHALET, Rect2(-186.5, DOOR.y - 187, 373, 406.5), false)
+	var fc := Vector2(-3, DOOR.y + 130)
 	var h := _wobble_time * 0.8
-	draw_line(fc, fc + Vector2(sin(h), -cos(h)) * 26.0, INK, 3.0, true)
-	draw_line(fc, fc + Vector2(sin(h / 12.0), -cos(h / 12.0)) * 16.0, INK, 5.0, true)
-	# Pine-cone weights on chains.
-	for sx: float in [-40.0, 40.0]:
-		var ln := 120.0 + 30.0 * sx / 40.0
-		draw_line(Vector2(sx, -20), Vector2(sx, -20 + ln * 0.0), INK, 2.0)
-	draw_rect(Rect2(-w / 2.0, DOOR.y + 110, w, 12), WOOD_DARK)
+	draw_line(fc, fc + Vector2(sin(h), -cos(h)) * 48.0, INK, 4.0, true)
+	draw_line(fc, fc + Vector2(sin(h / 12.0), -cos(h / 12.0)) * 30.0, INK, 7.0, true)
+	draw_circle(fc, 7.0, GOLD)
 
 
 func _draw_door() -> void:
 	# The two little doors swing open as he comes out.
 	var d := DOOR
-	var dw := 64.0
-	var dh := 84.0
-	draw_rect(Rect2(d.x - dw / 2.0, d.y - dh / 2.0, dw, dh), Color("#1a100a"))
+	var dw := 62.0
+	var dh := 86.0
 	var open := clampf(out * 3.0, 0.0, 1.0) if phase != Phase.CALM else 1.0
 	var lw := dw / 2.0 * (1.0 - open * 0.85)
-	draw_rect(Rect2(d.x - dw / 2.0 - open * 18.0, d.y - dh / 2.0, lw, dh), WOOD_LIGHT)
-	draw_rect(Rect2(d.x + dw / 2.0 - lw + open * 18.0, d.y - dh / 2.0, lw, dh), WOOD_LIGHT)
-	draw_arc(Vector2(d.x, d.y - dh / 2.0), dw / 2.0 + 6.0, PI, TAU, 16, WOOD_DARK, 8.0, true)
-
+	var size := Vector2(DOORS.get_size())
+	draw_texture_rect_region(DOORS, Rect2(d.x - dw / 2.0 - open * 18.0, d.y - dh / 2.0, lw, dh),
+			Rect2(0, 0, size.x / 2.0, size.y))
+	draw_texture_rect_region(DOORS, Rect2(d.x + dw / 2.0 - lw + open * 18.0, d.y - dh / 2.0, lw, dh),
+			Rect2(size.x / 2.0, 0, size.x / 2.0, size.y))
 
 func _draw_spring(a: Vector2, b: Vector2) -> void:
 	var pts := PackedVector2Array()
@@ -397,67 +376,42 @@ func _draw_bird(c: Vector2) -> void:
 	var sq := _visual.scale
 	var k := 1.0 - gulp
 	# Swallowing: his body swells as the egg goes down (gulp 1 -> 0).
-	var r := 62.0 * (1.0 + (0.16 * sin(PI * minf(k / 0.7, 1.0)) if gulp > 0.0 else 0.0))
+	var swell := 1.0 + (0.16 * sin(PI * minf(k / 0.7, 1.0)) if gulp > 0.0 else 0.0)
+	var r := 62.0 * swell
 	# Golden glow: time does not touch him.
 	draw_circle(c, r + 26.0 + 4.0 * sin(_wobble_time * 4.0), Color(1, 0.85, 0.3, 0.18))
-	# Tail feathers.
-	for i in 3:
-		var ang := -0.5 + i * 0.4
-		var tip := c + Vector2(r + 50.0, -20.0).rotated(ang * 0.5)
-		draw_colored_polygon(PackedVector2Array([c + Vector2(r * 0.5, -10 + i * 10), tip, tip + Vector2(-20, 14)]), FEATHER_DARK)
-	# Body.
-	var body := PackedVector2Array()
-	for i in 24:
-		var t := i * TAU / 24.0
-		body.append(c + Vector2(cos(t) * r * sq.x, sin(t) * r * 0.92 * sq.y))
-	draw_colored_polygon(body, FEATHER)
-	var belly := PackedVector2Array()
-	for i in 20:
-		var t := i * TAU / 20.0
-		belly.append(c + Vector2(-14 + cos(t) * r * 0.55, 16 + sin(t) * r * 0.6))
-	draw_colored_polygon(belly, BELLY)
-	if gulp > 0.0 and k < 0.7:
-		# The egg, seen bulging down from the beak into his belly.
-		var u := k / 0.7
-		var eg := c + Vector2(-r + 10.0, 6.0).lerp(Vector2(-10.0, 22.0), u)
-		draw_circle(eg, 22.0 * (1.0 - 0.3 * u), Color(SHELL_TINT, 0.9))
-		draw_arc(eg, 22.0 * (1.0 - 0.3 * u), 0, TAU, 16, Color(INK, 0.5), 2.0, true)
-	# Crest: three dino spikes.
-	for i in 3:
-		var base := c + Vector2(-20 + i * 24.0, -r * 0.85)
-		var tip := base + Vector2(-8, -34 + i * 6.0)
-		draw_colored_polygon(PackedVector2Array([base + Vector2(-13, 6), tip, base + Vector2(13, 6)]), CREST)
-	# Wing, flapping.
-	var fl := sin(_flap * (14.0 if dizzy else 6.0)) * 0.35
-	var wb := c + Vector2(14, 4)
-	draw_colored_polygon(PackedVector2Array([wb, wb + Vector2(46, -10).rotated(fl), wb + Vector2(40, 26).rotated(fl), wb + Vector2(0, 30)]), FEATHER_DARK)
-	# Eyes (big, round) and beak (wide open when throwing or swallowing).
-	var shocked := gulp > 0.45
-	for ex: float in [-30.0, 2.0]:
-		var e := c + Vector2(ex, -18)
-		var er := 23.0 if shocked else 17.0
-		draw_circle(e, er, Color.WHITE)
-		draw_arc(e, er, 0, TAU, 18, INK, 2.5, true)
-		if shocked:
-			draw_circle(e, 4.0, INK) # tiny pupils: "!!"
-		elif dizzy:
-			draw_arc(e, 8.0, _flap * 8.0, _flap * 8.0 + 4.5, 10, INK, 3.0, true)
-		else:
-			draw_circle(e + Vector2(-4, 2), 8.0, INK)
-			draw_circle(e + Vector2(-7, -2), 3.0, Color.WHITE)
+	# Beak wide open when throwing or swallowing.
 	var gape := 0.0
 	if phase == Phase.OUT:
 		for t: float in THROWS:
 			gape = maxf(gape, 1.0 - absf(_phase_time - t) / 0.3)
 	if phase == Phase.DIZZY and _phase_time < 0.4:
 		gape = 1.0
-	if gulp > 0.75:
-		gape = 1.4
-	var bk := c + Vector2(-r + 4, 6)
-	draw_colored_polygon(PackedVector2Array([bk + Vector2(14, -16), bk + Vector2(-58, -4 - 10 * gape), bk + Vector2(10, 2)]), BEAK)
-	draw_colored_polygon(PackedVector2Array([bk + Vector2(10, 2), bk + Vector2(-48, 6 + 18 * gape), bk + Vector2(14, 16)]), Color("#f0a020"))
+	var face := BIRD
+	if gulp > 0.45:
+		face = BIRD_SHOCKED
+	if gulp > 0.75 or gape > 0.4:
+		face = BIRD_OPEN
+	elif dizzy and gulp <= 0.45:
+		face = BIRD_DIZZY
+	draw_set_transform(c, 0.0, sq * swell)
+	draw_texture_rect(face, Rect2(BIRD_OFFSET - BIRD_CENTRE * BIRD_SCALE, Vector2(face.get_size()) * BIRD_SCALE), false)
+	draw_set_transform(Vector2.ZERO)
+	if gulp > 0.0 and k < 0.7:
+		# The egg, seen bulging down from the beak into his belly.
+		var u := k / 0.7
+		var eg := c + Vector2(-r + 10.0, 6.0).lerp(Vector2(-10.0, 30.0), u)
+		var es := Vector2(36, 50) * (1.0 - 0.3 * u)
+		draw_texture_rect(EGG, Rect2(eg - es / 2.0, es), false, Color(1, 1, 1, 0.9))
+	# Wing, flapping.
+	var fl := sin(_flap * (14.0 if dizzy else 6.0)) * 0.35
+	draw_set_transform(c + Vector2(20, 32) * swell, fl + 0.3, sq * swell)
+	draw_texture_rect(WING, Rect2(-6, -20, 90, 38), false)
+	draw_set_transform(Vector2.ZERO)
 	# Rosy cheek (puffed and red when the egg hits).
-	draw_circle(c + Vector2(-34, 14), 10.0 + 8.0 * gulp, Color(1, 0.45, 0.5, 0.5 + 0.3 * gulp))
+	if gulp > 0.0:
+		draw_circle(c + Vector2(-20, 4), 12.0 + 8.0 * gulp, Color(1, 0.35, 0.45, 0.6 * gulp))
+	var bk := c + Vector2(-r - 4, 2)
 	if gulp > 0.6:
 		# "BONK!": a gold burst at the beak where the egg went in.
 		var at := bk + Vector2(-40, 4)
@@ -482,13 +436,8 @@ func _draw_hits() -> void:
 	# HITS eggs above the clock: one fills gold per swallowed egg.
 	for i in HITS:
 		var c := Vector2((i - (HITS - 1) / 2.0) * 70.0, DOOR.y - 320)
-		var eg := PackedVector2Array()
-		for k in 16:
-			var t := k * TAU / 16.0
-			eg.append(c + Vector2(cos(t) * 20.0, sin(t) * 26.0 - (4.0 if sin(t) < 0 else 0.0)))
-		draw_colored_polygon(eg, GOLD if i < hits else Color(1, 1, 1, 0.3))
-		draw_polyline(eg + PackedVector2Array([eg[0]]), INK, 3.0, true)
-
+		draw_texture_rect(EGG, Rect2(c - Vector2(21, 29), Vector2(42, 58)), false,
+				GOLD if i < hits else Color(1, 1, 1, 0.35))
 
 func _draw_hint(at: Vector2) -> void:
 	var box := StyleBoxFlat.new()
@@ -504,6 +453,5 @@ func _draw_hint(at: Vector2) -> void:
 		draw_string(ThemeDB.fallback_font, g + Vector2(-18, 10), "LB", HORIZONTAL_ALIGNMENT_CENTER, 36, 26, Color.WHITE)
 	# An egg with an arrow curving back up to a beak.
 	var e := at + Vector2(46, 14)
-	draw_circle(e, 13.0, Color("#fff6e0"))
-	draw_arc(e, 13.0, 0, TAU, 12, INK, 2.0, true)
+	draw_texture_rect(EGG, Rect2(e - Vector2(13, 18), Vector2(26, 36)), false)
 	draw_arc(e + Vector2(0, -16), 22.0, PI * 0.6, PI * 1.6, 10, Color("#e8503f"), 4.0, true)

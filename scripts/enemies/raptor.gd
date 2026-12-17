@@ -20,9 +20,15 @@ const SMALL_HOP := -300.0
 ## Raptors don't like thorns: they turn this far before a hazard (px).
 const HAZARD_TURN_DISTANCE := 60.0
 const HAZARD_GROUP := &"hazards"
+## Wind-up toys (`scurry`): stop to wind up, then dash.
+const SCURRY_CYCLE := 2.4
+const SCURRY_PAUSE := 0.7
+const SCURRY_SPEED := 135.0
 
 ## -1 = walking left (the sprite's natural facing), 1 = right.
 @export var direction := -1
+@export var scurry := false
+var _scurry_time := 0.0
 
 var _ledge_ray: RayCast2D
 var _ignores_player := false
@@ -96,7 +102,15 @@ func _hazard_positions() -> Array[Vector2]:
 
 ## Walking speed this frame (px/s). Subclasses pause or dash by overriding it.
 func _speed() -> float:
-	return SPEED
+	if not scurry:
+		return SPEED
+	_scurry_time += get_physics_process_delta_time()
+	return scurry_speed(_scurry_time)
+
+
+## Pure: speed of a wind-up toy `t` seconds into its life.
+static func scurry_speed(t: float) -> float:
+	return 0.0 if fposmod(t, SCURRY_CYCLE) < SCURRY_PAUSE else SCURRY_SPEED
 
 
 ## Solid ground ahead. A raft, cloud or buoy (a moving AnimatableBody2D) only

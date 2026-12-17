@@ -253,4 +253,19 @@ const DATA := {
 		["wing", &"wing", 0, Vector2(140, 163), Vector2(119, 0)],
 		["head", &"head", 0, Vector2(87, 134), Vector2(0, 72)],
 	]},
+	"alarm_clock": {"size": Vector2(275, 330), "scale": 1.0, "pieces": [
+		["bells", &"crown", 0, Vector2(132, 80), Vector2(43, 0)],
+		["arm_far", &"arm", 1, Vector2(40, 175), Vector2(0, 150)],
+		["leg_far", &"leg", 1, Vector2(103, 262), Vector2(47, 263)],
+		["leg_near", &"leg", 0, Vector2(162, 252), Vector2(132, 250)],
+		["body", &"body", 0, Vector2(0, 0), Vector2(32, 62)],
+		["arm_near", &"arm", 0, Vector2(186, 172), Vector2(180, 160)],
+	]},
+	"windup_mouse": {"size": Vector2(263, 260), "scale": 1.0, "pieces": [
+		["key", &"claw", 1, Vector2(160, 98), Vector2(150, 0)],
+		["tail", &"tail", 0, Vector2(196, 204), Vector2(190, 92)],
+		["leg_far", &"leg", 1, Vector2(118, 226), Vector2(75, 222)],
+		["body", &"body", 0, Vector2(0, 0), Vector2(0, 27)],
+		["leg_near", &"leg", 0, Vector2(162, 234), Vector2(138, 230)],
+	]},
 }

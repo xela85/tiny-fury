@@ -154,8 +154,10 @@ const BIG_STARS: Array = [
 	[1.5, -13.5],   # on the left ledge of F4, beside the gear shaft
 ]
 const BOLTS: Array = [[12, 6, 60], [16, -36, 60]]
-## Raptors: [column, surface row]. The 2nd and 4th wear a spiked helmet (scream).
-const RAPTORS: Array = [[23, 12], [12, 6], [10, -36], [15, -36]]
+## Walkers: [column, surface row, animal]. The 2nd and 4th are raptors with a
+## spiked helmet (scream); the others are alarm clocks and wind-up mice.
+const RAPTORS: Array = [[23, 12], [12, 6], [10, -36, "windup_mouse"], [15, -36],
+		[25, -24], [16, -42, "windup_mouse"]]
 ## Fury crystal and boulder wall (rage) on F4: [gem col, gate col, row].
 const RAGE := [16, 19, -12]
 ## Painted layers (tools/paint/horloge.py), 1920x1080, tile both ways.
@@ -379,8 +381,10 @@ func _build() -> void:
 	for i in RAPTORS.size():
 		var m := Marker2D.new()
 		m.position = _feet(RAPTORS[i][0], RAPTORS[i][1])
-		if i % 2 == 1:
+		if i == 1 or i == 3:
 			m.set_meta(&"spiked", true)
+		if RAPTORS[i].size() > 2:
+			m.set_meta(&"critter", RAPTORS[i][2])
 		_add(root, markers, m, "Raptor%d" % (i + 1))
 	var power := _add(root, root, Node2D.new(), "PowerMarkers")
 	var gem := Marker2D.new()

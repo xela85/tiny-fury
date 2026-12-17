@@ -59,6 +59,8 @@ Every asset in the game, its source and its license. Only CC0 or self-made asset
 Générées en local avec SDXL base 1.0 (CreativeML Open RAIL++-M), IP-Adapter (Apache 2.0), ControlNet OpenPose xinsir (Apache 2.0) et BiRefNet (MIT). Détails : `assets/ai/CREDITS.md`.
 
 
+Monde Horloge : réveil et souris à remontoir (`assets/ai/alarm_clock/`, `assets/ai/windup_mouse/`) et textures de `assets/sprites/tiles/horloge/painted/`, peints en local avec FLUX.2 klein 4B (Apache 2.0), voir `tools/paint/horloge_gen.py`.
+
 Images peintes des ennemis, boss, décors et fonds (`assets/ai/` et `assets/sprites/tiles/*/painted/`, Cirque compris) : faites maison, générées en local avec FLUX.2 klein 4B (Apache 2.0).
 
 ## Fonts

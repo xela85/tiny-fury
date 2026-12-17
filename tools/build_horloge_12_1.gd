@@ -15,7 +15,10 @@ extends SceneTree
 ## Hold LB / RB (L): she flies back along her path, the gears, pendulums and
 ## crumbling floors run backwards, the music plays backwards. Golden things
 ## are immune to time (the golden gear she carries, the Cuckoo).
-## Ki S0-S1: climbing steps; any long fall shows the LB bubble.
+## Ki S0-S1: the rewind LESSON first: a clock-face bridge gives way, she lands
+##   in a safe pit too deep to jump out of; the bubble shows LB pressing itself
+##   (rewind starts on its own after 8 s); rewound, the bridge stays mended.
+##   Then climbing steps; any long fall shows the LB bubble.
 ## Sho S2-S4: a pendulum over a gap, a gear wheel with planks (lift), a
 ##   boulder wall (rage) after a fury crystal.
 ## Ten S5: the golden gear on a bridge over the gear shaft: take it, the
@@ -64,7 +67,8 @@ const ARENA_TILES := 30
 const GROUND: Array = [
 	[0, 0, -52, 67],             # left wall
 	[29, 29, -41, 56],           # right wall (open above the top floor: the arena)
-	[1, 28, 12, 3],              # F0
+	[1, 10, 12, 3], [18, 28, 12, 3],          # F0, split by the lesson pit (11-17)
+	[10, 10, 15, 5], [18, 18, 15, 5], [11, 17, 20, 2],   # the lesson pit: walls + floor
 	[26, 28, 10, 2], [22, 23, 8, 1],          # S0 steps (hole 22-28)
 	[1, 21, 6, 1],               # F1
 	[1, 3, 4, 2], [6, 7, 2, 1],               # S1 steps (hole 1-7)
@@ -97,7 +101,11 @@ const CRUMBLES: Array = [
 	[3, -18, 12, false, 1],   # the golden gear's bridge over the gear shaft
 	[4, -26, 2, true, 2],     # S6 steps behind the golden door: they crumble
 	[1, -28, 2, true, 1],
+	[11, 12, 7, true, 1, true],  # the rewind lesson's bridge (gives way once, then mended)
 ]
+## The rewind lesson: the pit under that bridge, [first col, last col, top row, floor row].
+const LESSON_PIT := [11, 17, 13, 20]
+const LESSON_SCRIPT := "res://scripts/level/horloge/rewind_lesson.gd"
 ## The golden gear: [col (float), row (float)], on the bridge (CRUMBLES[0]).
 const GOLD_GEAR := [8.5, -19.6]
 ## The golden door on F6 (floor to F7): [col, floor row, height in tiles], lock col.
@@ -130,7 +138,7 @@ const SIGNS: Array = [[7, 12, "A", "upright"]]
 
 ## Star arcs: [centre column (float), surface row under the arc, count, width in tiles, height px].
 const STAR_ARCS: Array = [
-	[10.0, 12, 3, 3.0, 90.0], [24.5, 8, 3, 2.5, 130.0], [14.0, 6, 3, 3.0, 90.0], [4.5, 2, 3, 2.5, 130.0],
+	[14.0, 12, 3, 3.0, 110.0], [24.5, 8, 3, 2.5, 130.0], [14.0, 6, 3, 3.0, 90.0], [4.5, 2, 3, 2.5, 130.0],
 	[24.0, 0, 3, 3.0, 90.0], [12.0, -6, 3, 3.0, 90.0], [24.0, -12, 3, 3.0, 90.0],
 	[17.0, -18, 3, 2.0, 120.0], [3.0, -24, 3, 2.5, 90.0], [12.0, -36, 5, 6.0, 90.0],
 	[16.0, -42, 5, 6.0, 90.0], [38.0, -42, 3, 3.0, 90.0],
@@ -147,7 +155,7 @@ const BIG_STARS: Array = [
 ]
 const BOLTS: Array = [[12, 6, 60], [16, -36, 60]]
 ## Raptors: [column, surface row]. The 2nd and 4th wear a spiked helmet (scream).
-const RAPTORS: Array = [[13, 12], [12, 6], [10, -36], [15, -36]]
+const RAPTORS: Array = [[23, 12], [12, 6], [10, -36], [15, -36]]
 ## Fury crystal and boulder wall (rage) on F4: [gem col, gate col, row].
 const RAGE := [16, 19, -12]
 ## Painted layers (tools/paint/horloge.py), 1920x1080, tile both ways.
@@ -160,7 +168,7 @@ const BACKGROUNDS: Array = [
 ## "go" walk/jump to it; "ride" wait on a moving plank until this high;
 ## "board" jump onto the nearest plank when it comes; "rewind" hold LB.
 const ROUTE: Array = [
-	["go", 27.0, 10], ["go", 22.5, 8], ["go", 20.0, 6],
+	["go", 9.5, 12], ["go", 27.0, 10], ["go", 22.5, 8], ["go", 20.0, 6],
 	["go", 2.0, 4], ["go", 6.5, 2], ["go", 9.0, 0],
 	["board", 11.0, 0], ["hop", 21.0, 0], ["go", 21.0, 0],
 	["go", 27.0, -2], ["go", 22.5, -4], ["go", 20.0, -6],
@@ -280,8 +288,17 @@ func _build() -> void:
 		floor_node.set(&"tiles", int(cr[2]))
 		floor_node.set(&"auto", bool(cr[3]))
 		floor_node.set(&"rows", int(cr[4]))
+		if cr.size() > 5:
+			floor_node.set(&"once", bool(cr[5]))
 		_add(root, crumbles, floor_node, "Crumble%d" % (i + 1))
 		made_crumbles.append(floor_node)
+
+	var lesson := Node2D.new()
+	lesson.set_script(load(LESSON_SCRIPT))
+	lesson.set(&"pit", Rect2(LESSON_PIT[0] * TILE, LESSON_PIT[2] * TILE,
+			(LESSON_PIT[1] - LESSON_PIT[0] + 1) * TILE, (LESSON_PIT[3] - LESSON_PIT[2]) * TILE + 8.0))
+	_add(root, root, lesson, "RewindLesson")
+	lesson.set(&"bridge_path", lesson.get_path_to(made_crumbles[made_crumbles.size() - 1]))
 
 	var golden := _add(root, root, Node2D.new(), "Golden")
 	var gear := Node2D.new()

@@ -17,6 +17,9 @@ const BUMPER := Color("#8a7cf0")
 static var known := false
 
 var player: Node2D
+## The rewind lesson (stuck in its pit): big bubble, button pressing itself,
+## shown even if she already knows (refreshed every frame by the lesson).
+var lesson := false
 var _left := 0.0
 var _t := 0.0
 
@@ -42,8 +45,16 @@ func show_now() -> void:
 	queue_redraw()
 
 
+## Shown by the rewind lesson for the next instant (call every frame).
+func show_lesson() -> void:
+	lesson = true
+	_left = 0.2
+	visible = true
+
+
 func learned() -> void:
 	known = true
+	lesson = false
 	_left = 0.0
 	visible = false
 
@@ -53,11 +64,12 @@ func _process(delta: float) -> void:
 		return
 	_left -= delta
 	_t += delta
-	if not should_show(known, _left) or not is_instance_valid(player):
+	if not should_show(known and not lesson, _left) or not is_instance_valid(player):
 		visible = false
+		lesson = false
 		return
-	global_position = player.global_position + ABOVE
-	scale = Vector2.ONE * (1.0 + 0.08 * sin(_t * 6.0))
+	global_position = player.global_position + ABOVE * (1.25 if lesson else 1.0)
+	scale = Vector2.ONE * ((1.5 if lesson else 1.0) + 0.08 * sin(_t * 6.0))
 	queue_redraw()
 
 
@@ -70,7 +82,8 @@ func _draw() -> void:
 	draw_style_box(box, BUBBLE)
 	draw_colored_polygon(PackedVector2Array([Vector2(-14, 48), Vector2(14, 48), Vector2(0, 70)]), PAPER)
 	draw_polyline(PackedVector2Array([Vector2(-14, 48), Vector2(0, 70), Vector2(14, 48)]), INK, 4.0, true)
-	var c := Vector2(-40, 0)
+	# In the lesson the button presses itself, again and again.
+	var c := Vector2(-40, 5.0 if lesson and fmod(_t, 0.8) < 0.45 else 0.0)
 	if not ButtonGlyph.draw_key(self, "LB", c, 24.0, BUMPER):
 		# A shoulder button: a wide rounded bumper with "LB".
 		var r := Rect2(c - Vector2(42, 20), Vector2(84, 40))

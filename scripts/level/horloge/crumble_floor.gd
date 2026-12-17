@@ -14,6 +14,9 @@ const TILE := 64.0
 const DELAY := 0.5
 ## Seconds before it puts itself back together.
 const REBUILD := 6.0
+## The lesson bridge gives way almost at once (no running across it).
+const ONCE_DELAY := 0.12
+const GOLD := Color("#ffd24a")
 ## Seconds the pieces take to fall out of sight / to fly back up.
 const FALL_TIME := 1.2
 const GRAVITY := 1800.0
@@ -29,6 +32,11 @@ signal collapsed
 @export var rows := 1
 ## false: only `collapse()` breaks it (the golden gear's bridge).
 @export var auto := true
+## The rewind lesson's bridge: breaks the moment she lands on it, and once
+## she rewinds to before that, it is mended for good (shines gold).
+@export var once := false
+## `once` bridge rewound back into place: never breaks again.
+var mended := false
 ## Clock time when it fell (INF = never, or rewound to before it fell).
 var broke_at := INF
 var _stand := 0.0
@@ -77,12 +85,15 @@ func _physics_process(delta: float) -> void:
 	var rewinding: bool = tr != null and tr.rewinding
 	if t < broke_at and broke_at < INF:
 		broke_at = INF # rewound to before it fell
+		if once:
+			mended = true
+			queue_redraw()
 	var broken := is_broken_at(t, broke_at)
 	_shape.set_deferred(&"disabled", broken)
-	if not broken and not rewinding and auto:
+	if not broken and not rewinding and auto and not mended:
 		if _player_on():
 			_stand += delta
-			if _stand >= DELAY:
+			if _stand >= (ONCE_DELAY if once else DELAY):
 				collapse()
 		else:
 			_stand = 0.0
@@ -131,7 +142,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2(i * TILE + TILE / 2.0, row * TILE + TILE / 2.0) + off, rot)
 		var a := 1.0 - s * 0.6
 		var r := Rect2(-TILE / 2.0, -TILE / 2.0, TILE, TILE)
-		draw_rect(r, Color(EDGE, a))
+		draw_rect(r, Color(GOLD if mended else EDGE, a))
 		draw_rect(r.grow(-5), Color(FACE, a))
 		# A little clock dial on each tile.
 		draw_arc(Vector2.ZERO, 18.0, 0, TAU, 16, Color(INK, a * 0.6), 2.0, true)

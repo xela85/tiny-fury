@@ -135,3 +135,15 @@ func test_backwards_music_is_ready_before_the_first_rewind() -> void:
 	assert_true(cache.has("boss_loop"), "boss music reversed in advance")
 	level.queue_free()
 	await _tree.process_frame
+
+
+func test_coucou_fight_is_longer_and_gets_cross() -> void:
+	assert_eq(Coucou.HITS, 5, "five eggs to swallow")
+	assert_eq(Coucou.throws_for(0).size(), 3)
+	assert_eq(Coucou.throws_for(Coucou.CROSS_FROM).size(), 4, "more eggs when cross")
+
+
+func test_cassette_whirr_rises_with_speed() -> void:
+	assert_true(ResourceLoader.exists("res://assets/audio/sfx/tape.wav"), "tape loop")
+	assert_true(SfxScript.tape_pitch(3.0) > SfxScript.tape_pitch(2.0))
+	assert_true(SfxScript.tape_pitch(2.0) > SfxScript.tape_pitch(1.0))

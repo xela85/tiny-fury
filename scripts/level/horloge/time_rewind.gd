@@ -53,6 +53,8 @@ var _prompt: Node2D
 var _air_top := INF
 ## Times she rewound (tests, the bot, the prompt).
 var rewinds := 0
+## The rewind lesson holds the button for her when she stays stuck too long.
+var assist := false
 
 
 ## The controller of the level `node` is in, or null.
@@ -121,7 +123,7 @@ func can_rewind() -> bool:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
-	var want := Input.is_action_pressed(Actions.REWIND)
+	var want := assist or Input.is_action_pressed(Actions.REWIND)
 	if want and not rewinding and can_rewind():
 		_start_rewind()
 	elif not want and rewinding:

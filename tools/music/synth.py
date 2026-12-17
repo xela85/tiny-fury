@@ -319,11 +319,20 @@ SONGS = {
 		drums="groove", perc="shaker", pad_oct=3),
 	# World 12, the giant cuckoo clock: a music box (bells over soft plucks),
 	# the hi-hat ticks like a clock. Also exported reversed (time rewind).
-	"horloge_loop": dict(bpm=104, key=68, scale=[0, 2, 4, 5, 7, 9, 11], mode="playful",
-		prog_a=["Abmaj9", "Fm7", "Dbmaj7", "Eb6"], prog_b=["Bbm9", "Cm7", "Dbmaj9", "Eb7sus"],
-		lead="bell", keys="pluck", motif=[(0, 0.5, 7), (0.5, 0.5, 4), (1, 0.5, 2), (1.5, 0.5, 4), (2, 1, 7),
-			(3, 0.5, 9), (3.5, 0.5, 7), (4, 0.5, 4), (4.5, 0.5, 5), (5, 0.5, 4), (5.5, 0.5, 2), (6, 1.5, 0)],
-		drums="light", perc="hat", pad_oct=3),
+	# A PALINDROME (Clock world, played backwards while she rewinds time): the
+	# form, each 4-bar progression (X Y Y X) and both 8-beat motifs read the
+	# same both ways, so the rewound music is the same tune, only "breathing in"
+	# (bell swells). No kick or snare (they suck backwards): ticking hats only.
+	"horloge_loop": dict(bpm=96, key=68, scale=[0, 2, 4, 5, 7, 9, 11], mode="clock", palindrome=True,
+		prog_a=["Abmaj9", "Dbmaj9", "Dbmaj9", "Abmaj9"], prog_b=["Fm9", "Eb6", "Eb6", "Fm9"],
+		lead="bell", keys="pluck",
+		motif=[(0, 1, 2), (1, 0.5, 4), (1.5, 0.5, 7), (2, 1.5, 9), (3.5, 1, 8),
+			(4.5, 1.5, 9), (6, 0.5, 7), (6.5, 0.5, 4), (7, 1, 2)],
+		motif_b=[(0, 0.5, 4), (0.5, 0.5, 5), (1, 1, 7), (2, 1, 9), (3, 2, 11),
+			(5, 1, 9), (6, 1, 7), (7, 0.5, 5), (7.5, 0.5, 4)],
+		form=[("intro", 4, "pk"), ("A", 8, "pkbdm"), ("B", 8, "pkbdm"), ("A2", 8, "pkbdm"),
+			("B2", 8, "pkbdm"), ("A3", 8, "pkbdm"), ("outro", 4, "pk")],
+		drums="tick", perc="hat", pad_oct=3),
 	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss",
 		prog_a=["Cm9", "Abmaj7", "Eb6", "Bb7sus"], prog_b=["Fm9", "Abmaj9", "G7sus", "G7"],
 		lead="lead", keys="pluck", motif=[(0, 0.5, 0), (0.5, 0.5, 2), (1, 0.5, 4), (1.5, 1.5, 7), (3.5, 0.5, 6),
@@ -373,7 +382,8 @@ def render(name):
 	song = SONGS[name]
 	rng = np.random.default_rng(sum(map(ord, name)))
 	beat = 60.0 / song["bpm"]
-	bars = sum(b for _, b, _ in FORM)
+	form = song.get("form", FORM)
+	bars = sum(b for _, b, _ in form)
 	length = bars * 4 * beat
 	tail = 3.0
 	n = int((length + tail) * SR)
@@ -381,7 +391,7 @@ def render(name):
 	kicks = []
 	t0 = 0.0
 	boss = song["mode"] == "boss"
-	for sec, nbars, layers in FORM:
+	for sec, nbars, layers in form:
 		prog = song["prog_b"] if sec.startswith("B") or sec == "bridge" else song["prog_a"]
 		for bar in range(nbars):
 			tb = t0 + bar * 4 * beat
@@ -393,7 +403,7 @@ def render(name):
 					b_pad.add(pad(hz(m + 12), 4 * beat, rng), tb, 0.9, pan=-0.5 + i / max(1, len(notes) - 1))
 			if "k" in layers:
 				kfn = INSTR[song["keys"]]
-				pat = [0, 1.5, 2.5, 3] if song["mode"] in ("sunny", "playful") else [0, 2] if song["mode"] == "dreamy" else [0, 0.5, 1.5, 2, 3, 3.5]
+				pat = [0, 1.5, 2.5, 3] if song["mode"] in ("sunny", "playful") else [0, 2] if song["mode"] == "dreamy" else [0, 1, 2, 3] if song["mode"] == "clock" else [0, 0.5, 1.5, 2, 3, 3.5]
 				if sec in ("intro", "outro"):
 					pat = [0, 2]
 				for j, pb in enumerate(pat):
@@ -401,7 +411,7 @@ def render(name):
 					b_keys.add(kfn(hz(m), beat * 0.9, rng), tb + pb * beat, 0.55, pan=(-0.3 if j % 2 else 0.3))
 			if "b" in layers:
 				bpat = [(0, 1.5), (1.5, 0.5), (2, 1.5), (3.5, 0.5)] if not boss else [(i * 0.5, 0.45) for i in range(8)]
-				if song["mode"] == "dreamy":
+				if song["mode"] in ("dreamy", "clock"):
 					bpat = [(0, 3.5)]
 				for j, (pb, pl) in enumerate(bpat):
 					m = root - 12 + (12 if boss and j % 2 else 0)
@@ -444,8 +454,13 @@ def render(name):
 					b_drums.add(hat(rng, open_=True), tb + 3.5 * beat, 0.6, pan=-0.3)
 			if "m" in layers and bar % 2 == 0:
 				k = (bar // 2) % 4 if "v" in layers else (0 if bar % 4 == 0 else 1)
+				motif = song["motif"]
+				if song.get("palindrome"):
+					k = 0 # variations would break the mirror
+					if sec.startswith("B") and "motif_b" in song:
+						motif = song["motif_b"]
 				lfn = INSTR[song["lead"]]
-				for (mb, ml, d) in vary(song["motif"], k, rng):
+				for (mb, ml, d) in vary(motif, k, rng):
 					m = degree_note(song, d, 72)
 					if song.get("snap", True):
 						m = snap_note(m, prog[(bar + int(mb // 4)) % 4], song["pad_oct"])

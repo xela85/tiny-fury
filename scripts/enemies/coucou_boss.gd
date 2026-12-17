@@ -17,7 +17,8 @@ const TimeRewind := preload("res://scripts/level/horloge/time_rewind.gd")
 const Egg := preload("res://scripts/enemies/coucou_egg.gd")
 const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 
-const HITS := 3
+## Five eggs to swallow (~30 s fight: with three the bot won in 14 s).
+const HITS := 5
 ## The door of his chalet, from his origin (on the arena floor).
 const DOOR := Vector2(0, -640)
 ## How far the spring pushes him out (px, to the left).
@@ -26,6 +27,11 @@ const HIDDEN_TIME := 1.4
 const OUT_TIME := 6.5
 ## When he throws, after coming out (s).
 const THROWS: Array[float] = [0.9, 2.5, 4.1]
+## From the 3rd swallowed egg on he gets cross: four eggs, closer together.
+const THROWS_CROSS: Array[float] = [0.8, 1.8, 2.8, 3.8]
+const CROSS_FROM := 2
+## After a dizzy spell he hides in the clock (door shut) this long.
+const SULK_TIME := 2.2
 const DIZZY_TIME := 1.6
 const FALL_TIME := 1.0
 ## Throw targets: around her, never closer to him than this (px).
@@ -97,6 +103,11 @@ func is_dizzy() -> bool:
 	return phase == Phase.DIZZY or phase == Phase.CALM or phase == Phase.FALL
 
 
+## Pure: when he throws, by seconds out, after `swallowed_count` eggs.
+static func throws_for(swallowed_count: int) -> Array[float]:
+	return THROWS_CROSS if swallowed_count >= CROSS_FROM else THROWS
+
+
 ## Pure: may a returning egg be swallowed (and count) in this phase?
 static func can_swallow(p: int) -> bool:
 	return p == Phase.OUT
@@ -121,12 +132,13 @@ func _physics_process(delta: float) -> void:
 	match phase:
 		Phase.HIDDEN:
 			out = move_toward(out, 0.0, delta * 4.0)
-			if _phase_time >= HIDDEN_TIME or rewinding:
+			if _phase_time >= (SULK_TIME if hits > 0 else HIDDEN_TIME) or rewinding:
 				_come_out()
 		Phase.OUT:
 			out = move_toward(out, 1.0, delta * 5.0)
 			if not rewinding:
-				while _thrown < THROWS.size() and _phase_time >= THROWS[_thrown]:
+				var throws := throws_for(hits)
+				while _thrown < throws.size() and _phase_time >= throws[_thrown]:
 					_throw()
 					_thrown += 1
 				if _phase_time >= OUT_TIME:
@@ -137,9 +149,11 @@ func _physics_process(delta: float) -> void:
 		Phase.DIZZY:
 			out = 1.0
 			if _phase_time >= DIZZY_TIME:
-				phase = Phase.OUT
+				# Back into the clock to sulk, then out again.
+				phase = Phase.HIDDEN
 				_phase_time = 0.0
 				_thrown = 0
+				_sfx("cuckoo", 0.85)
 		Phase.FALL:
 			var u := minf(1.0, _phase_time / FALL_TIME)
 			out = 1.0
@@ -413,9 +427,9 @@ func _draw_bird(c: Vector2) -> void:
 
 
 func _draw_hits() -> void:
-	# Three eggs above the clock: one fills gold per swallowed egg.
+	# HITS eggs above the clock: one fills gold per swallowed egg.
 	for i in HITS:
-		var c := Vector2(-80 + i * 80.0, DOOR.y - 320)
+		var c := Vector2((i - (HITS - 1) / 2.0) * 70.0, DOOR.y - 320)
 		var eg := PackedVector2Array()
 		for k in 16:
 			var t := k * TAU / 16.0

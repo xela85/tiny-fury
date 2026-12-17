@@ -66,6 +66,8 @@ var music_rewinding := false
 ## web), by music name: loading one on the first rewind froze the game.
 var _rev_cache: Dictionary[String, AudioStream] = {}
 var _rev_speed := -1.0
+## The cassette-rewinding whirr looped over the backwards music.
+var _tape: AudioStreamPlayer
 ## Names of the last HISTORY_SIZE effects played, oldest first (debug ring buffer).
 var history: Array[String] = []
 
@@ -87,6 +89,11 @@ func _ready() -> void:
 	_music_rev.name = "MusicRewind"
 	_music_rev.bus = _music.bus
 	add_child(_music_rev)
+	_tape = AudioStreamPlayer.new()
+	_tape.name = "Tape"
+	_tape.bus = bus_or_master(SFX_BUS)
+	_tape.volume_db = -4.0
+	add_child(_tape)
 	# Load every effect now so the first play never stutters.
 	for sound_name in SOUNDS:
 		get_stream(sound_name)
@@ -155,6 +162,7 @@ func play_music(track_name: String) -> void:
 	if music_rewinding:
 		music_rewinding = false
 		_music_rev.stop()
+		_tape.stop()
 		_music.stream_paused = false
 		_music.pitch_scale = 1.0
 	var stream := load_stream(MUSIC_DIR, track_name)
@@ -174,8 +182,15 @@ func stop_music() -> void:
 		_music.stream_paused = false
 	if _music_rev != null:
 		_music_rev.stop()
+	if _tape != null:
+		_tape.stop()
 	music_rewinding = false
 	_music_name = ""
+
+
+## Pure: pitch of the cassette whirr at rewind speed `speed` (1, 2, 3...).
+static func tape_pitch(speed: float) -> float:
+	return 0.8 + 0.25 * maxf(speed, 1.0)
 
 
 ## Pure: where the other version of a looping track of `length` s must be at
@@ -203,6 +218,13 @@ func prepare_rewind(track_names: Array) -> void:
 				and not AudioServer.is_stream_registered_as_sample(rev):
 			AudioServer.register_stream_as_sample(rev)
 		_rev_cache[track] = rev
+	if _tape != null and _tape.stream == null:
+		var tape := load_stream(SFX_DIR, "tape")
+		if tape != null:
+			set_loop(tape, true)
+			if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(tape):
+				AudioServer.register_stream_as_sample(tape)
+			_tape.stream = tape
 
 
 func _rev_stream() -> AudioStream:
@@ -224,6 +246,8 @@ func music_rewind(on: bool, speed := 1.0) -> void:
 	if on and not music_rewinding:
 		music_rewinding = true
 		_rev_speed = -1.0
+		if _tape.stream != null:
+			_tape.play()
 		var rev := _rev_stream()
 		if rev == null:
 			_music.pitch_scale = 0.7
@@ -236,6 +260,7 @@ func music_rewind(on: bool, speed := 1.0) -> void:
 		_music_rev.play(mirror_position(pos, length))
 	elif not on and music_rewinding:
 		music_rewinding = false
+		_tape.stop()
 		_music.pitch_scale = 1.0
 		if _music_rev.playing or _music_rev.stream_paused:
 			var length := _music.stream.get_length()
@@ -250,6 +275,9 @@ func music_rewind(on: bool, speed := 1.0) -> void:
 		_rev_speed = speed
 		_music_rev.stream_paused = speed <= 0.0
 		_music_rev.pitch_scale = maxf(0.5, speed)
+		# The tape whirrs higher as the rewind speeds up, and stops at the end.
+		_tape.stream_paused = speed <= 0.0
+		_tape.pitch_scale = tape_pitch(speed)
 
 
 func is_music_playing() -> bool:

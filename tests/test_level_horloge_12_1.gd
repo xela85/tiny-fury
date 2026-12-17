@@ -56,3 +56,65 @@ func test_star_count_matches_map() -> void:
 	assert_eq(big, 2, "big stars:")
 	assert_eq(total, GameProgress.LEVELS[GameProgress.level_index("horloge")]["stars"], "map star count matches:")
 	level.free()
+
+
+func test_rewind_lesson_bridge_pit_and_assist() -> void:
+	# The first bridge gives way under her; stuck in the pit, the rewind
+	# starts on its own after a while; the bridge comes back for good.
+	var Lesson := preload("res://scripts/level/horloge/rewind_lesson.gd")
+	assert_true(not Lesson.should_assist(2.0, false))
+	assert_true(Lesson.should_assist(Lesson.ASSIST_AFTER, false))
+	assert_true(not Lesson.should_assist(99.0, true), "never once mended")
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	for i in 20:
+		await _tree.physics_frame
+	var lesson: Node2D = level.get_node("RewindLesson")
+	var bridge: Node = level.get_node(NodePath("RewindLesson")).get_node(lesson.get(&"bridge_path"))
+	var pit: Rect2 = lesson.get(&"pit")
+	var player: CharacterBody2D = level.get_node("Player")
+	player.global_position = Vector2(pit.get_center().x, pit.position.y - 64.0 - 70.0)
+	player.reset_physics_interpolation()
+	var fell := false
+	for i in 240:
+		await _tree.physics_frame
+		if Lesson.in_pit(player.global_position + Vector2(0, 60), pit):
+			fell = true
+			break
+	assert_true(fell, "the bridge gave way, she is in the pit")
+	var back := false
+	for i in int((Lesson.ASSIST_AFTER + 6.0) * Engine.physics_ticks_per_second):
+		await _tree.physics_frame
+		if bool(bridge.get(&"mended")):
+			back = true
+			break
+	assert_true(back, "rewound (by herself or helped): the bridge is mended")
+	for i in 30:
+		await _tree.physics_frame
+	assert_true(player.global_position.y < pit.position.y, "she is back up")
+	level.queue_free()
+	await _tree.process_frame
+
+
+func test_lesson_pit_never_forgets_the_bridge() -> void:
+	# She can wait in the pit as long as she likes: no snapshot is recorded
+	# there, so rewinding always reaches the moment before the fall.
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	for i in 20:
+		await _tree.physics_frame
+	var lesson: Node2D = level.get_node("RewindLesson")
+	var pit: Rect2 = lesson.get(&"pit")
+	var tr: Node = level.get_node("TimeRewind")
+	var player: CharacterBody2D = level.get_node("Player")
+	player.global_position = Vector2(pit.get_center().x, pit.end.y - 70.0)
+	player.reset_physics_interpolation()
+	for i in 30:
+		await _tree.physics_frame
+	var n: int = tr.history.size()
+	for i in 120:
+		await _tree.physics_frame
+	assert_true(bool(tr.hold_history), "memory held in the pit")
+	assert_eq(tr.history.size(), n, "no new snapshots while she waits")
+	level.queue_free()
+	await _tree.process_frame

@@ -8,12 +8,16 @@
   gear_lock.wav    a golden gear clicks into its lock: ratchet "trrr-clac" + chime
   crumble.wav      a clock-face floor falls apart: soft wooden clatter
   egg_back.wav     an egg flies back into the cuckoo's beak: "gloup!" + hiccup
+  tape.wav         LOOP while she rewinds: a cassette rewinding (hiss, motor
+                   whine that warbles, the reels' wobble, little squeaks);
+                   every cycle fits the 2 s loop exactly, so it never clicks
 Low-passed with a soft attack: nothing sharp, nothing loud.
 Deterministic (fixed seeds). CC0, made for Tiny Fury.
     python3 tools/sfx/clock_sounds.py
 """
 import os
 import sys
+import wave
 
 import numpy as np
 
@@ -110,9 +114,41 @@ def egg_back() -> np.ndarray:
 	return out
 
 
+def tape() -> np.ndarray:
+	"""2 s seamless loop: whole numbers of cycles of every periodic part."""
+	rng = np.random.default_rng(12)
+	dur = 2.0
+	t = tvec(dur)
+	n = len(t)
+	# Hiss: smoothed noise (noise has no seam to hear).
+	hiss = lowpass(rng.uniform(-1, 1, n), 6)
+	# Reels wobble at 7 Hz (14 cycles), motor whine warbling 1.1 kHz <-> 1.3 kHz at 3 Hz.
+	wob = 0.65 + 0.35 * np.sin(2 * np.pi * 7.0 * t)
+	whine_f = 1200.0 + 100.0 * np.sin(2 * np.pi * 3.0 * t)
+	whine = tone(t, whine_f, (1.0, 0.35, 0.12))
+	hum = tone(t, 110.0, (1.0, 0.5, 0.3)) * 0.5
+	out = hiss * 0.35 * wob + whine * 0.22 * wob + hum * 0.25
+	# Little squeaks of the tape (6 per loop), placed away from the ends.
+	for k in range(6):
+		at = 0.15 + k * 0.29 + rng.uniform(0, 0.05)
+		st = tvec(0.07)
+		sq = tone(st, 2600 + 900 * st / 0.07, (1.0, 0.3)) * np.sin(np.pi * st / 0.07) ** 2
+		add(out, sq * 0.18, at)
+	return out
+
+
 if __name__ == "__main__":
 	for name, fn, peak in [("rewind", rewind, 0.5), ("rewind_stop", rewind_stop, 0.45), ("tick", tick, 0.35),
 			("cuckoo", cuckoo, 0.55), ("gear_lock", gear_lock, 0.5), ("crumble", crumble, 0.5),
 			("egg_back", egg_back, 0.55)]:
 		save(name, fn(), peak)
 		print(name)
+	# The loop: no fade in/out (it would dip at every turn).
+	x = tape()
+	x = x / (np.max(np.abs(x)) + 1e-9) * 0.32
+	with wave.open(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "audio", "sfx", "tape.wav"), "wb") as w:
+		w.setnchannels(1)
+		w.setsampwidth(2)
+		w.setframerate(SR)
+		w.writeframes((x * 32767).astype("<i2").tobytes())
+	print("tape")

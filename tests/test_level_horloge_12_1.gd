@@ -94,3 +94,27 @@ func test_rewind_lesson_bridge_pit_and_assist() -> void:
 	assert_true(player.global_position.y < pit.position.y, "she is back up")
 	level.queue_free()
 	await _tree.process_frame
+
+
+func test_lesson_pit_never_forgets_the_bridge() -> void:
+	# She can wait in the pit as long as she likes: no snapshot is recorded
+	# there, so rewinding always reaches the moment before the fall.
+	var level: Node = load(SCENE).instantiate()
+	_tree.root.add_child(level)
+	for i in 20:
+		await _tree.physics_frame
+	var lesson: Node2D = level.get_node("RewindLesson")
+	var pit: Rect2 = lesson.get(&"pit")
+	var tr: Node = level.get_node("TimeRewind")
+	var player: CharacterBody2D = level.get_node("Player")
+	player.global_position = Vector2(pit.get_center().x, pit.end.y - 70.0)
+	player.reset_physics_interpolation()
+	for i in 30:
+		await _tree.physics_frame
+	var n: int = tr.history.size()
+	for i in 120:
+		await _tree.physics_frame
+	assert_true(bool(tr.hold_history), "memory held in the pit")
+	assert_eq(tr.history.size(), n, "no new snapshots while she waits")
+	level.queue_free()
+	await _tree.process_frame

@@ -38,6 +38,8 @@ func _physics_process(delta: float) -> void:
 	var mended: bool = bridge != null and bool(bridge.get(&"mended"))
 	var feet: Vector2 = tr.player.global_position + Vector2(0, 60)
 	var inside := in_pit(feet, pit)
+	# While she waits in the pit the past is kept as it is (never forgotten).
+	tr.hold_history = inside and not mended
 	if mended:
 		stuck = 0.0
 		tr.assist = false

@@ -55,6 +55,9 @@ var _air_top := INF
 var rewinds := 0
 ## The rewind lesson holds the button for her when she stays stuck too long.
 var assist := false
+## The rewind lesson's pit: no new snapshots while she waits in it, so the
+## moment before the bridge gave way can never fall out of the 30 s memory.
+var hold_history := false
 
 
 ## The controller of the level `node` is in, or null.
@@ -133,7 +136,8 @@ func _physics_process(delta: float) -> void:
 		_step_back(speed_for(held))
 		return
 	world_time += delta
-	_record()
+	if not hold_history:
+		_record()
 	_watch_drop()
 
 

@@ -78,12 +78,15 @@ def wall() -> Canvas:
 		for x in range(0, W, int(plank))], blur=1.5) * 0.7)
 	# A huge faint clock face behind everything.
 	cx, cy, r = 960, 540, 430
-	c.over(hex_rgb("#f2d9a8"), mask2(lambda d, dx, dy: d.ellipse([cx - r + dx, cy - r + dy, cx + r + dx, cy + r + dy], fill=255), blur=6) * 0.16)
-	c.over(hex_rgb("#3a2010"), mask2(lambda d, dx, dy: d.ellipse([cx - r + dx, cy - r + dy, cx + r + dx, cy + r + dy], outline=255, width=18), blur=2) * 0.35)
+	# Warm candle glow behind the face, so the tower is not one brown tone.
+	c.over(hex_rgb("#ffc861"), mask2(lambda d, dx, dy: d.ellipse([cx - 620 + dx, cy - 560 + dy, cx + 620 + dx, cy + 560 + dy], fill=255), blur=170) * 0.42)
+	c.over(hex_rgb("#f7e2b0"), mask2(lambda d, dx, dy: d.ellipse([cx - r + dx, cy - r + dy, cx + r + dx, cy + r + dy], fill=255), blur=6) * 0.3)
+	c.over(hex_rgb("#d9a441"), mask2(lambda d, dx, dy: d.ellipse([cx - r + dx, cy - r + dy, cx + r + dx, cy + r + dy], outline=255, width=16), blur=2) * 0.7)
+	c.over(hex_rgb("#3a2010"), mask2(lambda d, dx, dy: d.ellipse([cx - r - 10 + dx, cy - r - 10 + dy, cx + r + 10 + dx, cy + r + 10 + dy], outline=255, width=6), blur=1.5) * 0.5)
 	for i in range(12):
 		a = i * math.pi / 6
 		x0, y0 = cx + math.cos(a) * r * 0.8, cy + math.sin(a) * r * 0.8
-		c.over(hex_rgb("#3a2010"), mask2(lambda d, dx, dy, x0=x0, y0=y0: d.ellipse([x0 - 22 + dx, y0 - 22 + dy, x0 + 22 + dx, y0 + 22 + dy], fill=255), blur=2) * 0.3)
+		c.over(hex_rgb("#3a2010"), mask2(lambda d, dx, dy, x0=x0, y0=y0: d.ellipse([x0 - 22 + dx, y0 - 22 + dy, x0 + 22 + dx, y0 + 22 + dy], fill=255), blur=2) * 0.45)
 	# Soft light shafts from little round windows.
 	for x in (300, 1450):
 		c.over(hex_rgb("#ffe8b0"), mask2(lambda d, dx, dy, x=x: d.polygon([(x - 40 + dx, 0 + dy), (x + 40 + dx, 0 + dy), (x + 220 + dx, H + dy), (x + 60 + dx, H + dy)], fill=255), blur=40) * 0.12)
@@ -98,8 +101,13 @@ def gears_far() -> Canvas:
 			(880, 980, 140, 12), (1500, 900, 110, 9), (380, 760, 90, 8)]):
 		rot = rng.uniform(0, 1)
 		m = mask2(lambda d, dx, dy, x=x, y=y, r=r, t=t, rot=rot: draw_gear(d, x + dx, y + dy, r, t, rot), blur=1.6)
-		tint = mix(brass[i % 3], hex_rgb("#6a4a3a"), 0.45)
-		c.over(painterly(np.broadcast_to(tint, (H, W, 3)).copy(), 50 + i, 0.08, 30, wrap_x=W, wrap_y=H), m * 0.85)
+		tint = mix(brass[i % 3], hex_rgb("#8a5a3a"), 0.12)
+		c.over(painterly(np.broadcast_to(tint, (H, W, 3)).copy(), 50 + i, 0.1, 30, wrap_x=W, wrap_y=H), m * 0.95)
+		# Painted relief: bright upper-left rim, dark lower-right edge.
+		lit = np.clip(m - np.roll(np.roll(m, 5, 0), 5, 1), 0, 1)
+		shade = np.clip(m - np.roll(np.roll(m, -5, 0), -5, 1), 0, 1)
+		c.over(hex_rgb("#ffe9a8"), lit * 0.75)
+		c.over(hex_rgb("#3a2010"), shade * 0.55)
 	# Hanging chains with weights (pine-cone weights of a cuckoo clock).
 	for x, top, ln in [(700, 0, 620), (1330, 0, 420), (1880, 0, 760)]:
 		m = mask2(lambda d, dx, dy, x=x, ln=ln: [d.ellipse([x - 7 + dx, k + dy, x + 7 + dx, k + 18 + dy], outline=255, width=4)

@@ -4,6 +4,7 @@ extends Node2D
 ## Drawn over him (z_index 1); his body is clipped at the ground line.
 ## Origin at the centre of the mound on the ground.
 
+const SOIL := Color("#7a4a24")
 const PICTURE := preload("res://assets/ai/objets/molehill.png")
 const CLOD := preload("res://assets/ai/objets/clod.png")
 const RADIUS := 90.0

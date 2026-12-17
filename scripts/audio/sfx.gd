@@ -44,6 +44,8 @@ const MUSIC_KEYS: Dictionary[String, int] = {
 	"jungle_loop": 2, "volcano_loop": 4, "ice_loop": 5, "beach_loop": 9, "nuages_loop": 3,
 	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "cirque_loop": 10, "boss_loop": 0,
 }
+## Extra gain (dB) per music track: in the Music world the level itself sings (keys, drums, notes), so its backing track stays softer.
+const MUSIC_GAIN_DB: Dictionary[String, float] = {"musique_loop": -9.0}
 ## Simultaneous effects; the oldest one is cut when all are busy.
 const POOL_SIZE := 8
 const DEFAULT_PITCH_JITTER := 0.08
@@ -144,6 +146,7 @@ func play_music(track_name: String) -> void:
 	set_loop(stream, true)
 	_music_name = track_name
 	_music.stream = stream
+	_music.volume_db = MUSIC_GAIN_DB.get(track_name, 0.0)
 	_music.play()
 
 

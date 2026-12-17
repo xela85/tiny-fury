@@ -258,6 +258,17 @@ void fragment() {
 			} else if (style == 10) {
 				// circus ring: warm sawdust under a red and cream striped ring curb
 				c.rgb = vec3(0.9, 0.68, 0.45) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
+				// watercolour wash: warm rose / golden patches instead of one flat tone
+				float wash = vnoise(world_pos / 150.0 + vec2(3.0, 7.0));
+				c.rgb = mix(c.rgb, c.rgb * vec3(1.18, 0.72, 0.74), smoothstep(0.4, 0.75, wash) * 0.9);
+				c.rgb = mix(c.rgb, c.rgb * vec3(1.08, 1.1, 0.7), smoothstep(0.5, 0.2, wash) * 0.7);
+				// raked arcs (the ring is combed) and fine sawdust speckle
+				float rake = sin((world_pos.x + 40.0 * sin(depth / 38.0)) / 26.0 + depth / 14.0);
+				c.rgb *= 1.0 - 0.13 * smoothstep(0.5, 1.0, rake) * step(14.0, depth);
+				float grain = hash2(floor(world_pos / 3.0)).x;
+				c.rgb *= 0.93 + 0.14 * grain;
+				// plum shadow under the curb, like the painted ring wall
+				c.rgb = mix(c.rgb, vec3(0.45, 0.22, 0.3), (1.0 - smoothstep(40.0, 140.0, depth)) * step(40.0, depth) * 0.3);
 				if (depth > 6.0 && depth < 40.0) {
 					float st = step(0.5, fract((world_pos.x + depth) / 56.0));
 					vec3 curb = mix(vec3(0.86, 0.2, 0.28), vec3(1.0, 0.93, 0.82), st);

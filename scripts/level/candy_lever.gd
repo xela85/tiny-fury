@@ -3,7 +3,7 @@ extends Node2D
 ## heroine screams at it (X) or simply bumps into it, it swings to the other
 ## side and every conveyor belt of its `chain` turns around. The lollipop
 ## always leans the way its belts go, with a big arrow, so the child reads
-## it without words. Origin at its foot. Drawn in code.
+## it without words. Origin at its foot. Painted, moved in code.
 
 signal pulled(direction: int)
 
@@ -16,12 +16,11 @@ const TOUCH_REACH := 70.0
 ## No double pull: a pause between two pulls (s).
 const COOLDOWN := 1.0
 const LEAN := 0.42
-const STICK := Color("#fff7ee")
 const EDGE := Color("#2b1a1a")
-const SWIRL_A := Color("#ff5fa2")
-const SWIRL_B := Color("#fff4fb")
 const ARROW := Color("#ffd93b")
-
+const LOLLY := preload("res://assets/ai/bonbons/lolly.png")
+const STICK := preload("res://assets/ai/bonbons/stick.png")
+const GUMDROP := preload("res://assets/ai/bonbons/gumdrop.png")
 ## Belts flipped by this lever (conveyor_belt.gd `chain`).
 @export var chain := 1
 ## 0: the lever swings both ways. 1 or -1: it only turns its belts back to
@@ -120,18 +119,15 @@ func pull() -> void:
 
 func _draw() -> void:
 	var tip := Vector2(sin(_lean), -cos(_lean)) * HEIGHT
-	draw_line(Vector2.ZERO, tip, EDGE, 16.0, true)
-	draw_line(Vector2.ZERO, tip, STICK, 10.0, true)
-	draw_circle(Vector2.ZERO, 14.0, EDGE)
-	draw_circle(Vector2.ZERO, 10.0, Color("#ff8fc4"))
-	draw_circle(tip, HEAD_RADIUS + 4.0, EDGE)
-	draw_circle(tip, HEAD_RADIUS, SWIRL_B)
-	var pts := PackedVector2Array()
-	for k in 40:
-		var t := float(k) / 39.0
-		var a := t * TAU * 2.0 + _lean * 2.0
-		pts.append(tip + Vector2(cos(a), sin(a)) * HEAD_RADIUS * 0.9 * t)
-	draw_polyline(pts, SWIRL_A, 9.0, true)
+	draw_set_transform(Vector2.ZERO, _lean)
+	draw_texture_rect(STICK, Rect2(-7, -HEIGHT, 14, HEIGHT), false)
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(GUMDROP, Rect2(-24, -30, 48, 44), false)
+	# The swirl turns as it leans.
+	draw_set_transform(tip, _lean * 2.0)
+	var r := HEAD_RADIUS + 4.0
+	draw_texture_rect(LOLLY, Rect2(-r, -r, 2.0 * r, 2.0 * r), false)
+	draw_set_transform(Vector2.ZERO)
 	# Big arrow above: where the belts go.
 	var bob := 6.0 * sin(_time * 5.0)
 	var c := tip + Vector2(0, -HEAD_RADIUS - 40 + bob)

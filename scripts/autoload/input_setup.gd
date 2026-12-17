@@ -14,6 +14,8 @@ const JUMP := &"jump"
 ## X / J: sonic scream (always available). B / K: rage (needs a full gauge).
 const POWER := &"power"
 const RAGE := &"rage"
+## LB / RB (shoulder buttons) or L: hold to rewind time (Clock world).
+const REWIND := &"rewind"
 const PAUSE := &"pause"
 const RESET_PROGRESS := &"reset_progress"
 ## Godot's built-in menu actions, extended below so menus work with a pad.
@@ -143,6 +145,8 @@ static func register_actions() -> void:
 	# X (Xbox) / Square (PlayStation)
 	_add_action(POWER, [_key(KEY_J), _joy_button(JOY_BUTTON_X)])
 	_add_action(RAGE, [_key(KEY_K), _key(KEY_SHIFT), _joy_button(JOY_BUTTON_B)])
+	# Shoulder buttons (either one: easy to find for small hands).
+	_add_action(REWIND, [_key(KEY_L), _joy_button(JOY_BUTTON_LEFT_SHOULDER), _joy_button(JOY_BUTTON_RIGHT_SHOULDER)])
 	_add_action(RESET_PROGRESS, [_key(KEY_R), _joy_button(JOY_BUTTON_Y)])
 	_add_action(PAUSE, [_key(KEY_ESCAPE), _key(KEY_P), _joy_button(JOY_BUTTON_START)])
 	# Menus (title screen, pause, map): A validates, B goes back, the d-pad

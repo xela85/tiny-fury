@@ -20,8 +20,9 @@ const SOUNDS: Array[String] = [
 	"note", "drum_boom", "honk", "cheer",
 	"neigh", "clop", "bar_knock", "bar_clear", "whoosh", "plop",
 	"cannon",
+	"rewind", "rewind_stop", "tick", "cuckoo", "gear_lock", "crumble", "egg_back",
 ]
-const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "nuages_loop"]
+const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "horloge_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
 ## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
@@ -42,7 +43,7 @@ const TONAL_ROOTS: Dictionary[String, int] = {"star": 0, "checkpoint": 0, "victo
 ## Tonic pitch class (0 = C) of each music track.
 const MUSIC_KEYS: Dictionary[String, int] = {
 	"jungle_loop": 2, "volcano_loop": 4, "ice_loop": 5, "beach_loop": 9, "nuages_loop": 3,
-	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "cirque_loop": 10, "boss_loop": 0,
+	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "cirque_loop": 10, "horloge_loop": 8, "boss_loop": 0,
 }
 ## Extra gain (dB) per music track: in the Music world the level itself sings (keys, drums, notes), so its backing track stays softer.
 const MUSIC_GAIN_DB: Dictionary[String, float] = {"musique_loop": -9.0}
@@ -57,6 +58,10 @@ var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var _music_name := ""
+## Clock world: the same track played backwards while she rewinds time
+## (`<name>_rev`, made by tools/music/synth.py --rev).
+var _music_rev: AudioStreamPlayer
+var music_rewinding := false
 ## Names of the last HISTORY_SIZE effects played, oldest first (debug ring buffer).
 var history: Array[String] = []
 
@@ -74,6 +79,10 @@ func _ready() -> void:
 	_music.name = "Music"
 	_music.bus = bus_or_master(MUSIC_BUS)
 	add_child(_music)
+	_music_rev = AudioStreamPlayer.new()
+	_music_rev.name = "MusicRewind"
+	_music_rev.bus = _music.bus
+	add_child(_music_rev)
 	# Load every effect now so the first play never stutters.
 	for sound_name in SOUNDS:
 		get_stream(sound_name)
@@ -137,8 +146,13 @@ func _record(sound_name: String) -> void:
 
 ## Starts a looping music track (no restart if it's already playing).
 func play_music(track_name: String) -> void:
-	if _music == null or (track_name == _music_name and _music.playing):
+	if _music == null or (track_name == _music_name and _music.playing and not music_rewinding):
 		return
+	if music_rewinding:
+		music_rewinding = false
+		_music_rev.stop()
+		_music.stream_paused = false
+		_music.pitch_scale = 1.0
 	var stream := load_stream(MUSIC_DIR, track_name)
 	if stream == null:
 		push_warning("Sfx: unknown music '%s'" % track_name)
@@ -153,7 +167,56 @@ func play_music(track_name: String) -> void:
 func stop_music() -> void:
 	if _music != null:
 		_music.stop()
+		_music.stream_paused = false
+	if _music_rev != null:
+		_music_rev.stop()
+	music_rewinding = false
 	_music_name = ""
+
+
+## Pure: where the other version of a looping track of `length` s must be at
+## when one version stops at `pos` s (forward 10 s of 60 = reversed 50 s).
+static func mirror_position(pos: float, length: float) -> float:
+	if length <= 0.0:
+		return 0.0
+	return fposmod(length - pos, length)
+
+
+## Time rewind (Clock world): `on` swaps the music for the same track played
+## backwards, from the mirrored position, so releasing picks the song up
+## exactly where the rewind left it. `speed` = rewind speed (pitch), 0 pauses.
+## Without a reversed file the music just slows down and drops in pitch.
+func music_rewind(on: bool, speed := 1.0) -> void:
+	if _music == null or _music.stream == null:
+		return
+	var rev := load_stream(MUSIC_DIR, _music_name + "_rev") if _music_name != "" else null
+	if on and not music_rewinding:
+		music_rewinding = true
+		if rev == null:
+			_music.pitch_scale = 0.7
+			return
+		set_loop(rev, true)
+		var length := _music.stream.get_length()
+		var pos := _music.get_playback_position() if _music.playing else 0.0
+		_music.stream_paused = true
+		_music_rev.stream = rev
+		_music_rev.volume_db = _music.volume_db
+		_music_rev.play(mirror_position(pos, length))
+	elif not on and music_rewinding:
+		music_rewinding = false
+		_music.pitch_scale = 1.0
+		if _music_rev.playing or _music_rev.stream_paused:
+			var length := _music.stream.get_length()
+			var rpos := _music_rev.get_playback_position()
+			_music_rev.stop()
+			_music_rev.stream_paused = false
+			_music.stream_paused = false
+			_music.play(mirror_position(rpos, length))
+		else:
+			_music.stream_paused = false
+	if on and (_music_rev.playing or _music_rev.stream_paused):
+		_music_rev.stream_paused = on and speed <= 0.0
+		_music_rev.pitch_scale = maxf(0.5, speed)
 
 
 func is_music_playing() -> bool:

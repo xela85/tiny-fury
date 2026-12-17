@@ -18,6 +18,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "musique", "name": "Musique", "scene": "res://scenes/levels/musique_9_1.tscn", "stars": 92, "color": Color("#ff8fc8")},
 	{"id": "poney", "name": "Poney", "scene": "res://scenes/levels/poney_10_1.tscn", "stars": 81, "color": Color("#ffb36b")},
 	{"id": "cirque", "name": "Cirque", "scene": "res://scenes/levels/cirque_11_1.tscn", "stars": 60, "color": Color("#e8394a")},
+	{"id": "horloge", "name": "Horloge", "scene": "res://scenes/levels/horloge_12_1.tscn", "stars": 59, "color": Color("#d9a94a")},
 	{"id": "nuages", "name": "Nuages", "scene": "res://scenes/levels/nuages_5_1.tscn", "stars": 74, "color": Color("#c9b8ff")},
 ]
 
@@ -34,7 +35,7 @@ const REWARDS: Array[Dictionary] = [
 	{"id": "trail_stars", "stars": 400, "name": "Traînée d'étoiles", "icon": "stars"},
 	{"id": "boots", "stars": 470, "name": "Bottes à étincelles", "icon": "boots"},
 	{"id": "halo", "stars": 540, "name": "Halo de cœurs", "icon": "halo"},
-	{"id": "crown", "stars": 660, "name": "Couronne en or", "icon": "crown"},
+	{"id": "crown", "stars": 700, "name": "Couronne en or", "icon": "crown"},
 ]
 
 ## Trails she can leave behind her (chosen on the map). id -> colours.

@@ -34,7 +34,7 @@ func tick(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> bool:
 
 
 func stop() -> void:
-	for a in [Actions.MOVE_LEFT, Actions.MOVE_RIGHT, Actions.JUMP, Actions.POWER]:
+	for a in [Actions.MOVE_LEFT, Actions.MOVE_RIGHT, Actions.JUMP, Actions.POWER, Actions.REWIND]:
 		Input.action_release(a)
 
 
@@ -308,3 +308,33 @@ func _nuagosaure_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> 
 	jump(40)
 	if absf(target.x - player.global_position.x) < 200.0 and absf(target.y - player.global_position.y) < 100.0:
 		scream()
+
+
+# ---- Clock: wait for eggs in the air, then rewind (LB) so they fly back ----
+
+func _coucou_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
+	# Stay on the left side of the arena, away from the eggs.
+	walk_to(player, arena.global_position.x + 260.0, 40.0)
+	var rewinding := Input.is_action_pressed(Actions.REWIND)
+	var hits: int = boss.hits
+	if rewinding:
+		var held := int(_state.get("held", 0)) + 1
+		_state["held"] = held
+		if hits > int(_state.get("hits", 0)) or held > 360:
+			Input.action_release(Actions.REWIND)
+			_state["hits"] = hits
+			_state["held"] = 0
+			_state["cool"] = 60
+		return
+	var cool := int(_state.get("cool", 0))
+	if cool > 0:
+		_state["cool"] = cool - 1
+		return
+	if boss.phase != boss.Phase.OUT:
+		return
+	for e in boss.eggs:
+		if is_instance_valid(e) and float(e.call(&"age")) > 0.8:
+			_state["hits"] = hits
+			_state["held"] = 0
+			Input.action_press(Actions.REWIND)
+			return

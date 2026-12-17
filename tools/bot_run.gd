@@ -19,6 +19,7 @@ var _max_seconds := 90.0
 var _boss_mode := false
 const BossBot := preload("res://tools/boss_bot.gd")
 const PowerBot := preload("res://tools/power_bot.gd")
+const RouteBot := preload("res://tools/route_bot.gd")
 const BOSS_MAX_SECONDS := 150.0
 
 
@@ -70,6 +71,8 @@ func _play(path: String) -> Dictionary:
 	var fight := {"start": -1, "won": -1, "hits": 0, "strategy": true}
 	var bb := BossBot.new()
 	var powers := PowerBot.new()
+	# Climbing levels (Clock tower) follow their BotRoute instead of "hold right".
+	var route: RefCounted = RouteBot.new(level) if RouteBot.has_route(level) else null
 	if arena != null:
 		arena.fight_started.connect(func() -> void:
 			ev["end"] = "boss"
@@ -124,6 +127,11 @@ func _play(path: String) -> Dictionary:
 				else:
 					Input.action_release(Actions.JUMP)
 				continue
+		if route != null:
+			route.tick(player)
+			if OS.get_environment("BOT_DEBUG") != "" and frame % 240 == 0:
+				print("ROUTE ", route.current(), " at ", player.global_position)
+			continue
 		var reason := &"" if hold > 0 else _reason(level, player, ground)
 		Input.action_press(Actions.MOVE_RIGHT)
 		if hold > 0:
@@ -144,6 +152,8 @@ func _play(path: String) -> Dictionary:
 			jumps += 1
 	Input.action_release(Actions.MOVE_RIGHT)
 	Input.action_release(Actions.JUMP)
+	if route != null:
+		route.stop()
 	bb.stop()
 	powers.stop()
 	var res := {

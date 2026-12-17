@@ -153,6 +153,17 @@ Ennemis : **otaries** qui jonglent (`scripts/enemies/seal_enemy.gd`, dessinées 
 
 Boss : **Triclown** (`scripts/enemies/triclown_boss.gd`), un tricératops **funambule** dont la collerette est une fraise de clown (nez rouge, petit chapeau, ombrelle rayée). Il se promène sur un fil tendu en haut du chapiteau et ne descend jamais. Trois canons dans la piste (A seulement, pas de tir automatique ; maintenir gauche/droite fait sortir du canon) : elle tire quand il passe au-dessus → « pouet », il tourne autour du fil pendu par la queue, remonte, marche un peu plus vite (150 → 200 → 250 px/s). Il s'arrête parfois pour faire l'équilibriste (fenêtre facile). 3 « pouet » (3 nez rouges s'allument en haut) : il tombe dans le filet, rebondit, s'assoit étourdi, le doudou tombe. Il ne blesse jamais, rien n'est lancé ; un tir raté retombe dans la piste. Bot : `tools/boss_bot.gd` `_triclown_boss` (prédit sa position à l'arrivée du tir).
 
+### Monde 12 (joué en 11e, juste avant le final des Nuages) — l'Horloge géante : **remonter le temps**
+Demandé par l'utilisatrice : « un niveau où on remonte le temps (la musique remonte aussi) », lieu choisi : une horloge à coucou géante, **très verticale** (on la grimpe de bas en haut, 10 étages de 6 rangées, tour de 30 colonnes). Mécanique signature (`scripts/level/horloge/time_rewind.gd`, `Level.rewind`) : **maintenir LB ou RB (touche L)** = tout recule (elle, les ennemis, les engrenages, les balanciers, les sols-cadrans), 12 s de mémoire, ×2 après 1 s ; la musique joue à l'envers (pistes `*_rev.ogg` pré-calculées, `Sfx.music_rewind`) ; voile violet + grande horloge aux aiguilles qui tournent à l'envers. Les objets **dorés** ignorent le temps. Bulle pictogramme (gâchette + horloge) la première fois, et après une grosse chute.
+| Étages | Contenu |
+|---|---|
+| 0-2 | marches simples, raptor, 1er balancier qui sert de pont |
+| 3-4 | grande roue à planches (on monte en tournant), mur de rochers (colère) |
+| 5 | **engrenage doré** sur un pont-cadran : le prendre fait s'effondrer le pont ; on rembobine, le pont revient, l'engrenage reste dans ses mains |
+| 6 | **porte dorée** : l'engrenage dans la serrure l'ouvre ; cadrans qui s'effritent (rembobiner les reconstruit) |
+| 7-9 | deux balanciers à enchaîner, raptors à casque, sommet |
+Boss : **Coucou** (`scripts/enemies/coucou_boss.gd`), un dino-coucou à crête qui jaillit sur son ressort et lance 3 œufs. Rembobiner pendant qu'il est dehors : les œufs remontent dans son bec, il les avale, s'étourdit ; 3 œufs avalés = il tombe et se calme. Les œufs ne cognent qu'en tombant ; ensuite ils roulent et éclosent en poussins. Bot : `tools/route_bot.gd` (marqueurs `BotRoute`, rembobine après une chute) + `tools/boss_bot.gd` `_coucou_boss`. Musique `horloge_loop` (la♭, 104 bpm, cloches et tic-tac).
+
 ### Monde 5 — Nuages : le **vent**
 Mécanique : colonnes de courant ascendant (elle flotte et monte tant qu'elle est dedans, redescend doucement en sortant) ; au twist, rafales horizontales qui poussent (visibles par des traits de vent 1 s avant).
 Réglages : courant ascendant 520 px/s max, chute plafonnée à 200 px/s au-dessus ; rafale 3 s active / 3 s repos, poussée 160 px/s (assez faible pour avancer contre).

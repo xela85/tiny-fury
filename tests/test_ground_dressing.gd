@@ -19,7 +19,7 @@ func test_style_follows_tileset_folder() -> void:
 
 func test_every_world_has_its_own_ground_style() -> void:
 	var seen := {}
-	for folder in ["jungle", "jardin", "volcano", "ice", "beach", "bonbons", "lune", "nuages", "musique", "poney", "cirque"]:
+	for folder in ["jungle", "jardin", "volcano", "ice", "beach", "bonbons", "lune", "nuages", "musique", "poney", "cirque", "horloge"]:
 		var style := GroundDressing.style_for_path("res://assets/sprites/tiles/%s/x_tileset.tres" % folder)
 		assert_false(seen.has(style), "%s shares its ground style %d" % [folder, style])
 		seen[style] = true

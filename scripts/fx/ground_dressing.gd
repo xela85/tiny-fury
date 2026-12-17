@@ -23,6 +23,7 @@ const STYLES := {
 	"musique": 8,
 	"poney": 9,
 	"cirque": 10, # a circus ring: sawdust, confetti, red and cream curb
+	"horloge": 11, # inside a giant clock: honey wood planks, brass trim
 }
 
 const SWAY := preload("res://scripts/fx/ground_sway.gdshader")
@@ -345,6 +346,13 @@ func _item(rng: RandomNumberGenerator, at: Vector2) -> void:
 				_flower(at, [Color("ff6f91"), Color("ffd24a"), Color("6fd0ff"), Color("b48cff")][rng.randi() % 4], rng)
 			else:
 				_tuft(at, Color("b08a30"), Color("f4dc7e"), rng.randf_range(8, 14), rng)
+		11: # clock: little brass cogs, screws and springs on the floor boards
+			if r < 0.45:
+				_cog(at, rng)
+			elif r < 0.75:
+				_rock(at, rng.randf_range(3, 5), Color("8a6224"), Color("ffd98a"))
+			else:
+				_spring(at, rng)
 		_: # clouds
 			if r < 0.55:
 				_puff(at, rng)
@@ -352,6 +360,29 @@ func _item(rng: RandomNumberGenerator, at: Vector2) -> void:
 				_star_flower(at, rng)
 			else:
 				_glow_dot(at, rng)
+
+
+func _cog(at: Vector2, rng: RandomNumberGenerator) -> void:
+	var r := rng.randf_range(6.0, 11.0)
+	var c := at + Vector2(0, -r * 0.55)
+	_shadow(at, r * 1.6)
+	var pts := PackedVector2Array()
+	var rot := rng.randf() * TAU
+	for i in 32:
+		var a := rot + i * TAU / 32.0
+		var rr := r if i % 4 < 2 else r * 0.78
+		pts.append(c + Vector2(cos(a), sin(a) * 0.55) * rr)
+	_poly(pts, Color("b88a3a"))
+	_disc(c, r * 0.3, Color("5a3a18"))
+	_disc(c + Vector2(-r * 0.3, -r * 0.2), r * 0.18, Color("ffe7a6"))
+
+
+func _spring(at: Vector2, rng: RandomNumberGenerator) -> void:
+	var h := rng.randf_range(10.0, 16.0)
+	_shadow(at, 10.0)
+	for i in 5:
+		var y := -i * h / 5.0
+		_seg(at + Vector2(-5, y), at + Vector2(5, y - h / 10.0), Color("d8d0c0"), 2.0)
 
 
 static func _ellipse(c: Vector2, rx: float, ry: float, half := false) -> PackedVector2Array:

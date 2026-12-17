@@ -110,7 +110,7 @@ const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/triclown_boss.tscn"
 ## Triclown starts in the middle of his wire.
 const BOSS_START := 960.0
-const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
+const NEXT_LEVEL := "res://scenes/levels/horloge_12_1.tscn"
 ## Wordless hint signs: [column, surface row, button, arrow].
 const SIGNS: Array = [[8, GY, "A", "upright"], [242, GY, "A", "up"]]
 

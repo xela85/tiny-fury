@@ -99,7 +99,7 @@ func test_player_wears_rewards() -> void:
 	assert_eq(player.scream.range_mult, 1.0, "no giant scream yet:")
 	player.add_star(65)
 	assert_eq(player.scream.range_mult, GameProgress.SCREAM_RANGE_MULTIPLIER, "giant scream:")
-	player.add_star(560) # 660 in all: the crown
+	player.add_star(600) # 700 in all: the crown
 	assert_true(player.wings != null and player.has_node("Aura") and player.has_node("BootSparks"), "wings, aura, boots")
 	assert_true(player.hat is HeroCrown, "crown replaces hat")
 	player.queue_free()

@@ -290,6 +290,9 @@ func _spawn_enemies() -> void:
 			critter = marker.get_meta(&"critter")
 		if critter == "windup_mouse":
 			enemy.set(&"scurry", true) # runs in bursts, like a wind-up toy
+		if critter in ["alarm_clock", "windup_mouse"]:
+			# Smaller pictures than the others: drawn bigger, to read well.
+			(enemy.get_node(^"Visual/AnimatedSprite2D") as Node2D).scale = Vector2(0.4, 0.4)
 		if critter != "":
 			_dress(enemy, critter, scene == PterodactylScene)
 		enemies.add_child(enemy)

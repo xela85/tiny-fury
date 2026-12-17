@@ -71,6 +71,13 @@ def tone(img: Image.Image, haze: str, amount: float) -> Image.Image:
 	return out
 
 
+def shade(img: Image.Image, k: float) -> Image.Image:
+	"""Darker, so the ground and the characters stand out in front."""
+	out = ImageEnhance.Brightness(img.convert("RGB")).enhance(k).convert("RGBA")
+	out.putalpha(img.getchannel("A"))
+	return out
+
+
 def wall() -> None:
 	a = np.asarray(raw("wall", 7).resize((2160, 1320), Image.LANCZOS))
 	a = seamless(seamless(a, 240, 1), 240, 0)
@@ -85,7 +92,7 @@ def wall() -> None:
 	face = cut("face", 21).resize((880, 880), Image.LANCZOS)
 	face.putalpha(face.getchannel("A").point(lambda v: int(v * 0.5)))
 	out.alpha_composite(face, ((W - 880) // 2, (H - 880) // 2))
-	out.convert("RGB").save(f"{OUT}/bg_1_wall.png", optimize=True)
+	shade(out, 0.88).convert("RGB").save(f"{OUT}/bg_1_wall.png", optimize=True)
 
 
 def gears_far() -> None:
@@ -108,7 +115,7 @@ def gears_far() -> None:
 		shadow.putalpha(g.getchannel("A").point(lambda v: int(v * 0.4)))
 		paste_wrapped(c, shadow, x + 12, y + 16)
 		paste_wrapped(c, tone(g, "#6e4026", 0.48), x, y)
-	c.save(f"{OUT}/bg_2_gears.png", optimize=True)
+	shade(c, 0.8).save(f"{OUT}/bg_2_gears.png", optimize=True)
 
 
 def beams_near() -> None:
@@ -123,7 +130,7 @@ def beams_near() -> None:
 			strip.paste(piece, (i * piece.width, 0))
 		strip = tone(strip, "#321a0e", 0.62).rotate(-np.degrees(np.arctan2(y1 - y0, x1 - x0)), Image.BICUBIC, expand=True)
 		paste_wrapped(c, strip, (x0 + x1) / 2, (y0 + y1) / 2)
-	c.save(f"{OUT}/bg_3_beams.png", optimize=True)
+	shade(c, 0.72).save(f"{OUT}/bg_3_beams.png", optimize=True)
 
 
 def floor() -> None:

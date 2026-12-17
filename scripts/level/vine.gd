@@ -6,7 +6,7 @@ extends Node2D
 ## always sends her the way she faces, whatever the swing does, and a child
 ## who just holds the stick forward is let go automatically near the forward
 ## end of the swing (issue #80). A blinking A button shows near her hands
-## while she hangs. Drawn in code.
+## while she hangs. Painted, moved in code.
 
 signal grabbed
 signal released
@@ -33,11 +33,12 @@ const AUTO_RELEASE_SWING := 0.55
 ## Colour of the A button on the hint signs.
 const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const A_BUTTON := Color("#3fbf4a")
-const ROPE_COLOR := Color("#5a8f2e")
+const BRANCH := preload("res://assets/ai/objets/branch.png")
+const ROPE := preload("res://assets/ai/objets/rope.png")
+const TUFT := preload("res://assets/ai/objets/tuft.png")
+const LEAF := preload("res://assets/ai/objets/leaf.png")
 const ROPE_DARK := Color("#2f5a1a")
 const LEAF_COLOR := Color("#7cc843")
-const BRANCH := Color("#9a6a3a")
-const BRANCH_DARK := Color("#4e3018")
 
 ## Rope length (px), swing amplitude (rad), round trip (s), start (0..1).
 @export var length := 224.0
@@ -198,28 +199,23 @@ func _draw() -> void:
 		var t := float(i) / 12.0
 		points.append(tip * t + bend * sin(PI * t))
 	# The branch it hangs from, with a tuft of leaves at each end.
-	draw_line(Vector2(-84, -10), Vector2(76, 6), BRANCH_DARK, 22.0, true)
-	draw_line(Vector2(-84, -10), Vector2(76, 6), BRANCH, 14.0, true)
+	draw_set_transform(Vector2(-4, -2), 0.1)
+	draw_texture_rect(BRANCH, Rect2(-92, -15, 184, 30), false)
+	draw_set_transform(Vector2.ZERO)
 	for tuft: Vector2 in [Vector2(-92, -14), Vector2(84, 6)]:
-		for k in 5:
-			var a := TAU * k / 5.0
-			draw_circle(tuft + Vector2(cos(a), sin(a)) * 16.0, 15.0, ROPE_DARK)
-		for k in 5:
-			var a := TAU * k / 5.0
-			draw_circle(tuft + Vector2(cos(a), sin(a)) * 14.0, 12.0, LEAF_COLOR)
-	draw_circle(Vector2.ZERO, 10.0, ROPE_DARK)
-	draw_polyline(points, ROPE_DARK, 12.0, true)
-	draw_polyline(points, ROPE_COLOR, 7.0, true)
+		draw_texture_rect(TUFT, Rect2(tuft - Vector2(32, 31), Vector2(64, 62)), false)
+	draw_circle(Vector2.ZERO, 8.0, ROPE_DARK)
+	# The vine, one painted piece per segment so it bends.
+	for i in points.size() - 1:
+		var step := points[i + 1] - points[i]
+		draw_set_transform(points[i], step.angle())
+		draw_texture_rect(ROPE, Rect2(-2, -7, step.length() + 4.0, 14), false)
 	for i in range(2, 13, 2):
-		var p := points[i]
 		var side := 1.0 if i % 4 == 0 else -1.0
-		var leaf := PackedVector2Array([p, p + Vector2(14 * side, 4), p + Vector2(20 * side, 14), p + Vector2(6 * side, 10)])
-		draw_colored_polygon(leaf, LEAF_COLOR)
-		var outline := leaf.duplicate()
-		outline.append(p)
-		draw_polyline(outline, ROPE_DARK, 2.0, true)
-	draw_circle(tip, 9.0, LEAF_COLOR)
-	draw_arc(tip, 9.0, 0.0, TAU, 16, ROPE_DARK, 2.0, true)
+		draw_set_transform(points[i], 0.45 * side, Vector2(side, 1))
+		draw_texture_rect(LEAF, Rect2(1, -7, 28, 14), false)
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(TUFT, Rect2(tip - Vector2(12, 12), Vector2(24, 24)), false)
 	if rider != null:
 		# Blinking A button above her hands: "press A to jump off".
 		var pulse := 0.6 + 0.4 * sin(time * 8.0)

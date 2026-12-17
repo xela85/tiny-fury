@@ -4,7 +4,8 @@ extends Node2D
 ## drops a giant candy onto the belt. Origin at the bottom of the jar.
 
 const EDGE := Color("#2b1a3a")
-const GLASS := Color(0.85, 0.95, 1.0, 0.55)
+const PICTURE := preload("res://assets/ai/objets/jar.png")
+const CANDY := preload("res://assets/ai/objets/candy.png")
 const WIDTH := 110.0
 const HEIGHT := 120.0
 
@@ -33,14 +34,11 @@ func _draw() -> void:
 	if lit:
 		var glow := 0.5 + 0.5 * sin(time * 8.0)
 		draw_circle(Vector2(0, -HEIGHT / 2.0), WIDTH * (0.8 + 0.1 * glow), Color(1, 0.95, 0.4, 0.35))
-	var body := Rect2(-WIDTH / 2.0, -HEIGHT, WIDTH, HEIGHT)
-	draw_rect(body, GLASS)
+	draw_texture_rect(PICTURE, Rect2(-WIDTH / 2.0 - 8, -HEIGHT - 20, WIDTH + 16, HEIGHT + 22), false)
 	for i in 6:
-		var p := Vector2(-30 + (i % 3) * 30, -25 - (i / 3) * 35)
-		draw_circle(p, 16.0, candy_color if i % 2 == 0 else Color("#ffd93b"))
-	draw_rect(body, EDGE, false, 5.0)
-	draw_rect(Rect2(-WIDTH / 2.0 - 8, -HEIGHT - 18, WIDTH + 16, 20), Color("#ff8fc4"))
-	draw_rect(Rect2(-WIDTH / 2.0 - 8, -HEIGHT - 18, WIDTH + 16, 20), EDGE, false, 4.0)
+		var p := Vector2(-26 + (i % 3) * 26, -28 - (i / 3) * 32)
+		draw_texture_rect(CANDY, Rect2(p - Vector2(22, 12), Vector2(44, 24)), false,
+				candy_color if i % 2 == 0 else Color("#ffd93b"))
 	# Bump button under the jar.
 	draw_rect(Rect2(-24, 0, 48, 14), Color("#ffd93b") if lit else Color("#c9a0b8"))
 	draw_rect(Rect2(-24, 0, 48, 14), EDGE, false, 3.0)

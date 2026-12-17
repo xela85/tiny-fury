@@ -5,6 +5,7 @@ extends Node2D
 const EDGE := Color("#2b1a3a")
 const GRAVITY := 1800.0
 const RADIUS := 30.0
+const PICTURE := preload("res://assets/ai/objets/candy.png")
 
 var color := Color("#ff5fa2")
 ## Belt it lands on (conveyor_belt.gd) and the y of its top surface.
@@ -39,15 +40,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	for side in [-1.0, 1.0]:
-		var w := PackedVector2Array([Vector2(side * RADIUS * 0.8, 0), Vector2(side * RADIUS * 1.7, -20),
-				Vector2(side * RADIUS * 1.7, 20)])
-		draw_colored_polygon(w, color.lightened(0.3))
-		w.append(w[0])
-		draw_polyline(w, EDGE, 3.0, true)
-	draw_circle(Vector2.ZERO, RADIUS + 3.0, EDGE)
-	draw_circle(Vector2.ZERO, RADIUS, color)
-	for k in 3:
-		var a := spin + TAU * k / 3.0
-		draw_line(Vector2.ZERO, Vector2(cos(a), sin(a)) * RADIUS * 0.9, Color.WHITE, 6.0, true)
-	draw_circle(Vector2(-10, -10), 7.0, Color(1, 1, 1, 0.7))
+	draw_set_transform(Vector2.ZERO, spin)
+	draw_texture_rect(PICTURE, Rect2(-RADIUS * 1.75, -RADIUS * 0.92, RADIUS * 3.5, RADIUS * 1.84), false, color.lightened(0.15))
+	draw_set_transform(Vector2.ZERO)

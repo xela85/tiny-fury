@@ -4,9 +4,9 @@ extends Node2D
 ## Drawn over him (z_index 1); his body is clipped at the ground line.
 ## Origin at the centre of the mound on the ground.
 
-const EDGE := Color("#2b1a1a")
 const SOIL := Color("#7a4a24")
-const SOIL_LIGHT := Color("#a8703c")
+const PICTURE := preload("res://assets/ai/objets/molehill.png")
+const CLOD := preload("res://assets/ai/objets/clod.png")
 const RADIUS := 90.0
 
 var active := false
@@ -25,13 +25,10 @@ static func is_touch(feet: Vector2, at: Vector2) -> bool:
 
 func _draw() -> void:
 	var shake := Vector2(sin(time * 38.0) * 4.0, 0) if active else Vector2.ZERO
-	draw_set_transform(shake, 0.0, Vector2(1.0, 0.55))
-	draw_circle(Vector2.ZERO, RADIUS + 6.0, EDGE)
-	draw_circle(Vector2.ZERO, RADIUS, SOIL)
-	draw_circle(Vector2(-20, -30), RADIUS * 0.45, SOIL_LIGHT)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_texture_rect(PICTURE, Rect2(shake + Vector2(-RADIUS - 8.0, -60.0), Vector2(2.0 * RADIUS + 16.0, 88.0)), false)
 	if active:
 		for i in 4:
 			var t := fmod(time * 1.6 + i * 0.25, 1.0)
 			var p := Vector2((i - 1.5) * 30.0 + sin(i * 7.0) * 10.0, -40.0 - 120.0 * t + 140.0 * t * t)
-			draw_circle(p + shake, 8.0 - 3.0 * t, SOIL_LIGHT)
+			var r := 10.0 - 3.0 * t
+			draw_texture_rect(CLOD, Rect2(p + shake - Vector2(r, r), Vector2(r, r) * 2.0), false)

@@ -71,3 +71,4 @@ Images peintes des ennemis, boss, décors et fonds (`assets/ai/` et `assets/spri
 Monde Musique : tambour, xylophone, notes dansantes, animaux et estrade du Maestro (`assets/ai/musique/`), peints en local avec FLUX.2 klein 4B (Apache 2.0), voir `tools/paint/musique_objets.py`.
 Monde des Bonbons : tapis roulants et sucettes-leviers (`assets/ai/bonbons/`), peints en local avec FLUX.2 klein 4B (Apache 2.0), voir `tools/paint/bonbons_objets.py`.
 Volcan, Poney et Nuages : radeaux, rochers, cratères, nuages, ballons, cerfs-volants, hirondelles, obstacles, foin et eau (`assets/ai/plein_air/`), peints en local avec FLUX.2 klein 4B (Apache 2.0), voir `tools/paint/plein_air.py`.
+Lianes, bouées, taupinières, glace, coquillage, boule de lune, bocal, chou à la crème, bonbons, carottes, poteau et fers à cheval (`assets/ai/objets/`), peints en local avec FLUX.2 klein 4B (Apache 2.0), voir `tools/paint/objets.py`.

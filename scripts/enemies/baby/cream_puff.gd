@@ -9,6 +9,7 @@ signal landed(at: Vector2)
 
 const EDGE := Color("#2b1a3a")
 const FLIGHT_TIME := 1.3
+const PICTURE := preload("res://assets/ai/objets/puff.png")
 const ARC_HEIGHT := 380.0
 ## She is hit when her feet are this close to the splat (px).
 const SPLAT_REACH := Vector2(80, 70)
@@ -61,7 +62,7 @@ func _splat() -> void:
 func _draw() -> void:
 	if done:
 		draw_set_transform(Vector2.ZERO, -rotation, Vector2(1.6, 0.5))
-		draw_circle(Vector2.ZERO, 40.0, Color("#fff7ee"))
+		draw_texture_rect(PICTURE, Rect2(-40, -44, 80, 87), false)
 		return
 	# Landing ring on the floor (in local space: target - position).
 	draw_set_transform(Vector2.ZERO, -rotation, Vector2.ONE)
@@ -71,7 +72,4 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 70.0, Color(1.0, 0.4, 0.7, 0.25 + 0.2 * pulse))
 	draw_arc(Vector2.ZERO, 70.0, 0, TAU, 32, Color("#ff3b8c"), 6.0, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_circle(Vector2.ZERO, 36.0, EDGE)
-	draw_circle(Vector2.ZERO, 32.0, Color("#f3d2a0"))
-	draw_circle(Vector2(0, -10), 26.0, Color("#fff7ee"))
-	draw_circle(Vector2(0, -30), 9.0, Color("#ff3b5c"))
+	draw_texture_rect(PICTURE, Rect2(-40, -48, 80, 87), false)

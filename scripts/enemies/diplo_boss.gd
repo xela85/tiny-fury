@@ -329,13 +329,14 @@ func _oval(c: Vector2, r: Vector2, col: Color, outline := true, rot := 0.0) -> v
 		draw_polyline(pts, INK, 3.0, true)
 
 
+const POST := preload("res://assets/ai/objets/post.png")
+const HORSESHOE := preload("res://assets/ai/objets/horseshoe.png")
+
+
 func _draw_post() -> void:
 	var top := to_local(post_top())
 	var foot := Vector2(top.x, 0)
-	draw_rect(Rect2(foot.x - 14, top.y - 10, 28, foot.y - top.y + 10), Color("#a0603a"))
-	draw_rect(Rect2(foot.x - 14, top.y - 10, 28, foot.y - top.y + 10), INK, false, 2.5)
-	draw_circle(top, 12.0, HANDLE)
-	draw_circle(top, 12.0, INK, false, 2.0)
+	draw_texture_rect(POST, Rect2(foot.x - 20, top.y - 18, 40, foot.y - top.y + 18), false)
 
 
 func _rope_points() -> PackedVector2Array:
@@ -384,10 +385,5 @@ func _draw_shoes() -> void:
 		var p := to_local(shoe_position(i))
 		var won := i < jumps
 		var s := 1.0 + 0.6 * _shoe_pop[i]
-		var col := SHOE if won else SHOE_EMPTY
-		_front.draw_arc(p, 22.0 * s, -PI / 2.0 + 0.7, -PI / 2.0 + TAU - 0.7, 20, INK if won else Color(1, 1, 1, 0.2), 15.0 * s, true)
-		_front.draw_arc(p, 22.0 * s, -PI / 2.0 + 0.7, -PI / 2.0 + TAU - 0.7, 20, col, 10.0 * s, true)
-		if won:
-			for k in 4:
-				var a := -PI / 2.0 + 1.2 + k * (TAU - 2.4) / 3.0
-				_front.draw_circle(p + Vector2.from_angle(a) * 22.0 * s, 2.2 * s, INK)
+		var tint := Color.WHITE if won else Color(1, 1, 1, 0.3)
+		_front.draw_texture_rect(HORSESHOE, Rect2(p - Vector2(28, 32) * s, Vector2(56, 64) * s), false, tint)

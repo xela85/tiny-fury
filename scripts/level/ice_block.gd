@@ -3,7 +3,7 @@ extends StaticBody2D
 ## bumps it from below with her head, then it shatters into shards with a
 ## crystal "tiling!". Blocks sharing the same `chain` (> 0) shatter together,
 ## one after the other (a whole wall breaks from one scream). Origin at the
-## top-left of the 64 x 64 tile. Drawn in code.
+## top-left of the 64 x 64 tile. Painted.
 
 signal shattered
 
@@ -16,9 +16,7 @@ const CHAIN_DELAY := 0.04
 ## so standing against a wall never counts as a bump.
 const BUMP_INSET := 12.0
 const BUMP_HEIGHT := 12.0
-const FILL := Color(0.78, 0.93, 1.0, 0.78)
-const SHINE := Color(1, 1, 1, 0.75)
-const EDGE := Color("#4aa3d8")
+const PICTURE := preload("res://assets/ai/objets/ice.png")
 const CRACK := Color("#2b6f9e")
 const SHARD_COLOR := Color("#c8f0ff")
 
@@ -142,12 +140,7 @@ func _burst() -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, Vector2(SIZE, SIZE))
-	draw_rect(r.grow(-2), FILL)
-	# Shine: a light band along the top-left edges and a glint.
-	draw_rect(Rect2(5, 5, SIZE - 14, 6), SHINE)
-	draw_rect(Rect2(5, 5, 6, SIZE - 14), SHINE)
-	draw_line(Vector2(42, 14), Vector2(52, 24), Color(1, 1, 1, 0.9), 3.0, true)
-	draw_rect(r.grow(-2), EDGE, false, 4.0)
+	draw_texture_rect(PICTURE, r, false, Color(1, 1, 1, 0.92))
 	# Big, easy-to-see cracks (a different pattern per position).
 	var seed_value := int(global_position.x / SIZE) * 7 + int(global_position.y / SIZE) * 3
 	var start := Vector2(18.0 + float(seed_value % 3) * 10.0, 2.0)

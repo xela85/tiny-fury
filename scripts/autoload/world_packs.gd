@@ -17,6 +17,8 @@ var _queue: Array[String] = []
 var _current := ""
 var _http: HTTPRequest
 var _base_url := ""
+## A downloaded pack waiting for the map or title to be written and mounted.
+var _pending := PackedByteArray()
 
 enum State { MISSING, LOADING, READY, FAILED }
 ## Why the last attempt failed (the map draws it as that many dots, no text): 1 network error,
@@ -114,6 +116,10 @@ func _next() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _pending.is_empty() and _current != "" and not should_defer(_scene_path(), get_tree().paused):
+		var body := _pending
+		_pending = PackedByteArray()
+		_install(body)
 	if _current != "" and _http != null:
 		_worlds[_current]["got"] = _http.get_downloaded_bytes()
 		_worlds[_current]["size"] = _http.get_body_size()
@@ -131,6 +137,25 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 	if body.is_empty():
 		_fail(Failure.EMPTY)
 		return
+	# Writing and mounting a 6 MB pack freezes the page for a moment (no threads on the web):
+	# never in the middle of a level, only once she is back on the map or the title.
+	if should_defer(_scene_path(), get_tree().paused):
+		_pending = body
+		return
+	_install(body)
+
+
+## Pure: should the heavy part of a pack (write + mount) wait? True while a level is played.
+static func should_defer(scene_path: String, paused: bool) -> bool:
+	return scene_path.contains("/levels/") and not paused
+
+
+func _scene_path() -> String:
+	var scene := get_tree().current_scene
+	return scene.scene_file_path if scene != null else ""
+
+
+func _install(body: PackedByteArray) -> void:
 	var path := DIR + Data.pack_name(_current)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:

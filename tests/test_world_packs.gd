@@ -52,3 +52,11 @@ func test_a_world_with_no_failure_reports_none() -> void:
 	var packs: Node = (load("res://scripts/autoload/world_packs.gd") as GDScript).new()
 	assert_eq(packs.failure_of("volcan"), 0, "no failure before any download")
 	packs.free()
+
+func test_packs_are_only_installed_outside_levels() -> void:
+	var packs := load("res://scripts/autoload/world_packs.gd") as GDScript
+	assert_true(packs.should_defer("res://scenes/levels/jungle_1_1.tscn", false), "in a level: wait")
+	assert_false(packs.should_defer("res://scenes/levels/jungle_1_1.tscn", true), "paused level: go")
+	assert_false(packs.should_defer("res://scenes/ui/world_map.tscn", false), "map: go")
+	assert_false(packs.should_defer("res://scenes/ui/title.tscn", false), "title: go")
+	assert_false(packs.should_defer("", false), "no scene: go")

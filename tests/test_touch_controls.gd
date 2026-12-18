@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const SIZE := Vector2(1920, 1080)
 
 
 func test_every_button_is_on_screen_and_hittable() -> void:
@@ -81,4 +82,30 @@ func test_two_fingers_on_one_button_keep_it_until_both_lift() -> void:
 	pad._set_finger(1, &"")
 	Input.flush_buffered_events()
 	assert_false(Input.is_action_pressed("jump"))
+	pad.free()
+
+
+func test_pressed_set_follows_the_real_finger_list() -> void:
+	var b := TouchControls.layout(SIZE)
+	var both := PackedVector2Array([b[&"left"][0], b[&"jump"][0]])
+	var s := TouchControls.pressed_set(b, both)
+	assert_true(s.has(&"left") and s.has(&"jump") and s.size() == 2, "two fingers, two buttons")
+	assert_true(TouchControls.pressed_set(b, PackedVector2Array()).is_empty(), "no fingers, no buttons")
+
+
+func test_sync_points_heals_a_lost_touch_end() -> void:
+	InputSetup.register_actions()
+	var pad: Control = TouchControls.new()
+	var b := TouchControls.layout(SIZE)
+	pad.sync_points(PackedVector2Array([b[&"right"][0], b[&"jump"][0]]), SIZE)
+	Input.flush_buffered_events()
+	assert_true(Input.is_action_pressed("move_right") and Input.is_action_pressed("jump"), "both held")
+	# The browser's list now only has the jump finger: right must let go with no touch-end event.
+	pad.sync_points(PackedVector2Array([b[&"jump"][0]]), SIZE)
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("move_right"), "right healed")
+	assert_true(Input.is_action_pressed("jump"), "jump still held")
+	pad.sync_points(PackedVector2Array(), SIZE)
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("jump"), "all released")
 	pad.free()

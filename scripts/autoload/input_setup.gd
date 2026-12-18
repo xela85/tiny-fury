@@ -47,6 +47,10 @@ var _stick_action := &""
 
 
 func _ready() -> void:
+	# Web (phones): the physics runs at 60 Hz instead of 120, which is where the frames went (about
+	# 50 -> 80 fps measured on a Pixel 9); the interpolation keeps the motion smooth. PC unchanged.
+	if OS.has_feature("web"):
+		Engine.physics_ticks_per_second = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	register_actions()
 	add_symbol_fallback(ThemeDB.fallback_font)

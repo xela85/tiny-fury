@@ -48,6 +48,7 @@ func _run() -> void:
 		var n := float(_frames)
 		print("== %s: frame %.2f ms | process %.2f ms | physics %.2f ms | draw calls %.0f | objects %.0f | nodes %d" % [lvl, t_frame / n, t_proc / n, t_phys / n, draws / n, objs / n, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))])
 		_census(root)
+	quit()
 
 
 func _census(top: Node) -> void:

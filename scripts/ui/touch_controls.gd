@@ -24,26 +24,8 @@ const ACTIONS := {
 
 var _fingers := {} # finger index -> button id
 var _down := {} # button id -> number of fingers on it
-## Web: fingers are read from the browser's own list of touches every frame (vent.touches),
-## not followed one by one. Firefox multitouch can lose a touch-end; a full list heals itself.
-var _js := false
-## Add ?touchdebug=1 to the page address: a dot is drawn where each finger is read (no text).
-var _debug := false
-var _points := PackedVector2Array()
+var _sent := {} # button id -> actions really pressed
 
-const JS_INSTALL := """
-(function(){
-if(window.__tf_on){return 1;}
-window.__tf_on=true;window.__tf=[];
-function upd(e){var c=document.querySelector('canvas');if(!c){return;}
-var r=c.getBoundingClientRect();var a=[];
-for(var i=0;i<e.touches.length;i++){var t=e.touches[i];a.push([(t.clientX-r.left)/r.width,(t.clientY-r.top)/r.height]);}
-window.__tf=a;}
-['touchstart','touchmove','touchend','touchcancel'].forEach(function(n){window.addEventListener(n,upd,{capture:true,passive:true});});
-function clr(){window.__tf=[];}
-window.addEventListener('blur',clr);document.addEventListener('visibilitychange',clr);
-return 1;})()
-"""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,10 +33,6 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	get_viewport().size_changed.connect(queue_redraw)
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval(JS_INSTALL, true)
-		_js = str(JavaScriptBridge.eval("typeof window.__tf_on", true)) == "boolean"
-		_debug = JavaScriptBridge.eval("location.search.indexOf('touchdebug')>=0", true) == true
 
 
 ## Pure: centre and radius of every button for a screen of `size`.
@@ -91,45 +69,6 @@ static func hit(size: Vector2, pos: Vector2) -> StringName:
 	return &""
 
 
-## Pure: the set of buttons (id -> true) touched by points (screen positions).
-static func pressed_set(size: Vector2, points: PackedVector2Array) -> Dictionary:
-	var out := {}
-	for p in points:
-		var id := hit(size, p)
-		if id != &"":
-			out[id] = true
-	return out
-
-
-## Presses exactly the buttons under points and releases all the others.
-func sync_points(points: PackedVector2Array, size := Vector2.ZERO) -> void:
-	var screen := size
-	if screen == Vector2.ZERO:
-		screen = get_viewport_rect().size if is_inside_tree() else Vector2(1920, 1080)
-	var want := pressed_set(screen, points)
-	for id in ACTIONS:
-		var on: bool = want.has(id)
-		if (_down.get(id, 0) > 0) != on:
-			_down[id] = 1 if on else 0
-			_apply(id, on)
-			queue_redraw()
-
-
-func _process(_delta: float) -> void:
-	if not (_js and visible):
-		return
-	var raw = JavaScriptBridge.eval("JSON.stringify(window.__tf||[])", true)
-	var points := PackedVector2Array()
-	if raw is String:
-		var size := get_viewport_rect().size
-		for p in JSON.parse_string(raw):
-			points.append(Vector2(float(p[0]) * size.x, float(p[1]) * size.y))
-	_points = points
-	sync_points(points)
-	if _debug:
-		queue_redraw()
-
-
 ## Pure: the button under `pos` (a little forgiving), or &"" for none.
 static func button_at(buttons: Dictionary, pos: Vector2) -> StringName:
 	var best := &""
@@ -156,40 +95,23 @@ func _input(event: InputEvent) -> void:
 		if visible:
 			_release_all()
 			visible = false
-			_set_mobile_mode(false)
 		return
 	if event is InputEventScreenTouch:
 		# A cancelled touch (long press, system gesture) counts as a lift.
 		if event.canceled:
-			if not _js:
-				_set_finger(event.index, &"")
+			_set_finger(event.index, &"")
 			return
 		if not visible:
 			visible = true
 			queue_redraw()
-			_set_mobile_mode(true)
-		elif event.pressed:
+		if event.pressed:
 			_request_fullscreen()
-		if not _js:
-			_set_finger(event.index, _id_at(event.position) if event.pressed else &"")
-	elif event is InputEventScreenDrag and visible and not _js:
+		_set_finger(event.index, _id_at(event.position) if event.pressed else &"")
+	elif event is InputEventScreenDrag and visible:
 		_set_finger(event.index, _id_at(event.position))
 
 
-## Phones and tablets only (web build on Android / iOS): the heavy full-screen watercolor
-## filter is switched off (it halves the frame rate on a phone GPU), and the page is
-## asked to go fullscreen in landscape. PC rendering is never touched.
-func _set_mobile_mode(on: bool) -> void:
-	if not (OS.has_feature("web_android") or OS.has_feature("web_ios")):
-		return
-	var filter := get_node_or_null(^"/root/Watercolor")
-	if filter != null and filter.has_method(&"set_enabled"):
-		filter.call(&"set_enabled", not on)
-	if on:
-		_request_fullscreen()
-
-
-## Must run inside a touch event (browsers refuse fullscreen without a user gesture).
+## Fullscreen in landscape on the first touches (browsers need a user gesture; the PC build ignores it).
 func _request_fullscreen() -> void:
 	if not OS.has_feature("web"):
 		return
@@ -216,6 +138,7 @@ func _id_at(screen_pos: Vector2) -> StringName:
 	# away from the finger whenever the level scrolls.
 	return hit(get_viewport_rect().size, screen_pos)
 
+
 func _set_finger(finger: int, id: StringName) -> void:
 	var old: StringName = _fingers.get(finger, &"")
 	if old == id:
@@ -241,8 +164,6 @@ func _change(id: StringName, delta: int) -> void:
 ## Presses or releases the actions of a button. The ui_* ones (menu focus and validation) are
 ## only sent in menus: in a level they would move the focus onto HUD controls and make the
 ## next jump or direction press a button by accident.
-var _sent := {} # button id -> actions really pressed
-
 func _apply(id: StringName, on: bool) -> void:
 	if on:
 		var actions: Array = []
@@ -272,17 +193,13 @@ func _menu_context() -> bool:
 	var scene := tree.current_scene
 	return scene == null or not scene.scene_file_path.contains("/levels/")
 
+
 func _release_all() -> void:
 	for finger in _fingers.keys():
 		_set_finger(finger, &"")
-	sync_points(PackedVector2Array())
 
 
 func _draw() -> void:
-	if _debug:
-		for p in _points:
-			draw_circle(p, 26.0, Color(1, 0.1, 0.1, 0.8))
-			draw_arc(p, 40.0, 0.0, TAU, 24, Color(1, 1, 1, 0.9), 4.0)
 	var buttons := layout(get_viewport_rect().size)
 	for id in buttons:
 		var c: Vector2 = buttons[id][0]

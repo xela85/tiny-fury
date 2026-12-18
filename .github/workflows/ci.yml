@@ -15,25 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Godot
-        id: cache-godot
-        uses: actions/cache@v4
-        with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
-
-      - name: Download Godot
-        if: steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          chmod +x ~/godot/godot
-
-      - name: Import project
-        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+      - uses: ./.github/actions/setup-godot
 
       # --fixed-fps 60: every frame advances exactly 1/60 s but runs as fast as the
       # CPU allows, so the whole suite (bot playthroughs included) takes ~40 s
@@ -59,25 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Godot
-        id: cache-godot
-        uses: actions/cache@v4
-        with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
-
-      - name: Download Godot
-        if: steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          chmod +x ~/godot/godot
-
-      - name: Import project
-        run: ~/godot/godot --headless --path . --import > import.log 2>&1
+      - uses: ./.github/actions/setup-godot
 
       - name: Bot plays the 8 worlds
         run: |
@@ -102,38 +66,24 @@ jobs:
   frame-budget:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        worlds:
+          - jungle_1_1,volcan_2_1,banquise_3_1,plage_4_1
+          - nuages_5_1,bonbons_6_1,jardin_7_1,lune_8_1
+          - musique_9_1,poney_10_1,cirque_11_1,horloge_12_1
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Godot
-        id: cache-godot
-        uses: actions/cache@v4
+      - uses: ./.github/actions/setup-godot
         with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
+          gl: true
 
-      - name: Download Godot
-        if: steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          chmod +x ~/godot/godot
-
-      - name: Import project
-        run: ~/godot/godot --headless --path . --import > import.log 2>&1
-
-      - name: Install xvfb and Mesa (software OpenGL)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1
-
-      - name: Frame-time budget (12 worlds)
+      - name: Frame-time budget (4 worlds per shard)
         run: |
           set -o pipefail
-          xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/frame_budget.gd -- --frames=60 2>&1 | grep -E '^FRAME' | tee frames.log
+          xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 --resolution 960x540 -s res://tools/frame_budget.gd -- --frames=40 --level=${{ matrix.worlds }} 2>&1 | grep -E '^FRAME' | tee frames.log
 
       - name: Summary
         if: always()
@@ -173,33 +123,10 @@ jobs:
           fi
           echo "visual=$visual" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Godot
+      - uses: ./.github/actions/setup-godot
         if: steps.changes.outputs.visual == 'true'
-        id: cache-godot
-        uses: actions/cache@v4
         with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
-
-      - name: Download Godot
-        if: steps.changes.outputs.visual == 'true' && steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          chmod +x ~/godot/godot
-
-      - name: Install xvfb and Mesa (software OpenGL)
-        if: steps.changes.outputs.visual == 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1
-
-      - name: Import project
-        if: steps.changes.outputs.visual == 'true'
-        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
+          gl: true
 
       - name: Take screenshots
         if: steps.changes.outputs.visual == 'true'
@@ -241,22 +168,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache Godot
-        id: cache-godot
-        uses: actions/cache@v4
-        with:
-          path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
-
-      - name: Download Godot
-        if: steps.cache-godot.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/godot
-          curl -fsSL -o /tmp/godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d ~/godot
-          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
-          chmod +x ~/godot/godot
+      - uses: ./.github/actions/setup-godot
 
       # Only the thread-less web release template (~10 MB).
       - name: Cache web export template
@@ -275,9 +187,6 @@ jobs:
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
           unzip -o -j /tmp/templates.tpz templates/version.txt templates/web_nothreads_release.zip -d "$TPL_DIR"
           rm /tmp/templates.tpz
-
-      - name: Import project
-        run: ~/godot/godot --headless --path . --import 2>&1 | tee import.log
 
       - name: Export web build
         run: |

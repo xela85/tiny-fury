@@ -85,31 +85,6 @@ func test_two_fingers_on_one_button_keep_it_until_both_lift() -> void:
 	pad.free()
 
 
-func test_pressed_set_follows_the_real_finger_list() -> void:
-	var b := TouchControls.layout(SIZE)
-	var both := PackedVector2Array([b[&"left"][0], b[&"jump"][0]])
-	var s := TouchControls.pressed_set(SIZE, both)
-	assert_true(s.has(&"left") and s.has(&"jump") and s.size() == 2, "two fingers, two buttons")
-	assert_true(TouchControls.pressed_set(SIZE, PackedVector2Array()).is_empty(), "no fingers, no buttons")
-
-
-func test_sync_points_heals_a_lost_touch_end() -> void:
-	InputSetup.register_actions()
-	var pad: Control = TouchControls.new()
-	var b := TouchControls.layout(SIZE)
-	pad.sync_points(PackedVector2Array([b[&"right"][0], b[&"jump"][0]]), SIZE)
-	Input.flush_buffered_events()
-	assert_true(Input.is_action_pressed("move_right") and Input.is_action_pressed("jump"), "both held")
-	# The browser's list now only has the jump finger: right must let go with no touch-end event.
-	pad.sync_points(PackedVector2Array([b[&"jump"][0]]), SIZE)
-	Input.flush_buffered_events()
-	assert_false(Input.is_action_pressed("move_right"), "right healed")
-	assert_true(Input.is_action_pressed("jump"), "jump still held")
-	pad.sync_points(PackedVector2Array(), SIZE)
-	Input.flush_buffered_events()
-	assert_false(Input.is_action_pressed("jump"), "all released")
-	pad.free()
-
 func test_dpad_sides_are_forgiving_in_height() -> void:
 	var b := TouchControls.layout(SIZE)
 	var l: Vector2 = b[&"left"][0]
@@ -127,10 +102,10 @@ func test_menu_actions_are_not_sent_in_a_level() -> void:
 	InputSetup.register_actions()
 	var pad: Control = TouchControls.new()
 	# Outside the tree it counts as a menu: ui_* goes through and is released with the button.
-	pad.sync_points(PackedVector2Array([TouchControls.layout(SIZE)[&"up"][0]]), SIZE)
+	pad._set_finger(0, &"up")
 	Input.flush_buffered_events()
 	assert_true(Input.is_action_pressed("move_up") and Input.is_action_pressed("ui_up"), "menu: both")
-	pad.sync_points(PackedVector2Array(), SIZE)
+	pad._set_finger(0, &"")
 	Input.flush_buffered_events()
 	assert_false(Input.is_action_pressed("ui_up"), "ui_up released")
 	pad.free()

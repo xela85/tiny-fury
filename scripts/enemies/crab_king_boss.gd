@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Beach boss: the Crab King. His shell is too hard to get dizzy by bumping
 ## into the wall ("Clac !"). Only a BIG WAVE washes him off his feet. A wave
 ## rolls over the sand every few seconds (a band + "Vague !" warns her): she

@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Pony world boss: Diplo, a sporty long-necked dino (red sweatband) who
 ## loves skipping rope. One end of a long rope is tied to a post on the
 ## left of the arena, he holds the other end in his mouth and turns it with

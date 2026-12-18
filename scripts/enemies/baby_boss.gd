@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Candy-world boss: the Bébé Glouton, a giant baby dinosaur crying in his
 ## high chair because he is HUNGRY. No charge, no stun, no stomp: she wins by
 ## FEEDING him. One candy jar at a time lights up above the arena belt; she

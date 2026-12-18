@@ -1,3 +1,5 @@
+> **Désactivé** : le jeu web charge de nouveau tout au démarrage (un seul index.pck, tous les mondes) : les gels et échecs de téléchargement sur téléphone coûtaient plus que les ~70 Mo. L'export de base garde tous les fichiers (ddons/world_packs/exporter.gd), 	ools/web_export.sh ne fabrique plus de packs et le job pack-check est retiré. Le reste de ce document décrit l'ancien système (à réactiver en rétablissant ces trois points).
+
 # Chargement par monde (version web)
 
 Avant : un seul `index.pck` de 70 Mo (les 12 mondes). Maintenant : `index.pck`

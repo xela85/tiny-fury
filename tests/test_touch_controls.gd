@@ -24,3 +24,61 @@ func test_no_buttons_overlap() -> void:
 func test_empty_space_hits_nothing() -> void:
 	var b := TouchControls.layout(Vector2(1920, 1080))
 	assert_eq(TouchControls.button_at(b, Vector2(960, 300)), &"")
+
+func test_focus_loss_releases_every_button() -> void:
+	InputSetup.register_actions()
+	var pad: Control = TouchControls.new()
+	pad._set_finger(0, &"right")
+	pad._set_finger(1, &"jump")
+	Input.flush_buffered_events()
+	assert_true(Input.is_action_pressed("move_right"), "right held")
+	pad.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("move_right"), "right released on focus loss")
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("jump"), "jump released on focus loss")
+	pad.free()
+
+
+func test_reused_finger_index_lets_go_of_the_old_button() -> void:
+	InputSetup.register_actions()
+	var pad: Control = TouchControls.new()
+	pad._set_finger(0, &"left")
+	pad._set_finger(0, &"right")
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("move_left"), "left released")
+	Input.flush_buffered_events()
+	assert_true(Input.is_action_pressed("move_right"), "right held")
+	pad._set_finger(0, &"")
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("move_right"), "right released")
+	pad.free()
+
+
+func test_cancelled_touch_releases() -> void:
+	InputSetup.register_actions()
+	var pad: Control = TouchControls.new()
+	pad.visible = true
+	pad._set_finger(2, &"left")
+	var ev := InputEventScreenTouch.new()
+	ev.index = 2
+	ev.pressed = true
+	ev.canceled = true
+	pad._input(ev)
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("move_left"), "cancelled touch released")
+	pad.free()
+
+
+func test_two_fingers_on_one_button_keep_it_until_both_lift() -> void:
+	InputSetup.register_actions()
+	var pad: Control = TouchControls.new()
+	pad._set_finger(0, &"jump")
+	pad._set_finger(1, &"jump")
+	pad._set_finger(0, &"")
+	Input.flush_buffered_events()
+	assert_true(Input.is_action_pressed("jump"), "still held by second finger")
+	pad._set_finger(1, &"")
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("jump"))
+	pad.free()

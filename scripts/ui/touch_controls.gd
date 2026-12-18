@@ -65,14 +65,26 @@ static func button_at(buttons: Dictionary, pos: Vector2) -> StringName:
 	return best
 
 
+func _notification(what: int) -> void:
+	# Focus lost, app switched, browser tab hidden: no touch-up will ever arrive, so let go of everything.
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT,
+			NOTIFICATION_PAUSED, NOTIFICATION_WM_MOUSE_EXIT, NOTIFICATION_EXIT_TREE]:
+		_release_all()
+
+
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey or _is_pad(event):
+	# A pad stick drifting or a phone's virtual joypad must not hide the buttons mid-touch.
+	if (event is InputEventKey or _is_pad(event)) and (visible and _fingers.is_empty() or event is InputEventKey):
 		if visible:
 			_release_all()
 			visible = false
 			_set_mobile_mode(false)
 		return
 	if event is InputEventScreenTouch:
+		# A cancelled touch (long press, system gesture) counts as a lift.
+		if event.canceled:
+			_set_finger(event.index, &"")
+			return
 		if not visible:
 			visible = true
 			queue_redraw()
@@ -107,9 +119,7 @@ func _request_fullscreen() -> void:
 
 
 static func _is_pad(event: InputEvent) -> bool:
-	if event is InputEventJoypadButton:
-		return event.is_pressed()
-	return event is InputEventJoypadMotion and absf(event.axis_value) > 0.5
+	return event is InputEventJoypadButton and event.is_pressed()
 
 
 static func _send(action: StringName, pressed: bool) -> void:

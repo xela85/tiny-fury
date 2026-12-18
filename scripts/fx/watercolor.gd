@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const SHADER := preload("res://scripts/fx/watercolor.gdshader")
 const FILTER_LAYER := 9
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 
 var _rect: ColorRect
 var _material: ShaderMaterial
@@ -28,6 +29,7 @@ func _process(_delta: float) -> void:
 	if viewport == null or _material == null:
 		return
 	var canvas := viewport.canvas_transform
+	_material.set_shader_parameter("lite", TouchControls.active)
 	_material.set_shader_parameter("view_size", viewport.get_visible_rect().size)
 	_material.set_shader_parameter("world_origin", canvas.origin)
 	_material.set_shader_parameter("world_scale", world_scale_of(canvas))

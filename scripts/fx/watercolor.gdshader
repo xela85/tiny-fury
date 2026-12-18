@@ -25,6 +25,8 @@ uniform float shafts = 0.0;
 uniform vec3 shaft_color : source_color = vec3(1.0, 0.95, 0.75);
 uniform float vignette = 0.2;
 uniform vec3 grade : source_color = vec3(1.0, 1.0, 1.0);
+// Touch screens (phones): a lighter pass (no wobble, no pigment pools, no bloom) so the frame fits.
+uniform bool lite = false;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -60,26 +62,31 @@ void fragment() {
 	vec2 world = (px - world_origin) / max(world_scale, 0.001);
 
 	// Wobbly pigment: warp the lookup a little with world-space noise.
-	vec2 warp = vec2(fbm(world * 0.03), fbm(world * 0.03 + vec2(31.0, 7.0))) - 0.5;
-	vec2 uv = SCREEN_UV + warp * 2.0 * wobble_px * intensity / view_size;
+	vec2 uv = SCREEN_UV;
+	if (!lite) {
+		vec2 warp = vec2(fbm(world * 0.03), fbm(world * 0.03 + vec2(31.0, 7.0))) - 0.5;
+		uv += warp * 2.0 * wobble_px * intensity / view_size;
+	}
 	vec3 col = textureLod(screen_tex, uv, 0.0).rgb;
 
 	// Pigment pools at the borders of colour areas: darken where colour changes.
-	vec2 d = 2.0 / view_size;
-	vec3 cx = textureLod(screen_tex, uv + vec2(d.x, 0.0), 0.0).rgb - textureLod(screen_tex, uv - vec2(d.x, 0.0), 0.0).rgb;
-	vec3 cy = textureLod(screen_tex, uv + vec2(0.0, d.y), 0.0).rgb - textureLod(screen_tex, uv - vec2(0.0, d.y), 0.0).rgb;
-	float edge = clamp(length(cx) + length(cy), 0.0, 1.0);
-	// Leave the existing dark ink outlines alone, pool only on mid/light colours.
-	edge *= smoothstep(0.12, 0.35, luma(col));
-	col *= 1.0 - edge * edge_darkening * intensity;
+	if (!lite) {
+		vec2 d = 2.0 / view_size;
+		vec3 cx = textureLod(screen_tex, uv + vec2(d.x, 0.0), 0.0).rgb - textureLod(screen_tex, uv - vec2(d.x, 0.0), 0.0).rgb;
+		vec3 cy = textureLod(screen_tex, uv + vec2(0.0, d.y), 0.0).rgb - textureLod(screen_tex, uv - vec2(0.0, d.y), 0.0).rgb;
+		float edge = clamp(length(cx) + length(cy), 0.0, 1.0);
+		// Leave the existing dark ink outlines alone, pool only on mid/light colours.
+		edge *= smoothstep(0.12, 0.35, luma(col));
+		col *= 1.0 - edge * edge_darkening * intensity;
+	}
 
 	// Uneven wash: large soft blotches (world space) + granulation.
-	float blotch = fbm(world * 0.006) - 0.5;
-	float gran = vnoise(world * 0.35) - 0.5;
+	float blotch = (lite ? vnoise(world * 0.006 * 4.0) : fbm(world * 0.006)) - 0.5;
+	float gran = (lite ? 0.0 : vnoise(world * 0.35) - 0.5);
 	col *= 1.0 + (blotch * 2.0 * blotch_strength + gran * 0.05) * intensity;
 
 	// Paper: fibres + grain in screen space (the paper does not move).
-	float fibres = fbm(px * vec2(0.9, 0.25)) - 0.5;
+	float fibres = (lite ? vnoise(px * vec2(0.9, 0.25)) : fbm(px * vec2(0.9, 0.25))) - 0.5;
 	float grain = hash(floor(px)) - 0.5;
 	float paper = fibres * 0.6 + grain * 0.4;
 	col *= 1.0 + paper * 2.0 * grain_strength * intensity;
@@ -89,6 +96,7 @@ void fragment() {
 	// Soft wide blur with plain linear taps (no mipmaps: regenerating the screen mipmaps
 	// every frame cost ~30 % of the frame). 2 rings of 4 taps, turned per pixel by a hash so
 	// the paper grain hides the ghosting.
+	if (!lite) {
 	float rot = hash(FRAGCOORD.xy * 0.37) * 6.2831853;
 	vec2 c1 = vec2(cos(rot), sin(rot));
 	vec2 c2 = vec2(cos(rot + 0.7853982), sin(rot + 0.7853982));
@@ -107,6 +115,7 @@ void fragment() {
 	blur += wide * 0.15;
 	vec3 glow = max(blur - vec3(bloom_threshold), vec3(0.0)) * (bloom * 2.6);
 	col = 1.0 - (1.0 - col) * (1.0 - clamp(glow, 0.0, 0.85));
+	}
 
 	// Light shafts: slow slanting beams, strongest at the top of the screen.
 	if (shafts > 0.0) {

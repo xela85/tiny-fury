@@ -30,6 +30,7 @@ var _js := false
 ## Add ?touchdebug=1 to the page address: a dot is drawn where each finger is read (no text).
 var _debug := false
 var _points := PackedVector2Array()
+var _ms := 16.7 # smoothed frame time, drawn as a bar in debug mode
 
 const JS_INSTALL := """
 (function(){
@@ -114,7 +115,8 @@ func sync_points(points: PackedVector2Array, size := Vector2.ZERO) -> void:
 			queue_redraw()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_ms = lerpf(_ms, delta * 1000.0, 0.1)
 	if not (_js and visible):
 		return
 	var raw = JavaScriptBridge.eval("JSON.stringify(window.__tf||[])", true)
@@ -279,6 +281,8 @@ func _release_all() -> void:
 
 func _draw() -> void:
 	if _debug:
+		# Frame-time bar: 10 px per ms, green under 20 ms, red above (lag = long red bar).
+		draw_rect(Rect2(20, 20, _ms * 10.0, 16), Color(0.2, 0.9, 0.3) if _ms < 20.0 else Color(1, 0.2, 0.2))
 		for p in _points:
 			draw_circle(p, 26.0, Color(1, 0.1, 0.1, 0.8))
 			draw_arc(p, 40.0, 0.0, TAU, 24, Color(1, 1, 1, 0.9), 4.0)

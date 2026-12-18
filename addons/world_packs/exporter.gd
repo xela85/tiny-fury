@@ -23,6 +23,9 @@ func _export_begin(features: PackedStringArray, _is_debug: bool, _path: String, 
 
 
 func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
+	# Everything is loaded at startup: the base export keeps every file (only a pack_<world> preset cuts).
+	if _target == "":
+		return
 	var world: String = _owners.get(path, "")
 	if world != _target:
 		skip()

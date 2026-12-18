@@ -2,6 +2,7 @@ extends Area2D
 ## Bouncy cloud (trampoline, never a hazard): landing on it launches the
 ## heroine high into the sky. Origin on the surface it sits on. Painted.
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const LAUNCH_VELOCITY := -1300.0
 const SIZE := Vector2(110, 40)
 const COOLDOWN := 0.4
@@ -37,7 +38,8 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_time += delta
 	_squash = maxf(0.0, _squash - delta * 5.0)
-	queue_redraw()
+	if Cull.on_screen(self, 700.0):
+		queue_redraw()
 	if _cooldown > 0.0:
 		return
 	for body in get_overlapping_bodies():

@@ -4,6 +4,7 @@ extends AnimatableBody2D
 ## heroine rides along. Origin at the middle of the top surface. Painted.
 
 ## Offset of the far end of the trip (px).
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var travel := Vector2(320, 0)
 ## Seconds for a full round trip.
 @export var period := 6.0
@@ -53,7 +54,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if Cull.on_screen(self, 900.0):
+		queue_redraw()
 
 
 func _draw() -> void:

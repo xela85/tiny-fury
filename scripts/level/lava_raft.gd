@@ -153,7 +153,8 @@ static func stands_on(feet: Vector2, feet_half: float, top: Vector2, half: float
 
 func _process(delta: float) -> void:
 	_glow_time += delta
-	queue_redraw()
+	if Cull.on_screen(self, tiles * TILE / 2.0 + 500.0):
+		queue_redraw()
 
 
 func _draw() -> void:

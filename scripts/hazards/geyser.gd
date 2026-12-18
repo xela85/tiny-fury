@@ -9,6 +9,7 @@ extends Area2D
 signal warned
 signal erupted
 
+const Cull := preload("res://scripts/fx/cull.gd")
 enum State { ACTIVE, REST, WARNING }
 
 ## Seconds of a full cycle (active + rest). 0 = always on.
@@ -120,7 +121,8 @@ func _physics_process(delta: float) -> void:
 			warned.emit()
 		elif state == State.ACTIVE:
 			erupted.emit()
-	queue_redraw()
+	if Cull.on_screen(self, 1200.0):
+		queue_redraw()
 	if _cooldown > 0.0 or not launches_in(state):
 		return
 	for body in get_overlapping_bodies():

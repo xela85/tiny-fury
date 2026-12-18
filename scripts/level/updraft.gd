@@ -7,6 +7,7 @@ extends Area2D
 ## Origin at the TOP-LEFT of the column. Drawn in code (soft streaks).
 
 ## Column size (px). The top edge is where she hovers.
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var size := Vector2(256, 448)
 ## A faint current (secret): drawn very lightly.
 @export var faint := false
@@ -102,7 +103,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	if Cull.on_screen(self, size.length() + 600.0):
+		queue_redraw()
 	var player := _player_inside()
 	if player != null:
 		if rider == null:

@@ -8,6 +8,7 @@ extends StaticBody2D
 
 signal flipped(direction: int)
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const TILE := 64.0
 const THICKNESS := 34.0
 ## Her feet must be this close to the top surface to ride (px).
@@ -106,7 +107,8 @@ func _physics_process(delta: float) -> void:
 		var feet := body.global_position + Vector2(0, PLAYER_FEET)
 		if is_riding(feet, PLAYER_HALF_WIDTH, global_position, width(), body.is_on_floor()):
 			body.move_and_collide(Vector2(carry(direction, speed, delta), 0))
-	queue_redraw()
+	if Cull.on_screen(self, width() / 2.0 + 500.0):
+		queue_redraw()
 
 
 func _draw() -> void:

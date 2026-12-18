@@ -5,6 +5,7 @@ extends Area2D
 ## enough to walk against. Origin at the top-left of the zone. Drawn in code.
 
 ## Zone size (px).
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var size := Vector2(384, 192)
 ## 1 = pushes right, -1 = left.
 @export var direction := 1
@@ -60,7 +61,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	if Cull.on_screen(self, size.length() + 600.0):
+		queue_redraw()
 	var target := 1.0 if is_blowing(_time) else (0.3 if is_warning(_time) else 0.0)
 	var mat := wind.material as ShaderMaterial
 	var power: float = mat.get_shader_parameter(&"power")

@@ -7,6 +7,7 @@ extends Area2D
 ## Origin at the TOP-LEFT of the zone. Drawn in code.
 
 ## Zone size (px).
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var size := Vector2(640, 640)
 
 const Player := preload("res://scripts/player/player.gd")
@@ -82,7 +83,8 @@ func _physics_process(delta: float) -> void:
 		if not is_instance_valid(rider) or rider.get(&"hanging_on") != null:
 			continue
 		rider.velocity.y = moon_velocity(rider.velocity.y, delta, rider.is_on_floor())
-	queue_redraw()
+	if Cull.on_screen(self, 900.0):
+		queue_redraw()
 
 
 func _draw() -> void:

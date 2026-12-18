@@ -54,6 +54,9 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	layer.add_child(TouchControls.new())
+	var overlay := load("res://scripts/fx/perf_overlay.gd") as GDScript
+	if overlay.wanted():
+		layer.add_child(overlay.new())
 	add_child(layer)
 
 

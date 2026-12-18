@@ -4,6 +4,7 @@ extends Node2D
 ## showing which way the water will go (up = rising). Wordless: a child learns
 ## "the shell shines -> the sea moves". Origin on the sand. Painted.
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const PICTURE := preload("res://assets/ai/objets/shell.png")
 const GLOW := Color("#fff27a")
 
@@ -29,7 +30,8 @@ func _process(delta: float) -> void:
 	if warn and not _was_warning and is_visible_in_tree():
 		Fx.sparkle(global_position + Vector2(0, -40), Color("#bdf3ff"), 8)
 	_was_warning = warn
-	queue_redraw()
+	if Cull.on_screen(self, 900.0):
+		queue_redraw()
 
 
 func _draw() -> void:

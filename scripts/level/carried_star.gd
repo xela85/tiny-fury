@@ -5,6 +5,7 @@ extends Node2D
 ## is in plain sight. Child of a level: the enemy is spawned by level.gd.
 
 ## Name of the enemy marker (= enemy node under `Enemies`).
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var enemy_name := "Krakoukass1"
 ## The star (a pickups/star.tscn instance), relative to this node.
 @export var star_path: NodePath
@@ -49,7 +50,8 @@ func _hook() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	queue_redraw()
+	if Cull.on_screen(self, 600.0):
+		queue_redraw()
 	if dropped or star == null or not is_instance_valid(enemy):
 		return
 	star.global_position = enemy.global_position + Vector2(0, HANG)

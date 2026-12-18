@@ -4,6 +4,7 @@ extends Node2D
 ## bubble while the boss sits on it; `erupt()` blows a big lava-and-steam
 ## column. Origin on the ground, at the middle of the hole.
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const WIDTH := 230.0
 const HEIGHT := 46.0
 const PICTURE := preload("res://assets/ai/plein_air/mound.png")
@@ -41,7 +42,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	_bubbles.emitting = heat > 0.05
 	_bubbles.speed_scale = 0.6 + heat * 1.6
-	queue_redraw()
+	if Cull.on_screen(self, 500.0):
+		queue_redraw()
 
 
 ## The big blow: lava drops and a steam column, a deep "fwoosh".

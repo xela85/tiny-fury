@@ -13,6 +13,7 @@ extends Node2D
 
 signal sprouted
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const Scream := preload("res://scripts/player/scream.gd")
 const GROW_SOUND := preload("res://assets/audio/sfx/grow.wav")
 
@@ -171,7 +172,8 @@ func _physics_process(delta: float) -> void:
 			var w := maxf(1.0, length * growth)
 			_pad_shape.size = Vector2(w, 24.0)
 			shape.position = Vector2(bridge_from + w / 2.0, 12.0)
-	queue_redraw()
+	if Cull.on_screen(self, 700.0):
+		queue_redraw()
 
 
 func _draw() -> void:

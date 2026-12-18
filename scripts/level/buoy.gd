@@ -6,6 +6,7 @@ extends AnimatableBody2D
 ## Painted.
 
 ## Width in tiles.
+const Cull := preload("res://scripts/fx/cull.gd")
 @export var tiles := 2
 ## Lowest top (px, global): the sand it rests on at low tide. Very big = none.
 @export var floor_y := 100000.0
@@ -73,7 +74,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if Cull.on_screen(self, 700.0):
+		queue_redraw()
 
 
 func _draw() -> void:

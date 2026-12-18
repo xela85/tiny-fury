@@ -4,6 +4,7 @@ extends Node2D
 ## Drawn over him (z_index 1); his body is clipped at the ground line.
 ## Origin at the centre of the mound on the ground.
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const SOIL := Color("#7a4a24")
 const PICTURE := preload("res://assets/ai/objets/molehill.png")
 const CLOD := preload("res://assets/ai/objets/clod.png")
@@ -15,7 +16,8 @@ var time := 0.0
 
 func _process(delta: float) -> void:
 	time += delta
-	queue_redraw()
+	if Cull.on_screen(self, 600.0):
+		queue_redraw()
 
 
 ## Pure: is the heroine (feet at `feet`) touching a mound at `at`?

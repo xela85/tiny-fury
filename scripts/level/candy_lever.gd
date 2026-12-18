@@ -7,6 +7,7 @@ extends Node2D
 
 signal pulled(direction: int)
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const Scream := preload("res://scripts/player/scream.gd")
 
 const HEIGHT := 150.0
@@ -79,7 +80,8 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_lean = move_toward(_lean, LEAN * direction, delta * 3.0)
-	queue_redraw()
+	if Cull.on_screen(self, 700.0):
+		queue_redraw()
 	if _cooldown > 0.0:
 		return
 	for p in get_tree().get_nodes_in_group(&"player"):

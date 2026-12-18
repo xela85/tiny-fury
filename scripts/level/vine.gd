@@ -11,6 +11,7 @@ extends Node2D
 signal grabbed
 signal released
 
+const Cull := preload("res://scripts/fx/cull.gd")
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
 ## Hand-to-rope distance (px) that still grabs it: very generous.
@@ -69,7 +70,8 @@ func _physics_process(delta: float) -> void:
 		_carry()
 	else:
 		_try_grab()
-	queue_redraw()
+	if Cull.on_screen(self, length + 600.0):
+		queue_redraw()
 
 
 func _update_swing(delta: float) -> void:

@@ -151,6 +151,12 @@ func _draw() -> void:
 	# Wavy streaks rising, with a blue shadow so they show on a pale sky.
 	var lines := maxi(2, int(size.x / 56.0))
 	var strength := 0.35 if faint else 1.0
+	# One draw command for every shadow segment and one for every light segment (a column used
+	# to cost ~70 separate draw calls, which a phone browser pays dearly).
+	var shadow_pts := PackedVector2Array()
+	var shadow_cols := PackedColorArray()
+	var light_pts := PackedVector2Array()
+	var light_cols := PackedColorArray()
 	for i in lines:
 		var x := (i + 0.5) * size.x / lines
 		for wave in 2:
@@ -166,8 +172,20 @@ func _draw() -> void:
 			shadow.a = 0.55 * fade
 			var light := STREAK_COLOR
 			light.a *= fade
-			draw_polyline(points, shadow, 9.0, true)
-			draw_polyline(points, light, 5.0, true)
+			for k in points.size() - 1:
+				shadow_pts.append(points[k])
+				shadow_pts.append(points[k + 1])
+				shadow_cols.append(shadow)
+				light_pts.append(points[k])
+				light_pts.append(points[k + 1])
+				light_cols.append(light)
 			# An arrow head on top: "this way, up!".
 			var tip := points[points.size() - 1]
-			draw_polyline(PackedVector2Array([tip + Vector2(-14, 14), tip, tip + Vector2(14, 14)]), light, 5.0, true)
+			light_pts.append(tip + Vector2(-14, 14))
+			light_pts.append(tip)
+			light_pts.append(tip)
+			light_pts.append(tip + Vector2(14, 14))
+			light_cols.append(light)
+			light_cols.append(light)
+	draw_multiline_colors(shadow_pts, shadow_cols, 9.0, true)
+	draw_multiline_colors(light_pts, light_cols, 5.0, true)

@@ -97,6 +97,17 @@ func _ready() -> void:
 	# Load every effect now so the first play never stutters.
 	for sound_name in SOUNDS:
 		get_stream(sound_name)
+	# Web: a sound is sent to the browser the first time it plays, which froze the game for a
+	# moment in the middle of a level (the first jump, the first wind...). Do it now, once.
+	if OS.has_feature("web") and AudioServer.has_method(&"register_stream_as_sample"):
+		for sound_name in SOUNDS:
+			_register_sample(get_stream(sound_name))
+		for extra in ["wind", "grow"]:
+			_register_sample(load_stream(SFX_DIR, extra))
+
+func _register_sample(stream: AudioStream) -> void:
+	if stream != null and not AudioServer.is_stream_registered_as_sample(stream):
+		AudioServer.register_stream_as_sample(stream)
 
 
 ## Silences every effect and the music (e.g. before quitting: the

@@ -58,6 +58,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# The browser turns touches into mouse clicks: while the touch buttons show, ignore the mouse.
+	if event is InputEventMouse and TouchControls.active:
+		return
 	var keyboard := is_keyboard_event(event)
 	if keyboard != using_keyboard and (keyboard or is_pad_event(event)):
 		using_keyboard = keyboard

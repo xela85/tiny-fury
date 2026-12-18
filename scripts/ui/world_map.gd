@@ -450,7 +450,7 @@ func _draw_level(i: int, view: Vector2, font: Font) -> void:
 	draw_circle(c - Vector2(r * 0.35, r * 0.4), r * 0.22, Color(1, 1, 1, 0.25))
 	if not open:
 		_draw_cloud(c + Vector2(0, 6), r * 0.75)
-		_text(font, "?", c + Vector2(0, 30), 80, Color.WHITE, 8)
+		_draw_padlock(c + Vector2(0, 14), r * 0.5)
 	# Number badge.
 	var badge := c + Vector2(-r * 0.78, -r * 0.78)
 	draw_circle(badge, 34.0, OUTLINE)
@@ -535,6 +535,16 @@ func _draw_window(tex: Texture2D, c: Vector2, r: float, tint: Color) -> void:
 	cols.resize(pts.size())
 	cols.fill(tint)
 	draw_polygon(pts, cols, uvs, tex)
+
+
+## A padlock (no text): the world is closed until the previous one is finished.
+func _draw_padlock(c: Vector2, s: float) -> void:
+	var body := Rect2(c + Vector2(-s * 0.6, -s * 0.1), Vector2(s * 1.2, s * 0.95))
+	draw_arc(c + Vector2(0, -s * 0.1), s * 0.42, PI, TAU, 20, OUTLINE, s * 0.2, true)
+	draw_rect(body.grow(s * 0.08), OUTLINE)
+	draw_rect(body, GOLD)
+	draw_circle(c + Vector2(0, s * 0.3), s * 0.14, OUTLINE)
+	draw_rect(Rect2(c + Vector2(-s * 0.05, s * 0.3), Vector2(s * 0.1, s * 0.3)), OUTLINE)
 
 
 func _draw_cloud(c: Vector2, r: float) -> void:

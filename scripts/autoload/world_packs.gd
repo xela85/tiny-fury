@@ -47,6 +47,12 @@ func failure_of(world: String) -> int:
 	return int(_worlds[world].get("failure", Failure.NONE)) if _worlds.has(world) else Failure.NONE
 
 
+## More about the last failure: the HTTPRequest result code (network) or the HTTP status hundreds
+## (4 or 5 for 4xx / 5xx). The map draws it as yellow dots.
+func detail_of(world: String) -> int:
+	return int(_worlds[world].get("detail", 0)) if _worlds.has(world) else 0
+
+
 ## Download progress of a world, 0..1 (1 when ready).
 func progress(world: String) -> float:
 	if is_ready(world):
@@ -96,6 +102,8 @@ func _next() -> void:
 	if _http == null:
 		_http = HTTPRequest.new()
 		_http.use_threads = false
+		# The browser decodes gzip itself; asking for it from Godot sets a header browsers refuse.
+		_http.accept_gzip = false
 		add_child(_http)
 		_http.request_completed.connect(_on_done)
 	if _base_url == "":
@@ -113,9 +121,11 @@ func _process(_delta: float) -> void:
 
 func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS:
+		_worlds[_current]["detail"] = result
 		_fail(Failure.NETWORK)
 		return
 	if code != 200:
+		_worlds[_current]["detail"] = code / 100
 		_fail(Failure.STATUS)
 		return
 	if body.is_empty():

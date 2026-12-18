@@ -46,3 +46,9 @@ func test_everything_is_ready_outside_the_web() -> void:
 	for level in GameProgress.LEVELS:
 		assert_true(packs.is_ready(level["id"]), "%s ready:" % level["id"])
 		assert_almost_eq(packs.progress(level["id"]), 1.0, 0.0001)
+
+
+func test_a_world_with_no_failure_reports_none() -> void:
+	var packs: Node = (load("res://scripts/autoload/world_packs.gd") as GDScript).new()
+	assert_eq(packs.failure_of("volcan"), 0, "no failure before any download")
+	packs.free()

@@ -110,8 +110,7 @@ func sync_points(points: PackedVector2Array, size := Vector2.ZERO) -> void:
 		var on: bool = want.has(id)
 		if (_down.get(id, 0) > 0) != on:
 			_down[id] = 1 if on else 0
-			for action in ACTIONS[id]:
-				_send(action, on)
+			_apply(id, on)
 			queue_redraw()
 
 
@@ -235,9 +234,42 @@ func _change(id: StringName, delta: int) -> void:
 	var after := maxi(before + delta, 0)
 	_down[id] = after
 	if (before == 0) != (after == 0):
-		for action in ACTIONS[id]:
-			_send(action, after > 0)
+		_apply(id, after > 0)
 
+
+## Presses or releases the actions of a button. The ui_* ones (menu focus and validation) are
+## only sent in menus: in a level they would move the focus onto HUD controls and make the
+## next jump or direction press a button by accident.
+var _sent := {} # button id -> actions really pressed
+
+func _apply(id: StringName, on: bool) -> void:
+	if on:
+		var actions: Array = []
+		for action in ACTIONS[id]:
+			if _is_menu_action(action) and not _menu_context():
+				continue
+			actions.append(action)
+		_sent[id] = actions
+		for action in actions:
+			_send(action, true)
+	else:
+		for action in _sent.get(id, ACTIONS[id]):
+			_send(action, false)
+		_sent.erase(id)
+
+
+static func _is_menu_action(action: StringName) -> bool:
+	return String(action).begins_with("ui_")
+
+
+func _menu_context() -> bool:
+	if not is_inside_tree():
+		return true
+	var tree := get_tree()
+	if tree.paused:
+		return true
+	var scene := tree.current_scene
+	return scene == null or not scene.scene_file_path.contains("/levels/")
 
 func _release_all() -> void:
 	for finger in _fingers.keys():

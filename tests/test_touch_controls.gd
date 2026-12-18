@@ -120,3 +120,17 @@ func test_dpad_sides_are_forgiving_in_height() -> void:
 	assert_eq(TouchControls.hit(SIZE, b[&"down"][0]), &"down", "down still reachable")
 	assert_eq(TouchControls.hit(SIZE, Vector2(960, 300)), &"", "far from the pad")
 	assert_eq(TouchControls.hit(SIZE, b[&"jump"][0]), &"jump", "jump unaffected")
+
+func test_menu_actions_are_not_sent_in_a_level() -> void:
+	assert_true(TouchControls._is_menu_action(&"ui_up"))
+	assert_false(TouchControls._is_menu_action(&"move_up"))
+	InputSetup.register_actions()
+	var pad: Control = TouchControls.new()
+	# Outside the tree it counts as a menu: ui_* goes through and is released with the button.
+	pad.sync_points(PackedVector2Array([TouchControls.layout(SIZE)[&"up"][0]]), SIZE)
+	Input.flush_buffered_events()
+	assert_true(Input.is_action_pressed("move_up") and Input.is_action_pressed("ui_up"), "menu: both")
+	pad.sync_points(PackedVector2Array(), SIZE)
+	Input.flush_buffered_events()
+	assert_false(Input.is_action_pressed("ui_up"), "ui_up released")
+	pad.free()

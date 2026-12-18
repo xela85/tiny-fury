@@ -134,3 +134,21 @@ func test_menu_actions_are_not_sent_in_a_level() -> void:
 	Input.flush_buffered_events()
 	assert_false(Input.is_action_pressed("ui_up"), "ui_up released")
 	pad.free()
+
+func test_camera_scroll_does_not_move_the_buttons() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var layer := CanvasLayer.new()
+	var pad: Control = TouchControls.new()
+	layer.add_child(pad)
+	tree.root.add_child(layer)
+	var cam := Camera2D.new()
+	tree.root.add_child(cam)
+	cam.global_position = Vector2(4000, 300)
+	cam.make_current()
+	await tree.process_frame
+	await tree.process_frame
+	var b := TouchControls.layout(pad.get_viewport_rect().size)
+	for id in b:
+		assert_eq(pad._id_at(b[id][0]), id, "%s with the camera scrolled" % id)
+	cam.queue_free()
+	layer.queue_free()

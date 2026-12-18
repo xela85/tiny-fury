@@ -52,7 +52,8 @@ func _ready() -> void:
 	visible = false
 	get_viewport().size_changed.connect(queue_redraw)
 	if OS.has_feature("web"):
-		_js = JavaScriptBridge.eval(JS_INSTALL, true) != null
+		JavaScriptBridge.eval(JS_INSTALL, true)
+		_js = str(JavaScriptBridge.eval("typeof window.__tf_on", true)) == "boolean"
 		_debug = JavaScriptBridge.eval("location.search.indexOf('touchdebug')>=0", true) == true
 
 
@@ -210,10 +211,10 @@ static func _send(action: StringName, pressed: bool) -> void:
 
 
 func _id_at(screen_pos: Vector2) -> StringName:
-	# Touch positions are in window pixels; buttons live in canvas (viewport) space.
-	var pos := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
-	return hit(get_viewport_rect().size, pos)
-
+	# Touch positions are already in viewport coordinates, which is where this CanvasLayer draws:
+	# the camera (canvas transform of the world) must NOT be applied, or the buttons would drift
+	# away from the finger whenever the level scrolls.
+	return hit(get_viewport_rect().size, screen_pos)
 
 func _set_finger(finger: int, id: StringName) -> void:
 	var old: StringName = _fingers.get(finger, &"")

@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Music world boss: the Maestro, a crested dino who sings through the long
 ## tube on his head and conducts with a baton. A musical battle, like
 ## "Simon": four big drums stand on his stage, each with its colour, shape

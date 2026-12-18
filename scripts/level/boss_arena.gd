@@ -10,7 +10,7 @@ extends Node2D
 ## drops in for her to touch.
 
 const BossScene := preload("res://scenes/enemies/trex_boss.tscn")
-const Boss := preload("res://scripts/enemies/trex_boss.gd")
+const Boss := preload("res://scripts/enemies/boss_base.gd")
 const Doudou := preload("res://scripts/fx/doudou.gd")
 const Fireworks := preload("res://scripts/fx/fireworks.gd")
 const BossSpotlight := preload("res://scripts/fx/boss_spotlight.gd")

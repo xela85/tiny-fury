@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Ice boss: the sled race. The Yéti rides his sled down the big slope, far
 ## ahead of her (small, high up in the distance: out of reach) and throws ice
 ## blocks back at her. Each block she breaks (scream X, or jump on it) brings

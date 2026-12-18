@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Clock world boss: Coucou, a cuckoo-dino (round feathered body, a little
 ## dinosaur crest, a big yellow beak) who lives in the chalet at the top of a
 ## giant cuckoo clock. Out on his spring, he throws big speckled eggs into

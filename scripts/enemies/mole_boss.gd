@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Garden boss: the Taupinosaure, a mole-dino who stole the doudou and plays
 ## HIDE-AND-SEEK in his molehills. No charge, no stun, no stomp: she wins by
 ## FINDING him three times. The mound he hides in trembles, pebbles fly and

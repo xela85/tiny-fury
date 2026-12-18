@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Volcano boss: "le Bouchon", a chubby Ankylosaurus who plugs the geysers.
 ## Loop: he walks to a lava vent (touching him then hurts, like any boss) and
 ## SITS on it to plug it. He swells, turns red, steam puffs from his ears and

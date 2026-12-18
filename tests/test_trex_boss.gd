@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 ## whole fight in jungle 1-1 (arena locks, 3 hits, doudou, finish flag).
 
 const Brain := preload("res://scripts/enemies/trex_brain.gd")
-const Boss := preload("res://scripts/enemies/trex_boss.gd")
+const Boss := preload("res://scripts/enemies/boss_base.gd")
 const Arena := preload("res://scripts/level/boss_arena.gd")
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 

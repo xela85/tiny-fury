@@ -1,7 +1,7 @@
 extends Node2D
-## Sonic scream shockwave (issue #11), drawn in code: colourful sound-wave
-## arcs ")))" that grow from the heroine's mouth up to `reach` px, plus little
-## musical notes flying out. Facing left mirrors it. Frees itself when done.
+## Sonic scream shockwave (issue #11): a small BLAST that warps the screen in
+## front of her mouth (blast_warp), a bright burst, plus little musical notes
+## flying out. No circles/arcs any more. Facing left mirrors it. Frees itself when done.
 
 const DURATION := 0.45
 ## Arcs, launched one after the other.
@@ -28,8 +28,14 @@ var reach := 220.0
 var _time := 0.0
 
 
+const BlastWarp := preload("res://scripts/fx/blast_warp.gd")
+
+
 func _ready() -> void:
 	z_index = 40
+	# Petit blast, centré un peu devant la bouche.
+	var ctr := global_position + Vector2(reach * 0.25 * (1.0 if facing >= 0 else -1.0), 0.0)
+	BlastWarp.launch(get_parent(), ctr, reach * 0.9, 26.0, DURATION)
 	scale.x = 1.0 if facing >= 0 else -1.0
 
 
@@ -61,18 +67,17 @@ func _draw() -> void:
 	var glow := clampf(1.0 - _time / (DURATION * 0.6), 0.0, 1.0)
 	if glow > 0.0:
 		draw_circle(Vector2.ZERO, 26.0 * (0.6 + glow * 0.4), Color(1, 1, 1, 0.55 * glow))
-	for i in RING_COUNT:
-		var p := ring_progress(_time, i)
-		if p < 0.0 or p >= 1.0:
-			continue
-		var r := ring_radius(p, reach)
-		var alpha := 1.0 - p * p * p
-		var width := RING_WIDTH * (1.0 - 0.4 * p)
+	# Éclat en étoile devant la bouche (pas de cercle).
+	var t := clampf(_time / DURATION, 0.0, 1.0)
+	for i in 5:
+		var ang := lerpf(-0.7, 0.7, i / 4.0)
+		var dir := Vector2(cos(ang), sin(ang))
+		var tip := dir * lerpf(20.0, reach * 0.8, 1.0 - (1.0 - t) * (1.0 - t))
+		var base := dir * tip.length() * 0.3
+		var side := dir.orthogonal() * (9.0 * (1.0 - t) + 1.0)
 		var col := RING_COLORS[i % RING_COLORS.size()]
-		draw_arc(Vector2.ZERO, r, -ARC_HALF_ANGLE, ARC_HALF_ANGLE, 32,
-			Color(OUTLINE_COLOR, alpha * 0.8), width + 6.0, true)
-		draw_arc(Vector2.ZERO, r, -ARC_HALF_ANGLE, ARC_HALF_ANGLE, 32,
-			Color(col, alpha), width, true)
+		draw_colored_polygon(PackedVector2Array([base + side, tip, base - side]),
+			Color(col, (1.0 - t) * 0.9))
 	for n in NOTE_COUNT:
 		_draw_note(n)
 

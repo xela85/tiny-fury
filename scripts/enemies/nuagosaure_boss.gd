@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Sky boss (final boss): the balloon dino. The Nuagosaure floats high above
 ## the arena, hanging from three big balloons (red, yellow, blue), out of
 ## reach of a jump. Two rising wind currents slowly glide left and right:

@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Beach boss: the Champion, a giant (but friendly) bodybuilder. He jogs back
 ## and forth and shows off his muscles; bumping a wall never makes him dizzy
 ## ("Même pas mal !"). The ONLY way to win: the orange workout band he trains

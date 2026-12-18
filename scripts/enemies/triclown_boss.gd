@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Circus world boss: Triclown, a triceratops tightrope walker whose frill is
 ## a clown's ruff (red nose, tiny hat, striped parasol). He strolls along a
 ## high wire across the big top, showing off, and never comes down. Three

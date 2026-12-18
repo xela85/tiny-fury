@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/trex_boss.gd"
+extends "res://scripts/enemies/boss_base.gd"
 ## Moon boss: the Soucoupe, a little green dino in a flying saucer who stole
 ## the doudou. No charge, no stun, no stomp: a game of PING-PONG. The saucer
 ## glides over the arena and drops glowing moon balls, slowly (its lights

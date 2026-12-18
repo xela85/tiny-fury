@@ -1,6 +1,6 @@
 extends RefCounted
 ## T-Rex boss "le T-Rex grognon qui a perdu son doudou" (issue #14).
-## Pure state machine, no nodes: unit-testable. trex_boss.gd shows it.
+## Pure state machine, no nodes: unit-testable. boss_base.gd shows it.
 ##
 ## Loop: IDLE -> SCRATCH (1 s of scratching the ground, the warning) ->
 ## CHARGE (slow run towards the heroine until he bonks into the arena wall)

@@ -19,6 +19,10 @@ var _http: HTTPRequest
 var _base_url := ""
 
 enum State { MISSING, LOADING, READY, FAILED }
+## Why the last attempt failed (the map draws it as that many dots, no text): 1 network error,
+## 2 server answered something else than 200, 3 empty answer, 4 could not write the file,
+## 5 the pack would not mount, 6 the request could not start.
+enum Failure { NONE, NETWORK, STATUS, EMPTY, WRITE, MOUNT, START }
 
 
 func _ready() -> void:
@@ -26,7 +30,7 @@ func _ready() -> void:
 	for level: Dictionary in GameProgress.LEVELS:
 		var id: String = level["id"]
 		var here := ResourceLoader.exists(level["scene"])
-		_worlds[id] = {"scene": level["scene"], "state": State.READY if here else State.MISSING, "got": 0, "size": 0}
+		_worlds[id] = {"scene": level["scene"], "state": State.READY if here else State.MISSING, "got": 0, "size": 0, "failure": Failure.NONE}
 	# Once the title is up, fetch the worlds from where she is on the map.
 	if _worlds.values().any(func(w: Dictionary) -> bool: return w["state"] == State.MISSING):
 		get_tree().create_timer(3.0).timeout.connect(func() -> void:
@@ -36,6 +40,11 @@ func _ready() -> void:
 ## Is this world playable now?
 func is_ready(world: String) -> bool:
 	return not _worlds.has(world) or _worlds[world]["state"] == State.READY
+
+
+## Why the last attempt for this world failed (Failure.NONE if it did not).
+func failure_of(world: String) -> int:
+	return int(_worlds[world].get("failure", Failure.NONE)) if _worlds.has(world) else Failure.NONE
 
 
 ## Download progress of a world, 0..1 (1 when ready).
@@ -93,7 +102,7 @@ func _next() -> void:
 		_base_url = _page_dir()
 	var err := _http.request(_base_url + Data.pack_name(_current))
 	if err != OK:
-		_fail()
+		_fail(Failure.START)
 
 
 func _process(_delta: float) -> void:
@@ -103,20 +112,27 @@ func _process(_delta: float) -> void:
 
 
 func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
-	if result != HTTPRequest.RESULT_SUCCESS or code != 200 or body.is_empty():
-		_fail()
+	if result != HTTPRequest.RESULT_SUCCESS:
+		_fail(Failure.NETWORK)
+		return
+	if code != 200:
+		_fail(Failure.STATUS)
+		return
+	if body.is_empty():
+		_fail(Failure.EMPTY)
 		return
 	var path := DIR + Data.pack_name(_current)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
-		_fail()
+		_fail(Failure.WRITE)
 		return
 	f.store_buffer(body)
 	f.close()
 	if not ProjectSettings.load_resource_pack(path, true):
-		_fail()
+		_fail(Failure.MOUNT)
 		return
 	var id := _current
+	_worlds[id]["failure"] = Failure.NONE
 	_worlds[id]["state"] = State.READY
 	_current = ""
 	print("WorldPacks: %s ready (%d bytes)" % [id, body.size()])
@@ -138,9 +154,10 @@ func _self_test() -> void:
 
 
 ## A failed download is retried later (a bad connection must not stop her).
-func _fail() -> void:
+func _fail(reason: int = Failure.NETWORK) -> void:
 	var id := _current
 	_worlds[id]["state"] = State.FAILED
+	_worlds[id]["failure"] = reason
 	_current = ""
 	var timer := get_tree().create_timer(5.0)
 	timer.timeout.connect(func() -> void:

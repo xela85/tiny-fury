@@ -470,6 +470,9 @@ func _draw_loading(c: Vector2, r: float, id: String) -> void:
 	var ring_r := r + 30.0
 	draw_arc(c, ring_r, 0.0, TAU, 64, OUTLINE, 22.0, true)
 	draw_arc(c, ring_r, 0.0, TAU, 64, Color(1, 1, 1, 0.35), 12.0, true)
+	var failure: int = packs.failure_of(id)
+	if failure > 0:
+		_draw_failure(c, r, failure)
 	var got: float = packs.progress(id)
 	if got > 0.0:
 		draw_arc(c, ring_r, -PI / 2.0, -PI / 2.0 + TAU * got, 64, Color("#ffd93b"), 12.0, true)
@@ -477,6 +480,21 @@ func _draw_loading(c: Vector2, r: float, id: String) -> void:
 		var a := _age * (4.0 if waiting else 1.6) + TAU * k / 8.0
 		var p := c + Vector2(cos(a), sin(a)) * (ring_r + 28.0)
 		draw_circle(p, (13.0 if waiting else 8.0) * (0.55 + 0.45 * sin(a * 2.0 + _age * 3.0)), Color(1, 0.96, 0.66, 0.95 if waiting else 0.7))
+
+
+## The download of this world failed: a red cross and as many white dots as the failure code
+## (1 network, 2 server status, 3 empty answer, 4 write, 5 mount, 6 start). No text.
+func _draw_failure(c: Vector2, r: float, failure: int) -> void:
+	var red := Color("#e8433c")
+	var s := r * 0.45
+	draw_line(c + Vector2(-s, -s), c + Vector2(s, s), OUTLINE, 22.0, true)
+	draw_line(c + Vector2(-s, s), c + Vector2(s, -s), OUTLINE, 22.0, true)
+	draw_line(c + Vector2(-s, -s), c + Vector2(s, s), red, 14.0, true)
+	draw_line(c + Vector2(-s, s), c + Vector2(s, -s), red, 14.0, true)
+	for k in failure:
+		var p := c + Vector2((k - (failure - 1) * 0.5) * 34.0, r + 70.0)
+		draw_circle(p, 15.0, OUTLINE)
+		draw_circle(p, 10.0, Color.WHITE)
 
 
 ## Ring of stars around a world: lit ones are gold, the rest are dim

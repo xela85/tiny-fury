@@ -4,6 +4,7 @@ extends RefCounted
 ## for "down". Callers draw their usual pad button when `draw_key` is false.
 
 const InputSetupScript := preload("res://scripts/autoload/input_setup.gd")
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const OUTLINE := Color("#2b1d3a")
 const SHADE := Color(0, 0, 0, 0.35)
 
@@ -34,6 +35,8 @@ static func cap_size(key: String, r: float) -> Vector2:
 ## Draws the key cap on `ci` centred on `c` if the keyboard is in use.
 ## Returns false (and draws nothing) when the gamepad is in use.
 static func draw_key(ci: CanvasItem, button: String, c: Vector2, r: float, fill: Color, alpha := 1.0) -> bool:
+	if TouchControls.active:
+		return TouchControls.draw_prompt(ci, button, c, r, fill, alpha)
 	if not InputSetupScript.using_keyboard:
 		return false
 	var key := key_for(button)

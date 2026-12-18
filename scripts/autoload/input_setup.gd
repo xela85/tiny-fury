@@ -27,6 +27,7 @@ const UI_LEFT := &"ui_left"
 const UI_RIGHT := &"ui_right"
 
 const StickNav := preload("res://scripts/ui/stick_nav.gd")
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 ## Self-made glyphs (star, heart, check, space bar) missing from Godot's
 ## default font. Desktop finds them in system fonts; the web build cannot.
 const SYMBOLS_FONT_PATH := "res://assets/fonts/symbols.ttf"
@@ -49,6 +50,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	register_actions()
 	add_symbol_fallback(ThemeDB.fallback_font)
+	# Tablet / phone: on-screen buttons (hidden until the first touch).
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	layer.add_child(TouchControls.new())
+	add_child(layer)
 
 
 func _input(event: InputEvent) -> void:

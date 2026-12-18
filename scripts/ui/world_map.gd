@@ -472,7 +472,7 @@ func _draw_loading(c: Vector2, r: float, id: String) -> void:
 	draw_arc(c, ring_r, 0.0, TAU, 64, Color(1, 1, 1, 0.35), 12.0, true)
 	var failure: int = packs.failure_of(id)
 	if failure > 0:
-		_draw_failure(c, r, failure)
+		_draw_failure(c, r, failure, packs.detail_of(id))
 	var got: float = packs.progress(id)
 	if got > 0.0:
 		draw_arc(c, ring_r, -PI / 2.0, -PI / 2.0 + TAU * got, 64, Color("#ffd93b"), 12.0, true)
@@ -484,7 +484,7 @@ func _draw_loading(c: Vector2, r: float, id: String) -> void:
 
 ## The download of this world failed: a red cross and as many white dots as the failure code
 ## (1 network, 2 server status, 3 empty answer, 4 write, 5 mount, 6 start). No text.
-func _draw_failure(c: Vector2, r: float, failure: int) -> void:
+func _draw_failure(c: Vector2, r: float, failure: int, detail := 0) -> void:
 	var red := Color("#e8433c")
 	var s := r * 0.45
 	draw_line(c + Vector2(-s, -s), c + Vector2(s, s), OUTLINE, 22.0, true)
@@ -495,6 +495,11 @@ func _draw_failure(c: Vector2, r: float, failure: int) -> void:
 		var p := c + Vector2((k - (failure - 1) * 0.5) * 34.0, r + 70.0)
 		draw_circle(p, 15.0, OUTLINE)
 		draw_circle(p, 10.0, Color.WHITE)
+	# Second row, yellow: the detail (HTTPRequest result code, or 4 / 5 for a 4xx / 5xx answer).
+	for k in detail:
+		var p := c + Vector2((k - (detail - 1) * 0.5) * 34.0, r + 112.0)
+		draw_circle(p, 15.0, OUTLINE)
+		draw_circle(p, 10.0, GOLD)
 
 
 ## Ring of stars around a world: lit ones are gold, the rest are dim

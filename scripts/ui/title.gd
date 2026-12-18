@@ -9,6 +9,7 @@ signal start_requested
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const Fireworks := preload("res://scripts/fx/fireworks.gd")
+const ShaderWarmup := preload("res://scripts/fx/shader_warmup.gd")
 
 const LEVEL_SCENE := "res://scenes/ui/world_map.tscn"
 const MUSIC := "jungle_loop"
@@ -39,6 +40,7 @@ var _heroine_scale := Vector2.ONE
 
 
 func _ready() -> void:
+	ShaderWarmup.start(self)
 	_build_logo()
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.17, 0.1, 0.29, 0.88)

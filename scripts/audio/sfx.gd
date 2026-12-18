@@ -156,6 +156,35 @@ func _record(sound_name: String) -> void:
 
 
 ## Starts a looping music track (no restart if it's already playing).
+## Music of each world, so the map can decode the next track ahead of the level.
+const WORLD_MUSIC := {
+	"jungle": "jungle_loop", "volcan": "volcano_loop", "banquise": "ice_loop", "plage": "beach_loop",
+	"nuages": "nuages_loop", "bonbons": "bonbons_loop", "jardin": "jardin_loop", "lune": "lune_loop",
+	"musique": "musique_loop", "poney": "poney_loop", "cirque": "cirque_loop", "horloge": "horloge_loop",
+}
+var _prepared: AudioStream
+var _prepared_name := ""
+
+
+## Web: decodes this world's music now (on the map), not in the first frames of the level
+## where it froze the game. One track is kept ready. The reversed
+## track of the Clock world is prepared too.
+func prepare_world_music(world_id: String) -> void:
+	var track: String = WORLD_MUSIC.get(world_id, "")
+	if not OS.has_feature("web") or track == "" or track == _prepared_name:
+		return
+	var stream := load_stream(MUSIC_DIR, track)
+	if stream == null:
+		return
+	set_loop(stream, true)
+	if AudioServer.has_method(&"register_stream_as_sample") and not AudioServer.is_stream_registered_as_sample(stream):
+		AudioServer.register_stream_as_sample(stream)
+	_prepared = stream
+	_prepared_name = track
+	if world_id == "horloge":
+		prepare_rewind([track])
+
+
 func play_music(track_name: String) -> void:
 	if _music == null or (track_name == _music_name and _music.playing and not music_rewinding):
 		return

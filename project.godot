@@ -17,6 +17,11 @@ InputSetup="*res://scripts/autoload/input_setup.gd"
 Fx="*res://scripts/fx/fx.gd"
 Sfx="*res://scripts/audio/sfx.gd"
 Watercolor="*res://scripts/fx/watercolor.gd"
+WorldPacks="*res://scripts/autoload/world_packs.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/world_packs/plugin.cfg")
 
 [display]
 

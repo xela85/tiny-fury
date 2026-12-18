@@ -36,6 +36,7 @@ const INPUT_GRACE := 0.3
 const GO_DELAY := 0.8
 const RESET_HOLD := 2.5
 const RESET_RADIUS := 56.0
+const PREVIEW_PATH := "res://assets/ui/map/%s_%d.webp"
 ## Painted art of each world (what its level shows): far sky and middle
 ## layer for the panorama, and the layer shown in its round window.
 const ART := {
@@ -69,6 +70,8 @@ var _heroine: AnimatedSprite2D
 var _move_tween: Tween
 var _trail := ""
 var _art: Array[Array] = []
+## World whose pack she is waiting for (web), "" otherwise.
+var _waiting := ""
 
 
 func _ready() -> void:
@@ -81,8 +84,10 @@ func _ready() -> void:
 		if not GameProgress.is_unlocked(selected, _done):
 			selected = GameProgress.just_finished
 	for level in GameProgress.LEVELS:
-		var paths: Array = ART.get(level["id"], ART["jungle"])
-		_art.append([load(paths[0]) as Texture2D, load(paths[1]) as Texture2D, load(paths[2]) as Texture2D])
+		_art.append(_art_of(level["id"]))
+	var packs := get_node_or_null(^"/root/WorldPacks")
+	if packs != null:
+		packs.world_ready.connect(_on_world_ready)
 	_heroine = AnimatedSprite2D.new()
 	_heroine.sprite_frames = HEROINE_FRAMES
 	_heroine.scale = Vector2(0.3, 0.3)
@@ -283,9 +288,50 @@ func select(index: int) -> void:
 		sfx.call(&"play", "jump", 0.0)
 
 
-## Starts the selected level (after a short party).
+## The three painted layers of a world. Until its pack is downloaded (web) the
+## map shows the half-size copies shipped with the map (tools/map_previews.py).
+func _art_of(id: String) -> Array:
+	var paths: Array = ART.get(id, ART["jungle"])
+	var out := []
+	for layer in 3:
+		var path: String = paths[layer]
+		if not ResourceLoader.exists(path):
+			path = PREVIEW_PATH % [id, layer]
+		out.append(load(path) as Texture2D)
+	return out
+
+
+func _on_world_ready(id: String) -> void:
+	var i := GameProgress.level_index(id)
+	if i >= 0 and i < _art.size():
+		_art[i] = _art_of(id)
+	if _waiting == id:
+		_waiting = ""
+		if GameProgress.LEVELS[selected]["id"] == id:
+			_start_selected()
+
+
+## Is the world under the heroine still on its way (web: its pack is downloading)?
+func is_waiting_for_pack(index: int) -> bool:
+	var packs := get_node_or_null(^"/root/WorldPacks")
+	return packs != null and not packs.is_ready(GameProgress.LEVELS[index]["id"])
+
+
+## Starts the selected level (after a short party). If its pack has not arrived
+## yet (web), the heroine waits and a ring fills around the world.
 func play_selected() -> void:
 	if is_leaving or not GameProgress.is_unlocked(selected, _done):
+		return
+	if is_waiting_for_pack(selected):
+		var id: String = GameProgress.LEVELS[selected]["id"]
+		_waiting = id
+		get_node(^"/root/WorldPacks").request(id, true)
+		return
+	_start_selected()
+
+
+func _start_selected() -> void:
+	if is_leaving:
 		return
 	is_leaving = true
 	var fx := get_node_or_null(^"/root/Fx")
@@ -412,6 +458,25 @@ func _draw_level(i: int, view: Vector2, font: Font) -> void:
 	_text(font, str(i + 1), badge + Vector2(0, 16), 44, Color.WHITE, 6)
 	if open:
 		_draw_ring(c, r, GameProgress.best_stars(level["id"]), level["id"], i)
+		if is_waiting_for_pack(i):
+			_draw_loading(c, r, level["id"])
+
+
+## A world still downloading (web): a ring that fills as the pack arrives and a
+## wreath of dots turning around it; faster and brighter once she waits for it.
+func _draw_loading(c: Vector2, r: float, id: String) -> void:
+	var packs := get_node(^"/root/WorldPacks")
+	var waiting := _waiting == id
+	var ring_r := r + 30.0
+	draw_arc(c, ring_r, 0.0, TAU, 64, OUTLINE, 22.0, true)
+	draw_arc(c, ring_r, 0.0, TAU, 64, Color(1, 1, 1, 0.35), 12.0, true)
+	var got: float = packs.progress(id)
+	if got > 0.0:
+		draw_arc(c, ring_r, -PI / 2.0, -PI / 2.0 + TAU * got, 64, Color("#ffd93b"), 12.0, true)
+	for k in 8:
+		var a := _age * (4.0 if waiting else 1.6) + TAU * k / 8.0
+		var p := c + Vector2(cos(a), sin(a)) * (ring_r + 28.0)
+		draw_circle(p, (13.0 if waiting else 8.0) * (0.55 + 0.45 * sin(a * 2.0 + _age * 3.0)), Color(1, 0.96, 0.66, 0.95 if waiting else 0.7))
 
 
 ## Ring of stars around a world: lit ones are gold, the rest are dim

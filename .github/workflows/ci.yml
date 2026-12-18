@@ -159,6 +159,19 @@ jobs:
             exit 1
           fi
 
+  # The web packs hold every file a world needs: the bot plays each world and
+  # every resource it loads must be in the first download or in its own pack.
+  pack-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-godot
+
+      - name: Bot plays each world, loads are checked against the packs
+        run: tools/check_packs.sh
+
   # Browser build (keyboard + pad): Godot web export without threads, so any
   # static host works (no COOP/COEP headers needed). Also a split copy whose
   # files stay under 30 MB (tools/web_split.py) for hosts that cap file size.
@@ -191,10 +204,8 @@ jobs:
       - name: Export web build
         run: |
           set -o pipefail
-          mkdir -p build/web
-          touch build/.gdignore
-          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee export.log
-          test -s build/web/index.wasm && test -s build/web/index.pck
+          # index.* (title, map, first world) + one world_<id>.pck per other world
+          tools/web_export.sh 2>&1 | tee export.log
           python3 tools/web_split.py build/web build/web_split
           (cd build/web && zip -qr ../TinyFury-web.zip .)
           ls -la build/web build/web_split
@@ -225,7 +236,7 @@ jobs:
   # On main only: the browser version on GitHub Pages
   # (https://xela85.github.io/tiny-fury/). Pages source must be "GitHub Actions".
   pages:
-    needs: [test, playtest, frame-budget, web-export]
+    needs: [test, playtest, frame-budget, pack-check, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -281,7 +292,7 @@ jobs:
   # On main only: publish the web build zip to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury-web.zip) and drop older releases.
   release:
-    needs: [test, playtest, frame-budget, web-export]
+    needs: [test, playtest, frame-budget, pack-check, web-export]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10

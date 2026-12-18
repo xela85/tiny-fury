@@ -17,6 +17,7 @@ Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible :
 - `scripts/player/` joueuse (règles en fonctions statiques testables) ; `scripts/level/` mécaniques de niveau + `boss_arena.gd` ; `scripts/enemies/` ennemis et boss (`*_boss.gd`, base `enemy.gd`) ; `scripts/fx/` effets et shaders (`.gdshader`) ; `scripts/ui/` HUD, titre, carte ; `scripts/progress.gd` progression/étoiles/carte du monde.
 - `assets/ai/` sprites et fonds ; `tools/*_svg.py`, `tools/music/`, `tools/sfx/` générateurs d'art et de sons.
 - `tests/` : tests headless (`tests/test_*.gd`, `extends "res://tests/test_case.gd"`, méthodes `test_*`, `await` possible). `--fixed-fps 60` : ne jamais se fier à l'heure réelle (`Fx.frame_clock`).
+- Web : `index.pck` = titre + carte + Jungle ; un pack par autre monde (`addons/world_packs`, autoload `WorldPacks`, `tools/web_export.sh`, `tools/check_packs.sh`). Fichier chargé par nom depuis du code commun → l'ajouter à `PINS` (`scripts/world_packs_data.gd`). Détails : `docs/CHARGEMENT_PAR_MONDE.md`.
 - `.github/workflows/ci.yml` : tests, bot, captures, déploiement Pages. `.claude/agents/` rôles ; `docs/SOFTWARE_FACTORY.md` processus.
 
 ## Code

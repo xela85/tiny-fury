@@ -14,6 +14,7 @@ signal level_chosen(index: int)
 signal back_requested
 
 const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
+const ShaderWarmup := preload("res://scripts/fx/shader_warmup.gd")
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const HEROINE_FRAMES := preload("res://assets/ai/heroine/heroine_ai_frames.tres")
 
@@ -64,6 +65,8 @@ var scroll := 0.0
 var _age := 0.0
 var reset_hold := 0.0
 var _mouse_hold := false
+var _music_for := -1
+var _music_wait := 0.0
 var _done := {}
 var _total := 0
 var _heroine: AnimatedSprite2D
@@ -75,6 +78,7 @@ var _waiting := ""
 
 
 func _ready() -> void:
+	ShaderWarmup.start(self)
 	_done = GameProgress.done_map()
 	_total = GameProgress.total_stars()
 	_trail = GameProgress.chosen_trail()
@@ -118,10 +122,27 @@ func _celebrate() -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	_update_reset(delta)
+	_prepare_music(delta)
 	var target := scroll_target(selected, get_viewport_rect().size)
 	scroll = lerpf(scroll, target, 1.0 - exp(-SCROLL_SPEED * delta))
 	_place_heroine()
 	queue_redraw()
+
+
+## Once the heroine rests on a world for a second, its music is decoded ahead (web), so the
+## level does not freeze while it starts.
+func _prepare_music(delta: float) -> void:
+	if _music_for == selected:
+		return
+	_music_wait += delta
+	if _music_wait < 1.0:
+		return
+	_music_for = selected
+	if is_waiting_for_pack(selected) or not GameProgress.is_unlocked(selected, _done):
+		return
+	var sfx := get_node_or_null(^"/root/Sfx")
+	if sfx != null and sfx.has_method(&"prepare_world_music"):
+		sfx.call(&"prepare_world_music", GameProgress.LEVELS[selected]["id"])
 
 
 func _place_heroine() -> void:
@@ -277,6 +298,7 @@ func select(index: int) -> void:
 		return
 	var direction := signf(float(index - selected))
 	selected = index
+	_music_wait = 0.0
 	_heroine.flip_h = direction < 0
 	if _move_tween != null:
 		_move_tween.kill()

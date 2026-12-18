@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/tent.png-2eaa9860bb01c7877582b3c1fe4f84d3.cte
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.95
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

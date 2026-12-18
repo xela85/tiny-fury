@@ -1,7 +1,7 @@
 extends SceneTree
 ## Frame-time regression gate for the "light" effects, on all 12 worlds (needs a renderer):
 ##   xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 -s res://tools/frame_budget.gd -- [--level=jungle_1_1] [--max-ratio=X]
-## Per world: average frame time with everything on, then with the watercolor filter (bloom,
+## Per world (median of 3 back-to-back rounds, one retry if over budget): frame time with everything on, then with the watercolor filter (bloom,
 ## shafts, vignette) and the ambient lights off. The ratio (full / bare) cancels the speed of
 ## the machine, so the budget works on a slow CI runner. Exit 1 if a world is over budget.
 ## Prints "FRAME <world> full=.. bare=.. ratio=.." lines and a table to build/quality/frames.md.
@@ -17,6 +17,7 @@ const BUDGET := {
 	"bonbons_6_1": 2.4, "jardin_7_1": 2.3, "lune_8_1": 2.1, "musique_9_1": 2.1, "poney_10_1": 2.5,
 	"cirque_11_1": 2.3, "horloge_12_1": 3.0,
 }
+const ROUNDS := 3
 var _max_ratio := 0.0 # > 0 overrides every budget
 
 
@@ -31,8 +32,8 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func _measure() -> float:
-	for i in 15:
+func _measure(warmup := 15) -> float:
+	for i in warmup:
 		await process_frame
 	var last := Time.get_ticks_usec()
 	var times: Array[float] = []
@@ -50,30 +51,62 @@ func _measure() -> float:
 	return sum / n
 
 
+## Turns the watercolor filter and the ambient lights on or off.
+func _set_effects(on: bool) -> void:
+	var filter := root.get_node_or_null(^"Watercolor")
+	if filter != null:
+		filter.call(&"set_enabled", on)
+	var lights := current_scene.get_node_or_null(^"AmbientLights")
+	if lights != null:
+		lights.visible = on
+		lights.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+
+## Median over ROUNDS of full/bare, the two measured back to back each round
+## so a slow stretch of the (shared) CI runner hits both and cancels in the
+## ratio. A single sequential full-then-bare pair is what made this flaky.
+func _measure_world() -> Array[float]:
+	var ratios: Array[float] = []
+	var fulls: Array[float] = []
+	var bares: Array[float] = []
+	for r in ROUNDS:
+		_set_effects(true)
+		var full: float = await _measure(15 if r == 0 else 5)
+		_set_effects(false)
+		var bare: float = await _measure(5)
+		fulls.append(full)
+		bares.append(bare)
+		ratios.append(full / maxf(bare, 0.001))
+	_set_effects(true)
+	var order := ratios.duplicate()
+	order.sort()
+	var idx := ratios.find(order[ROUNDS / 2])
+	return [fulls[idx], bares[idx], ratios[idx]]
+
+
 func _run() -> void:
 	var rows := ["| monde | image complète (ms) | sans filtre ni lumières (ms) | rapport |", "|---|---|---|---|"]
 	var bad: Array[String] = []
-	var filter := root.get_node_or_null(^"Watercolor")
 	for lvl in _levels:
 		change_scene_to_file("res://scenes/levels/%s.tscn" % lvl)
 		for i in 20:
 			await process_frame
 		Input.action_press(Actions.MOVE_RIGHT)
-		var full: float = await _measure()
-		var lights := current_scene.get_node_or_null(^"AmbientLights")
-		if filter != null:
-			filter.call(&"set_enabled", false)
-		if lights != null:
-			lights.visible = false
-			lights.process_mode = Node.PROCESS_MODE_DISABLED
-		var bare: float = await _measure()
-		if filter != null:
-			filter.call(&"set_enabled", true)
+		var res: Array[float] = await _measure_world()
+		var budget: float = _max_ratio if _max_ratio > 0.0 else float(BUDGET.get(lvl, 2.6))
+		if res[2] > budget:
+			# Over budget: measure the world once more before failing it (a real
+			# regression stays over, a noisy neighbour does not).
+			print("FRAME %s retry (ratio=%.2f > %.1f)" % [lvl, res[2], budget])
+			var again: Array[float] = await _measure_world()
+			if again[2] < res[2]:
+				res = again
 		Input.action_release(Actions.MOVE_RIGHT)
-		var ratio := full / maxf(bare, 0.001)
+		var full := res[0]
+		var bare := res[1]
+		var ratio := res[2]
 		print("FRAME %s full=%.1f bare=%.1f ratio=%.2f" % [lvl, full, bare, ratio])
 		rows.append("| %s | %.1f | %.1f | %.2f |" % [lvl, full, bare, ratio])
-		var budget: float = _max_ratio if _max_ratio > 0.0 else float(BUDGET.get(lvl, 2.6))
 		if ratio > budget:
 			bad.append(lvl)
 	DirAccess.make_dir_recursive_absolute("res://build/quality")

@@ -19,13 +19,9 @@ extends SceneTree
 
 ## Gameplay scripts use the Fx autoload, which only exists once the tree is
 ## running: they are loaded in _build() (deferred), not preloaded.
+const Common := preload("res://tools/builder_common.gd")
 const PowerProps := preload("res://tools/power_props.gd")
-const LEVEL_SCRIPT := "res://scripts/level/level.gd"
-const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
-const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const SPIKY_BUSH_SCRIPT := "res://scripts/hazards/spiky_bush.gd"
-const STAR_SCENE := "res://scenes/pickups/star.tscn"
-const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/volcano/volcano_tileset.tres"
 
 const OUT := "res://scenes/levels/volcan_2_1.tscn"
@@ -102,7 +98,6 @@ const SECRET_RAFT_TILES := 4
 const SECRET_RAFT_LIFT := 175.0
 const RAFT_SCRIPT := "res://scripts/level/lava_raft.gd"
 const SECRET_SCRIPT := "res://scripts/level/secret_area.gd"
-const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 ## Rhythm of all geysers: 3 s cycle, active 1.5 s, warning the last 1 s of the rest.
 const GEYSER_PERIOD := 3.0
 const GEYSER_ACTIVE := 1.5
@@ -121,7 +116,6 @@ const CHECKPOINT_COLS: Array = [[22, GY], [41, GY], [60, GY], [73, GY], [88, GY]
 const FINISH_COL := 255
 const ARENA_COL := 228
 const ARENA_TILES := 30
-const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/ankylosaure_boss.tscn"
 const BUSH_SCALE := 1.3
 ## No bush in the Ketsu run: a stomp on the raptor at 200 landed on it.
@@ -202,30 +196,30 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	var StarScene: PackedScene = load(STAR_SCENE)
-	var BoltScene: PackedScene = load(BOLT_SCENE)
+	var StarScene: PackedScene = load(Common.STAR_SCENE)
+	var BoltScene: PackedScene = load(Common.BOLT_SCENE)
 	var root := Node2D.new()
 	root.name = "Volcan_2_1"
-	root.set_script(load(LEVEL_SCRIPT))
+	root.set_script(load(Common.LEVEL_SCRIPT))
 	root.set(&"level_id", "volcan")
 	root.set(&"music", &"volcano_loop")
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
 	root.set(&"next_level", NEXT_LEVEL)
 
-	var background := _add(root, root, Node2D.new(), "Background")
+	var background := Common.add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
 		parallax.repeat_size = Vector2(2344, 0)
 		parallax.repeat_times = 3
-		_add(root, background, parallax, String(layer[0]).to_pascal_case())
+		Common.add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
 		sprite.texture = load(layer[2])
 		sprite.scale = Vector2(BG_SCALE, BG_SCALE)
 		sprite.centered = false
 		# Bottom of the picture on the bottom of the level.
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
-		_add(root, parallax, sprite, "Sprite2D")
+		Common.add(root, parallax, sprite, "Sprite2D")
 	# The chimney is taller than the painted sky: a gradient fills the sky
 	# above it (same colour as the top of the painted picture).
 	var fill := TextureRect.new()
@@ -241,12 +235,12 @@ func _build() -> void:
 	fill.stretch_mode = TextureRect.STRETCH_SCALE
 	fill.position = Vector2(-640, SKY_FILL_TOP)
 	fill.size = Vector2((LEVEL_COLUMNS + 20) * TILE, -(float(BOTTOM + 1) * TILE - 1080.0) - SKY_FILL_TOP + 2.0)
-	_add(root, background, fill, "SkyFill")
+	Common.add(root, background, fill, "SkyFill")
 	background.move_child(fill, 0)
 
 	_add_lava_fall(root)
 
-	var decor := _add(root, root, Node2D.new(), "Decor")
+	var decor := Common.add(root, root, Node2D.new(), "Decor")
 	for i in DECOR.size():
 		var d: Array = DECOR[i]
 		var sprite := Sprite2D.new()
@@ -256,7 +250,7 @@ func _build() -> void:
 		# Tucked a few px behind the grass so it looks planted.
 		sprite.position = Vector2(float(d[1]) * TILE + TILE / 2.0, _feet_y(d[2]) + 10)
 		sprite.flip_h = d[3]
-		_add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
+		Common.add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
 
 	decor.modulate = WARM
 	var lava := ColorRect.new()
@@ -267,7 +261,7 @@ func _build() -> void:
 	lava_material.shader = load(LAVA_SHADER)
 	lava_material.set_shader_parameter(&"rect_size", lava.size)
 	lava.material = lava_material
-	_add(root, root, lava, "Lava")
+	Common.add(root, root, lava, "Lava")
 	var embers := CPUParticles2D.new()
 	embers.amount = 300
 	embers.lifetime = 3.0
@@ -283,13 +277,13 @@ func _build() -> void:
 	embers.scale_amount_min = 3.0
 	embers.scale_amount_max = 6.0
 	embers.color = Color("#ffb347")
-	_add(root, root, embers, "Embers")
+	Common.add(root, root, embers, "Embers")
 
 	var ground := TileMapLayer.new()
 	ground.tile_set = load(TILESET)
 	_paint(ground)
 	ground.self_modulate = WARM
-	_add(root, root, ground, "Ground")
+	Common.add(root, root, ground, "Ground")
 
 	# Fake ground over the hidden cave: drawn in front, no collision.
 	var cover := TileMapLayer.new()
@@ -302,7 +296,7 @@ func _build() -> void:
 		cover.set_cell(Vector2i(c, GY), 0, GRASS[side])
 		for r in range(GY + 1, CELLAR[2]):
 			cover.set_cell(Vector2i(c, r), 0, DIRT[side])
-	_add(root, root, cover, "Foreground")
+	Common.add(root, root, cover, "Foreground")
 
 	var smoke := CPUParticles2D.new()
 	smoke.amount = 30
@@ -317,9 +311,9 @@ func _build() -> void:
 	smoke.scale_amount_max = 28.0
 	smoke.color = Color(0.45, 0.4, 0.42, 0.5)
 	smoke.position = Vector2(CHIMNEY_LEFT_WALL[0] * TILE + 96, CHIMNEY_LEFT_WALL[2] * TILE)
-	_add(root, root, smoke, "ChimneySmoke")
+	Common.add(root, root, smoke, "ChimneySmoke")
 
-	var rafts := _add(root, root, Node2D.new(), "Rafts")
+	var rafts := Common.add(root, root, Node2D.new(), "Rafts")
 	var raft_script: Script = load(RAFT_SCRIPT)
 	var secret_period := 0.0
 	for i in RAFT_PITS.size():
@@ -335,7 +329,7 @@ func _build() -> void:
 		raft.set(&"period", period)
 		if i == SECRET_RAFT_PIT:
 			secret_period = period
-		_add(root, rafts, raft, "LavaRaft%d" % (i + 1))
+		Common.add(root, rafts, raft, "LavaRaft%d" % (i + 1))
 	var spit: Array = RAFT_PITS[SECRET_RAFT_PIT]
 	var strip: Vector2 = raft_script.call(&"trip_between", float(spit[0]) * TILE, float(spit[1] + 1) * TILE, SECRET_RAFT_TILES)
 	var secret_raft := AnimatableBody2D.new()
@@ -344,61 +338,61 @@ func _build() -> void:
 	secret_raft.set(&"travel", Vector2(-strip.y, 0))
 	secret_raft.set(&"tiles", SECRET_RAFT_TILES)
 	secret_raft.set(&"period", secret_period)
-	_add(root, rafts, secret_raft, "SecretRaft")
+	Common.add(root, rafts, secret_raft, "SecretRaft")
 	var raft_star: Node2D = StarScene.instantiate()
 	raft_star.set(&"value", 5)
 	raft_star.position = Vector2(0, -90)
-	_add(root, secret_raft, raft_star, "BigStar3")
+	Common.add(root, secret_raft, raft_star, "BigStar3")
 
-	var signs := _add(root, root, Node2D.new(), "Signs")
+	var signs := Common.add(root, root, Node2D.new(), "Signs")
 	for i in SIGNS.size():
 		var sg: Array = SIGNS[i]
 		var sign_node := Node2D.new()
-		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.set_script(load(Common.SIGN_SCRIPT))
 		sign_node.position = _feet(sg[0], sg[1])
 		sign_node.set(&"button", sg[2])
 		sign_node.set(&"arrow", sg[3])
-		_add(root, signs, sign_node, "HintSign%d" % (i + 1))
+		Common.add(root, signs, sign_node, "HintSign%d" % (i + 1))
 
-	var secrets := _add(root, root, Node2D.new(), "Secrets")
+	var secrets := Common.add(root, root, Node2D.new(), "Secrets")
 	var cave_zone := Area2D.new()
 	cave_zone.set_script(load(SECRET_SCRIPT))
 	cave_zone.position = Vector2(CELLAR[0] * TILE, GY * TILE)
 	cave_zone.set(&"size", Vector2((CELLAR[1] - CELLAR[0] + 1) * TILE, (CELLAR[2] - GY) * TILE))
-	_add(root, secrets, cave_zone, "LavaFallCave")
+	Common.add(root, secrets, cave_zone, "LavaFallCave")
 	cave_zone.set(&"cover_path", cave_zone.get_path_to(cover))
 
 	var spawn := Marker2D.new()
 	spawn.position = _feet(SPAWN_COL, GY)
-	_add(root, root, spawn, "PlayerSpawn")
+	Common.add(root, root, spawn, "PlayerSpawn")
 
-	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
+	var checkpoints := Common.add(root, root, Node2D.new(), "Checkpoints")
 	for i in CHECKPOINT_COLS.size():
 		var cp := Area2D.new()
-		cp.set_script(load(CHECKPOINT_SCRIPT))
+		cp.set_script(load(Common.CHECKPOINT_SCRIPT))
 		cp.position = _feet(CHECKPOINT_COLS[i][0], CHECKPOINT_COLS[i][1])
-		_add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
+		Common.add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
 
 	var finish := Area2D.new()
-	finish.set_script(load(FINISH_SCRIPT))
+	finish.set_script(load(Common.FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
-	_add(root, root, finish, "Finish")
+	Common.add(root, root, finish, "Finish")
 
 	var arena := Node2D.new()
-	arena.set_script(load(ARENA_SCRIPT))
+	arena.set_script(load(Common.ARENA_SCRIPT))
 	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
 	arena.set(&"width", float(ARENA_TILES * TILE))
 	arena.set(&"boss_scene", load(BOSS_SCENE))
-	_add(root, root, arena, "BossArena")
+	Common.add(root, root, arena, "BossArena")
 
-	var hazards := _add(root, root, Node2D.new(), "Hazards")
+	var hazards := Common.add(root, root, Node2D.new(), "Hazards")
 	for i in BUSH_COLS.size():
 		var bush := Area2D.new()
 		bush.set_script(load(SPIKY_BUSH_SCRIPT))
 		bush.position = _feet(BUSH_COLS[i][0], BUSH_COLS[i][1])
 		bush.scale = Vector2(BUSH_SCALE, BUSH_SCALE)
 		bush.add_to_group(&"hazards", true)
-		_add(root, hazards, bush, "SpikyBush%d" % (i + 1))
+		Common.add(root, hazards, bush, "SpikyBush%d" % (i + 1))
 
 	for i in GEYSER_COLS.size():
 		var geyser := Area2D.new()
@@ -409,39 +403,39 @@ func _build() -> void:
 		geyser.set(&"rhythm_active", CHIMNEY_ACTIVE if in_chimney else GEYSER_ACTIVE)
 		geyser.set(&"rhythm_warning", CHIMNEY_WARNING if in_chimney else GEYSER_WARNING)
 		geyser.set(&"rhythm_phase", float(GEYSER_COLS[i][2]))
-		_add(root, hazards, geyser, "Geyser%d" % (i + 1))
+		Common.add(root, hazards, geyser, "Geyser%d" % (i + 1))
 
-	var pickups := _add(root, root, Node2D.new(), "Pickups")
+	var pickups := Common.add(root, root, Node2D.new(), "Pickups")
 	var star_index := 0
 	for arc: Array in STAR_ARCS:
 		for pos in _arc(arc):
 			var star := StarScene.instantiate()
 			star.position = pos
-			_add(root, pickups, star, "Star%d" % star_index)
+			Common.add(root, pickups, star, "Star%d" % star_index)
 			star_index += 1
 	for i in BIG_STARS.size():
 		var big := StarScene.instantiate()
 		big.set(&"value", 5)
 		big.position = Vector2(float(BIG_STARS[i][0]) * TILE + TILE / 2.0, float(BIG_STARS[i][1]) * TILE)
-		_add(root, pickups, big, "BigStar%d" % (i + 1))
+		Common.add(root, pickups, big, "BigStar%d" % (i + 1))
 	for i in BOLTS.size():
 		var bolt := BoltScene.instantiate()
 		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
-		_add(root, pickups, bolt, "Bolt%d" % i)
+		Common.add(root, pickups, bolt, "Bolt%d" % i)
 
-	var markers := _add(root, root, Node2D.new(), "EnemyMarkers")
+	var markers := Common.add(root, root, Node2D.new(), "EnemyMarkers")
 	for i in RAPTORS.size():
 		var m := Marker2D.new()
 		m.position = _feet(RAPTORS[i][0], RAPTORS[i][1])
-		_add(root, markers, m, "Raptor%d" % (i + 1))
+		Common.add(root, markers, m, "Raptor%d" % (i + 1))
 	for i in SAUSAGE_DOGS.size():
 		var m := Marker2D.new()
 		m.position = _feet(SAUSAGE_DOGS[i][0], SAUSAGE_DOGS[i][1])
-		_add(root, markers, m, "SausageDog%d" % (i + 1))
+		Common.add(root, markers, m, "SausageDog%d" % (i + 1))
 	for i in PTERODACTYLS.size():
 		var m := Marker2D.new()
 		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)
-		_add(root, markers, m, "Pterodactyl%d" % (i + 1))
+		Common.add(root, markers, m, "Pterodactyl%d" % (i + 1))
 
 	PowerProps.apply(root)
 	var packed := PackedScene.new()
@@ -453,13 +447,6 @@ func _build() -> void:
 			star_index, BIG_STARS.size() + 1, star_index + 5 * (BIG_STARS.size() + 1), BOLTS.size()])
 	root.free()
 	quit(0 if err == OK else 1)
-
-
-func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
-	node.name = node_name
-	parent.add_child(node)
-	node.owner = root
-	return node
 
 
 func _feet_y(row: int) -> float:
@@ -537,7 +524,7 @@ func _add_lava_fall(root: Node) -> void:
 		Vector2(47.5 * TILE, 1.4 * TILE), Vector2(48.8 * TILE, 2.4 * TILE), Vector2(49.8 * TILE, 4.5 * TILE),
 		Vector2(50.4 * TILE, base)])
 	cliff.color = Color("#3b2622")
-	_add(root, root, cliff, "LavaFallCliff")
+	Common.add(root, root, cliff, "LavaFallCliff")
 	var fall := ColorRect.new()
 	fall.color = LAVA_COLOR
 	fall.position = Vector2(47.0 * TILE, 1.9 * TILE)
@@ -546,7 +533,7 @@ func _add_lava_fall(root: Node) -> void:
 	fall_material.shader = load(LAVA_SHADER)
 	fall_material.set_shader_parameter(&"rect_size", fall.size)
 	fall.material = fall_material
-	_add(root, root, fall, "LavaFall")
+	Common.add(root, root, fall, "LavaFall")
 	var splash := CPUParticles2D.new()
 	splash.amount = 24
 	splash.lifetime = 0.8
@@ -559,4 +546,4 @@ func _add_lava_fall(root: Node) -> void:
 	splash.scale_amount_max = 6.0
 	splash.color = Color("#ffb347")
 	splash.position = Vector2(47.45 * TILE, base)
-	_add(root, root, splash, "LavaFallSplash")
+	Common.add(root, root, splash, "LavaFallSplash")

@@ -9,10 +9,17 @@ var _last := 0
 
 
 static func wanted() -> bool:
-	return OS.has_feature("web") and str(JavaScriptBridge.eval("window.location.hash")) == "#perf"
+	return OS.has_feature("web") and str(JavaScriptBridge.eval("window.location.hash")) in ["#perf", "#perf60"]
+
+
+## Page address ending with #perf60: same display, with the physics at 60 Hz instead of 120.
+static func physics_60() -> bool:
+	return OS.has_feature("web") and str(JavaScriptBridge.eval("window.location.hash")) == "#perf60"
 
 
 func _ready() -> void:
+	if physics_60():
+		Engine.physics_ticks_per_second = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	position = Vector2(560, 6)
 	add_theme_font_size_override(&"font_size", 34)

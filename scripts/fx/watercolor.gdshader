@@ -81,12 +81,12 @@ void fragment() {
 	}
 
 	// Uneven wash: large soft blotches (world space) + granulation.
-	float blotch = (lite ? vnoise(world * 0.006 * 4.0) : fbm(world * 0.006)) - 0.5;
+	float blotch = (lite ? 0.0 : fbm(world * 0.006) - 0.5);
 	float gran = (lite ? 0.0 : vnoise(world * 0.35) - 0.5);
 	col *= 1.0 + (blotch * 2.0 * blotch_strength + gran * 0.05) * intensity;
 
 	// Paper: fibres + grain in screen space (the paper does not move).
-	float fibres = (lite ? vnoise(px * vec2(0.9, 0.25)) : fbm(px * vec2(0.9, 0.25))) - 0.5;
+	float fibres = (lite ? 0.0 : fbm(px * vec2(0.9, 0.25)) - 0.5);
 	float grain = hash(floor(px)) - 0.5;
 	float paper = fibres * 0.6 + grain * 0.4;
 	col *= 1.0 + paper * 2.0 * grain_strength * intensity;

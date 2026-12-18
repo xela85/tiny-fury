@@ -24,7 +24,23 @@ const ACTIONS := {
 
 var _fingers := {} # finger index -> button id
 var _down := {} # button id -> number of fingers on it
+## Web: fingers are read from the browser's own list of touches every frame (vent.touches),
+## not followed one by one. Firefox multitouch can lose a touch-end; a full list heals itself.
+var _js := false
 
+const JS_INSTALL := """
+(function(){
+if(window.__tf_on){return 1;}
+window.__tf_on=true;window.__tf=[];
+function upd(e){var c=document.querySelector('canvas');if(!c){return;}
+var r=c.getBoundingClientRect();var a=[];
+for(var i=0;i<e.touches.length;i++){var t=e.touches[i];a.push([(t.clientX-r.left)/r.width,(t.clientY-r.top)/r.height]);}
+window.__tf=a;}
+['touchstart','touchmove','touchend','touchcancel'].forEach(function(n){window.addEventListener(n,upd,{capture:true,passive:true});});
+function clr(){window.__tf=[];}
+window.addEventListener('blur',clr);document.addEventListener('visibilitychange',clr);
+return 1;})()
+"""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -32,6 +48,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	get_viewport().size_changed.connect(queue_redraw)
+	if OS.has_feature("web"):
+		_js = JavaScriptBridge.eval(JS_INSTALL, true) != null
 
 
 ## Pure: centre and radius of every button for a screen of `size`.
@@ -50,6 +68,43 @@ static func layout(size: Vector2) -> Dictionary:
 		&"rewind": [jump + Vector2(-BIG * 2.4, -BIG * 1.1), SMALL],
 		&"pause": [Vector2(size.x - MARGIN - SMALL, MARGIN + SMALL), SMALL],
 	}
+
+
+## Pure: the set of buttons (id -> true) touched by points (screen positions).
+static func pressed_set(buttons: Dictionary, points: PackedVector2Array) -> Dictionary:
+	var out := {}
+	for p in points:
+		var id := button_at(buttons, p)
+		if id != &"":
+			out[id] = true
+	return out
+
+
+## Presses exactly the buttons under points and releases all the others.
+func sync_points(points: PackedVector2Array, size := Vector2.ZERO) -> void:
+	var screen := size
+	if screen == Vector2.ZERO:
+		screen = get_viewport_rect().size if is_inside_tree() else Vector2(1920, 1080)
+	var want := pressed_set(layout(screen), points)
+	for id in ACTIONS:
+		var on: bool = want.has(id)
+		if (_down.get(id, 0) > 0) != on:
+			_down[id] = 1 if on else 0
+			for action in ACTIONS[id]:
+				_send(action, on)
+			queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if not (_js and visible):
+		return
+	var raw = JavaScriptBridge.eval("JSON.stringify(window.__tf||[])", true)
+	var points := PackedVector2Array()
+	if raw is String:
+		var size := get_viewport_rect().size
+		for p in JSON.parse_string(raw):
+			points.append(Vector2(float(p[0]) * size.x, float(p[1]) * size.y))
+	sync_points(points)
 
 
 ## Pure: the button under `pos` (a little forgiving), or &"" for none.
@@ -83,7 +138,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		# A cancelled touch (long press, system gesture) counts as a lift.
 		if event.canceled:
-			_set_finger(event.index, &"")
+			if not _js:
+				_set_finger(event.index, &"")
 			return
 		if not visible:
 			visible = true
@@ -91,8 +147,9 @@ func _input(event: InputEvent) -> void:
 			_set_mobile_mode(true)
 		elif event.pressed:
 			_request_fullscreen()
-		_set_finger(event.index, _id_at(event.position) if event.pressed else &"")
-	elif event is InputEventScreenDrag and visible:
+		if not _js:
+			_set_finger(event.index, _id_at(event.position) if event.pressed else &"")
+	elif event is InputEventScreenDrag and visible and not _js:
 		_set_finger(event.index, _id_at(event.position))
 
 
@@ -162,6 +219,7 @@ func _change(id: StringName, delta: int) -> void:
 func _release_all() -> void:
 	for finger in _fingers.keys():
 		_set_finger(finger, &"")
+	sync_points(PackedVector2Array())
 
 
 func _draw() -> void:

@@ -167,3 +167,12 @@ func test_shockwave_radius_grows() -> void:
 	assert_almost_eq(sw.ring_radius(0.0), 0.0)
 	assert_true(sw.ring_radius(0.5) < sw.ring_radius(1.0))
 	assert_almost_eq(sw.ring_radius(2.0), sw.MAX_RADIUS)
+
+
+func test_blast_warp_front_and_fade() -> void:
+	var bw := preload("res://scripts/fx/blast_warp.gd")
+	assert_almost_eq(bw.front_radius(0.0, 300.0), 0.0)
+	assert_true(bw.front_radius(0.3, 300.0) < bw.front_radius(0.8, 300.0))
+	assert_almost_eq(bw.front_radius(2.0, 300.0), 300.0)
+	assert_almost_eq(bw.fade_at(0.0), 1.0)
+	assert_almost_eq(bw.fade_at(1.0), 0.0)

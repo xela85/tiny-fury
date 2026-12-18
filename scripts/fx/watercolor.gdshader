@@ -3,7 +3,7 @@ shader_type canvas_item;
 // paper grain, slightly wobbly pigment edges, darker pigment pooling at colour edges,
 // soft blotchy colour variation and a touch of granulation. Cheap: 5 screen taps + value noise.
 
-uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform float intensity : hint_range(0.0, 1.0) = 1.0;
 uniform vec2 view_size = vec2(1920.0, 1080.0);
 // Canvas transform of the level camera, so pigment blotches stick to the world.
@@ -86,9 +86,25 @@ void fragment() {
 	col = mix(col, col * paper_color + (1.0 - col) * paper_color * 0.15, paper_mix * intensity);
 
 	// Bloom: the blurred bright parts glow back over the picture ("screen" blend keeps colours).
-	vec3 blur = textureLod(screen_tex, SCREEN_UV, 3.0).rgb * 0.4
-			+ textureLod(screen_tex, SCREEN_UV, 5.0).rgb * 0.35
-			+ textureLod(screen_tex, SCREEN_UV, 7.0).rgb * 0.25;
+	// Soft wide blur with plain linear taps (no mipmaps: regenerating the screen mipmaps
+	// every frame cost ~30 % of the frame). 2 rings of 4 taps, turned per pixel by a hash so
+	// the paper grain hides the ghosting.
+	float rot = hash(FRAGCOORD.xy * 0.37) * 6.2831853;
+	vec2 c1 = vec2(cos(rot), sin(rot));
+	vec2 c2 = vec2(cos(rot + 0.7853982), sin(rot + 0.7853982));
+	vec2 px_size = SCREEN_PIXEL_SIZE;
+	vec3 blur = vec3(0.0);
+	blur += texture(screen_tex, SCREEN_UV + c1 * 34.0 * px_size).rgb;
+	blur += texture(screen_tex, SCREEN_UV - c1 * 34.0 * px_size).rgb;
+	blur += texture(screen_tex, SCREEN_UV + vec2(-c1.y, c1.x) * 34.0 * px_size).rgb;
+	blur += texture(screen_tex, SCREEN_UV - vec2(-c1.y, c1.x) * 34.0 * px_size).rgb;
+	blur *= 0.1;
+	vec3 wide = vec3(0.0);
+	wide += texture(screen_tex, SCREEN_UV + c2 * 110.0 * px_size).rgb;
+	wide += texture(screen_tex, SCREEN_UV - c2 * 110.0 * px_size).rgb;
+	wide += texture(screen_tex, SCREEN_UV + vec2(-c2.y, c2.x) * 110.0 * px_size).rgb;
+	wide += texture(screen_tex, SCREEN_UV - vec2(-c2.y, c2.x) * 110.0 * px_size).rgb;
+	blur += wide * 0.15;
 	vec3 glow = max(blur - vec3(bloom_threshold), vec3(0.0)) * (bloom * 2.6);
 	col = 1.0 - (1.0 - col) * (1.0 - clamp(glow, 0.0, 0.85));
 

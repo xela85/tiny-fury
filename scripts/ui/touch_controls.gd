@@ -27,6 +27,9 @@ var _down := {} # button id -> number of fingers on it
 ## Web: fingers are read from the browser's own list of touches every frame (vent.touches),
 ## not followed one by one. Firefox multitouch can lose a touch-end; a full list heals itself.
 var _js := false
+## Add ?touchdebug=1 to the page address: a dot is drawn where each finger is read (no text).
+var _debug := false
+var _points := PackedVector2Array()
 
 const JS_INSTALL := """
 (function(){
@@ -50,6 +53,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(queue_redraw)
 	if OS.has_feature("web"):
 		_js = JavaScriptBridge.eval(JS_INSTALL, true) != null
+		_debug = JavaScriptBridge.eval("location.search.indexOf('touchdebug')>=0", true) == true
 
 
 ## Pure: centre and radius of every button for a screen of `size`.
@@ -70,11 +74,27 @@ static func layout(size: Vector2) -> Dictionary:
 	}
 
 
+## Pure: what a finger at pos presses. Up, down and the right-hand buttons are circles; left and
+## right are two big zones over the whole d-pad (any height), split at its centre, so a thumb that
+## drifts up or down still walks.
+static func hit(size: Vector2, pos: Vector2) -> StringName:
+	var buttons := layout(size)
+	var id := button_at(buttons, pos)
+	if id != &"" and id != &"left" and id != &"right":
+		return id
+	var centre_x: float = ((buttons[&"left"][0] as Vector2).x + (buttons[&"right"][0] as Vector2).x) / 2.0
+	var reach: float = (buttons[&"right"][0] as Vector2).x - centre_x + float(buttons[&"right"][1]) * 1.6
+	var top: float = (buttons[&"left"][0] as Vector2).y - float(buttons[&"left"][1]) * 1.6
+	if absf(pos.x - centre_x) <= reach and pos.y >= top:
+		return &"left" if pos.x < centre_x else &"right"
+	return &""
+
+
 ## Pure: the set of buttons (id -> true) touched by points (screen positions).
-static func pressed_set(buttons: Dictionary, points: PackedVector2Array) -> Dictionary:
+static func pressed_set(size: Vector2, points: PackedVector2Array) -> Dictionary:
 	var out := {}
 	for p in points:
-		var id := button_at(buttons, p)
+		var id := hit(size, p)
 		if id != &"":
 			out[id] = true
 	return out
@@ -85,7 +105,7 @@ func sync_points(points: PackedVector2Array, size := Vector2.ZERO) -> void:
 	var screen := size
 	if screen == Vector2.ZERO:
 		screen = get_viewport_rect().size if is_inside_tree() else Vector2(1920, 1080)
-	var want := pressed_set(layout(screen), points)
+	var want := pressed_set(screen, points)
 	for id in ACTIONS:
 		var on: bool = want.has(id)
 		if (_down.get(id, 0) > 0) != on:
@@ -104,7 +124,10 @@ func _process(_delta: float) -> void:
 		var size := get_viewport_rect().size
 		for p in JSON.parse_string(raw):
 			points.append(Vector2(float(p[0]) * size.x, float(p[1]) * size.y))
+	_points = points
 	sync_points(points)
+	if _debug:
+		queue_redraw()
 
 
 ## Pure: the button under `pos` (a little forgiving), or &"" for none.
@@ -190,7 +213,7 @@ static func _send(action: StringName, pressed: bool) -> void:
 func _id_at(screen_pos: Vector2) -> StringName:
 	# Touch positions are in window pixels; buttons live in canvas (viewport) space.
 	var pos := get_viewport().get_canvas_transform().affine_inverse() * screen_pos
-	return button_at(layout(get_viewport_rect().size), pos)
+	return hit(get_viewport_rect().size, pos)
 
 
 func _set_finger(finger: int, id: StringName) -> void:
@@ -223,6 +246,10 @@ func _release_all() -> void:
 
 
 func _draw() -> void:
+	if _debug:
+		for p in _points:
+			draw_circle(p, 26.0, Color(1, 0.1, 0.1, 0.8))
+			draw_arc(p, 40.0, 0.0, TAU, 24, Color(1, 1, 1, 0.9), 4.0)
 	var buttons := layout(get_viewport_rect().size)
 	for id in buttons:
 		var c: Vector2 = buttons[id][0]

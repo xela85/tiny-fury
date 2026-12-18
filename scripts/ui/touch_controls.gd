@@ -70,14 +70,40 @@ func _input(event: InputEvent) -> void:
 		if visible:
 			_release_all()
 			visible = false
+			_set_mobile_mode(false)
 		return
 	if event is InputEventScreenTouch:
 		if not visible:
 			visible = true
 			queue_redraw()
+			_set_mobile_mode(true)
+		elif event.pressed:
+			_request_fullscreen()
 		_set_finger(event.index, _id_at(event.position) if event.pressed else &"")
 	elif event is InputEventScreenDrag and visible:
 		_set_finger(event.index, _id_at(event.position))
+
+
+## Phones and tablets only (web build on Android / iOS): the heavy full-screen watercolor
+## filter is switched off (it halves the frame rate on a phone GPU), and the page is
+## asked to go fullscreen in landscape. PC rendering is never touched.
+func _set_mobile_mode(on: bool) -> void:
+	if not (OS.has_feature("web_android") or OS.has_feature("web_ios")):
+		return
+	var filter := get_node_or_null(^"/root/Watercolor")
+	if filter != null and filter.has_method(&"set_enabled"):
+		filter.call(&"set_enabled", not on)
+	if on:
+		_request_fullscreen()
+
+
+## Must run inside a touch event (browsers refuse fullscreen without a user gesture).
+func _request_fullscreen() -> void:
+	if not OS.has_feature("web"):
+		return
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	JavaScriptBridge.eval("try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}", true)
 
 
 static func _is_pad(event: InputEvent) -> bool:

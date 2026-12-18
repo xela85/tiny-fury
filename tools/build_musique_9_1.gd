@@ -20,10 +20,8 @@ extends SceneTree
 ## if she falls: nothing is lost). Ketsu 173-235: keys down, a last singing
 ## bridge, the Maestro's stage (236-265): repeat his three notes.
 
+const Common := preload("res://tools/builder_common.gd")
 const PowerProps := preload("res://tools/power_props.gd")
-const LEVEL_SCRIPT := "res://scripts/level/level.gd"
-const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
-const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const XYLO_SCRIPT := "res://scripts/level/music/xylophone.gd"
 const DRUM_SCRIPT := "res://scripts/level/music/drum.gd"
 const BEAT_SCRIPT := "res://scripts/level/music/beat_platform.gd"
@@ -31,9 +29,6 @@ const PROP_SCRIPT := "res://scripts/level/music/music_prop.gd"
 const AMBIENCE_SCRIPT := "res://scripts/fx/music_ambience.gd"
 const ANIMAL_SCRIPT := "res://scripts/level/music/music_animal.gd"
 const HAMSTER_SCRIPT := "res://scripts/enemies/hamster_enemy.gd"
-const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
-const STAR_SCENE := "res://scenes/pickups/star.tscn"
-const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/musique/musique_tileset.tres"
 const OUT := "res://scenes/levels/musique_9_1.tscn"
 const LEVEL_NAME := "Musique_9_1"
@@ -120,7 +115,6 @@ const CHECKPOINT_COLS: Array = [[13, GY], [27, GY], [47, GY - 6], [62, GY], [85,
 const FINISH_COL := 262
 const ARENA_COL := 236
 const ARENA_TILES := 30
-const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/maestro_boss.tscn"
 ## The Maestro stands on his podium on the right of the stage.
 const BOSS_START := 1720.0
@@ -170,11 +164,11 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	var StarScene: PackedScene = load(STAR_SCENE)
-	var BoltScene: PackedScene = load(BOLT_SCENE)
+	var StarScene: PackedScene = load(Common.STAR_SCENE)
+	var BoltScene: PackedScene = load(Common.BOLT_SCENE)
 	var root := Node2D.new()
 	root.name = LEVEL_NAME
-	root.set_script(load(LEVEL_SCRIPT))
+	root.set_script(load(Common.LEVEL_SCRIPT))
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
 	root.set(&"level_id", LEVEL_ID)
 	root.set(&"music", MUSIC)
@@ -182,25 +176,25 @@ func _build() -> void:
 
 	var sky_layer := CanvasLayer.new()
 	sky_layer.layer = -100
-	_add(root, root, sky_layer, "Sky")
+	Common.add(root, root, sky_layer, "Sky")
 	var sky := ColorRect.new()
 	sky.color = SKY_TOP
 	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_add(root, sky_layer, sky, "SkyColor")
+	Common.add(root, sky_layer, sky, "SkyColor")
 
-	var background := _add(root, root, Node2D.new(), "Background")
+	var background := Common.add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
 		parallax.repeat_size = Vector2(1920, 0)
 		parallax.repeat_times = 3
-		_add(root, background, parallax, String(layer[0]).to_pascal_case())
+		Common.add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
 		sprite.texture = load(layer[2])
 		sprite.centered = false
 		sprite.position = Vector2(0, (GY + 3) * TILE - 1080)
-		_add(root, parallax, sprite, "Sprite2D")
+		Common.add(root, parallax, sprite, "Sprite2D")
 
 	# Shaders: ribbons of sound and light-notes in the sky, backgrounds that
 	# glow on the beat (in front of the painted sky, behind everything else).
@@ -209,9 +203,9 @@ func _build() -> void:
 	ambience.position = Vector2(0, (GY - 30) * TILE)
 	ambience.set(&"size", Vector2(268 * TILE, 33 * TILE))
 	ambience.set(&"ribbon_y", float((GY - 9) * TILE))
-	_add(root, root, ambience, "MusicAmbience")
+	Common.add(root, root, ambience, "MusicAmbience")
 
-	var props := _add(root, root, Node2D.new(), "Props")
+	var props := Common.add(root, root, Node2D.new(), "Props")
 	for i in PROPS.size():
 		var pr: Array = PROPS[i]
 		var prop := Node2D.new()
@@ -221,9 +215,9 @@ func _build() -> void:
 		prop.set(&"size", float(pr[3]))
 		# z 0: in front of the opaque painted sky (z -1 hides it), behind her.
 		prop.z_index = 0
-		_add(root, props, prop, "%s%d" % [String(pr[0]).to_pascal_case(), i + 1])
+		Common.add(root, props, prop, "%s%d" % [String(pr[0]).to_pascal_case(), i + 1])
 
-	var animals := _add(root, root, Node2D.new(), "Animals")
+	var animals := Common.add(root, root, Node2D.new(), "Animals")
 	for i in ANIMALS.size():
 		var an: Array = ANIMALS[i]
 		# Hamsters are gentle enemies (stomp to pop); the others only play.
@@ -239,7 +233,7 @@ func _build() -> void:
 		animal.set(&"size", float(an[3]))
 		animal.set(&"flip", bool(an[4]))
 		animal.set(&"delay", float(an[5]))
-		_add(root, animals, animal, "%s%d" % [String(an[0]).to_pascal_case(), i + 1])
+		Common.add(root, animals, animal, "%s%d" % [String(an[0]).to_pascal_case(), i + 1])
 
 	# Rainbow sparkles rising slowly, like notes in the air.
 	var drift := CPUParticles2D.new()
@@ -260,15 +254,15 @@ func _build() -> void:
 	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
 	ramp.colors = PackedColorArray([Color("#ff5b6e"), Color("#ffd93b"), Color("#5fd36a"), Color("#4fb3ff"), Color("#ff7ad9")])
 	drift.color_initial_ramp = ramp
-	_add(root, root, drift, "Drift")
+	Common.add(root, root, drift, "Drift")
 
 	var ground := TileMapLayer.new()
 	ground.tile_set = load(TILESET)
 	_paint(ground)
-	_add(root, root, ground, "Ground")
+	Common.add(root, root, ground, "Ground")
 
 	var pickups_points: Array[Vector2] = []
-	var music := _add(root, root, Node2D.new(), "Music")
+	var music := Common.add(root, root, Node2D.new(), "Music")
 	for i in XYLOPHONES.size():
 		var xy: Array = XYLOPHONES[i]
 		var xylo := Node2D.new()
@@ -277,14 +271,14 @@ func _build() -> void:
 		xylo.set(&"count", int(xy[3]))
 		xylo.set(&"rise", float(xy[4]))
 		xylo.set(&"first_note", int(xy[5]))
-		_add(root, music, xylo, "Xylophone%d" % (i + 1))
+		Common.add(root, music, xylo, "Xylophone%d" % (i + 1))
 		for k in int(xy[3]):
 			pickups_points.append(xylo.position + Vector2(k * 112.0 + 52.0, -k * float(xy[4]) - 70.0))
 	for i in DRUMS.size():
 		var drum := StaticBody2D.new()
 		drum.set_script(load(DRUM_SCRIPT))
 		drum.position = Vector2(float(DRUMS[i][0]) * TILE, _feet_y(DRUMS[i][1]))
-		_add(root, music, drum, "Drum%d" % (i + 1))
+		Common.add(root, music, drum, "Drum%d" % (i + 1))
 	for i in BEATS.size():
 		var bt: Array = BEATS[i]
 		var beat := AnimatableBody2D.new()
@@ -293,45 +287,45 @@ func _build() -> void:
 		# nothing to trip on when she walks onto it.
 		beat.position = Vector2(float(bt[0]) * TILE, _feet_y(bt[1]) + 18.0)
 		beat.set(&"note", int(bt[2]))
-		_add(root, music, beat, "BeatNote%d" % (i + 1))
+		Common.add(root, music, beat, "BeatNote%d" % (i + 1))
 		pickups_points.append(beat.position + Vector2(0, -88.0))
 
-	var signs := _add(root, root, Node2D.new(), "Signs")
+	var signs := Common.add(root, root, Node2D.new(), "Signs")
 	for i in SIGNS.size():
 		var sg: Array = SIGNS[i]
 		var sign_node := Node2D.new()
-		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.set_script(load(Common.SIGN_SCRIPT))
 		sign_node.position = _feet(sg[0], sg[1])
 		sign_node.set(&"button", sg[2])
 		sign_node.set(&"arrow", sg[3])
-		_add(root, signs, sign_node, "HintSign%d" % (i + 1))
+		Common.add(root, signs, sign_node, "HintSign%d" % (i + 1))
 
 	var spawn := Marker2D.new()
 	spawn.position = _feet(SPAWN_COL, GY)
-	_add(root, root, spawn, "PlayerSpawn")
+	Common.add(root, root, spawn, "PlayerSpawn")
 
-	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
+	var checkpoints := Common.add(root, root, Node2D.new(), "Checkpoints")
 	for i in CHECKPOINT_COLS.size():
 		var cp := Area2D.new()
-		cp.set_script(load(CHECKPOINT_SCRIPT))
+		cp.set_script(load(Common.CHECKPOINT_SCRIPT))
 		cp.position = _feet(CHECKPOINT_COLS[i][0], CHECKPOINT_COLS[i][1])
-		_add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
+		Common.add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
 
 	var finish := Area2D.new()
-	finish.set_script(load(FINISH_SCRIPT))
+	finish.set_script(load(Common.FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
-	_add(root, root, finish, "Finish")
+	Common.add(root, root, finish, "Finish")
 
 	var arena := Node2D.new()
-	arena.set_script(load(ARENA_SCRIPT))
+	arena.set_script(load(Common.ARENA_SCRIPT))
 	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
 	arena.set(&"width", float(ARENA_TILES * TILE))
 	arena.set(&"boss_scene", load(BOSS_SCENE))
 	arena.set(&"boss_start", BOSS_START)
 	arena.set(&"fight_music", "")
-	_add(root, root, arena, "BossArena")
+	Common.add(root, root, arena, "BossArena")
 
-	var pickups := _add(root, root, Node2D.new(), "Pickups")
+	var pickups := Common.add(root, root, Node2D.new(), "Pickups")
 	var points: Array[Vector2] = []
 	for arc: Array in STAR_ARCS:
 		points.append_array(_arc(arc))
@@ -341,18 +335,18 @@ func _build() -> void:
 	for i in points.size():
 		var star := StarScene.instantiate()
 		star.position = points[i]
-		_add(root, pickups, star, "Star%d" % i)
+		Common.add(root, pickups, star, "Star%d" % i)
 	for i in BIG_STARS.size():
 		var big := StarScene.instantiate()
 		big.set(&"value", 5)
 		big.position = Vector2(float(BIG_STARS[i][0]) * TILE, float(BIG_STARS[i][1]) * TILE)
-		_add(root, pickups, big, "BigStar%d" % (i + 1))
+		Common.add(root, pickups, big, "BigStar%d" % (i + 1))
 	for i in BOLTS.size():
 		var bolt := BoltScene.instantiate()
 		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
-		_add(root, pickups, bolt, "Bolt%d" % i)
+		Common.add(root, pickups, bolt, "Bolt%d" % i)
 
-	var markers := _add(root, root, Node2D.new(), "EnemyMarkers")
+	var markers := Common.add(root, root, Node2D.new(), "EnemyMarkers")
 	for i in RAPTORS.size():
 		_marker(root, markers, "Raptor%d" % (i + 1), _feet(RAPTORS[i][0], RAPTORS[i][1]))
 	for i in FLYERS.size():
@@ -370,17 +364,10 @@ func _build() -> void:
 	quit(0 if err == OK else 1)
 
 
-func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
-	node.name = node_name
-	parent.add_child(node)
-	node.owner = root
-	return node
-
-
 func _marker(root: Node, parent: Node, marker_name: String, pos: Vector2) -> void:
 	var m := Marker2D.new()
 	m.position = pos
-	_add(root, parent, m, marker_name)
+	Common.add(root, parent, m, marker_name)
 
 
 func _feet_y(row: int) -> float:

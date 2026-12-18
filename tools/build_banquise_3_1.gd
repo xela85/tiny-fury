@@ -8,13 +8,9 @@ extends SceneTree
 ## slippery ice tiles (atlas row 3, tile custom data "slippery").
 ## To chain another level after this one, set NEXT_LEVEL and re-run.
 
+const Common := preload("res://tools/builder_common.gd")
 const PowerProps := preload("res://tools/power_props.gd")
-const LEVEL_SCRIPT := "res://scripts/level/level.gd"
-const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
-const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const SPIKY_BUSH_SCRIPT := "res://scripts/hazards/spiky_bush.gd"
-const STAR_SCENE := "res://scenes/pickups/star.tscn"
-const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/ice/ice_tileset.tres"
 const OUT := "res://scenes/levels/banquise_3_1.tscn"
 const BG_DIR := "res://assets/sprites/tiles/ice/painted/"
@@ -83,7 +79,6 @@ const ICE_WALLS: Array = [
 const SLIDE: Array = [152, 182]
 const SLIDE_SCRIPT := "res://scripts/level/ice_slide.gd"
 const ICE_BLOCK_SCRIPT := "res://scripts/level/ice_block.gd"
-const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 const SPAWN_COL := 3
 ## A flag at the start of each act and before each new idea (<= 25 columns).
 const CHECKPOINT_COLS: Array = [[22, GY], [29, GY], [53, GY], [66, GY], [89, GY - 1], [109, GY],
@@ -91,7 +86,6 @@ const CHECKPOINT_COLS: Array = [[22, GY], [29, GY], [53, GY], [66, GY], [89, GY 
 const FINISH_COL := 262
 const ARENA_COL := 236
 const ARENA_TILES := 30
-const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/glacier_boss.tscn"
 ## Ice spikes (the spiky bush tinted blue).
 const BUSH_COLS: Array = [[46, GY], [119, GY], [193, GY]]
@@ -158,11 +152,11 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	var StarScene: PackedScene = load(STAR_SCENE)
-	var BoltScene: PackedScene = load(BOLT_SCENE)
+	var StarScene: PackedScene = load(Common.STAR_SCENE)
+	var BoltScene: PackedScene = load(Common.BOLT_SCENE)
 	var root := Node2D.new()
 	root.name = "Banquise_3_1"
-	root.set_script(load(LEVEL_SCRIPT))
+	root.set_script(load(Common.LEVEL_SCRIPT))
 	root.set(&"music", &"ice_loop")
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
 	root.set(&"level_id", "banquise")
@@ -253,7 +247,7 @@ func _build() -> void:
 	for i in SIGNS.size():
 		var sg: Array = SIGNS[i]
 		var sign_node := Node2D.new()
-		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.set_script(load(Common.SIGN_SCRIPT))
 		sign_node.position = _feet(sg[0], sg[1])
 		sign_node.set(&"button", sg[2])
 		sign_node.set(&"arrow", sg[3])
@@ -266,17 +260,17 @@ func _build() -> void:
 	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
 	for i in CHECKPOINT_COLS.size():
 		var cp := Area2D.new()
-		cp.set_script(load(CHECKPOINT_SCRIPT))
+		cp.set_script(load(Common.CHECKPOINT_SCRIPT))
 		cp.position = _feet(CHECKPOINT_COLS[i][0], CHECKPOINT_COLS[i][1])
 		_add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
 
 	var finish := Area2D.new()
-	finish.set_script(load(FINISH_SCRIPT))
+	finish.set_script(load(Common.FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
 	_add(root, root, finish, "Finish")
 
 	var arena := Node2D.new()
-	arena.set_script(load(ARENA_SCRIPT))
+	arena.set_script(load(Common.ARENA_SCRIPT))
 	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
 	arena.set(&"width", float(ARENA_TILES * TILE))
 	arena.set(&"boss_scene", load(BOSS_SCENE))

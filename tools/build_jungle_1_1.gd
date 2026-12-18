@@ -11,13 +11,9 @@ extends SceneTree
 
 ## Gameplay scripts use the Fx autoload, which only exists once the tree is
 ## running: they are loaded in _build() (deferred), not preloaded.
+const Common := preload("res://tools/builder_common.gd")
 const PowerProps := preload("res://tools/power_props.gd")
-const LEVEL_SCRIPT := "res://scripts/level/level.gd"
-const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
-const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const SPIKY_BUSH_SCRIPT := "res://scripts/hazards/spiky_bush.gd"
-const STAR_SCENE := "res://scenes/pickups/star.tscn"
-const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/jungle/jungle_tileset.tres"
 
 const OUT := "res://scenes/levels/jungle_1_1.tscn"
@@ -96,10 +92,8 @@ const FINISH_COL := 256
 ## Boss arena (issue #14): left edge column and width in tiles (one screen).
 const ARENA_COL := 230
 const ARENA_TILES := 30
-const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const VINE_SCRIPT := "res://scripts/level/vine.gd"
 const SECRET_SCRIPT := "res://scripts/level/secret_area.gd"
-const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
 ## Spiky bushes are drawn a bit bigger than default so they are easy to spot.
 const BUSH_SCALE := 1.3
 const BUSH_COLS: Array = [[40, GY], [56, GY], [194, GY]]
@@ -171,29 +165,29 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	var StarScene: PackedScene = load(STAR_SCENE)
-	var BoltScene: PackedScene = load(BOLT_SCENE)
+	var StarScene: PackedScene = load(Common.STAR_SCENE)
+	var BoltScene: PackedScene = load(Common.BOLT_SCENE)
 	var root := Node2D.new()
 	root.name = "Jungle_1_1"
-	root.set_script(load(LEVEL_SCRIPT))
+	root.set_script(load(Common.LEVEL_SCRIPT))
 	root.set(&"level_id", "jungle")
 
-	var background := _add(root, root, Node2D.new(), "Background")
+	var background := Common.add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
 		parallax.repeat_size = Vector2(2344, 0)
 		parallax.repeat_times = 3
-		_add(root, background, parallax, String(layer[0]).to_pascal_case())
+		Common.add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
 		sprite.texture = load(layer[2])
 		sprite.scale = Vector2(BG_SCALE, BG_SCALE)
 		sprite.centered = false
 		# Bottom of the picture on the bottom of the level.
 		sprite.position = Vector2(0, (BOTTOM + 1) * TILE - 1080)
-		_add(root, parallax, sprite, "Sprite2D")
+		Common.add(root, parallax, sprite, "Sprite2D")
 
-	var decor := _add(root, root, Node2D.new(), "Decor")
+	var decor := Common.add(root, root, Node2D.new(), "Decor")
 	for i in DECOR.size():
 		var d: Array = DECOR[i]
 		var sprite := Sprite2D.new()
@@ -203,12 +197,12 @@ func _build() -> void:
 		# Tucked a few px behind the grass so it looks planted.
 		sprite.position = Vector2(float(d[1]) * TILE + TILE / 2.0, _feet_y(d[2]) + 10)
 		sprite.flip_h = d[3]
-		_add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
+		Common.add(root, decor, sprite, "%s%d" % [String(d[0]).to_pascal_case(), i])
 
 	var ground := TileMapLayer.new()
 	ground.tile_set = load(TILESET)
 	_paint(ground)
-	_add(root, root, ground, "Ground")
+	Common.add(root, root, ground, "Ground")
 
 	# Fake ground over the hidden cellar: drawn in front, no collision.
 	var cover := TileMapLayer.new()
@@ -220,9 +214,9 @@ func _build() -> void:
 		cover.set_cell(Vector2i(c, GY), 0, GRASS[side])
 		for r in range(GY + 1, CELLAR[2]):
 			cover.set_cell(Vector2i(c, r), 0, DIRT[side])
-	_add(root, root, cover, "Foreground")
+	Common.add(root, root, cover, "Foreground")
 
-	var vines := _add(root, root, Node2D.new(), "Vines")
+	var vines := Common.add(root, root, Node2D.new(), "Vines")
 	for i in VINES.size():
 		var v: Array = VINES[i]
 		var vine := Node2D.new()
@@ -230,19 +224,19 @@ func _build() -> void:
 		vine.position = Vector2(float(v[0]) * TILE + TILE / 2.0, int(v[1]) * TILE)
 		vine.set(&"length", float(v[2]))
 		vine.set(&"phase", float(v[3]))
-		_add(root, vines, vine, "Vine%d" % (i + 1))
+		Common.add(root, vines, vine, "Vine%d" % (i + 1))
 
-	var signs := _add(root, root, Node2D.new(), "Signs")
+	var signs := Common.add(root, root, Node2D.new(), "Signs")
 	for i in SIGNS.size():
 		var sg: Array = SIGNS[i]
 		var sign_node := Node2D.new()
-		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.set_script(load(Common.SIGN_SCRIPT))
 		sign_node.position = _feet(sg[0], sg[1])
 		sign_node.set(&"button", sg[2])
 		sign_node.set(&"arrow", sg[3])
-		_add(root, signs, sign_node, "HintSign%d" % (i + 1))
+		Common.add(root, signs, sign_node, "HintSign%d" % (i + 1))
 
-	var leaves := _add(root, root, Node2D.new(), "CanopyCover")
+	var leaves := Common.add(root, root, Node2D.new(), "CanopyCover")
 	leaves.z_index = 5
 	for i in CANOPY_COVER.size():
 		var sprite := Sprite2D.new()
@@ -250,80 +244,80 @@ func _build() -> void:
 		sprite.scale = Vector2(2.2, 2.2)
 		sprite.position = Vector2(float(CANOPY_COVER[i][0]) * TILE + TILE / 2.0, _feet_y(CANOPY_COVER[i][1]) + 10)
 		sprite.offset = Vector2(0, -sprite.texture.get_height() / 2.0)
-		_add(root, leaves, sprite, "Leaves%d" % (i + 1))
+		Common.add(root, leaves, sprite, "Leaves%d" % (i + 1))
 
-	var secrets := _add(root, root, Node2D.new(), "Secrets")
+	var secrets := Common.add(root, root, Node2D.new(), "Secrets")
 	var cellar_zone := Area2D.new()
 	cellar_zone.set_script(load(SECRET_SCRIPT))
 	cellar_zone.position = Vector2(CELLAR[0] * TILE, GY * TILE)
 	cellar_zone.set(&"size", Vector2((CELLAR[1] - CELLAR[0] + 1) * TILE, (CELLAR[2] - GY) * TILE))
-	_add(root, secrets, cellar_zone, "Cellar")
+	Common.add(root, secrets, cellar_zone, "Cellar")
 	cellar_zone.set(&"cover_path", cellar_zone.get_path_to(cover))
 	var canopy_zone := Area2D.new()
 	canopy_zone.set_script(load(SECRET_SCRIPT))
 	canopy_zone.position = Vector2(145 * TILE, (GY - 6) * TILE)
 	canopy_zone.set(&"size", Vector2(3 * TILE, 3 * TILE))
-	_add(root, secrets, canopy_zone, "CanopyLeaves")
+	Common.add(root, secrets, canopy_zone, "CanopyLeaves")
 	canopy_zone.set(&"cover_path", canopy_zone.get_path_to(leaves))
 
 	var spawn := Marker2D.new()
 	spawn.position = _feet(SPAWN_COL, GY)
-	_add(root, root, spawn, "PlayerSpawn")
+	Common.add(root, root, spawn, "PlayerSpawn")
 
-	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
+	var checkpoints := Common.add(root, root, Node2D.new(), "Checkpoints")
 	for i in CHECKPOINT_COLS.size():
 		var cp := Area2D.new()
-		cp.set_script(load(CHECKPOINT_SCRIPT))
+		cp.set_script(load(Common.CHECKPOINT_SCRIPT))
 		cp.position = _feet(CHECKPOINT_COLS[i][0], CHECKPOINT_COLS[i][1])
-		_add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
+		Common.add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
 
 	var finish := Area2D.new()
-	finish.set_script(load(FINISH_SCRIPT))
+	finish.set_script(load(Common.FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
-	_add(root, root, finish, "Finish")
+	Common.add(root, root, finish, "Finish")
 
 	var arena := Node2D.new()
-	arena.set_script(load(ARENA_SCRIPT))
+	arena.set_script(load(Common.ARENA_SCRIPT))
 	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
 	arena.set(&"width", float(ARENA_TILES * TILE))
-	_add(root, root, arena, "BossArena")
+	Common.add(root, root, arena, "BossArena")
 
-	var hazards := _add(root, root, Node2D.new(), "Hazards")
+	var hazards := Common.add(root, root, Node2D.new(), "Hazards")
 	for i in BUSH_COLS.size():
 		var bush := Area2D.new()
 		bush.set_script(load(SPIKY_BUSH_SCRIPT))
 		bush.position = _feet(BUSH_COLS[i][0], BUSH_COLS[i][1])
 		bush.scale = Vector2(BUSH_SCALE, BUSH_SCALE)
 		bush.add_to_group(&"hazards", true)
-		_add(root, hazards, bush, "SpikyBush%d" % (i + 1))
+		Common.add(root, hazards, bush, "SpikyBush%d" % (i + 1))
 
-	var pickups := _add(root, root, Node2D.new(), "Pickups")
+	var pickups := Common.add(root, root, Node2D.new(), "Pickups")
 	var star_index := 0
 	for arc: Array in STAR_ARCS:
 		for pos in _arc(arc):
 			var star := StarScene.instantiate()
 			star.position = pos
-			_add(root, pickups, star, "Star%d" % star_index)
+			Common.add(root, pickups, star, "Star%d" % star_index)
 			star_index += 1
 	for i in BIG_STARS.size():
 		var big := StarScene.instantiate()
 		big.set(&"value", 5)
 		big.position = Vector2(float(BIG_STARS[i][0]) * TILE + TILE / 2.0, float(BIG_STARS[i][1]) * TILE)
-		_add(root, pickups, big, "BigStar%d" % (i + 1))
+		Common.add(root, pickups, big, "BigStar%d" % (i + 1))
 	for i in BOLTS.size():
 		var bolt := BoltScene.instantiate()
 		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
-		_add(root, pickups, bolt, "Bolt%d" % i)
+		Common.add(root, pickups, bolt, "Bolt%d" % i)
 
-	var markers := _add(root, root, Node2D.new(), "EnemyMarkers")
+	var markers := Common.add(root, root, Node2D.new(), "EnemyMarkers")
 	for i in RAPTORS.size():
 		var m := Marker2D.new()
 		m.position = _feet(RAPTORS[i][0], RAPTORS[i][1])
-		_add(root, markers, m, "Raptor%d" % (i + 1))
+		Common.add(root, markers, m, "Raptor%d" % (i + 1))
 	for i in PTERODACTYLS.size():
 		var m := Marker2D.new()
 		m.position = Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE)
-		_add(root, markers, m, "Pterodactyl%d" % (i + 1))
+		Common.add(root, markers, m, "Pterodactyl%d" % (i + 1))
 
 	PowerProps.apply(root)
 	var packed := PackedScene.new()
@@ -335,13 +329,6 @@ func _build() -> void:
 			star_index, BIG_STARS.size(), star_index + 5 * BIG_STARS.size(), BOLTS.size()])
 	root.free()
 	quit(0 if err == OK else 1)
-
-
-func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
-	node.name = node_name
-	parent.add_child(node)
-	node.owner = root
-	return node
 
 
 func _feet_y(row: int) -> float:

@@ -19,19 +19,14 @@ extends SceneTree
 ## in front of the audience, then Triclown's high wire (240-269): three
 ## cannons in the ring, fire when he walks above.
 
+const Common := preload("res://tools/builder_common.gd")
 const PowerProps := preload("res://tools/power_props.gd")
 const Cannon := preload("res://scripts/level/cirque/cannon.gd")
-const LEVEL_SCRIPT := "res://scripts/level/level.gd"
-const CHECKPOINT_SCRIPT := "res://scripts/level/checkpoint.gd"
-const FINISH_SCRIPT := "res://scripts/level/finish_flag.gd"
 const CANNON_SCRIPT := "res://scripts/level/cirque/cannon.gd"
 const PROP_SCRIPT := "res://scripts/level/cirque/cirque_prop.gd"
 const PONEY_PROP_SCRIPT := "res://scripts/level/poney/poney_prop.gd"
 const SEAL_SCRIPT := "res://scripts/enemies/seal_enemy.gd"
 const ANIMAL_SCRIPT := "res://scripts/level/music/music_animal.gd"
-const SIGN_SCRIPT := "res://scripts/level/hint_sign.gd"
-const STAR_SCENE := "res://scenes/pickups/star.tscn"
-const BOLT_SCENE := "res://scenes/pickups/bolt.tscn"
 const TILESET := "res://assets/sprites/tiles/cirque/cirque_tileset.tres"
 const OUT := "res://scenes/levels/cirque_11_1.tscn"
 const LEVEL_NAME := "Cirque_11_1"
@@ -106,7 +101,6 @@ const CHECKPOINT_COLS: Array = [[10, GY], [31, GY], [50, GY], [64, GY - 8], [76,
 const FINISH_COL := 266
 const ARENA_COL := 240
 const ARENA_TILES := 30
-const ARENA_SCRIPT := "res://scripts/level/boss_arena.gd"
 const BOSS_SCENE := "res://scenes/enemies/triclown_boss.tscn"
 ## Triclown starts in the middle of his wire.
 const BOSS_START := 960.0
@@ -146,11 +140,11 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	var StarScene: PackedScene = load(STAR_SCENE)
-	var BoltScene: PackedScene = load(BOLT_SCENE)
+	var StarScene: PackedScene = load(Common.STAR_SCENE)
+	var BoltScene: PackedScene = load(Common.BOLT_SCENE)
 	var root := Node2D.new()
 	root.name = LEVEL_NAME
-	root.set_script(load(LEVEL_SCRIPT))
+	root.set_script(load(Common.LEVEL_SCRIPT))
 	root.set(&"raptor_hue_shift", RAPTOR_HUE_SHIFT)
 	root.set(&"level_id", LEVEL_ID)
 	root.set(&"music", MUSIC)
@@ -159,27 +153,27 @@ func _build() -> void:
 
 	var sky_layer := CanvasLayer.new()
 	sky_layer.layer = -100
-	_add(root, root, sky_layer, "Sky")
+	Common.add(root, root, sky_layer, "Sky")
 	var sky := ColorRect.new()
 	sky.color = SKY_TOP
 	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_add(root, sky_layer, sky, "SkyColor")
+	Common.add(root, sky_layer, sky, "SkyColor")
 
-	var background := _add(root, root, Node2D.new(), "Background")
+	var background := Common.add(root, root, Node2D.new(), "Background")
 	for layer: Array in BACKGROUNDS:
 		var parallax := Parallax2D.new()
 		parallax.scroll_scale = Vector2(layer[1], 1.0)
 		parallax.repeat_size = Vector2(1920, 0)
 		parallax.repeat_times = 3
-		_add(root, background, parallax, String(layer[0]).to_pascal_case())
+		Common.add(root, background, parallax, String(layer[0]).to_pascal_case())
 		var sprite := Sprite2D.new()
 		sprite.texture = load(layer[2])
 		sprite.centered = false
 		sprite.position = Vector2(0, (GY + 3) * TILE - 1080)
-		_add(root, parallax, sprite, "Sprite2D")
+		Common.add(root, parallax, sprite, "Sprite2D")
 
-	var props := _add(root, root, Node2D.new(), "Props")
+	var props := Common.add(root, root, Node2D.new(), "Props")
 	for i in PROPS.size():
 		var pr: Array = PROPS[i]
 		var prop := Node2D.new()
@@ -188,7 +182,7 @@ func _build() -> void:
 		prop.set(&"kind", pr[1])
 		prop.set(&"size", float(pr[4]))
 		prop.z_index = 0
-		_add(root, props, prop, "%s%d" % [String(pr[1]).to_pascal_case(), i + 1])
+		Common.add(root, props, prop, "%s%d" % [String(pr[1]).to_pascal_case(), i + 1])
 	for i in HOOPS.size():
 		var hp: Array = HOOPS[i]
 		var hoop := Node2D.new()
@@ -196,9 +190,9 @@ func _build() -> void:
 		hoop.position = Vector2(float(hp[0]) * TILE + TILE / 2.0, float(hp[1]) * TILE)
 		hoop.set(&"kind", "hoop")
 		hoop.set(&"size", float(hp[2]))
-		_add(root, props, hoop, "Hoop%d" % (i + 1))
+		Common.add(root, props, hoop, "Hoop%d" % (i + 1))
 
-	var animals := _add(root, root, Node2D.new(), "Animals")
+	var animals := Common.add(root, root, Node2D.new(), "Animals")
 	for i in ANIMALS.size():
 		var an: Array = ANIMALS[i]
 		var animal := Node2D.new()
@@ -208,7 +202,7 @@ func _build() -> void:
 		animal.set(&"size", float(an[3]))
 		animal.set(&"flip", bool(an[4]))
 		animal.set(&"delay", float(an[5]))
-		_add(root, animals, animal, "%s%d" % [String(an[0]).to_pascal_case(), i + 1])
+		Common.add(root, animals, animal, "%s%d" % [String(an[0]).to_pascal_case(), i + 1])
 
 	# Confetti drifting down under the evening sky.
 	var drift := CPUParticles2D.new()
@@ -229,14 +223,14 @@ func _build() -> void:
 	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75, 1.0])
 	ramp.colors = PackedColorArray([Color("#ff6f91"), Color("#ffd24a"), Color("#6fd0ff"), Color("#9be06a"), Color("#b48cff")])
 	drift.color_initial_ramp = ramp
-	_add(root, root, drift, "Drift")
+	Common.add(root, root, drift, "Drift")
 
 	var ground := TileMapLayer.new()
 	ground.tile_set = load(TILESET)
 	_paint(ground)
-	_add(root, root, ground, "Ground")
+	Common.add(root, root, ground, "Ground")
 
-	var cannons := _add(root, root, Node2D.new(), "Cannons")
+	var cannons := Common.add(root, root, Node2D.new(), "Cannons")
 	var flight_points: Array[Vector2] = []
 	var made: Array[Node2D] = []
 	var secret_points: Array[Vector2] = []
@@ -250,7 +244,7 @@ func _build() -> void:
 		cannon.set(&"arc_height", float(cn[8]))
 		if style == "ring":
 			cannon.set(&"auto_fire", false)
-		_add(root, cannons, cannon, cn[0])
+		Common.add(root, cannons, cannon, cn[0])
 		made.append(cannon)
 	for i in CANNONS.size():
 		var cn: Array = CANNONS[i]
@@ -276,41 +270,41 @@ func _build() -> void:
 		if cn[3] != "ring":
 			flight_points.append_array(_flight_stars(cannon.position, cn[3] == "air", land - Vector2(0, Cannon.HALF_HEIGHT), float(cn[8])))
 
-	var signs := _add(root, root, Node2D.new(), "Signs")
+	var signs := Common.add(root, root, Node2D.new(), "Signs")
 	for i in SIGNS.size():
 		var sg: Array = SIGNS[i]
 		var sign_node := Node2D.new()
-		sign_node.set_script(load(SIGN_SCRIPT))
+		sign_node.set_script(load(Common.SIGN_SCRIPT))
 		sign_node.position = _feet(sg[0], sg[1])
 		sign_node.set(&"button", sg[2])
 		sign_node.set(&"arrow", sg[3])
-		_add(root, signs, sign_node, "HintSign%d" % (i + 1))
+		Common.add(root, signs, sign_node, "HintSign%d" % (i + 1))
 
 	var spawn := Marker2D.new()
 	spawn.position = _feet(SPAWN_COL, GY)
-	_add(root, root, spawn, "PlayerSpawn")
+	Common.add(root, root, spawn, "PlayerSpawn")
 
-	var checkpoints := _add(root, root, Node2D.new(), "Checkpoints")
+	var checkpoints := Common.add(root, root, Node2D.new(), "Checkpoints")
 	for i in CHECKPOINT_COLS.size():
 		var cp := Area2D.new()
-		cp.set_script(load(CHECKPOINT_SCRIPT))
+		cp.set_script(load(Common.CHECKPOINT_SCRIPT))
 		cp.position = _feet(CHECKPOINT_COLS[i][0], CHECKPOINT_COLS[i][1])
-		_add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
+		Common.add(root, checkpoints, cp, "Checkpoint%d" % (i + 1))
 
 	var finish := Area2D.new()
-	finish.set_script(load(FINISH_SCRIPT))
+	finish.set_script(load(Common.FINISH_SCRIPT))
 	finish.position = _feet(FINISH_COL, GY)
-	_add(root, root, finish, "Finish")
+	Common.add(root, root, finish, "Finish")
 
 	var arena := Node2D.new()
-	arena.set_script(load(ARENA_SCRIPT))
+	arena.set_script(load(Common.ARENA_SCRIPT))
 	arena.position = Vector2(ARENA_COL * TILE, _feet_y(GY))
 	arena.set(&"width", float(ARENA_TILES * TILE))
 	arena.set(&"boss_scene", load(BOSS_SCENE))
 	arena.set(&"boss_start", BOSS_START)
-	_add(root, root, arena, "BossArena")
+	Common.add(root, root, arena, "BossArena")
 
-	var pickups := _add(root, root, Node2D.new(), "Pickups")
+	var pickups := Common.add(root, root, Node2D.new(), "Pickups")
 	var points: Array[Vector2] = []
 	for arc: Array in STAR_ARCS:
 		points.append_array(_arc(arc))
@@ -320,7 +314,7 @@ func _build() -> void:
 	for i in points.size():
 		var star := StarScene.instantiate()
 		star.position = points[i]
-		_add(root, pickups, star, "Star%d" % i)
+		Common.add(root, pickups, star, "Star%d" % i)
 	var bigs: Array[Vector2] = []
 	for b: Array in BIG_STARS:
 		bigs.append(Vector2(float(b[0]) * TILE + TILE / 2.0, float(b[1]) * TILE))
@@ -329,22 +323,22 @@ func _build() -> void:
 		var big := StarScene.instantiate()
 		big.set(&"value", 5)
 		big.position = bigs[i]
-		_add(root, pickups, big, "BigStar%d" % (i + 1))
+		Common.add(root, pickups, big, "BigStar%d" % (i + 1))
 	for i in BOLTS.size():
 		var bolt := BoltScene.instantiate()
 		bolt.position = _feet(BOLTS[i][0], BOLTS[i][1]) + Vector2(0, -float(BOLTS[i][2]))
-		_add(root, pickups, bolt, "Bolt%d" % i)
+		Common.add(root, pickups, bolt, "Bolt%d" % i)
 
-	var seals := _add(root, root, Node2D.new(), "Seals")
+	var seals := Common.add(root, root, Node2D.new(), "Seals")
 	for i in SEALS.size():
 		var sl: Array = SEALS[i]
 		var seal: Node2D = load(SEAL_SCRIPT).new()
 		seal.position = _feet(sl[0], sl[1])
 		seal.set(&"flip", bool(sl[2]))
 		# Its nodes are made in _init() (no owner): only the body is saved.
-		_add(root, seals, seal, "Seal%d" % (i + 1))
+		Common.add(root, seals, seal, "Seal%d" % (i + 1))
 
-	var markers := _add(root, root, Node2D.new(), "EnemyMarkers")
+	var markers := Common.add(root, root, Node2D.new(), "EnemyMarkers")
 	for i in RAPTORS.size():
 		_marker(root, markers, "Raptor%d" % (i + 1), _feet(RAPTORS[i][0], RAPTORS[i][1]))
 
@@ -381,17 +375,10 @@ func _flight_stars(origin: Vector2, air: bool, land_centre: Vector2, height: flo
 	return out
 
 
-func _add(root: Node, parent: Node, node: Node, node_name: String) -> Node:
-	node.name = node_name
-	parent.add_child(node)
-	node.owner = root
-	return node
-
-
 func _marker(root: Node, parent: Node, marker_name: String, pos: Vector2) -> void:
 	var m := Marker2D.new()
 	m.position = pos
-	_add(root, parent, m, marker_name)
+	Common.add(root, parent, m, marker_name)
 
 
 func _feet_y(row: int) -> float:

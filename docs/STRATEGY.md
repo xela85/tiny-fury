@@ -24,7 +24,7 @@ Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit 
 ## Plan en cours (tour 9, 2026-12-22)
 | # | Priorité | Score | Issue |
 |---|---|---|---|
-| 1 | Cirque : drapeau manquant entre les colonnes 123 et 172 (3136 px) + test d'écart max entre drapeaux | 3×3÷1 = 9 | voir issue du tour |
+| 1 | Cirque : drapeau manquant entre les colonnes 123 et 172 (3136 px) + test d'écart max entre drapeaux | 3×3÷1 = 9 | #235 |
 
 Pari du tour : aucun. Tout le reste est vert ; les manques restants (tactile, oreille, goût de l'enfant, #111) ne se mesurent pas sans elle. Mesure au tour 10 : `level_stats` écart max ≤ 1600 px partout.
 

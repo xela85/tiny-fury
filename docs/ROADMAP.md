@@ -49,3 +49,4 @@ Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du dire
 - 2026-12-16 : tour 6. J3 clos (récompenses étalées). Écart visible = sol identique partout ; la chute de la Plage survit (changer d'approche) ; Musique tombe à l'arène. Piste feuilles de sprites cohérentes (ComfyUI sur Noisette) : en attente, groupée avec #111, non bloquante.
 - 2026-12-17 : tour 7. 11/11 mondes au boss, sols propres réglés. Décision : stabilité d'abord, #151 est la seule priorité (cause moteur, TileMapLayer/quadrants) ; pas de nouveau contenu tant qu'elle n'est pas close.
 - 2026-12-17 : tour 8. 12/12 au boss, #151 clos. Décision : pas de nouveau monde ; stabilité des enchaînements (#181) puis finition Cirque/Horloge (#182-183).
+- 2026-12-22 : tour 9. 12/12 au boss et 12/12 boss battus, 486 tests, 0 chute, aucun aplat visible. Aucun écart réel. Critère d'arrêt atteint côté mesures : prochain tour seulement après un retour de l'enfant ou un nouveau chantier.

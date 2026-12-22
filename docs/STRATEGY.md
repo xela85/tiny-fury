@@ -5,15 +5,15 @@
 ## Cap
 Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit tout sans aide, elle a une raison de revenir (étoiles, déblocages, secrets).
 
-## Piliers et note actuelle (1-5) — tour 8, 2026-12-17
+## Piliers et note actuelle (1-5) — tour 9, 2026-12-22
 | Pilier | Note | Constat |
 |---|---|---|
 | Plaisir & sensations | 4 | 12 boss battus par le bot ; manette à confirmer. |
 | Variété | 5 | 12 mondes, mécaniques et boss propres (rembobinage de l'Horloge). |
 | Accessibilité (6 ans, seule) | 4 | 12/12 au boss, 0 chute ; #151 réglé. |
 | Progression | 4 | 12 paliers, anneaux ; intérêt réel à confirmer. |
-| Image & son | 4 | Cirque/Musique superbes ; sol du Cirque et fond de l'Horloge en aplat ; #111 (PC) en attente. |
-| Stabilité | 4 | 444 tests verts ; Nuages « non atteint » en passage complet du bot de boss. |
+| Image & son | 4 | Plus d'aplat visible ; #111 (PC) en attente ; son à confirmer à l'oreille. |
+| Stabilité | 5 | 486 tests verts, 12/12 boss battus, 0 chute ; #181 réglé. |
 
 ## À garder
 - Les décors aquarelle et les personnages détourés à contours nets.
@@ -21,20 +21,19 @@ Que l'enfant **veuille y rejouer seule** : chaque monde la surprend, elle finit 
 - Le principe « la mécanique attend l'enfant » (radeau, liane, marée) : à appliquer partout.
 - Tenir droite suffit pour avancer partout (cheminée du Volcan comprise).
 
-## Plan en cours (tour 8, 2026-12-17)
+## Plan en cours (tour 9, 2026-12-22)
 | # | Priorité | Score | Issue |
 |---|---|---|---|
-| 1 | Nuages non atteint après l'Horloge dans le bot de boss (fuite d'état entre niveaux ?) | 4×2÷2 = 4 | #181 |
-| 2 | Horloge : fond peint (monde le moins beau) | 3×3÷2 = 4,5 | #183 |
-| 3 | Cirque : sol peint au lieu d'un aplat | 3×3÷2 = 4,5 | #182 |
+| - | Aucune priorité : l'écart de 3136 px du Cirque est un gouffre à canons (reprise au drapeau 123, tout près), pas un défaut (#235 fermée) | - | - |
 
-Pari du tour : aucun nouveau monde ; finir la finition des 2 derniers mondes ajoutés. Mesure au tour 9 : `quality.sh boss` 12/12 et captures Cirque/Horloge sans aplat.
+Pari du tour : aucun. Tout le reste est vert ; les manques restants (tactile, oreille, goût de l'enfant, #111) ne se mesurent pas sans elle. Mesure au tour 10 : bot 12/12 et boss 12/12 inchangés.
 
 ## Idées en attente (pas maintenant)
 - Redessiner en style IA les objets encore dessinés en code (liane, radeau, drapeaux, panneaux).
 - Test CI « le bot atteint le boss partout » (trop long pour chaque PR ; à envisager en tâche nocturne).
 
 ## Historique
+- 2026-12-22 : tour 9 (`docs/playtests/2026-12-22-auto.md`) → tout vert, aucun écart réel (le long tronçon du Cirque est un gouffre à canons). Proposition : arrêter la boucle automatique tant que l'enfant n'a pas rejoué.
 - 2026-12-17 : tour 8 → 12/12 au boss, 0 chute ; plan #181-183 (stabilité des enchaînements, finition Cirque et Horloge).
 - 2026-12-17 : tour 7 → 11 mondes au boss, sols propres réglés, reste la collision de la Musique (#151).
 - 2026-12-16 : tour 6 → J3 clos (PR 139-141, 148) ; nouveau plan ci-dessus.

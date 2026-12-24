@@ -32,8 +32,14 @@ SHOTS=(
 	"17_aspirosaure|res://scenes/levels/menage_13_1.tscn|420|at=13700,700"
 )
 
+# WORLDS=jungle,plage: only these worlds (plus title and map); empty or "all" = every shot.
 args=()
 for shot in "${SHOTS[@]}"; do
+	scene="${shot#*|}"
+	level="$(basename "${scene%%|*}" .tscn)"
+	if [[ "$scene" == *scenes/levels/* && "${WORLDS:-all}" != "all" && ",$WORLDS," != *",${level%%_*},"* ]]; then
+		continue
+	fi
 	args+=("--shot=$shot")
 done
 status=0

@@ -40,13 +40,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: ./.github/actions/setup-godot
+
+      # Only the worlds this pull request touches (every world on main).
+      - name: Changed worlds
+        id: worlds
+        run: tools/changed_worlds.sh >> "$GITHUB_OUTPUT"
 
       # --fixed-fps 60: every frame advances exactly 1/60 s but runs as fast as the
       # CPU allows, so the whole suite (bot playthroughs included) takes ~40 s
       # instead of ~4 min of real-time play.
       - name: Run tests
+        env:
+          TEST_WORLDS: ${{ steps.worlds.outputs.worlds }}
         run: |
           set -o pipefail
           ~/godot/godot --headless --fixed-fps 60 --path . -s res://tests/run_tests.gd 2>&1 | tee test.log
@@ -68,13 +77,23 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: ./.github/actions/setup-godot
 
-      - name: Bot plays the 8 worlds
+      # Only the worlds this pull request touches (every world on main).
+      - name: Changed worlds
+        id: worlds
+        run: tools/changed_worlds.sh >> "$GITHUB_OUTPUT"
+
+      - name: Bot plays the worlds
+        if: steps.worlds.outputs.worlds != 'none'
+        env:
+          WORLDS: ${{ steps.worlds.outputs.worlds }}
         run: |
           set -o pipefail
-          tools/quality.sh bot 2>&1 | tee playtest.log
+          tools/quality.sh bot "${WORLDS/#all/}" 2>&1 | tee playtest.log
 
       - name: Summary
         if: always()
@@ -105,15 +124,23 @@ jobs:
           - musique_9_1,poney_10_1,cirque_11_1,horloge_12_1,menage_13_1
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: ./.github/actions/setup-godot
         with:
           gl: true
 
+      # Only the worlds this pull request touches (every world on main).
+      - name: Changed worlds
+        id: worlds
+        run: tools/changed_worlds.sh "${{ matrix.worlds }}" >> "$GITHUB_OUTPUT"
+
       - name: Frame-time budget (4-5 worlds per shard)
+        if: steps.worlds.outputs.worlds != 'none'
         run: |
           set -o pipefail
-          xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 --resolution 960x540 -s res://tools/frame_budget.gd -- --frames=40 --level=${{ matrix.worlds }} 2>&1 | grep -E '^FRAME' | tee frames.log
+          xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 --resolution 960x540 -s res://tools/frame_budget.gd -- --frames=40 --level=${{ steps.worlds.outputs.worlds }} 2>&1 | grep -E '^FRAME' | tee frames.log
 
       - name: Summary
         if: always()
@@ -134,6 +161,8 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       # On PRs, skip the gallery when only docs, tests or agent files changed.
       - name: Check for visual changes
@@ -158,8 +187,16 @@ jobs:
         with:
           gl: true
 
+      # Only the worlds this pull request touches (every world on main).
+      - name: Changed worlds
+        id: worlds
+        if: steps.changes.outputs.visual == 'true'
+        run: tools/changed_worlds.sh >> "$GITHUB_OUTPUT"
+
       - name: Take screenshots
         if: steps.changes.outputs.visual == 'true'
+        env:
+          WORLDS: ${{ steps.worlds.outputs.worlds }}
         run: tools/gallery.sh 2>&1 | tee screenshot.log
 
       - name: Upload screenshots
@@ -288,7 +325,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
       # A slower run of an older commit must not replace a newer version.
       - id: newest
@@ -326,7 +363,7 @@ jobs:
           path: site
           name: github-pages-${{ github.run_attempt }}
 
-      # GitHub sometimes does not list the artifact yet: try a second time.
+      # GitHub sometimes does not list the artifact yet: try again after 10 s, then 60 s.
       - id: deploy
         if: steps.newest.outputs.yes == 'true'
         continue-on-error: true
@@ -334,12 +371,21 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
 
-      - id: retry
-        if: steps.deploy.outcome == 'failure'
-        run: sleep 60
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 10
 
       - id: deploy2
         if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - if: steps.deploy2.outcome == 'failure'
+        run: sleep 60
+
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}

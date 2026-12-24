@@ -14,6 +14,17 @@ static func discover_suites() -> Array[String]:
 	return suites
 
 
+## Pure: is this the level test of a world that is not in `worlds` ("" or "all" = play them all)?
+static func skips_world(file: String, worlds: String) -> bool:
+	if worlds == "" or worlds == "all":
+		return false
+	for start: String in ["test_level_", "test_playthrough_"]:
+		var world := file.trim_prefix(start).get_slice("_", 0)
+		if file.begins_with(start) and GameProgress.LEVELS.any(func(l: Dictionary) -> bool: return l["id"] == world):
+			return not worlds.split(",").has(world)
+	return false
+
+
 var _started := false
 
 
@@ -43,7 +54,11 @@ func _run_all() -> void:
 	var only := OS.get_environment("TEST_ONLY")
 	# TEST_SKIP=playthrough skips the suites whose file name contains it (CI runs them in parallel).
 	var skip := OS.get_environment("TEST_SKIP")
+	# TEST_WORLDS=jungle,plage skips the level tests of the other worlds (CI: tools/changed_worlds.sh).
+	var worlds := OS.get_environment("TEST_WORLDS")
 	for path in discover_suites():
+		if skips_world(path.get_file(), worlds):
+			continue
 		if only != "" and not path.get_file().contains(only):
 			continue
 		if skip != "" and path.get_file().contains(skip):

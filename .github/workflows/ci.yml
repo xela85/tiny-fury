@@ -9,7 +9,33 @@ env:
   GODOT_VERSION: 4.7.2
 
 jobs:
+  # On main: files already checked in their pull request are not checked again,
+  # the site is published at once (tools/ci_already_checked.sh). If this job
+  # fails or has a doubt, `run` is empty and every check runs. Skipped on PRs.
+  checked:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci_already_checked.sh
+          sparse-checkout-cone-mode: false
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: tools/ci_already_checked.sh "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +62,8 @@ jobs:
   # worlds (tools/bot_run.gd) and must reach every boss. Metrics table (falls,
   # hits, stuck spots) goes to the run summary; ~1 min with --fixed-fps.
   playtest:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -64,6 +92,8 @@ jobs:
   # Frame-time gate for the light effects (bloom, shafts, ambient lights) on every world:
   # ratio full/bare frame time per world (tools/frame_budget.gd), machine-speed independent.
   frame-budget:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -163,6 +193,8 @@ jobs:
   # static host works (no COOP/COEP headers needed). Also a split copy whose
   # files stay under 30 MB (tools/web_split.py) for hosts that cap file size.
   web-export:
+    needs: checked
+    if: ${{ !cancelled() && needs.checked.outputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -223,13 +255,19 @@ jobs:
   # On main only: the browser version on GitHub Pages
   # (https://xela85.github.io/tiny-fury/). Pages source must be "GitHub Actions".
   pages:
-    needs: [test, playtest, frame-budget, web-export]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checked, test, playtest, frame-budget, web-export]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && (needs.checked.outputs.run != '' || (needs.test.result == 'success'
+      && needs.playtest.result == 'success' && needs.frame-budget.result == 'success'
+      && needs.web-export.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
+      contents: read
+      actions: read
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -237,12 +275,24 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
+      # A slower run of an older commit must not replace a newer version.
+      - id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          echo "yes=$([ "$head" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
+        if: steps.newest.outputs.yes == 'true'
         with:
           name: TinyFury-web
           path: dist
+          run-id: ${{ needs.checked.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Unzip web build
+        if: steps.newest.outputs.yes == 'true'
         run: |
           mkdir -p site
           unzip -q dist/TinyFury-web.zip -d site
@@ -250,17 +300,20 @@ jobs:
           ls -la site
 
       - uses: actions/configure-pages@v5
+        if: steps.newest.outputs.yes == 'true'
         with:
           enablement: true
 
       # One name per attempt: a re-run would otherwise find two artifacts.
       - uses: actions/upload-pages-artifact@v3
+        if: steps.newest.outputs.yes == 'true'
         with:
           path: site
           name: github-pages-${{ github.run_attempt }}
 
       # GitHub sometimes does not list the artifact yet: try a second time.
       - id: deploy
+        if: steps.newest.outputs.yes == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v4
         with:
@@ -279,22 +332,39 @@ jobs:
   # On main only: publish the web build zip to the single GitHub Release "latest"
   # (stable link: releases/latest/download/TinyFury-web.zip) and drop older releases.
   release:
-    needs: [test, playtest, frame-budget, web-export]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checked, test, playtest, frame-budget, web-export]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && (needs.checked.outputs.run != '' || (needs.test.result == 'success'
+      && needs.playtest.result == 'success' && needs.frame-budget.result == 'success'
+      && needs.web-export.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     concurrency:
       group: release
       cancel-in-progress: false
     steps:
+      # A slower run of an older commit must not replace a newer version.
+      - id: newest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          echo "yes=$([ "$head" = "$GITHUB_SHA" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
+        if: steps.newest.outputs.yes == 'true'
         with:
           name: TinyFury-web
           path: dist
+          run-id: ${{ needs.checked.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Publish release "latest"
+        if: steps.newest.outputs.yes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

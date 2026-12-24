@@ -18,9 +18,10 @@ Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible :
 - `assets/ai/` sprites et fonds ; `tools/*_svg.py`, `tools/music/`, `tools/sfx/` générateurs d'art et de sons.
 - `tests/` : tests headless (`tests/test_*.gd`, `extends "res://tests/test_case.gd"`, méthodes `test_*`, `await` possible). `--fixed-fps 60` : ne jamais se fier à l'heure réelle (`Fx.frame_clock`).
 - Web : `index.pck` = titre + carte + Jungle ; un pack par autre monde (`addons/world_packs`, autoload `WorldPacks`, `tools/web_export.sh`, `tools/check_packs.sh`). Fichier chargé par nom depuis du code commun → l'ajouter à `PINS` (`scripts/world_packs_data.gd`). Détails : `docs/CHARGEMENT_PAR_MONDE.md`.
-- `.github/workflows/ci.yml` : tests, bot, captures, déploiement Pages. `.claude/agents/` rôles ; `docs/SOFTWARE_FACTORY.md` processus.
+- `.github/workflows/ci.yml` : tests, bot, captures, déploiement Pages. Sur `main`, une PR déjà vérifiée à l'identique est publiée sans tout revérifier (`tools/ci_already_checked.sh`) : fusionner une branche à jour avec `main`, une PR à la fois. `.claude/agents/` rôles ; `docs/SOFTWARE_FACTORY.md` processus.
 
 ## Code
+- Jamais de `@export var` de type tableau (`Packed*Array`, `Array`) dans un niveau : perdu dans l'export web. Mettre ces données dans des nœuds enfants (`tests/test_exported_levels.gd`).
 - Personnages peints : animation en squelette découpé (une image coupée en parties), jamais de poses générées une à une. Voir `docs/ANIMATION_SQUELETTE.md`.
 - GDScript typé (`var x := ...`), tabulations, fichiers `snake_case.gd`, nœuds `PascalCase`, un script par racine de scène. `preload` dans un `const`.
 - Ne jamais mettre des centaines de `draw_*` dans un `_draw` couvrant le niveau (perfs) : maillages. Mesurer avec `tools/draw_calls.gd`, `tools/profile.gd`.

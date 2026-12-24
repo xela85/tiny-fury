@@ -10,6 +10,7 @@ extends "res://scripts/enemies/boss_base.gd"
 ## Kind rules: sucked in, she whirls through the hose and pops out behind her
 ## sock, never hurt; if she waits, the wind brings the sock by itself.
 
+const FlyPose := preload("res://scripts/fx/fly_pose.gd")
 const Cannon := preload("res://scripts/level/cirque/cannon.gd")
 const DustBall := preload("res://scripts/enemies/aspiro/dust_ball.gd")
 const Bubble := preload("res://scripts/level/menage/bubble.gd")
@@ -305,7 +306,8 @@ func _ride(delta: float) -> void:
 		_squash(Vector2(0.92, 1.1))
 	var t := minf(_guest_t - RIDE_IN, _guest_arc.z)
 	guest.global_position = Cannon.arc_point(_guest_start, _guest_arc, t)
-	v.rotation -= 12.0 * delta
+	var speed := Vector2(_guest_arc.x, _guest_arc.y + Cannon.FLIGHT_GRAVITY * t)
+	FlyPose.along(guest, speed, smoothstep(0.7, 1.0, t / _guest_arc.z))
 	if t >= _guest_arc.z:
 		_release()
 
@@ -317,7 +319,7 @@ func _release() -> void:
 		return
 	var v := p.get_node(^"Visual") as Node2D
 	v.visible = true
-	v.rotation = 0.0
+	FlyPose.stand(p)
 	if p.get(&"hanging_on") == self:
 		p.set(&"hanging_on", null)
 		p.velocity = Vector2.ZERO

@@ -8,14 +8,14 @@ extends SceneTree
 
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
-var _levels: PackedStringArray = ["jungle_1_1", "volcan_2_1", "banquise_3_1", "plage_4_1", "nuages_5_1", "bonbons_6_1", "jardin_7_1", "lune_8_1", "musique_9_1", "poney_10_1", "cirque_11_1", "horloge_12_1"]
+var _levels: PackedStringArray = ["jungle_1_1", "volcan_2_1", "banquise_3_1", "plage_4_1", "nuages_5_1", "bonbons_6_1", "jardin_7_1", "lune_8_1", "musique_9_1", "poney_10_1", "cirque_11_1", "horloge_12_1", "menage_13_1"]
 var _frames := 90
 ## Budget per world on the full/bare ratio (measured at 960x540 after the bloom fix, +30 % headroom for
 ## CI noise). A mipmapped screen read in the filter adds ~+0.5 to every ratio and fails this.
 const BUDGET := {
 	"jungle_1_1": 2.6, "volcan_2_1": 2.1, "banquise_3_1": 2.4, "plage_4_1": 1.9, "nuages_5_1": 1.9,
 	"bonbons_6_1": 2.4, "jardin_7_1": 2.3, "lune_8_1": 2.1, "musique_9_1": 2.1, "poney_10_1": 2.5,
-	"cirque_11_1": 2.3, "horloge_12_1": 3.0,
+	"cirque_11_1": 2.3, "horloge_12_1": 3.0, "menage_13_1": 2.6,
 }
 const ROUNDS := 3
 var _max_ratio := 0.0 # > 0 overrides every budget

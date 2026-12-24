@@ -230,6 +230,7 @@ const CRITTERS := {
 	"poney": ["goose", ""],
 	"cirque": ["monkey", ""],
 	"horloge": ["alarm_clock", ""],
+	"menage": ["dust_sheep", "moth"],
 	"nuages": ["sheep", ""],
 }
 

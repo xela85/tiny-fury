@@ -19,6 +19,7 @@ const LEVELS: Array[Dictionary] = [
 	{"id": "poney", "name": "Poney", "scene": "res://scenes/levels/poney_10_1.tscn", "stars": 81, "color": Color("#ffb36b")},
 	{"id": "cirque", "name": "Cirque", "scene": "res://scenes/levels/cirque_11_1.tscn", "stars": 60, "color": Color("#e8394a")},
 	{"id": "horloge", "name": "Horloge", "scene": "res://scenes/levels/horloge_12_1.tscn", "stars": 59, "color": Color("#d9a94a")},
+	{"id": "menage", "name": "Ménage", "scene": "res://scenes/levels/menage_13_1.tscn", "stars": 94, "color": Color("#6fcfd8")},
 	{"id": "nuages", "name": "Nuages", "scene": "res://scenes/levels/nuages_5_1.tscn", "stars": 74, "color": Color("#c9b8ff")},
 ]
 
@@ -36,6 +37,7 @@ const REWARDS: Array[Dictionary] = [
 	{"id": "boots", "stars": 470, "name": "Bottes à étincelles", "icon": "boots"},
 	{"id": "halo", "stars": 540, "name": "Halo de cœurs", "icon": "halo"},
 	{"id": "crown", "stars": 700, "name": "Couronne en or", "icon": "crown"},
+	{"id": "trail_bubbles", "stars": 780, "name": "Traînée de bulles", "icon": "bubbles"},
 ]
 
 ## Trails she can leave behind her (chosen on the map). id -> colours.
@@ -43,6 +45,7 @@ const TRAILS := {
 	"trail_hearts": [Color("#ff5fa2"), Color("#ff9ec8")],
 	"trail_rainbow": [Color("#ff3b5c"), Color("#ffd93b"), Color("#4cc35a"), Color("#3bb0ff"), Color("#b05cff")],
 	"trail_stars": [Color("#ffd93b"), Color("#fff3a0")],
+	"trail_bubbles": [Color("#bff4ff"), Color("#ffffff"), Color("#ffc4ec")],
 }
 
 ## The giant scream reaches this much further.

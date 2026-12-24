@@ -165,6 +165,18 @@ Demandé par l'utilisatrice : « un niveau où on remonte le temps (la musique r
 | 7-9 | deux balanciers à enchaîner, raptors à casque, sommet |
 Boss : **Coucou** (`scripts/enemies/coucou_boss.gd`), un dino-coucou à crête qui jaillit sur son ressort et lance 3 œufs. Rembobiner pendant qu'il est dehors : les œufs remontent dans son bec, il les avale, s'étourdit puis boude dans l'horloge (2,2 s) ; à partir du 3e il se fâche (4 œufs au lieu de 3) ; 5 œufs avalés = il tombe et se calme (~30 s de combat). Les œufs ne cognent qu'en tombant ; ensuite ils roulent et éclosent en poussins. Bot : `tools/route_bot.gd` (marqueurs `BotRoute`, rembobine après une chute) + `tools/boss_bot.gd` `_coucou_boss`. Musique `horloge_loop` : un **palindrome** (forme, accords X Y Y X, mélodies) qui sonne pareil à l'envers (la♭, 96 bpm, cloches, tic-tac, sans grosse caisse) ; pendant le rembobinage, bruit de cassette qui rembobine (`tape.wav`, en boucle, plus aigu quand ça accélère).
 
+### Monde 13 (joué en 12e, juste avant le final des Nuages) — le Ménage de l'appart : **tout faire briller**
+Demandé par l'utilisatrice : « un niveau basé sur le ménage de l'appart ». Elle est minuscule dans un appartement géant et sale. Mécanique signature (`scripts/level/menage/grime.gd`, `clean_house.gd`) : **marcher sur la crasse la nettoie** (notes qui montent, étincelles), le hurlement nettoie de loin ; plus une pièce est propre, plus son décor retrouve ses couleurs (`room_wall.gdshader`). À 80 % le reste part tout seul, la pièce brille et une grosse étoile vole vers elle. Jauge sans mot (tache → étoile). Quatre pièces, chacune son décor et son sol, séparées par des portes :
+| Temps | Colonnes | Contenu |
+|---|---|---|
+| Ki | 0-55 | **salon** : crasse au sol, taches au mur (saut ou X), piles de livres |
+| Shō | 56-112 | **cuisine** : éponges qui glissent sur l'eau savonneuse (`sponge_raft.gd`, attendent et reviennent), piles d'assiettes |
+| Ten | 113-165 | **salle de bain** : tuyaux d'aspirateur transparents (`vacuum_tube.gd`) qui l'avalent et la recrachent, dont un looping |
+| Ketsu | 166-205 | **chambre** : éponge, tuyau jusqu'au lit superposé, puis l'arène |
+Ennemis : moutons de poussière et mites (dessinés pièce par pièce, `tools/enemy_rigs_ready.json`). Dessins : SVG faits main, `tools/menage/` (`render.mjs` puis `build.py`).
+
+Boss : **Aspirosaure** (`scripts/enemies/aspiro_boss.gd`), un dino-aspirateur à long cou-tuyau. Il aspire tout (vent plus faible que sa course), une chaussette géante qui pue tombe : la pousser (il suffit d'être derrière) ou hurler dessus pour lui boucher le nez → il gonfle, violet, et éternue. 3 éternuements = calmé. Entre deux, il souffle des boules de poussière (saut ou hurlement, 1 cœur). Avalée, elle ressort par derrière sans mal ; si elle ne fait rien, le vent amène la chaussette tout seul. Bot : `tools/boss_bot.gd` `_aspiro_boss`.
+
 ### Monde 5 — Nuages : le **vent**
 Mécanique : colonnes de courant ascendant (elle flotte et monte tant qu'elle est dedans, redescend doucement en sortant) ; au twist, rafales horizontales qui poussent (visibles par des traits de vent 1 s avant).
 Réglages : courant ascendant 520 px/s max, chute plafonnée à 200 px/s au-dessus ; rafale 3 s active / 3 s repos, poussée 160 px/s (assez faible pour avancer contre).

@@ -24,6 +24,7 @@ const STYLES := {
 	"poney": 9,
 	"cirque": 10, # a circus ring: sawdust, confetti, red and cream curb
 	"horloge": 11, # inside a giant clock: honey wood planks, brass trim
+	"menage": 12, # a flat: one painted floor per room (parquet, tiles, mosaic, rug)
 }
 
 const SWAY := preload("res://scripts/fx/ground_sway.gdshader")
@@ -349,6 +350,10 @@ func _item(rng: RandomNumberGenerator, at: Vector2) -> void:
 		11: # clock: a few little brass cogs on the floor boards
 			if r < 0.3:
 				_cog(at, rng)
+		12: # flat: a lost button now and then
+			if r < 0.12:
+				_disc(at + Vector2(0, -2), 5.0, Color("4a3040"))
+				_disc(at + Vector2(0, -3), 4.0, [Color("ff8f7a"), Color("6fb4d8"), Color("ffd24a")][rng.randi() % 3])
 		_: # clouds
 			if r < 0.55:
 				_puff(at, rng)

@@ -52,6 +52,7 @@ const ART := {
 	"poney": ["res://assets/sprites/tiles/poney/painted/bg_1_sky.png", "res://assets/sprites/tiles/poney/painted/bg_2_hills.png", "res://assets/sprites/tiles/poney/painted/bg_3_fence.png"],
 	"cirque": ["res://assets/sprites/tiles/cirque/painted/bg_1_sky.png", "res://assets/sprites/tiles/cirque/painted/bg_2_tents.png", "res://assets/sprites/tiles/cirque/painted/bg_3_barrier.png"],
 	"horloge": ["res://assets/sprites/tiles/horloge/painted/bg_1_wall.png", "res://assets/sprites/tiles/horloge/painted/bg_2_gears.png", "res://assets/sprites/tiles/horloge/painted/bg_3_beams.png"],
+	"menage": ["res://assets/sprites/tiles/menage/painted/salon_wall.png", "res://assets/sprites/tiles/menage/painted/salon_near.png", "res://assets/sprites/tiles/menage/painted/map_front.png"],
 	"nuages": ["res://assets/ai/background/nuages_far.jpg", "res://assets/ai/background/nuages_mid.png", "res://assets/ai/background/nuages_near.png"],
 }
 
@@ -657,7 +658,7 @@ func _draw_trail_choice(view: Vector2, font: Font) -> void:
 
 func _draw_rewards(view: Vector2, font: Font) -> void:
 	var count := GameProgress.REWARDS.size()
-	var slot := 128.0
+	var slot := 118.0
 	var x0 := view.x / 2 - slot * count / 2.0
 	var y := view.y - 92.0
 	var panel := Rect2(x0 - 20, y - 74, slot * count + 40, 150)
@@ -690,7 +691,7 @@ func _draw_reward_icon(icon: String, c: Vector2, won: bool) -> void:
 				draw_arc(c + Vector2(-14, 0), 12.0 + k * 9.0, -0.7, 0.7, 10, Color("#ff6fd8") * tint, 5.0)
 		"fury":
 			draw_colored_polygon(PackedVector2Array([c + Vector2(4, -26), c + Vector2(-14, 4), c + Vector2(-1, 4), c + Vector2(-6, 26), c + Vector2(16, -6), c + Vector2(2, -6)]), Color("#ffe14d") * tint)
-		"hearts", "rainbow", "stars":
+		"hearts", "rainbow", "stars", "bubbles":
 			var colors: Array = GameProgress.TRAILS["trail_" + icon]
 			for k in colors.size():
 				draw_circle(c + Vector2(-24 + k * (48.0 / colors.size()), 14 - k * 7), 8.0, (colors[k] as Color) * tint)

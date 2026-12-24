@@ -45,7 +45,7 @@ func test_world_scale_follows_camera_zoom() -> void:
 
 
 func test_every_world_with_lights_has_a_mood() -> void:
-	for world: String in ["jungle", "volcan", "banquise", "plage", "bonbons", "jardin", "lune", "musique", "poney", "horloge", "cirque", "nuages"]:
+	for world: String in ["jungle", "volcan", "banquise", "plage", "bonbons", "jardin", "lune", "musique", "poney", "horloge", "cirque", "menage", "nuages"]:
 		assert_true(WatercolorScript.MOODS.has(world), "mood for %s" % world)
 	assert_almost_eq(float(WatercolorScript.mood_for("title")["shafts"]), 0.0)
 

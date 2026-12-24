@@ -16,12 +16,12 @@ func test_on_the_map_between_circus_and_clouds() -> void:
 	var i := GameProgress.level_index("horloge")
 	assert_true(i >= 0, "on the map")
 	assert_eq(GameProgress.LEVELS[i - 1]["id"], "cirque", "after the Circus:")
-	assert_eq(GameProgress.LEVELS[i + 1]["id"], "nuages", "the clouds stay the finale:")
+	assert_eq(GameProgress.LEVELS[i + 1]["id"], "menage", "the flat to clean comes next:")
 	var level: Node = load(SCENE).instantiate()
 	assert_eq(String(level.get(&"level_id")), "horloge")
 	assert_eq(level.get(&"music"), &"horloge_loop", "own music:")
 	assert_true(level.get(&"rewind"), "time rewind is on")
-	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the clouds:")
+	assert_eq(level.get(&"next_level"), GameProgress.LEVELS[i + 1]["scene"], "leads to the flat:")
 	level.free()
 
 

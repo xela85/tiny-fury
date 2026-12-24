@@ -338,3 +338,20 @@ func _coucou_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
 			_state["held"] = 0
 			Input.action_press(Actions.REWIND)
 			return
+
+
+## Aspirosaure: get behind (left of) the sock, push or scream it into his
+## nozzle; hop over the balls of dust.
+func _aspiro_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
+	for c in arena.get_children():
+		if c.has_method(&"pop") and c != boss and c is Node2D:
+			var gap: float = (c as Node2D).global_position.x - player.global_position.x
+			if gap > 0.0 and gap < 190.0 and player.is_on_floor():
+				jump()
+	if boss.phase != boss.Phase.SUCK or not boss.sock.is_finite():
+		walk_to(player, arena.global_position.x + 500.0, 40.0)
+		return
+	if player.global_position.x > boss.sock.x - 40.0:
+		walk_to(player, boss.sock.x - 150.0, 10.0)
+	else:
+		walk_to(player, boss.mouth().x, 10.0)

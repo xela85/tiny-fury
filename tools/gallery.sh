@@ -28,6 +28,8 @@ SHOTS=(
 	"13_cirque|res://scenes/levels/cirque_11_1.tscn|150|right|jump"
 	"14_horloge|res://scenes/levels/horloge_12_1.tscn|150|right|jump"
 	"15_coucou|res://scenes/levels/horloge_12_1.tscn|96|at=2420,-2700"
+	"16_menage|res://scenes/levels/menage_13_1.tscn|150|right|jump"
+	"17_aspirosaure|res://scenes/levels/menage_13_1.tscn|420|at=13700,700"
 )
 
 args=()

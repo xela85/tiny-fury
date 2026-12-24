@@ -8,7 +8,7 @@ shader_type canvas_item;
 // 4 top open, 8 bottom open, 16 soil cell). Without a map the soil still gets its
 // world details, only the depth / edge effects are skipped.
 // soil_top: local y (0..64 in the tile) where soil starts; < 0 = not soil (stone, bridge...).
-// Styles: 0 jungle, 1 garden, 2 volcano, 3 ice, 4 beach, 5 candy, 6 moon, 7 clouds, 8 piano (music world), 9 riding-school sand (pony world), 10 circus ring, 11 clock (honey wood planks, brass trim).
+// Styles: 0 jungle, 1 garden, 2 volcano, 3 ice, 4 beach, 5 candy, 6 moon, 7 clouds, 8 piano (music world), 9 riding-school sand (pony world), 10 circus ring, 11 clock (honey wood planks, brass trim), 12 flat (one painted floor per room).
 
 uniform float blotch_strength = 0.16;
 uniform float blotch_size = 260.0;
@@ -23,17 +23,23 @@ uniform vec2 map_cells = vec2(1.0);
 uniform bool textured = false;
 uniform sampler2D floor_tex : repeat_enable, filter_linear;
 uniform sampler2D trim_tex : repeat_enable, filter_linear;
+// Several floors in one level (flat): both textures hold `floor_rows` bands, one per
+// room; `room_edges` = world x of the walls between them.
+uniform float floor_rows = 1.0;
+uniform vec3 room_edges = vec3(1e9);
 
-const vec3 DEEP[12] = {
+const vec3 DEEP[13] = {
 	vec3(0.25, 0.14, 0.08), vec3(0.22, 0.12, 0.07), vec3(0.08, 0.03, 0.04), vec3(0.16, 0.27, 0.5),
 	vec3(0.62, 0.42, 0.24), vec3(0.45, 0.22, 0.13), vec3(0.2, 0.15, 0.38), vec3(0.6, 0.55, 0.82),
-	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22), vec3(0.42, 0.18, 0.2), vec3(0.22, 0.12, 0.07)
+	vec3(0.36, 0.24, 0.55), vec3(0.62, 0.42, 0.22), vec3(0.42, 0.18, 0.2), vec3(0.22, 0.12, 0.07),
+	vec3(0.36, 0.22, 0.26)
 };
-const float DEEP_AMOUNT[12] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4, 0.45, 0.45};
-const vec3 STRATA[12] = {
+const float DEEP_AMOUNT[13] = {0.5, 0.5, 0.55, 0.45, 0.5, 0.45, 0.5, 0.35, 0.55, 0.4, 0.45, 0.45, 0.35};
+const vec3 STRATA[13] = {
 	vec3(0.85, 0.62, 0.38), vec3(0.8, 0.55, 0.34), vec3(0.55, 0.22, 0.16), vec3(0.85, 0.94, 1.0),
 	vec3(1.0, 0.9, 0.7), vec3(1.0, 0.85, 0.9), vec3(0.75, 0.7, 0.95), vec3(1.0, 1.0, 1.0),
-	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55), vec3(1.0, 0.88, 0.6), vec3(1.0, 0.82, 0.45)
+	vec3(0.7, 0.55, 0.95), vec3(1.0, 0.85, 0.55), vec3(1.0, 0.88, 0.6), vec3(1.0, 0.82, 0.45),
+	vec3(1.0, 0.95, 0.85)
 };
 
 varying vec2 world_pos;
@@ -197,6 +203,20 @@ vec3 details(vec3 col, vec2 wp, float depth) {
 	return col;
 }
 
+float room_at(float x) {
+	return step(room_edges.x, x) + step(room_edges.y, x) + step(room_edges.z, x);
+}
+
+vec3 floor_paint(vec2 uv) {
+	if (floor_rows < 1.5) return texture(floor_tex, uv).rgb;
+	return textureLod(floor_tex, vec2(uv.x, (room_at(world_pos.x) + clamp(fract(uv.y), 0.006, 0.994)) / floor_rows), 0.0).rgb;
+}
+
+vec3 trim_paint(vec2 uv) {
+	if (floor_rows < 1.5) return texture(trim_tex, uv).rgb;
+	return textureLod(trim_tex, vec2(uv.x, (room_at(world_pos.x) + clamp(uv.y, 0.03, 0.97)) / floor_rows), 0.0).rgb;
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
@@ -244,9 +264,9 @@ void fragment() {
 			} else if (style == 9) {
 				// riding-school sand: warm beige, lighter in the sun
 				c.rgb = vec3(0.93, 0.76, 0.5) * (0.55 + 0.9 * lum) * (0.92 + 0.16 * n);
-			} else if (style == 11 && textured) {
+			} else if (style >= 11 && textured) {
 				// clock: painted honey boards (depth shading below)
-				c.rgb = texture(floor_tex, vec2(world_pos.x / 512.0, depth / 128.0)).rgb * (0.95 + 0.1 * n);
+				c.rgb = floor_paint(vec2(world_pos.x / 512.0, depth / 128.0)) * (0.95 + 0.1 * n);
 			} else if (style == 11) {
 				// clock: honey wood planks (staggered joints, grain) under a brass trim with rivets
 				float row = floor(depth / 32.0);
@@ -349,11 +369,11 @@ void fragment() {
 		// painted rail along the top of the grass tiles (feet stand on it)
 		if (textured && soil_top > 0.0 && above < 0.5) {
 			if (local.y >= 6.0 && local.y < 24.0) {
-				c = vec4(texture(trim_tex, vec2(world_pos.x / float(textureSize(trim_tex, 0).x), (local.y - 6.0) / 18.0)).rgb, 1.0);
+				c = vec4(trim_paint(vec2(world_pos.x / float(textureSize(trim_tex, 0).x), (local.y - 6.0) / 18.0)), 1.0);
 			} else if (local.y < 6.0) {
 				c.a = 0.0;
 			} else if (local.y < soil_top + 5.0) {
-				c = vec4(texture(floor_tex, vec2(world_pos.x / 512.0, (local.y - soil_top) / 128.0)).rgb * 0.7, 1.0);
+				c = vec4(floor_paint(vec2(world_pos.x / 512.0, (local.y - soil_top) / 128.0)) * 0.7, 1.0);
 			}
 		}
 		if (flags != 0) {

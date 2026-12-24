@@ -18,7 +18,7 @@ const HAZARD_CLEARANCE := 120.0
 ## keep the gates away.
 const AVOID_NODES: Array[String] = ["Hazards", "Vines", "Rafts", "Belts", "Levers", "Seeds", "Bubbles",
 	"Course", "Music", "MovingClouds", "Updrafts", "Gusts", "Medley", "Buoys", "TideShells",
-	"Wreck", "Cabin", "Cannons"]
+	"Wreck", "Cabin", "Cannons", "Blocks"]
 ## Swinging / moving things keep this far clear AFTER a gate: breaking it
 ## costs a moment, which must not throw off a vine or a raft crossing.
 ## Node name -> clearance (px) after the gate.

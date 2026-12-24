@@ -37,6 +37,12 @@ for name in SPEC:
         im.crop(box).save(dst / f"{m['name']}.png")
         lines.append(f'\t\t["{m["name"]}", &"{m["role"]}", {m["phase"]}, {vec(*m["pivot"])}, {vec(box[0], box[1])}],')
     lines.append("\t]},")
+# Drawn piece by piece from the start (tools/menage/build.py): nothing to cut.
+for name, spec in json.load(open("tools/enemy_rigs_ready.json", encoding="utf-8")).items():
+    lines.append(f'\t"{name}": {{"size": {vec(*spec["size"])}, "scale": {spec["scale"]}, "pieces": [')
+    for part, role, phase, joint, corner in spec["pieces"]:
+        lines.append(f'\t\t["{part}", &"{role}", {phase}, {vec(*joint)}, {vec(*corner)}],')
+    lines.append("\t]},")
 lines.append("}")
 Path("scripts/enemies/rig_data.gd").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 shutil.rmtree(work)

@@ -10,7 +10,7 @@ func test_world_comes_from_the_scene_name() -> void:
 
 
 func test_every_world_has_lights() -> void:
-	for w in ["jungle", "volcan", "banquise", "plage", "bonbons", "jardin", "lune", "musique", "poney", "cirque", "horloge", "nuages"]:
+	for w in ["jungle", "volcan", "banquise", "plage", "bonbons", "jardin", "lune", "musique", "poney", "cirque", "horloge", "menage", "nuages"]:
 		assert_true(Lights.PRESETS.has(w), w)
 
 

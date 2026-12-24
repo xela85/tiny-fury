@@ -21,7 +21,7 @@ const SOUNDS: Array[String] = [
 	"neigh", "clop", "bar_knock", "bar_clear", "whoosh", "plop",
 	"cannon",
 	"rewind", "rewind_stop", "tick", "cuckoo", "gear_lock", "crumble", "egg_back",
-	"scrub", "sponge", "suck", "vacuum", "plugged", "sneeze",
+	"scrub", "sponge", "suck", "vacuum", "plugged", "sneeze", "serre_canne",
 ]
 const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "horloge_loop", "menage_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.

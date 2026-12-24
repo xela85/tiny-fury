@@ -7,6 +7,8 @@ extends "res://scripts/enemies/boss_base.gd"
 ## PLUGGED: he swells, turns purple, shakes... and SNEEZES: that is one hit.
 ## BLOW (after the first hit): he huffs balls of dust along the floor; jump
 ## over them or scream them away. Three socks and his bag bursts: he is calm.
+## He is a friendly robot from the first second: always smiling, and he says
+## "serre canne !" again and again (his own voice, tools/sfx/robot_voice.py).
 ## Kind rules: sucked in, she whirls through the hose and pops out behind her
 ## sock, never hurt; if she waits, the wind brings the sock by itself.
 
@@ -15,7 +17,7 @@ const Cannon := preload("res://scripts/level/cirque/cannon.gd")
 const DustBall := preload("res://scripts/enemies/aspiro/dust_ball.gd")
 const Bubble := preload("res://scripts/level/menage/bubble.gd")
 const PICTURES := {
-	"idle": preload("res://assets/ai/menage/boss_idle.png"), "angry": preload("res://assets/ai/menage/boss_angry.png"),
+	"idle": preload("res://assets/ai/menage/boss_idle.png"), "talk": preload("res://assets/ai/menage/boss_talk.png"),
 	"plugged": preload("res://assets/ai/menage/boss_plugged.png"), "happy": preload("res://assets/ai/menage/boss_happy.png"),
 }
 const NOZZLE := preload("res://assets/ai/menage/boss_nozzle.png")
@@ -47,6 +49,9 @@ const SOCK_RUSH := 520.0
 const SCREAM_PUSH := 620.0
 const PUSH_GAP := 62.0
 const INTRO_TIME := 1.6
+## "Serre canne !": how long his mouth moves, and the silence before the next one.
+const TALK_TIME := 0.85
+const TALK_EVERY := 3.4
 const PLUGGED_TIME := 1.8
 const SNEEZE_TIME := 1.5
 const BALL_EVERY := 1.5
@@ -87,6 +92,9 @@ var _sock_node: Sprite2D
 var _wall: StaticBody2D
 var _bulge := -1.0
 var _roar_t := 0.0
+var _talk_t := 0.0 ## > 0 = he is speaking
+var _quiet_t := 0.0
+var said := 0 ## how many times he said it
 
 
 func _ready() -> void:
@@ -173,7 +181,7 @@ func start_fight() -> void:
 	_wall.add_child(c)
 	add_child(_wall)
 	_enter(Phase.INTRO)
-	_sfx("roar", 1.15)
+	say()
 	_squash(Vector2(1.08, 1.1))
 
 
@@ -193,6 +201,22 @@ func _enter(next: Phase) -> void:
 	_wind.emitting = next == Phase.SUCK
 
 
+## "Serre canne !"
+func say() -> void:
+	said += 1
+	_talk_t = TALK_TIME
+	_quiet_t = TALK_EVERY
+	_sfx("serre_canne", randf_range(0.96, 1.08))
+
+
+## Says it again and again, except while the sock blocks his nose.
+func _chat(delta: float) -> void:
+	_talk_t = maxf(0.0, _talk_t - delta)
+	_quiet_t -= delta
+	if _quiet_t <= 0.0 and phase not in [Phase.WAIT, Phase.PLUGGED, Phase.SNEEZE]:
+		say()
+
+
 func mouth() -> Vector2:
 	return global_position + Vector2(MOUTH_X, -50)
 
@@ -208,6 +232,7 @@ func _physics_process(delta: float) -> void:
 	brain.x = global_position.x
 	if guest != null:
 		_ride(delta)
+	_chat(delta)
 	match phase:
 		Phase.INTRO:
 			if _t >= INTRO_TIME:
@@ -400,6 +425,7 @@ func _calm() -> void:
 	_sfx("cheer", 1.0)
 	Fx.sparkle(global_position + Vector2(60, -300), Color("#cfc4dc"), 60)
 	Fx.confetti(global_position + Vector2(0, -320), 80)
+	say()
 	calmed.emit()
 
 
@@ -457,10 +483,7 @@ func _update_look() -> void:
 	var shake := Vector2.ZERO
 	match phase:
 		Phase.SUCK:
-			pic = "angry"
 			shake = Vector2(sin(_wobble_time * 60.0), 0) * 1.6
-		Phase.BLOW:
-			pic = "angry"
 		Phase.PLUGGED:
 			pic = "plugged"
 			var k := minf(_t / PLUGGED_TIME, 1.0)
@@ -470,6 +493,8 @@ func _update_look() -> void:
 			pic = "plugged" if _t < 0.25 else "idle"
 		Phase.CALM:
 			pic = "happy"
+	if _talk_t > 0.0 and pic != "plugged" and fmod(_talk_t, 0.4) > 0.16:
+		pic = "talk"
 	_pic.texture = PICTURES[pic]
 	_pic.scale = Vector2(K, K) * swell
 	_pic.position = Vector2(0, 12) + shake
@@ -507,6 +532,11 @@ func _draw_ribs() -> void:
 
 ## Smell over the sock, and an arrow: "this way".
 func _draw_front() -> void:
+	if _talk_t > 0.0:
+		# His voice: three waves that leave his turret.
+		for i in 3:
+			var k := fmod(1.0 - _talk_t / TALK_TIME + i / 3.0, 1.0)
+			_front.draw_arc(Vector2(64, -290), 50.0 + 90.0 * k, -2.5, -0.64, 18, Color(1.0, 0.94, 0.63, 1.0 - k), 8.0, true)
 	if not sock.is_finite() or sock.y < global_position.y:
 		return
 	var at := sock - global_position

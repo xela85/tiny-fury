@@ -22,11 +22,6 @@ for wait in 0 3 5; do
 done
 [ -n "$head" ] || no "no merged pull request for $sha"
 
-# Same tree = the very same files, byte for byte.
-tree_main=$(gh api "repos/$repo/git/commits/$sha" --jq .tree.sha) || no "cannot read $sha"
-tree_head=$(gh api "repos/$repo/git/commits/$head" --jq .tree.sha) || no "cannot read $head"
-[ -n "$tree_main" ] && [ "$tree_main" = "$tree_head" ] || no "main has other changes than the pull request"
-
 run=$(gh api "repos/$repo/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$head&per_page=1" --jq '.workflow_runs[0].id // empty') || run=""
 [ -n "$run" ] || no "no CI run for $head"
 jobs=$(gh api "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "success") | .name') || no "cannot read run $run"
@@ -34,7 +29,12 @@ for need in "${required[@]}"; do
 	read -r name count <<<"$need"
 	[ "$(grep -cE "^$name( \(|\$)" <<<"$jobs")" -ge "$count" ] || no "$name is not green in run $run"
 done
-left=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "TinyFury-web" and (.expired | not))] | length') || left=0
-[ "${left:-0}" -ge 1 ] || no "the web build of run $run is gone"
+# Same git tree = the very same files, byte for byte. The run says which tree
+# it built (head merged with main at that time) in the name of an artifact.
+tree=$(gh api "repos/$repo/git/commits/$sha" --jq .tree.sha) || no "cannot read $sha"
+[ -n "$tree" ] || no "cannot read $sha"
+artifacts=$(gh api "repos/$repo/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.expired | not) | .name') || no "cannot list the artifacts of run $run"
+grep -qx "tree-$tree" <<<"$artifacts" || no "main has other files than the ones checked in run $run"
+grep -qx "TinyFury-web" <<<"$artifacts" || no "the web build of run $run is gone"
 echo "Already checked in run $run" >&2
 echo "run=$run"

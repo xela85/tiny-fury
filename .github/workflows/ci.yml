@@ -236,6 +236,21 @@ jobs:
             exit 1
           fi
 
+      # Which files this build comes from (tools/ci_already_checked.sh).
+      - name: Note the tree
+        id: tree
+        run: |
+          echo "sha=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+          git rev-parse 'HEAD^{tree}' > build/tree.txt
+
+      - name: Upload the tree
+        uses: actions/upload-artifact@v4
+        with:
+          name: tree-${{ steps.tree.outputs.sha }}
+          path: build/tree.txt
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload web build
         uses: actions/upload-artifact@v4
         with:

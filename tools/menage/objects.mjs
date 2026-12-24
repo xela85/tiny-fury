@@ -55,7 +55,7 @@ function boss(mood) {
   b += t(ink(`${rim(1, C.h)} L${C.x + C.rx} ${C.y} A${C.rx} ${C.ry} 0 0 0 ${C.x - C.rx} ${C.y}Z`, pink ? "url(#side2)" : "url(#side)", 9));
   b += band(80, 176, 26, 80, "url(#dark)");
   b += band(12, 70, 44, 54, pink ? "#7d3a94" : "#8f96ab", 0) + band(12, 70, 66, 76, pink ? "#7d3a94" : "#8f96ab", 0);
-  const glow = { idle: "#8fe6ff", angry: "#ff8a6a", plugged: "#ffb0f0", happy: "#a4f0a0" }[mood];
+  const glow = { idle: "#8fe6ff", talk: "#fff0a0", plugged: "#ffb0f0", happy: "#a4f0a0" }[mood];
   b += band(98, 124, 48, 60, glow, 0) + inkEl(172, 474, 15, 17, "#5b7fb0", 5) + el(167, 468, 5, 6, "#fff") + inkEl(130, 441, 10, 14, "#5b7fb0", 4) + el(127, 436, 3, 4, "#fff");
   b += t(inkEl(C.x, C.y, C.rx, C.ry, shell, 9)) + el(C.x, C.y, C.rx - 20, C.ry - 14, "none", `stroke="${pink ? "#b565a8" : "#b9bfce"}" stroke-width="5"`);
   b += p("M150 262 q80 -62 170 -72 q-70 34 -108 74 q-40 22 -62 -2Z", "#fff", 'opacity=".85"') + line("M520 440 q84 -20 122 -76", "#fff", 10, 'opacity=".7"');
@@ -72,10 +72,12 @@ function boss(mood) {
   } else if (pink) {
     b += eye(216, 302, 42, 0) + eye(314, 298, 46, 0) + brow("M168 246 q32 -24 62 -8") + brow("M296 236 q34 -18 62 8") + inkEl(266, 396, 24, 17, "#5a2436", 6);
     b += line("M372 270 q24 18 6 36", "#4aa8d8", 11) + line("M160 268 q-20 18 -4 34", "#4aa8d8", 11);
-  } else if (mood === "angry") {
-    b += eye(218, 304, 38, -0.35) + eye(314, 302, 42, -0.35) + brow("M164 254 L254 286") + brow("M372 246 L280 284") + line("M206 398 q52 -32 116 -4", INK, 10) + p("M232 384 l10 20 l12 -24Z M280 376 l8 22 l14 -18Z", "#fff", `stroke="${INK}" stroke-width="4"`);
   } else {
-    b += eye(218, 304, 38, -0.3) + eye(314, 302, 42, -0.3) + brow("M174 256 q32 -20 60 0") + brow("M290 248 q34 -16 62 8") + line("M210 384 q50 28 108 -2", INK, 10) + p("M240 394 l8 19 l14 -17Z", "#fff", `stroke="${INK}" stroke-width="4"`);
+    // friendly from the start: raised brows, big smile; "talk" = mouth wide open
+    b += eye(218, 304, 38, -0.3) + eye(314, 302, 42, -0.3) + brow("M182 246 q30 -22 56 -6") + brow("M294 236 q34 -20 60 2");
+    b += mood === "talk"
+      ? ink("M212 374 q54 22 112 -4 q2 62 -56 64 q-52 0 -56 -60Z", "#5a2436", 8) + p("M236 418 q30 -22 62 -4 q-12 18 -32 18 q-20 0 -30 -14Z", "#ff8fa8")
+      : line("M206 376 q56 50 120 -2", INK, 10) + line("M198 380 l14 -10 M320 366 l14 10", INK, 7);
   }
   b += el(172, 360, 22, 13, "#ffb0a8", 'opacity=".75"') + el(368, 362, 24, 14, "#ffb0a8", 'opacity=".75"');
   return svg(760, 620, b, BOSS_DEFS);
@@ -115,7 +117,7 @@ export const ART = {
   "dust_sheep": () => all(SHEEP, 340, 300, SHEEP_DEFS), "moth": () => all(MOTH, 320, 280, MOTH_DEFS),
   ...Object.fromEntries(Object.entries(SHEEP).map(([k, f]) => ["dust_sheep-" + k, () => svg(340, 300, f(), SHEEP_DEFS)])),
   ...Object.fromEntries(Object.entries(MOTH).map(([k, f]) => ["moth-" + k, () => svg(320, 280, f(), MOTH_DEFS)])),
-  "boss_idle": () => boss("idle"), "boss_angry": () => boss("angry"), "boss_plugged": () => boss("plugged"), "boss_happy": () => boss("happy"),
+  "boss_idle": () => boss("idle"), "boss_talk": () => boss("talk"), "boss_plugged": () => boss("plugged"), "boss_happy": () => boss("happy"),
   "boss_nozzle": nozzle, "boss_brush": brush, "boss_mop": mop,
   "sock": O(250, 310, sock("url(#gre)", "#fff3cc")),
   "sponge": O(480, 116, t(inkRect(6, 8, 468, 70, "url(#yel)", 22, 7)) + t(inkRect(6, 70, 468, 38, "url(#gre)", 14, 7)) + [[50, 34, 13], [96, 54, 8], [140, 30, 10], [196, 50, 14], [250, 30, 8], [296, 52, 11], [346, 32, 13], [396, 54, 8], [436, 32, 10]].map(([x, y, r]) => el(x, y, r, r * 0.8, "#d99a26", 'opacity=".8"')).join("") + shine("M40 20 h120", 6)),

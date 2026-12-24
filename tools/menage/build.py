@@ -71,7 +71,7 @@ def rig(name: str, pieces: list, frames: list) -> dict:
 
 
 def objects() -> None:
-	for n in ["idle", "angry", "plugged", "happy", "nozzle", "brush", "mop"]:
+	for n in ["idle", "talk", "plugged", "happy", "nozzle", "brush", "mop"]:
 		save(small(load("boss_" + n), 0.75), f"{AI}/boss_{n}.png")
 	for n in ["sock", "sponge", "tube_mouth", "tube_exit", "goo1", "goo2", "goo3", "stain1", "stain2", "doorway",
 			"house_book1", "house_book2", "house_book3", "house_book4", "house_plate1", "house_plate2", "house_plate3",

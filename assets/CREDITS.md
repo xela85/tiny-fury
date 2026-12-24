@@ -54,6 +54,7 @@ Every asset in the game, its source and its license. Only CC0 or self-made asset
 | `assets/sprites/enemies/glacier/*.svg` + `glacier_frames.tres` (ice boss, mammoth) | Self-made for Tiny Fury, drawn with `tools/glacier_svg.py` (own mammoth rig) | CC0 1.0 |
 | `assets/sprites/enemies/{bodybuilder,sausage_dog,krakoukass}/*.svg` + `*_frames.tres` (beach, volcano and cloud enemies) | Self-made for Tiny Fury, drawn with `tools/bodybuilder_svg.py`, `tools/sausage_dog_svg.py`, `tools/krakoukass_svg.py` (original designs) | CC0 1.0 |
 | `assets/sprites/enemies/bodybuilder_boss/*.svg` + `bodybuilder_boss_frames.tres` (beach boss, the Champion) | Self-made for Tiny Fury, drawn with `tools/bodybuilder_svg.py` (same rig, champion outfit) | CC0 1.0 |
+| `assets/audio/sfx/serre_canne.wav` | Robot voice made with eSpeak NG (free software) by `tools/sfx/robot_voice.py` | CC0 |
 | `assets/audio/music/{jungle,volcano,ice,beach,jardin,bonbons,lune,musique,poney,cirque,horloge,menage,nuages,boss}_loop.ogg` (2 min themes, one per world + one for boss fights; `horloge_loop_rev.ogg` and `boss_loop_rev.ogg` are the same tracks reversed for the time rewind) | Composed and synthesised by Claude with `tools/music/synth.py` (numpy synthesis: pads, plucks, FM piano, bells, sub bass, synthetic drums, convolution reverb; no samples, no SoundFont) | CC0 1.0 |
 
 ## Images IA (assets/ai/)

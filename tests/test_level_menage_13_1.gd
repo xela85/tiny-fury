@@ -159,5 +159,6 @@ func test_boss_sneezes_even_if_she_does_nothing() -> void:
 			break
 	assert_true(arena.boss.brain.hits >= 1, "the wind brings her and the sock by itself")
 	assert_eq(player.health.current, player.health.max_hearts, "never hurt by the nozzle:")
+	assert_true(arena.boss.said >= 2, "he says \"serre canne\" again and again")
 	level.queue_free()
 	await _tree.process_frame

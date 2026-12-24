@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdjhf8u4oak42"
-path="res://.godot/imported/boss_angry.png-52282437ee98cea98468b7461accfe0f.ctex"
+uid="uid://ccc73s167kfw7"
+path="res://.godot/imported/boss_talk.png-3179c2d41c8334831f913604785fee97.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ai/menage/boss_angry.png"
-dest_files=["res://.godot/imported/boss_angry.png-52282437ee98cea98468b7461accfe0f.ctex"]
+source_file="res://assets/ai/menage/boss_talk.png"
+dest_files=["res://.godot/imported/boss_talk.png-3179c2d41c8334831f913604785fee97.ctex"]
 
 [params]
 

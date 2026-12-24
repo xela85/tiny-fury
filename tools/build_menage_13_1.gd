@@ -21,7 +21,8 @@ const DIR := "res://scripts/level/menage/"
 const PAINTED := "res://assets/sprites/tiles/menage/painted/"
 const TILESET := "res://assets/sprites/tiles/menage/menage_tileset.tres"
 const OUT := "res://scenes/levels/menage_13_1.tscn"
-const SKY_TOP := Color("#8a8078")
+## The ceiling above the walls (seen on a phone held upright).
+const SKY_TOP := Color("#c9b79d")
 
 const TILE := 64
 const GY := 12
@@ -188,6 +189,18 @@ func _build() -> void:
 	_paint(ground)
 	Common.add(root, root, ground, "Ground")
 
+	# On a tall screen: a cornice on top of the walls, and under the floor a
+	# dark cellar instead of the wall going on forever.
+	for band: Array in [["Cellar", (GY + 3) * TILE - 6, 2600, Color("#4b3a46")], ["CellarEdge", (GY + 3) * TILE - 6, 12, Color("#2f2030")],
+			["Cornice", (GY + 3) * TILE - 1424, 60, Color("#2f2030")], ["CorniceLight", (GY + 3) * TILE - 1416, 44, Color("#fff3dc")],
+			["CorniceShade", (GY + 3) * TILE - 1386, 14, Color("#dcc39c")]]:
+		var strip := Polygon2D.new()
+		var from := Vector2(-2000, band[1])
+		var to := Vector2(240 * TILE + 2000, float(band[1]) + float(band[2]))
+		strip.polygon = PackedVector2Array([from, Vector2(to.x, from.y), to, Vector2(from.x, to.y)])
+		strip.color = band[3]
+		Common.add(root, root, strip, band[0])
+
 	var blocks := Common.add(root, root, Node2D.new(), "Blocks")
 	for i in BLOCKS.size():
 		var bl: Array = BLOCKS[i]
@@ -224,11 +237,11 @@ func _build() -> void:
 	for i in TUBES.size():
 		var tb: Array = TUBES[i]
 		var tube := _scripted(Node2D.new(), "vacuum_tube", _feet(tb[0], tb[1]))
-		var pts := PackedVector2Array()
-		for q: Array in tb[2]:
-			pts.append(Vector2(q[0], q[1]) * TILE)
-		tube.set(&"points", pts)
 		Common.add(root, tubes, tube, "Tube%d" % (i + 1))
+		for q in (tb[2] as Array).size():
+			var point := Marker2D.new()
+			point.position = Vector2(tb[2][q][0], tb[2][q][1]) * TILE
+			Common.add(root, tube, point, "P%d" % q)
 
 	var signs := Common.add(root, root, Node2D.new(), "Signs")
 	for i in SIGNS.size():
@@ -301,11 +314,6 @@ func _build() -> void:
 				Vector2(PTERODACTYLS[i][0] * TILE + TILE / 2.0, PTERODACTYLS[i][1] * TILE))
 
 	var house := _scripted(Node2D.new(), "clean_house", Vector2.ZERO)
-	var edges := PackedFloat32Array()
-	for d in DOORS:
-		edges.append(d * TILE)
-	house.set(&"edges", edges)
-	house.set(&"rooms", PackedStringArray(ROOMS))
 	Common.add(root, root, house, "CleanHouse")
 
 	PowerProps.apply(root)

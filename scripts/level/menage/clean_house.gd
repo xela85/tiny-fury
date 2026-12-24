@@ -17,10 +17,18 @@ const NOTES: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 const STREAK_TIME := 1.4
 const STAR_SPEED := 900.0
 
-## World x of the walls between the rooms.
-@export var edges: PackedFloat32Array = []
 ## Rooms of the background: "<name>Wall" and "<name>Near" under Background.
-@export var rooms: PackedStringArray = []
+const ROOMS: Array[String] = ["salon", "cuisine", "bain", "chambre"]
+
+## World x of the walls between the rooms (the level's Doors).
+var edges: PackedFloat32Array:
+	get:
+		if _edges.is_empty() and get_parent() != null:
+			for d in get_parent().get_node(^"Doors").get_children():
+				_edges.append((d as Node2D).position.x)
+		return _edges
+var rooms: PackedStringArray = PackedStringArray(ROOMS)
+var _edges := PackedFloat32Array()
 
 var total: Array[int] = []
 var clean: Array[int] = []

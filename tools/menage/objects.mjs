@@ -32,44 +32,57 @@ const MOTH = {
 };
 const all = (parts, w, h, defs) => svg(w, h, Object.values(parts).map((f) => f()).join(""), defs);
 
-// --- Aspirosaure, 760 x 620: a vacuum cleaner dinosaur (faces left) --------------
-const BOSS_DEFS = rad("shell", "#ff9c86", "#ee5a55", "#b9333f") + rad("shell2", "#ffa3c0", "#c95aa8", "#7d3a94") + rad("belly", "#fff8e6", "#ffe5b8", "#eec389") + lin("plate", "#ffd76a", "#f0953a") + rad("rub", "#6d6478", "#453c52", "#2f283b") + lin("glass", "#dff6ff", "#9ad4ea");
-const wheel = (x, y, r) => t(inkEl(x, y, r, r, "url(#rub)", 8)) + inkEl(x, y, r * 0.55, r * 0.55, "#ffd76a", 6) + p(star(x, y, r * 0.36), "#fff6d8") + line(`M${x - r * 0.72} ${y - r * 0.3} q${r * 0.14} ${-r * 0.34} ${r * 0.4} ${-r * 0.46}`, "#fff", 7, 'opacity=".45"');
+// --- Aspirosaure, 760 x 620: a robot vacuum dinosaur (faces left) ----------------
+// A flat glossy white disc seen from a little above: laser turret with its
+// copper ring, dark camera band and light bar on the bumper. The side brush
+// and the mops are separate pictures that spin in the game (aspiro_boss.gd).
+const BOSS_DEFS = rad("shell", "#ffffff", "#eef0f5", "#c3c8d6") + rad("shell2", "#ffd9ea", "#e79ccb", "#a767b4") + lin("side", "#dfe3ec", "#a9afc2") + lin("side2", "#d98cc4", "#8d549f") + lin("plate", "#ffd76a", "#f0953a") + rad("rub", "#6d6478", "#453c52", "#2f283b") + lin("copper", "#ffd0a4", "#c9794a") + lin("dark", "#4a4560", "#221d30") + rad("mop", "#a9dcf7", "#6fb4e2", "#3f82bd");
+const C = { x: 392, y: 322, rx: 296, ry: 150, h: 122 }; // the disc: top ellipse, height of its side
+const rim = (k, dy = 0) => `M${C.x - C.rx * k} ${C.y + dy} A${C.rx * k} ${C.ry * k} 0 0 0 ${C.x + C.rx * k} ${C.y + dy}`;
+/** A band of the side wall between two angles (degrees, 90 = towards us) and two heights. */
+function band(a0, a1, y0, y1, fill, w = 5) {
+  const at = (a, y) => `${(C.x + C.rx * Math.cos((a * Math.PI) / 180)).toFixed(1)} ${(C.y + y + C.ry * Math.sin((a * Math.PI) / 180)).toFixed(1)}`;
+  return ink(`M${at(a0, y0)} A${C.rx} ${C.ry} 0 0 1 ${at(a1, y0)} L${at(a1, y1)} A${C.rx} ${C.ry} 0 0 0 ${at(a0, y1)}Z`, fill, w);
+}
 function boss(mood) {
-  const shell = mood === "plugged" ? "url(#shell2)" : "url(#shell)";
+  const pink = mood === "plugged", shell = pink ? "url(#shell2)" : "url(#shell)";
   let b = "";
-  // tail = the power cord with its plug
-  b += line("M640 440 C740 440 700 300 650 330 C600 360 690 420 716 300", INK, 24) + line("M640 440 C740 440 700 300 650 330 C600 360 690 420 716 300", "#8a7fa0", 12);
-  b += ink("M700 306 l-8 -46 q22 -22 48 -4 l0 48Z", "#ffe08a", 6) + line("M706 252 l-4 -32 M730 252 l2 -32", INK, 13) + line("M706 250 l-4 -28 M730 250 l2 -28", "#c9d3e0", 6);
-  // back plates
-  for (const [x, y, s, r] of [[300, 128, 1, -16], [388, 96, 1.25, -4], [486, 104, 1.3, 9], [574, 150, 1.1, 24], [634, 226, 0.9, 42]]) b += t(ink(`M${-36 * s} 26 Q${-22 * s} ${-44 * s} 0 ${-66 * s} Q${24 * s} ${-44 * s} ${38 * s} 26Z`, "url(#plate)", 7, `transform="translate(${x} ${y}) rotate(${r})"`));
-  // body shell
-  b += t(ink("M96 300 C92 170 210 104 380 100 C570 96 676 200 676 360 C676 480 620 520 520 524 H210 C130 520 98 430 96 300Z", shell, 9));
-  b += t(ink("M112 392 C150 470 250 448 330 456 C440 466 560 470 668 420 C660 494 606 524 520 524 H210 C148 520 122 460 112 392Z", "url(#belly)", 6));
-  b += p("M230 166 q90 -48 190 -44 q-120 12 -170 66 q-34 18 -20 -22Z", "#fff", 'opacity=".5"');
-  // air grille + big button
-  for (let i = 0; i < 4; i++) b += line(`M${520 + i * 26} ${250 + i * 5} v74`, "#7d2635", 11, 'opacity=".75"');
-  b += inkEl(440, 200, 30, 25, mood === "happy" ? "#7fd68a" : "#ffe08a", 6) + line("M440 186 v14", INK, 6);
-  b += wheel(540, 522, 86) + wheel(228, 548, 56);
-  // little arms
-  b += t(ink("M330 402 q-44 6 -58 40 q2 22 26 18 q30 -26 56 -30Z", shell, 7));
+  // dinosaur plates along the far rim
+  for (const [x, y, s, r] of [[250, 208, 0.8, -24], [330, 180, 1.1, -10], [548, 190, 1.15, 14], [624, 226, 0.95, 30], [676, 276, 0.7, 48]]) b += t(ink(`M${-36 * s} 26 Q${-22 * s} ${-44 * s} 0 ${-66 * s} Q${24 * s} ${-44 * s} ${38 * s} 26Z`, "url(#plate)", 7, `transform="translate(${x} ${y}) rotate(${r})"`));
+  // wheels peeping out under the disc
+  for (const [x, y] of [[300, 578], [560, 566]]) b += inkEl(x, y, 40, 28, "url(#rub)", 7);
+  // the disc: side wall, bumper line, top
+  b += t(ink(`${rim(1, C.h)} L${C.x + C.rx} ${C.y} A${C.rx} ${C.ry} 0 0 0 ${C.x - C.rx} ${C.y}Z`, pink ? "url(#side2)" : "url(#side)", 9));
+  b += band(80, 176, 26, 80, "url(#dark)");
+  b += band(12, 70, 44, 54, pink ? "#7d3a94" : "#8f96ab", 0) + band(12, 70, 66, 76, pink ? "#7d3a94" : "#8f96ab", 0);
+  const glow = { idle: "#8fe6ff", angry: "#ff8a6a", plugged: "#ffb0f0", happy: "#a4f0a0" }[mood];
+  b += band(98, 124, 48, 60, glow, 0) + inkEl(172, 474, 15, 17, "#5b7fb0", 5) + el(167, 468, 5, 6, "#fff") + inkEl(130, 441, 10, 14, "#5b7fb0", 4) + el(127, 436, 3, 4, "#fff");
+  b += t(inkEl(C.x, C.y, C.rx, C.ry, shell, 9)) + el(C.x, C.y, C.rx - 20, C.ry - 14, "none", `stroke="${pink ? "#b565a8" : "#b9bfce"}" stroke-width="5"`);
+  b += p("M150 262 q80 -62 170 -72 q-70 34 -108 74 q-40 22 -62 -2Z", "#fff", 'opacity=".85"') + line("M520 440 q84 -20 122 -76", "#fff", 10, 'opacity=".7"');
+  // laser turret with its copper ring, and two buttons
+  b += t(ink("M396 214 v44 a78 32 0 0 0 156 0 v-44Z", "url(#dark)", 8)) + line("M404 236 a72 28 0 0 0 140 0", glow, 6, 'opacity=".9"');
+  b += t(ink("M388 202 v12 a86 36 0 0 0 172 0 v-12Z", "url(#copper)", 7)) + t(inkEl(474, 200, 86, 36, shell, 8)) + inkEl(474, 199, 44, 17, "url(#copper)", 5);
+  b += inkEl(580, 330, 22, 13, "#fff", 5) + inkEl(568, 372, 22, 13, "#fff", 5) + line("M580 325 v8", INK, 4) + el(568, 372, 6, 4, INK);
   // neck ring where the hose starts
-  b += t(inkEl(112, 330, 40, 62, "#5c5268", 8)) + inkEl(100, 330, 24, 42, "#2f283b", 5);
-  // face
+  b += t(inkEl(112, 330, 36, 54, "url(#copper)", 8)) + inkEl(102, 330, 22, 37, "#2f283b", 5);
+  // face, on the top of the disc
   const brow = (d) => line(d, INK, 13);
   if (mood === "happy") {
-    b += line("M186 250 q26 -40 54 0 M284 244 q28 -40 58 0", INK, 12) + line("M196 352 q54 54 118 -4", INK, 10) + ink("M222 370 q34 26 70 -4 q-6 34 -36 34 q-26 0 -34 -30Z", "#ff8fa8", 5);
-  } else if (mood === "plugged") {
-    b += eye(212, 236, 46, 0) + eye(312, 230, 50, 0) + brow("M160 176 q34 -26 66 -8") + brow("M290 158 q38 -18 70 10") + inkEl(262, 356, 24, 18, "#5a2436", 6);
-    b += line("M360 140 q26 20 6 40", "#8fd4f0", 12) + line("M140 190 q-22 20 -4 36", "#8fd4f0", 12);
+    b += line("M190 312 q26 -40 54 0 M288 312 q28 -40 58 0", INK, 12) + line("M210 372 q54 48 118 0", INK, 10) + ink("M236 390 q34 20 66 0 q-6 32 -34 32 q-24 0 -32 -32Z", "#ff8fa8", 5);
+  } else if (pink) {
+    b += eye(216, 302, 42, 0) + eye(314, 298, 46, 0) + brow("M168 246 q32 -24 62 -8") + brow("M296 236 q34 -18 62 8") + inkEl(266, 396, 24, 17, "#5a2436", 6);
+    b += line("M372 270 q24 18 6 36", "#4aa8d8", 11) + line("M160 268 q-20 18 -4 34", "#4aa8d8", 11);
   } else if (mood === "angry") {
-    b += eye(214, 240, 40, -0.35) + eye(312, 236, 44, -0.35) + brow("M156 186 L252 222") + brow("M372 176 L276 220") + line("M196 354 q52 -34 116 -6", INK, 10) + p("M222 340 l10 20 l12 -24Z M270 332 l8 22 l14 -20Z", "#fff", `stroke="${INK}" stroke-width="4"`);
+    b += eye(218, 304, 38, -0.35) + eye(314, 302, 42, -0.35) + brow("M164 254 L254 286") + brow("M372 246 L280 284") + line("M206 398 q52 -32 116 -4", INK, 10) + p("M232 384 l10 20 l12 -24Z M280 376 l8 22 l14 -18Z", "#fff", `stroke="${INK}" stroke-width="4"`);
   } else {
-    b += eye(214, 240, 40, -0.3) + eye(312, 236, 44, -0.3) + brow("M166 190 q34 -20 62 2") + brow("M286 182 q36 -16 66 8") + line("M200 344 q50 30 108 -4", INK, 10) + p("M232 354 l8 20 l14 -18Z", "#fff", `stroke="${INK}" stroke-width="4"`);
+    b += eye(218, 304, 38, -0.3) + eye(314, 302, 42, -0.3) + brow("M174 256 q32 -20 60 0") + brow("M290 248 q34 -16 62 8") + line("M210 384 q50 28 108 -2", INK, 10) + p("M240 394 l8 19 l14 -17Z", "#fff", `stroke="${INK}" stroke-width="4"`);
   }
-  b += el(176, 312, 24, 15, "#ffb9a8", 'opacity=".75"') + el(364, 308, 26, 16, "#ffb9a8", 'opacity=".75"');
+  b += el(172, 360, 22, 13, "#ffb0a8", 'opacity=".75"') + el(368, 362, 24, 14, "#ffb0a8", 'opacity=".75"');
   return svg(760, 620, b, BOSS_DEFS);
 }
+// Seen from above; flattened by the game.
+const brush = () => svg(220, 220, [0, 120, 240].map((a) => `<g transform="rotate(${a} 110 110)">` + line("M110 110 q30 -44 14 -94", INK, 17) + line("M110 110 q30 -44 14 -94", "#ffb27a", 8) + line("M116 30 l-12 -18 M124 28 l4 -20 M130 34 l18 -14", INK, 6) + "</g>").join("") + inkEl(110, 110, 22, 22, "url(#copper)", 6), BOSS_DEFS);
+const mop = () => svg(220, 220, t(ink(fluff(110, 110, 88, 88, 18, 0.5, 7), "url(#mop)", 7)) + [0, 60, 120].map((a) => `<g transform="rotate(${a} 110 110)">` + line("M110 40 v140", "#e6f6ff", 9, 'opacity=".8"') + "</g>").join("") + inkEl(110, 110, 24, 24, "#fff", 5), BOSS_DEFS);
 const nozzle = () => svg(300, 260, t(ink("M176 20 q74 -6 78 54 l6 90 h-104Z", "#5c5268", 8)) + t(ink("M30 236 q0 -78 90 -86 h128 q40 4 40 50 v36Z", "url(#shell)", 9)) + ink("M22 224 h270 q8 0 8 12 t-8 12 h-270 q-10 0 -10 -12 t10 -12Z", "url(#plate)", 6) + line("M70 190 q20 -20 56 -22", "#fff", 9, 'opacity=".6"'), BOSS_DEFS);
 
 const DEFS = lin("wood", "#eebb7a", "#b97a42", 1, 0) + lin("straw", "#ffe08a", "#e0a03e") + rad("red", "#ff9c86", "#ee5a55", "#b9333f") + rad("blue", "#a9dcf7", "#5aa8de", "#3472b4") + rad("yel", "#fff0a0", "#ffd04a", "#e09a2c") + rad("gre", "#c0ecb0", "#74c47a", "#3f9058") + rad("pin", "#ffd0e0", "#ff94b4", "#d85f8c") + rad("whi", "#ffffff", "#f3f0f7", "#cfc9dd") + rad("pur", "#dcc4f7", "#a988dc", "#7455aa") + rad("mud", "#a5835a", "#7a5c3e", "#54402e") + rad("jam", "#d86a7c", "#a8384e", "#742438");
@@ -103,7 +116,7 @@ export const ART = {
   ...Object.fromEntries(Object.entries(SHEEP).map(([k, f]) => ["dust_sheep-" + k, () => svg(340, 300, f(), SHEEP_DEFS)])),
   ...Object.fromEntries(Object.entries(MOTH).map(([k, f]) => ["moth-" + k, () => svg(320, 280, f(), MOTH_DEFS)])),
   "boss_idle": () => boss("idle"), "boss_angry": () => boss("angry"), "boss_plugged": () => boss("plugged"), "boss_happy": () => boss("happy"),
-  "boss_nozzle": nozzle,
+  "boss_nozzle": nozzle, "boss_brush": brush, "boss_mop": mop,
   "sock": O(250, 310, sock("url(#gre)", "#fff3cc")),
   "sponge": O(480, 116, t(inkRect(6, 8, 468, 70, "url(#yel)", 22, 7)) + t(inkRect(6, 70, 468, 38, "url(#gre)", 14, 7)) + [[50, 34, 13], [96, 54, 8], [140, 30, 10], [196, 50, 14], [250, 30, 8], [296, 52, 11], [346, 32, 13], [396, 54, 8], [436, 32, 10]].map(([x, y, r]) => el(x, y, r, r * 0.8, "#d99a26", 'opacity=".8"')).join("") + shine("M40 20 h120", 6)),
   "tube_mouth": O(200, 210, t(ink("M58 208 v-96 h84 v96Z", "#5c5268", 7)) + t(ink("M12 60 q-4 58 52 62 h72 q56 -4 52 -62Z", "url(#red)", 8)) + inkEl(100, 58, 90, 32, "#ffd76a", 8) + inkEl(100, 58, 66, 20, "#2f283b", 6) + shine("M34 90 q6 16 20 20", 8)),

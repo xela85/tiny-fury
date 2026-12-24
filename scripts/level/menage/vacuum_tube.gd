@@ -1,11 +1,12 @@
 extends Node2D
 ## Flat world (world 13): a transparent VACUUM HOSE. Walk to (or jump over)
-## its funnel: whoosh, she is sucked in, whirls along the hose and pops out
-## at the other end. Like a circus cannon it cannot miss and nothing can hurt
+## its funnel: whoosh, she is sucked in, slides head first along the hose and
+## pops out at the other end. Like a circus cannon it cannot miss and nothing can hurt
 ## her inside. Its Marker2D children = the hose (first = funnel,
 ## last = the way out). Drawn once with Line2D; origin on the floor.
 
 const Cannon := preload("res://scripts/level/cirque/cannon.gd")
+const FlyPose := preload("res://scripts/fx/fly_pose.gd")
 const MOUTH := preload("res://assets/ai/menage/tube_mouth.png")
 const EXIT := preload("res://assets/ai/menage/tube_exit.png")
 const Bubble := preload("res://scripts/level/menage/bubble.gd")
@@ -16,7 +17,6 @@ signal popped_out
 const SPEED := 1000.0
 const WIDTH := 124.0
 const EXIT_SPEED := 420.0
-const SPIN := 11.0
 const INK := Color("#2f2030")
 
 ## Kept in the scene as Marker2D children, not as an exported packed array:
@@ -155,9 +155,8 @@ func _try_swallow() -> void:
 func _carry(delta: float) -> void:
 	_along += SPEED * delta
 	var length := curve.get_baked_length()
-	var v := _visual(rider)
-	v.rotation += SPIN * delta
 	if _along < length:
+		FlyPose.along(rider, direction_at(_along))
 		rider.global_position = global_position + curve.sample_baked(_along)
 		return
 	var p := rider
@@ -179,10 +178,7 @@ func _drop() -> void:
 	rider = null
 	_resting = true
 	if is_instance_valid(p):
-		_visual(p).rotation = 0.0
+		FlyPose.stand(p, true)
 		if p.get(&"hanging_on") == self:
 			p.set(&"hanging_on", null)
 
-
-func _visual(p: Node) -> Node2D:
-	return p.get_node(^"Visual") as Node2D

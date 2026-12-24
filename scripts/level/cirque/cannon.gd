@@ -4,7 +4,7 @@ extends Node2D
 ## the barrel wobbles and its fuse sparkles; A fires her (and a child who
 ## does nothing is fired anyway after AUTO_FIRE seconds). She flies along a
 ## fixed arc that always lands on `target` (her feet, relative to the
-## cannon), spinning, in a trail of confetti. A cannon in the air (style
+## cannon), nose first, in a trail of confetti. A cannon in the air (style
 ## "air", hung under balloons) catches her at the end of an arc: chains of
 ## cannons. With an `alt_target` the barrel keeps swinging slowly between both
 ## aims, even while she is loaded: A fires the aim it is closest to (timing!),
@@ -16,6 +16,7 @@ extends Node2D
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const Cull := preload("res://scripts/fx/cull.gd")
+const FlyPose := preload("res://scripts/fx/fly_pose.gd")
 const Art := preload("res://scripts/fx/prop_art.gd")
 
 signal loaded
@@ -40,7 +41,8 @@ const SWING_PERIOD := 2.6
 ## After a flight the cannon that fired waits until she has left it, or has
 ## stood on the ground this long next to it, before loading her again.
 const RELOAD_ON_FLOOR := 0.8
-const SPIN_SPEED := 13.0
+## Last part of the arc: she comes back upright, ready to land.
+const LEVEL_OFF := 0.3
 ## A cannon that waits for A (boss ring): holding left or right this long
 ## rides her out of it with a little hop.
 const RIDE_OUT_HOLD := 0.35
@@ -263,8 +265,8 @@ func _fly(delta: float) -> void:
 	_t = minf(_t + delta, _flight.z)
 	rider.global_position = arc_point(_start, _flight, _t)
 	rider.velocity = Vector2(_flight.x, _flight.y + FLIGHT_GRAVITY * _t)
-	var v := _visual(rider)
-	v.rotation += SPIN_SPEED * delta * (1.0 if _flight.x >= 0.0 else -1.0)
+	var left := (_flight.z - _t) / (_flight.z * LEVEL_OFF)
+	FlyPose.along(rider, rider.velocity, smoothstep(0.0, 1.0, 1.0 - left))
 	_trail -= delta
 	if _trail <= 0.0:
 		_trail = TRAIL_EVERY
@@ -290,9 +292,8 @@ func _drop() -> void:
 	_resting = true
 	_rest_floor = 0.0
 	if is_instance_valid(p):
-		var v := _visual(p)
-		v.visible = true
-		v.rotation = 0.0
+		_visual(p).visible = true
+		FlyPose.stand(p)
 		if p.get(&"hanging_on") == self:
 			p.set(&"hanging_on", null)
 

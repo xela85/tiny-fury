@@ -50,13 +50,20 @@ func _run_all() -> void:
 		fx.set("frame_clock", true)
 	var total := 0
 	var failures := 0
+	var times := {}
 	# TEST_ONLY=volcan runs only the suites whose file name contains it.
 	var only := OS.get_environment("TEST_ONLY")
 	# TEST_SKIP=playthrough skips the suites whose file name contains it (CI runs them in parallel).
 	var skip := OS.get_environment("TEST_SKIP")
 	# TEST_WORLDS=jungle,plage skips the level tests of the other worlds (CI: tools/changed_worlds.sh).
 	var worlds := OS.get_environment("TEST_WORLDS")
+	# TEST_PART=2/3 runs every third suite, from the second (tools/test_parallel.sh).
+	var part := OS.get_environment("TEST_PART").split("/", false)
+	var number := -1
 	for path in discover_suites():
+		number += 1
+		if part.size() == 2 and number % int(part[1]) != int(part[0]) - 1:
+			continue
 		if skips_world(path.get_file(), worlds):
 			continue
 		if only != "" and not path.get_file().contains(only):
@@ -68,6 +75,7 @@ func _run_all() -> void:
 			print("FAIL %s (could not load suite)" % path)
 			failures += 1
 			continue
+		var began := Time.get_ticks_msec()
 		var suite: RefCounted = script.new()
 		if suite.has_method("setup"):
 			suite.call("setup", self)
@@ -83,6 +91,9 @@ func _run_all() -> void:
 				print("FAIL %s::%s — %s" % [path.get_file(), test_name, suite.get("message")])
 			else:
 				print("ok   %s::%s" % [path.get_file(), test_name])
+		times[path] = Time.get_ticks_msec() - began
+	for p: String in times:
+		print("TIME %5d ms  %s" % [times[p], p.get_file()])
 	print("\n%d tests, %d failed" % [total, failures])
 	# Let the AudioServer release playbacks (looping music) before quitting,
 	# or they are reported as leaked at exit.

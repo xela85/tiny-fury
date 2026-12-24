@@ -26,11 +26,13 @@ runs:
         mv ~/godot/Godot_v${V}-stable_linux.x86_64 ~/godot/godot
         chmod +x ~/godot/godot
 
-    # Imported assets (.godot/): keyed on the assets and project settings, so most runs skip the ~25 s import work.
+    # Imported assets (.godot/): keyed on the assets and project settings, so most runs skip the import work.
+    # New or changed pictures: start from the latest cache, only those are imported again.
     - uses: actions/cache@v4
       with:
         path: .godot
         key: godot-import-${{ inputs.godot-version }}-${{ hashFiles('assets/**', 'project.godot', 'icon.svg') }}
+        restore-keys: godot-import-${{ inputs.godot-version }}-
 
     - name: Install xvfb and Mesa (only if missing)
       if: inputs.gl == 'true'

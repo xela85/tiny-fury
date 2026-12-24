@@ -53,6 +53,9 @@ static func _worlds_of(file: String, ids: Array, common: Dictionary, owners: Dic
 		if file.begins_with("tests/test_level_%s_" % w) or file.begins_with("tests/test_playthrough_%s_" % w) \
 				or file.begins_with("tools/build_%s_" % w) or file.begins_with("tools/%s/" % w):
 			return [w]
+	# What every test runs on.
+	if file.begins_with("tests/test_case.gd") or file.begins_with("tests/run_tests.gd"):
+		return ids
 	if file.ends_with(".md") or file.ends_with("_svg.py"):
 		return []
 	for start in NO_EFFECT:

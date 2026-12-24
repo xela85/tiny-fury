@@ -11,7 +11,7 @@ func _of(files: Array) -> String:
 
 func test_common_code_plays_every_world() -> void:
 	for file: String in ["scripts/player/player.gd", "scripts/level/level.gd", "scripts/autoload/fx.gd",
-			"scripts/progress.gd", "project.godot", "tools/bot_run.gd", ".github/workflows/ci.yml", "never/seen.png"]:
+			"scripts/progress.gd", "project.godot", "tools/bot_run.gd", "tests/test_case.gd", ".github/workflows/ci.yml", "never/seen.png"]:
 		assert_eq(_of([file]), "all", file)
 	assert_eq(_of(["docs/ROADMAP.md", "scripts/player/player.gd"]), "all")
 

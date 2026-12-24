@@ -2,7 +2,7 @@ extends Node2D
 ## Flat world (world 13): a transparent VACUUM HOSE. Walk to (or jump over)
 ## its funnel: whoosh, she is sucked in, whirls along the hose and pops out
 ## at the other end. Like a circus cannon it cannot miss and nothing can hurt
-## her inside. `points` = the hose, relative to this node (first = funnel,
+## her inside. Its Marker2D children = the hose (first = funnel,
 ## last = the way out). Drawn once with Line2D; origin on the floor.
 
 const Cannon := preload("res://scripts/level/cirque/cannon.gd")
@@ -19,7 +19,15 @@ const EXIT_SPEED := 420.0
 const SPIN := 11.0
 const INK := Color("#2f2030")
 
-@export var points: PackedVector2Array = [Vector2(0, -80), Vector2(300, -200), Vector2(600, -100)]
+## Kept in the scene as Marker2D children, not as an exported packed array:
+## the web export drops script properties of packed types (test_exported_levels.gd).
+var points: PackedVector2Array:
+	get:
+		var out := PackedVector2Array()
+		for c in get_children():
+			if c is Marker2D:
+				out.append((c as Marker2D).position)
+		return out
 
 var curve: Curve2D
 var rider: CharacterBody2D = null

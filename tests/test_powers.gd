@@ -14,7 +14,7 @@ const PowerBot := preload("res://tools/power_bot.gd")
 const ButtonGlyph := preload("res://scripts/ui/button_glyph.gd")
 const TICKS := 120
 const LEVELS: Array[String] = ["jungle_1_1", "volcan_2_1", "banquise_3_1", "plage_4_1", "nuages_5_1",
-	"bonbons_6_1", "jardin_7_1", "lune_8_1", "musique_9_1", "poney_10_1", "cirque_11_1", "horloge_12_1"]
+	"bonbons_6_1", "jardin_7_1", "lune_8_1", "musique_9_1", "poney_10_1", "cirque_11_1", "horloge_12_1", "menage_13_1"]
 
 var _tree: SceneTree
 

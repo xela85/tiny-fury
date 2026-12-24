@@ -268,4 +268,20 @@ const DATA := {
 		["body", &"body", 0, Vector2(0, 0), Vector2(0, 27)],
 		["leg_near", &"leg", 0, Vector2(162, 234), Vector2(138, 230)],
 	]},
+	"dust_sheep": {"size": Vector2(288, 253), "scale": 1.0, "pieces": [
+		["leg_far_front", &"leg", 1, Vector2(85, 188), Vector2(55, 181)],
+		["leg_far_back", &"leg", 0, Vector2(213, 186), Vector2(183, 179)],
+		["leg_near_front", &"leg", 0, Vector2(115, 192), Vector2(85, 189)],
+		["leg_near_back", &"leg", 1, Vector2(243, 192), Vector2(213, 189)],
+		["body", &"body", 0, Vector2(-37, -34), Vector2(48, 28)],
+		["head", &"head", 0, Vector2(81, 96), Vector2(0, 0)],
+	]},
+	"moth": {"size": Vector2(284, 213), "scale": 1.0, "pieces": [
+		["wing_far", &"wing", 1, Vector2(136, 117), Vector2(127, 0)],
+		["legs_front", &"leg", 0, Vector2(114, 177), Vector2(81, 172)],
+		["legs_back", &"leg", 1, Vector2(174, 177), Vector2(152, 174)],
+		["body", &"body", 0, Vector2(-36, -9), Vector2(61, 96)],
+		["head", &"head", 0, Vector2(92, 141), Vector2(0, 9)],
+		["wing_near", &"wing", 0, Vector2(146, 131), Vector2(137, 26)],
+	]},
 }

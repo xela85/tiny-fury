@@ -7,7 +7,7 @@ const DIR := "res://scripts/fx/"
 ## Shaders that appear during play (the watercolor filter is already up on the title).
 const SHADERS: PackedStringArray = [
 	"flash", "hue_shift", "blast_warp", "sound_waves", "jelly", "heat_haze", "spotlight", "wind",
-	"bg_sway", "ground_sway", "sea", "lava", "painted_ground",
+	"bg_sway", "ground_sway", "sea", "lava", "painted_ground", "room_wall",
 ]
 
 static var started := false

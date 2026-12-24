@@ -47,6 +47,7 @@ const MOODS := {
 	"musique": {"bloom": 0.45, "shafts": 0.08, "shaft_color": "#e6d0ff", "vignette": 0.22, "grade": "#fff6ff"},
 	"poney": {"bloom": 0.3, "shafts": 0.14, "shaft_color": "#fff2c0", "vignette": 0.16, "grade": "#fffbee"},
 	"horloge": {"bloom": 0.55, "shafts": 0.16, "shaft_color": "#c4d4ff", "vignette": 0.42, "grade": "#fff4e6"},
+	"menage": {"bloom": 0.3, "shafts": 0.14, "shaft_color": "#fff0c8", "vignette": 0.2, "grade": "#fffaf0"},
 	"cirque": {"bloom": 0.45, "shafts": 0.0, "shaft_color": "#ffe0f0", "vignette": 0.3, "grade": "#fff8f0"},
 	"nuages": {"bloom": 0.36, "shafts": 0.12, "shaft_color": "#fff4d8", "vignette": 0.14, "grade": "#fffdf6"},
 }

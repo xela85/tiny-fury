@@ -21,8 +21,9 @@ const SOUNDS: Array[String] = [
 	"neigh", "clop", "bar_knock", "bar_clear", "whoosh", "plop",
 	"cannon",
 	"rewind", "rewind_stop", "tick", "cuckoo", "gear_lock", "crumble", "egg_back",
+	"scrub", "sponge", "suck", "vacuum", "plugged", "sneeze",
 ]
-const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "horloge_loop", "nuages_loop"]
+const MUSIC: Array[String] = ["jungle_loop", "volcano_loop", "beach_loop", "ice_loop", "bonbons_loop", "jardin_loop", "lune_loop", "musique_loop", "poney_loop", "cirque_loop", "horloge_loop", "menage_loop", "nuages_loop"]
 ## Player signal -> sound, connected by watch_player() when the signal exists.
 ## (`landed` only fires for real landings, see Player.is_real_landing.)
 const PLAYER_SIGNAL_SOUNDS: Dictionary[StringName, String] = {
@@ -43,7 +44,7 @@ const TONAL_ROOTS: Dictionary[String, int] = {"star": 0, "checkpoint": 0, "victo
 ## Tonic pitch class (0 = C) of each music track.
 const MUSIC_KEYS: Dictionary[String, int] = {
 	"jungle_loop": 2, "volcano_loop": 4, "ice_loop": 5, "beach_loop": 9, "nuages_loop": 3,
-	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "cirque_loop": 10, "horloge_loop": 8, "boss_loop": 0,
+	"bonbons_loop": 7, "jardin_loop": 5, "lune_loop": 2, "musique_loop": 0, "poney_loop": 7, "cirque_loop": 10, "horloge_loop": 8, "menage_loop": 5, "boss_loop": 0,
 }
 ## Extra gain (dB) per music track: in the Music world the level itself sings (keys, drums, notes), so its backing track stays softer.
 const MUSIC_GAIN_DB: Dictionary[String, float] = {"musique_loop": -9.0}
@@ -171,7 +172,7 @@ func _record(sound_name: String) -> void:
 const WORLD_MUSIC := {
 	"jungle": "jungle_loop", "volcan": "volcano_loop", "banquise": "ice_loop", "plage": "beach_loop",
 	"nuages": "nuages_loop", "bonbons": "bonbons_loop", "jardin": "jardin_loop", "lune": "lune_loop",
-	"musique": "musique_loop", "poney": "poney_loop", "cirque": "cirque_loop", "horloge": "horloge_loop",
+	"musique": "musique_loop", "poney": "poney_loop", "cirque": "cirque_loop", "horloge": "horloge_loop", "menage": "menage_loop",
 }
 var _prepared: AudioStream
 var _prepared_name := ""

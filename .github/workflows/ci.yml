@@ -61,7 +61,7 @@ jobs:
           name: playtest
           path: build/quality/
 
-  # Frame-time gate for the light effects (bloom, shafts, ambient lights) on all 12 worlds:
+  # Frame-time gate for the light effects (bloom, shafts, ambient lights) on every world:
   # ratio full/bare frame time per world (tools/frame_budget.gd), machine-speed independent.
   frame-budget:
     runs-on: ubuntu-latest
@@ -72,7 +72,7 @@ jobs:
         worlds:
           - jungle_1_1,volcan_2_1,banquise_3_1,plage_4_1
           - nuages_5_1,bonbons_6_1,jardin_7_1,lune_8_1
-          - musique_9_1,poney_10_1,cirque_11_1,horloge_12_1
+          - musique_9_1,poney_10_1,cirque_11_1,horloge_12_1,menage_13_1
     steps:
       - uses: actions/checkout@v4
 
@@ -80,7 +80,7 @@ jobs:
         with:
           gl: true
 
-      - name: Frame-time budget (4 worlds per shard)
+      - name: Frame-time budget (4-5 worlds per shard)
         run: |
           set -o pipefail
           xvfb-run -a ~/godot/godot --path . --rendering-driver opengl3 --resolution 960x540 -s res://tools/frame_budget.gd -- --frames=40 --level=${{ matrix.worlds }} 2>&1 | grep -E '^FRAME' | tee frames.log

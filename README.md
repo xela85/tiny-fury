@@ -20,6 +20,7 @@ Chaque PR reçoit aussi un commentaire avec ses propres captures.
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/09_lune.jpg?raw=true" width="400" alt="Lune"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/10_musique.jpg?raw=true" width="400" alt="Pays de la Musique"> |
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/11_poney.jpg?raw=true" width="400" alt="Poney"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/12_nuages.jpg?raw=true" width="400" alt="Nuages"> |
 | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/13_cirque.jpg?raw=true" width="400" alt="Cirque"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/14_horloge.jpg?raw=true" width="400" alt="Horloge"> |
+| <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/16_menage.jpg?raw=true" width="400" alt="Ménage"> | <img src="https://github.com/xela85/tiny-fury/blob/screenshots/main/17_aspirosaure.jpg?raw=true" width="400" alt="Aspirosaure"> |
 
 ## Jouer dans le navigateur (clavier ou manette)
 **https://xela85.github.io/tiny-fury/** (mis à jour à chaque push sur `main`, job `pages`).

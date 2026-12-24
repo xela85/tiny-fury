@@ -107,7 +107,7 @@ const PINS: Array[String] = [
 const TILE_DIRS := {
 	"jungle": "jungle", "volcano": "volcan", "ice": "banquise", "beach": "plage",
 	"jardin": "jardin", "bonbons": "bonbons", "lune": "lune", "musique": "musique",
-	"poney": "poney", "cirque": "cirque", "horloge": "horloge", "nuages": "nuages",
+	"poney": "poney", "cirque": "cirque", "horloge": "horloge", "menage": "menage", "nuages": "nuages",
 }
 
 ## Extra files a world needs besides its level scene.

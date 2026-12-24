@@ -11,7 +11,7 @@ Plateformer 2D pour une enfant de 6 ans, **Godot 4.7.2** + **GDScript**. Cible :
 - Assets : CC0 ou faits maison, sources dans `assets/CREDITS.md`. Pas de captures dans le dépôt.
 
 ## Carte du dépôt
-- `scenes/levels/<monde>_N_1.tscn` : 8 niveaux (jungle, volcan, banquise, plage, bonbons, jardin, lune, nuages). `scenes/ui/title.tscn` = entrée, `main.tscn` = jungle.
+- `scenes/levels/<monde>_N_1.tscn` : 13 niveaux (jungle, volcan, banquise, plage, bonbons, jardin, lune, musique, poney, cirque, horloge, menage, nuages). `scenes/ui/title.tscn` = entrée, `main.tscn` = jungle.
 - **Les .tscn de niveaux sont GÉNÉRÉS** par `tools/build_<monde>_N_1.gd`. **Ne jamais lire ni éditer ces .tscn** : modifier le builder, puis le relancer (`godot --headless --path . -s res://tools/build_xxx.gd`). Idem `tools/build_*_frames.gd`, `build_jungle_tileset.gd`.
 - Builders : constantes et `add` communs dans `tools/builder_common.gd`. Boss : tous étendent `scripts/enemies/boss_base.gd` (`trex_boss.gd` = sous-classe du T-Rex).
 - `scripts/player/` joueuse (règles en fonctions statiques testables) ; `scripts/level/` mécaniques de niveau + `boss_arena.gd` ; `scripts/enemies/` ennemis et boss (`*_boss.gd`, base `enemy.gd`) ; `scripts/fx/` effets et shaders (`.gdshader`) ; `scripts/ui/` HUD, titre, carte ; `scripts/progress.gd` progression/étoiles/carte du monde.

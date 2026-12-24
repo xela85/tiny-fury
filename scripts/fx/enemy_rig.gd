@@ -61,7 +61,7 @@ static func mode_for(anim: StringName) -> Mode:
 
 
 static func is_flyer(who: String) -> bool:
-	return who in ["pterodactyl", "krakoukass", "owl", "bee", "bat", "songbird"]
+	return who in ["pterodactyl", "krakoukass", "owl", "bee", "bat", "songbird", "moth"]
 
 
 ## Pure: smooth keyframes at uneven times.

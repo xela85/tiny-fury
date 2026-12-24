@@ -126,7 +126,7 @@ const FINISH_COL := 56
 const BOSS_SCENE := "res://scenes/enemies/coucou_boss.tscn"
 ## The clock with Coucou stands near the right of the arena.
 const BOSS_START := 1640.0
-const NEXT_LEVEL := "res://scenes/levels/nuages_5_1.tscn"
+const NEXT_LEVEL := "res://scenes/levels/menage_13_1.tscn"
 ## Wordless hint signs: [column, surface row, button, arrow].
 const SIGNS: Array = [[7, 12, "A", "upright"]]
 

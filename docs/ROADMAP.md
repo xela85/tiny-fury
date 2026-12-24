@@ -20,7 +20,7 @@ Un monde ou une fonctionnalité est **fini** quand :
 ## Jalons
 | Jalon | Contenu | Statut |
 |---|---|---|
-| J1 Contenu | 12 mondes jouables avec boss (Cirque, Horloge ajoutés) | fait |
+| J1 Contenu | 13 mondes jouables avec boss (Cirque, Horloge, Ménage ajoutés) | fait |
 | J2 Cohérence visuelle | Tous les mondes en aquarelle (Jardin, Bonbons, Lune déjà peints sur captures ; raffinement optionnel #111, PC nécessaire) ; objets codés redessinés | presque fait |
 | J3 Progression | Étoiles → récompenses visibles qui donnent envie de rejouer. 12 paliers jusqu'à 620/698 (PR 139), anneaux sur la carte (PR 140) | fait (à confirmer par l'enfant) |
 | J4 Finesse | 10 boss battus par le bot, hebdo en CI (fait) ; poses cohérentes, musique à l'oreille, sol propre à chaque monde | en cours |

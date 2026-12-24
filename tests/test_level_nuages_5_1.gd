@@ -196,7 +196,7 @@ func test_level_loads_and_the_carried_star_waits() -> void:
 	await _tree.process_frame
 
 
-func test_clock_world_leads_to_the_clouds() -> void:
-	var circus: Node = load("res://scenes/levels/horloge_12_1.tscn").instantiate()
-	assert_eq(circus.get("next_level"), SCENE, "the Clock world leads to the clouds:")
-	circus.free()
+func test_flat_world_leads_to_the_clouds() -> void:
+	var flat: Node = load("res://scenes/levels/menage_13_1.tscn").instantiate()
+	assert_eq(flat.get("next_level"), SCENE, "the flat leads to the clouds:")
+	flat.free()

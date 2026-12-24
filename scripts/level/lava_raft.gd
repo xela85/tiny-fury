@@ -20,6 +20,9 @@ const EMPTY_SPEED_SCALE := 3.0
 const RIM_HEIGHT := 44.0
 const RIM_WIDTH := 10.0
 
+## Other worlds slide faster (menage/sponge_raft.gd) and splash in their colour.
+var speed_factor := 1.0
+var splash_color := Color("#ff9a2a")
 var _glow_time := 0.0
 ## 0 = home bank, 1 = far bank.
 var _progress := 0.0
@@ -115,10 +118,10 @@ func _physics_process(delta: float) -> void:
 		_target = target
 		if rider:
 			Fx.shake(3.0, 0.2)
-			Fx.sparkle(global_position + Vector2(0, THICKNESS), Color("#ff9a2a"), 12)
+			Fx.sparkle(global_position + Vector2(0, THICKNESS), splash_color, 12)
 	var was_moving := _progress != _target
 	var scale := EMPTY_SPEED_SCALE if not rider and _target == 0.0 else 1.0
-	_progress = step_progress(_progress, _target, absf(travel.x) + absf(travel.y), delta, scale)
+	_progress = step_progress(_progress, _target, absf(travel.x) + absf(travel.y), delta, scale * speed_factor)
 	if was_moving and _progress == _target and rider:
 		_needs_new_boarding = true
 	position = _origin + travel * eased(_progress)

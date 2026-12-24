@@ -15,7 +15,7 @@ func setup(tree: SceneTree) -> void:
 func test_rewards_thresholds() -> void:
 	assert_eq(GameProgress.rewards_for(0).size(), 0, "none at 0:")
 	assert_eq(GameProgress.rewards_for(15).size(), 1, "hat at 15:")
-	assert_eq(GameProgress.rewards_for(700).size(), GameProgress.REWARDS.size(), "all:")
+	assert_eq(GameProgress.rewards_for(780).size(), GameProgress.REWARDS.size(), "all:")
 	assert_eq(GameProgress.stars_to_next(10), 5, "5 to the hat:")
 	assert_eq(GameProgress.stars_to_next(999), 0, "nothing left:")
 	var last := 0

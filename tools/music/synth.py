@@ -333,6 +333,12 @@ SONGS = {
 		form=[("intro", 4, "pk"), ("A", 8, "pkbdm"), ("B", 8, "pkbdm"), ("A2", 8, "pkbdm"),
 			("B2", 8, "pkbdm"), ("A3", 8, "pkbdm"), ("outro", 4, "pk")],
 		drums="tick", perc="hat", pad_oct=3),
+	# World 13, cleaning day in the flat: a light whistling-while-she-works tune.
+	"menage_loop": dict(bpm=120, key=65, scale=[0, 2, 4, 5, 7, 9, 11], mode="playful",
+		prog_a=["Fmaj9", "Dm7", "Gm9", "C6"], prog_b=["Bbmaj7", "Am7", "Gm9", "C7sus"],
+		lead="pluck", keys="pluck", motif=[(0, 0.5, 4), (0.5, 0.5, 4), (1, 0.5, 5), (1.5, 1, 7), (2.5, 0.5, 5), (3, 0.5, 4),
+			(4, 0.5, 2), (4.5, 0.5, 4), (5, 1, 2), (6, 0.5, 1), (6.5, 1, 0)],
+		drums="light", perc="shaker", pad_oct=3),
 	"boss_loop": dict(bpm=138, key=60, scale=[0, 2, 3, 5, 7, 8, 10], mode="boss",
 		prog_a=["Cm9", "Abmaj7", "Eb6", "Bb7sus"], prog_b=["Fm9", "Abmaj9", "G7sus", "G7"],
 		lead="lead", keys="pluck", motif=[(0, 0.5, 0), (0.5, 0.5, 2), (1, 0.5, 4), (1.5, 1.5, 7), (3.5, 0.5, 6),

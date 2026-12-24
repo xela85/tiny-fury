@@ -1,6 +1,6 @@
 extends "res://scripts/enemies/boss_base.gd"
-## Flat world boss: the ASPIROSAURE, a vacuum-cleaner dino on wheels with a
-## long hose for a neck. No stomp: she blocks his nose.
+## Flat world boss: the ASPIROSAURE, a robot-vacuum dino (flat white disc,
+## laser turret, spinning side brush and mops) with a long hose for a neck. No stomp: she blocks his nose.
 ## SUCK: he inhales, the wind pulls everything (her too, slower than she runs)
 ## towards his nozzle, and a huge smelly SOCK drops on the floor. She pushes
 ## it (just by being behind it) or screams it into the nozzle.
@@ -19,6 +19,8 @@ const PICTURES := {
 	"plugged": preload("res://assets/ai/menage/boss_plugged.png"), "happy": preload("res://assets/ai/menage/boss_happy.png"),
 }
 const NOZZLE := preload("res://assets/ai/menage/boss_nozzle.png")
+const BRUSH := preload("res://assets/ai/menage/boss_brush.png")
+const MOP := preload("res://assets/ai/menage/boss_mop.png")
 const SOCK := preload("res://assets/ai/menage/sock.png")
 
 enum Phase { WAIT, INTRO, SUCK, PLUGGED, SNEEZE, BLOW, CALM }
@@ -50,6 +52,10 @@ const SNEEZE_TIME := 1.5
 const BALL_EVERY := 1.5
 const BALLS := 2
 const RIDE_IN := 0.75
+## What spins under him: [picture, place in the drawing (760 x 620), size, turns per second].
+const SPINNERS: Array = [[MOP, Vector2(606, 556), 1.0, -0.6], [MOP, Vector2(478, 584), 1.0, 0.6], [BRUSH, Vector2(196, 566), 1.15, 0.9]]
+## They lie flat on the floor, seen from a little above.
+const FLAT := 0.34
 const HOSE := Color("#8a7fa0")
 const HOSE_RIB := Color("#5c5268")
 const INK := Color("#2f2030")
@@ -71,6 +77,7 @@ var _guest_start := Vector2.ZERO
 var _guest_arc := Vector3.ZERO
 var _pic: Sprite2D
 var _nozzle: Sprite2D
+var _spinners: Array[Sprite2D] = []
 var _hose: Line2D
 var _hose_fill: Line2D
 var _ribs: Node2D
@@ -99,6 +106,16 @@ func _ready() -> void:
 	_pic.offset = Vector2(0, -_pic.texture.get_height() / 2.0)
 	_pic.position = Vector2(0, 12)
 	_visual.add_child(_pic)
+	for sp: Array in SPINNERS:
+		var flat := Node2D.new()
+		flat.show_behind_parent = true
+		flat.position = (sp[1] - Vector2(380, 620)) * DRAWING / K
+		flat.scale = Vector2(sp[2], sp[2] * FLAT)
+		var s := Sprite2D.new()
+		s.texture = sp[0]
+		flat.add_child(s)
+		_pic.add_child(flat)
+		_spinners.append(s)
 	_nozzle = Sprite2D.new()
 	_nozzle.texture = NOZZLE
 	_nozzle.scale = Vector2(0.86, 0.86)
@@ -457,6 +474,10 @@ func _update_look() -> void:
 	_pic.scale = Vector2(K, K) * swell
 	_pic.position = Vector2(0, 12) + shake
 	_nozzle.scale = Vector2(0.86, 0.86) * (1.0 + (0.04 * sin(_wobble_time * 40.0) if phase == Phase.SUCK else 0.0))
+	# Slow when calm, whirring while he sucks.
+	var speed := TAU * (3.0 if phase == Phase.SUCK else 1.0) * get_physics_process_delta_time()
+	for i in _spinners.size():
+		_spinners[i].rotation += SPINNERS[i][3] * speed
 	var pts := hose_points()
 	_hose.points = pts
 	_hose_fill.points = pts

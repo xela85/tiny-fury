@@ -27,18 +27,28 @@ func _init() -> void:
 	quit()
 
 
+static var _common := {}
+static var _owners := {}
+static var _closures := {}
+
+
+## Which file is used by which world: ~2 s, read once.
+static func _read_links(ids: Array) -> void:
+	_common = Data.closure(COMMON_ROOTS, {}, false)
+	_owners = Data.compute_owners()
+	for w: String in ids:
+		var scene: String = Data.world_scenes()[w]
+		_closures[w] = Data.closure([scene] + Data.music_of(scene) + Data.EXTRA_ROOTS.get(w, []), _common)
+
+
 ## "all", "none" or the ids separated by commas.
 static func answer(files: PackedStringArray) -> String:
 	var ids: Array = Data.world_scenes().keys()
-	var common := Data.closure(COMMON_ROOTS, {}, false)
-	var owners := Data.compute_owners()
-	var closures := {}
-	for w: String in ids:
-		var scene: String = Data.world_scenes()[w]
-		closures[w] = Data.closure([scene] + Data.music_of(scene) + Data.EXTRA_ROOTS.get(w, []), common)
+	if _closures.is_empty():
+		_read_links(ids)
 	var hit := {}
 	for file in files:
-		var worlds := _worlds_of(file.strip_edges(), ids, common, owners, closures)
+		var worlds := _worlds_of(file.strip_edges(), ids, _common, _owners, _closures)
 		if worlds.size() == ids.size():
 			return "all"
 		for w: String in worlds:

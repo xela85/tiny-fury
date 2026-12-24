@@ -52,6 +52,14 @@ const INTRO_TIME := 1.6
 ## "Serre canne !": how long his mouth moves, and the silence before the next one.
 const TALK_TIME := 0.85
 const TALK_EVERY := 3.4
+## He rolls back and forth (px, radians per second), leans a little as he
+## goes and hops when he speaks. Only the drawing moves: the nozzle, the wind
+## and the wall stay where they are, the fight is the same.
+const ROLL := 58.0
+const ROLL_PACE := 1.15
+const LEAN := 0.035
+const HOP := 20.0
+const NOZZLE_SWEEP := 12.0
 const PLUGGED_TIME := 1.8
 const SNEEZE_TIME := 1.5
 const BALL_EVERY := 1.5
@@ -94,6 +102,8 @@ var _bulge := -1.0
 var _roar_t := 0.0
 var _talk_t := 0.0 ## > 0 = he is speaking
 var _quiet_t := 0.0
+var _roll_t := 0.0
+var _roll := 0.0 ## 0..1, how much he moves (still while his nose is blocked)
 var said := 0 ## how many times he said it
 
 
@@ -467,17 +477,39 @@ func _show_signal(_delta: float) -> void:
 
 # --- Look -----------------------------------------------------------------------
 
+## Where his body is drawn, from its resting place (x, y, lean).
+func _body_move() -> Vector3:
+	var hop := 0.0
+	if _talk_t > 0.0:
+		hop = HOP * absf(sin(PI * 2.0 * _talk_t / TALK_TIME))
+	elif phase == Phase.CALM:
+		hop = HOP * 0.7 * absf(sin(_roll_t * 4.0))
+	return Vector3(ROLL * sin(_roll_t * ROLL_PACE), -hop, LEAN * cos(_roll_t * ROLL_PACE)) * _roll
+
+
 func hose_points() -> PackedVector2Array:
+	var move := _body_move()
+	var neck := NECK.rotated(move.z) + Vector2(move.x, move.y)
 	var sway := 14.0 * sin(_wobble_time * (16.0 if phase == Phase.SUCK else 2.5))
 	var c := Curve2D.new()
 	c.bake_interval = 16.0
-	c.add_point(NECK, Vector2.ZERO, Vector2(-110, -30 + sway))
-	c.add_point(Vector2(-330, -300 + sway), Vector2(70, -26), Vector2(-90, 34))
-	c.add_point(HOSE_END, Vector2(-26, -110), Vector2.ZERO)
+	c.add_point(neck, Vector2.ZERO, Vector2(-110, -30 + sway))
+	c.add_point(Vector2(-330 + move.x * 0.4, -300 + sway), Vector2(70, -26), Vector2(-90, 34))
+	c.add_point(HOSE_END + Vector2(_sweep(), 0), Vector2(-26, -110), Vector2.ZERO)
 	return c.get_baked_points()
 
 
+func _sweep() -> float:
+	return NOZZLE_SWEEP * _roll * sin(_roll_t * 2.6)
+
+
 func _update_look() -> void:
+	var delta := get_physics_process_delta_time()
+	var still := phase in [Phase.WAIT, Phase.PLUGGED, Phase.SNEEZE]
+	_roll = move_toward(_roll, 0.0 if still else 1.0, delta * 2.5)
+	if not still:
+		_roll_t += delta
+	var move := _body_move()
 	var pic := "idle"
 	var swell := 1.0 + 0.012 * sin(_wobble_time * 3.0)
 	var shake := Vector2.ZERO
@@ -497,10 +529,12 @@ func _update_look() -> void:
 		pic = "talk"
 	_pic.texture = PICTURES[pic]
 	_pic.scale = Vector2(K, K) * swell
-	_pic.position = Vector2(0, 12) + shake
+	_pic.position = Vector2(move.x, move.y + 12.0) + shake
+	_pic.rotation = move.z
+	_nozzle.position = NOZZLE_AT + Vector2(_sweep(), 14)
 	_nozzle.scale = Vector2(0.86, 0.86) * (1.0 + (0.04 * sin(_wobble_time * 40.0) if phase == Phase.SUCK else 0.0))
 	# Slow when calm, whirring while he sucks.
-	var speed := TAU * (3.0 if phase == Phase.SUCK else 1.0) * get_physics_process_delta_time()
+	var speed := TAU * (3.0 if phase == Phase.SUCK else 1.0) * delta
 	for i in _spinners.size():
 		_spinners[i].rotation += SPINNERS[i][3] * speed
 	var pts := hose_points()
@@ -536,7 +570,7 @@ func _draw_front() -> void:
 		# His voice: three waves that leave his turret.
 		for i in 3:
 			var k := fmod(1.0 - _talk_t / TALK_TIME + i / 3.0, 1.0)
-			_front.draw_arc(Vector2(64, -290), 50.0 + 90.0 * k, -2.5, -0.64, 18, Color(1.0, 0.94, 0.63, 1.0 - k), 8.0, true)
+			_front.draw_arc(Vector2(64 + _pic.position.x, -290), 50.0 + 90.0 * k, -2.5, -0.64, 18, Color(1.0, 0.94, 0.63, 1.0 - k), 8.0, true)
 	if not sock.is_finite() or sock.y < global_position.y:
 		return
 	var at := sock - global_position

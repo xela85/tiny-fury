@@ -37,3 +37,4 @@ props/ (décors) et assets/sprites/tiles/{bonbons,jardin,lune,musique,poney}/pai
 Cirque : seal/, triclown/, props/{tent,drum,bunch,popcorn,hoop,barrel,carriage}.png et assets/sprites/tiles/cirque/painted/bg_*.png, générés en local avec FLUX.2 klein 4B (Apache 2.0).
 penguin/, gummy/, ladybug/, alien/, frog/, goose/, monkey/, sheep/, owl/, bee/, bat/, songbird/, spiky/ : générés en local avec FLUX.2 klein 4B (Apache 2.0), détourés et découpés en squelette.
 - `objets/fruit_*.png` (banane, ananas, pastèque du combat du T-Rex) : dessinés en SVG pour Tiny Fury par `tools/jungle/fruits.mjs`, CC0.
+- `glacier/race/*.png` (luge, sapin, bonhomme de neige et drapeau de la course du Yéti) : dessinés en SVG pour Tiny Fury par `tools/banquise/sled_race.mjs`, CC0.

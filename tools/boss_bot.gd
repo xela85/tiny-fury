@@ -121,25 +121,23 @@ func _keep_away(player: Node2D, boss: Node2D, dist := 450.0) -> void:
 		Input.action_press(Actions.MOVE_RIGHT if dx > 0.0 else Actions.MOVE_LEFT)
 
 
-# ---- Ice: break the sled blocks (scream), then jump on the caught Yéti ----
+# ---- Ice: send his blocks back (scream), hop over snowmen, jump on the caught Yéti ----
 
 func _glacier_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
 	if boss.phase == boss.Phase.CAUGHT:
 		stomp(player, boss)
 		return
-	var near: Node2D = null
-	for b in player.get_tree().get_nodes_in_group(&"enemies"):
-		if b is Node2D and b.get_script() != null and b.get_script().resource_path.ends_with("sled_block.gd") and not b.flying and not b.is_broken:
-			if near == null or absf(b.global_position.x - player.global_position.x) < absf(near.global_position.x - player.global_position.x):
-				near = b
-	if near == null:
-		walk_to(player, _left(arena) + 700.0, 60.0)
-		return
-	var dx := near.global_position.x - player.global_position.x
-	if absf(dx) < 400.0:
-		scream()
-	if absf(dx) < 140.0:
-		jump()
+	walk_to(player, _left(arena) + 500.0, 60.0)
+	for e in player.get_tree().get_nodes_in_group(&"enemies"):
+		if e.get_script() == null or not e is Node2D or not e.call(&"is_alive"):
+			continue
+		var gap: float = (e as Node2D).global_position.x - player.global_position.x
+		var file: String = e.get_script().resource_path.get_file()
+		if file == "sled_block.gd" and gap > 0.0 and gap < 190.0:
+			if Engine.get_physics_frames() % 12 == 0: # tap it, a held button counts once
+				scream()
+		elif file == "race_snowman.gd" and gap > 0.0 and gap < 300.0 and player.is_on_floor():
+			jump()
 
 
 # ---- Beach: grab the orange band and run away until it snaps back ----

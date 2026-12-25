@@ -5,7 +5,8 @@
 [ext_resource type="Script" path="res://scripts/fx/sprite_juice.gd" id="juice"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(150, 150)
+resource_local_to_scene = true
+size = Vector2(200, 178)
 
 [node name="AnkylosaureBoss" type="Node2D"]
 script = ExtResource("1_trex")
@@ -23,7 +24,7 @@ offset = Vector2(0, -238.5)
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -75)
+position = Vector2(0, -89)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Juice" type="Node2D" parent="Visual"]

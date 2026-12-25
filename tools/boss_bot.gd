@@ -142,12 +142,15 @@ func _glacier_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void
 		jump()
 
 
-# ---- Beach: grab the orange band and run away until it snaps back ----
+# ---- Beach: grab the orange band, run away; round 2: let go (A) when his arms are up ----
 
 func _bodybuilder_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
 	var band: Node2D = boss.band
+	_state["open"] = int(_state.get("open", 0)) + 1 if band.shows_button() else 0
 	if band.state == band.State.HELD:
 		Input.action_press(Actions.MOVE_RIGHT if player.global_position.x > boss.global_position.x else Actions.MOVE_LEFT)
+		if _state["open"] > 60: # half a second: a child is not instant
+			jump()
 	elif band.state == band.State.REST:
 		walk_to(player, band.handle.x, 20.0)
 

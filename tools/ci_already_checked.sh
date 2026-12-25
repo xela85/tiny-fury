@@ -4,6 +4,8 @@
 # that the site is published at once with the build made there. Prints "run="
 # in any doubt (direct push, main moved meanwhile, a check missing or red):
 # the whole CI then runs again on main.
+# Also prints "shots=copy" (the pictures taken there are the ones of main too),
+# "shots=none" (nothing visible changed) or "shots=" (take them again).
 # Usage: GH_REPO=owner/name tools/ci_already_checked.sh <commit of main>
 set -uo pipefail
 sha="$1"
@@ -38,3 +40,6 @@ grep -qx "tree-$tree" <<<"$artifacts" || no "main has other files than the ones 
 grep -qx "TinyFury-web" <<<"$artifacts" || no "the web build of run $run is gone"
 echo "Already checked in run $run" >&2
 echo "run=$run"
+if grep -qx "screenshots" <<<"$jobs"; then
+	grep -qx "screenshots" <<<"$artifacts" && echo "shots=copy" || echo "shots=none"
+fi

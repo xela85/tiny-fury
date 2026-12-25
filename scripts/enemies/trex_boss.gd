@@ -52,6 +52,9 @@ const CROWN_IN_PICTURE := Vector2(150, 12)
 const CROWN_IN_HEAD := Vector2(124, 4)
 const PICTURE_SIZE := Vector2(365, 408)
 
+## Touching hurts only this close (centre to centre, px): his belly, not
+## the tip of his nose or tail.
+const HURT_REACH := 80.0
 ## The first fruit sits this deep on his head (px).
 const SEAT := 26.0
 
@@ -67,6 +70,9 @@ var _waved := false
 var _flinch := 0.0
 var _hops := 0
 var _ground_time := 0.0
+## He never hurts her by starting to walk against her: she must have been
+## clear of him first.
+var _armed := false
 var _vine: FruitVine
 var _pile_node: Node2D
 var _ropes: Node2D
@@ -137,6 +143,7 @@ static func hurts(p: int) -> bool:
 
 func _enter(new_phase: Phase) -> void:
 	phase = new_phase
+	_armed = false
 	_phase_time = 0.0
 	_visual.position.y = 0.0
 	_hops = 0
@@ -344,25 +351,28 @@ func _on_fruit_landed(vine: FruitVine) -> void:
 func _check_player_contact() -> void:
 	if phase in [Phase.WAIT, Phase.CALM]:
 		return
-	if _lands_on_pile():
+	if _lands_on_head():
 		_bounce(_player)
 		_pile_squash = 1.0
 		return
+	var touching := false
 	for body in _hurtbox.get_overlapping_bodies():
 		if body != _player or _player.get(&"hanging_on") != null or _player.call(&"is_respawning"):
 			continue
 		var feet_y := _player.global_position.y + 60.0
 		if is_stomp(feet_y, _player.velocity.y, global_position.y):
 			_bounce(_player)
-		elif hurts(phase) and not is_on_head(feet_y, global_position.y):
-			if _player.call(&"take_hit", global_position):
-				_enter(Phase.TAUNT)
-		return
+		elif absf(_player.global_position.x - global_position.x) < HURT_REACH and not is_on_head(feet_y, global_position.y):
+			touching = true
+	if not touching:
+		_armed = true
+	elif _armed and hurts(phase) and _player.call(&"take_hit", global_position):
+		_enter(Phase.TAUNT)
 
 
-## Falling on the fruits on his head: boing, like on his head.
-func _lands_on_pile() -> bool:
-	if pile.is_empty() or not is_instance_valid(_player) or _player.velocity.y <= 0.0:
+## Falling on the top of his picture: his head, or the fruits piled on it.
+func _lands_on_head() -> bool:
+	if not is_instance_valid(_player) or _player.velocity.y <= 0.0:
 		return false
 	if _player.get(&"hanging_on") != null or _player.is_on_floor():
 		return false

@@ -319,10 +319,14 @@ func test_touching_him_hurts_once_but_his_head_is_a_trampoline() -> void:
 	player.global_position = boss.global_position + Vector2(0, -260)
 	player.velocity = Vector2(0, 400)
 	var bounced := false
+	var bounce_feet := 0.0
 	for i in 40:
 		await _tree.physics_frame
-		bounced = bounced or player.velocity.y < -500.0
+		if not bounced and player.velocity.y < -500.0:
+			bounced = true
+			bounce_feet = player.global_position.y + 60.0
 	assert_true(bounced, "bounced off his head")
+	assert_true(bounce_feet < boss.global_position.y - 150.0, "on top of the picture, not inside it")
 	assert_eq(player.health.current, hearts, "head bounce is safe:")
 	assert_eq(boss.pile.size(), 0, "stomping is not the way to win:")
 	player.health.invincible_left = 0.0
@@ -331,6 +335,14 @@ func test_touching_him_hurts_once_but_his_head_is_a_trampoline() -> void:
 	await _frames(3)
 	assert_eq(player.health.current, hearts - 1, "bumping him costs one heart:")
 	assert_eq(boss.phase, TRex.Phase.TAUNT, "then he stops, she can get away:")
+	# He sets off again while she stands against him: no unfair hit.
+	boss._enter(TRex.Phase.PROWL)
+	player.health.invincible_left = 0.0
+	player._knockback_timer = 0.0
+	player.velocity = Vector2.ZERO
+	player.global_position = boss.global_position + Vector2(-60, -62)
+	await _frames(20)
+	assert_eq(player.health.current, hearts - 1, "no hit when he starts walking against her:")
 	await _end(level)
 
 

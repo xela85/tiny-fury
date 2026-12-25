@@ -40,7 +40,7 @@ Apprentissage sans texte : la 1re fois, une bulle avec le pictogramme de la touc
 ## Mondes et ennemis
 1. **Jungle des dinos** : bébés raptors qui trottinent, ptérodactyles qui planent, tricératops qui chargent. Boss : T-Rex grognon qui a perdu son doudou.
 2. **Volcan rigolo** : dinos de lave, rochers qui roulent, geysers qui servent de tremplins. Boss : le Bouchon, un ankylosaure dodu qui s'assoit sur les geysers pour les boucher ; on le chatouille (saut ou cri), le geyser l'éjecte comme un bouchon, il retombe sur le dos et on saute sur son ventre (3 fois).
-   Puis la **Banquise** (niveau 3) : sol de glace qui glisse un peu, neige, raptors givrés, pointes de glace. Boss : course de luge contre le Yéti, qui lance des blocs de glace ; chaque bloc cassé (cri ou saut) le rapproche ; rattrapé, on lui saute sur la tête (3 fois).
+   Puis la **Banquise** (niveau 3) : sol de glace qui glisse un peu, neige, raptors givrés, pointes de glace. Boss : course de luge contre le Yéti sur une piste à bosses et à rampes ; les rampes et ses blocs de glace renvoyés (cri ou saut) permettent de le rattraper, puis on lui saute sur la tête (3 fois).
 3. **Chambre des jouets en folie** : robots, petites voitures, peluches grincheuses. Boss : Méga-réveil qui veut l'envoyer au lit.
 4. **Espace** : dinos astronautes, aliens gélatineux, gravité réduite. Boss : Dino-ovni.
 

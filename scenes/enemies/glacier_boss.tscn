@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/fx/sprite_juice.gd" id="juice"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(150, 150)
+size = Vector2(190, 200)
 
 [node name="GlacierBoss" type="Node2D"]
 script = ExtResource("1_trex")
@@ -17,13 +17,13 @@ scale = Vector2(0.5, 0.5)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 autoplay = "idle"
-offset = Vector2(0, -216.5)
+offset = Vector2(0, -270.5)
 
 [node name="Hurtbox" type="Area2D" parent="."]
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -75)
+position = Vector2(0, -125)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Juice" type="Node2D" parent="Visual"]

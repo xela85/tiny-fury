@@ -36,3 +36,4 @@ hamster/, baby_glouton/, taupinosaure/, saucer/, maestro/, diplo/ : images gén�
 props/ (décors) et assets/sprites/tiles/{bonbons,jardin,lune,musique,poney}/painted/ (fonds) : générés en local avec FLUX.2 klein 4B (Apache 2.0), détourés et raccordés par script. Ne pas relancer les anciens générateurs de ces fonds (tools/paint/), ils les écraseraient.
 Cirque : seal/, triclown/, props/{tent,drum,bunch,popcorn,hoop,barrel,carriage}.png et assets/sprites/tiles/cirque/painted/bg_*.png, générés en local avec FLUX.2 klein 4B (Apache 2.0).
 penguin/, gummy/, ladybug/, alien/, frog/, goose/, monkey/, sheep/, owl/, bee/, bat/, songbird/, spiky/ : générés en local avec FLUX.2 klein 4B (Apache 2.0), détourés et découpés en squelette.
+- `objets/fruit_*.png` (banane, ananas, pastèque du combat du T-Rex) : dessinés en SVG pour Tiny Fury par `tools/jungle/fruits.mjs`, CC0.

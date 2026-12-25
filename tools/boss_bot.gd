@@ -16,6 +16,7 @@ func tick(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> bool:
 	Input.action_release(Actions.MOVE_LEFT)
 	Input.action_release(Actions.MOVE_RIGHT)
 	Input.action_release(Actions.POWER)
+	Input.action_release(Actions.RAGE)
 	_since_jump += 1
 	if _jump_hold > 0:
 		_jump_hold -= 1
@@ -34,7 +35,7 @@ func tick(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> bool:
 
 
 func stop() -> void:
-	for a in [Actions.MOVE_LEFT, Actions.MOVE_RIGHT, Actions.JUMP, Actions.POWER, Actions.REWIND]:
+	for a in [Actions.MOVE_LEFT, Actions.MOVE_RIGHT, Actions.JUMP, Actions.POWER, Actions.RAGE, Actions.REWIND]:
 		Input.action_release(a)
 
 
@@ -286,9 +287,23 @@ func _triclown_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> voi
 	walk_to(player, best.global_position.x, 10.0)
 
 
-# ---- Sky: ride a wind current up to the balloons and pop them ----
+# ---- Sky: pop the balloons (wind), scream at the ball, then rage at the storm ----
 
 func _nuagosaure_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if boss.phase == boss.Phase.BALL:
+		if not walk_to(player, boss.global_position.x, 300.0):
+			return
+		scream()
+		return
+	if boss.phase == boss.Phase.STORM:
+		if player.fury.can_activate():
+			if _since_jump % 10 == 0: # tap it, a held button counts once
+				Input.action_press(Actions.RAGE)
+		elif player.is_super_furious():
+			walk_to(player, boss.global_position.x, 10.0)
+		elif is_instance_valid(boss.gem):
+			walk_to(player, boss.gem.global_position.x, 10.0)
+		return
 	if boss.balloons.is_empty():
 		return
 	var target: Vector2 = boss.balloon_position(0)

@@ -50,3 +50,4 @@ Fils Sonnet par défaut ; Opus seulement pour nouveau monde/boss ou tour du dire
 - 2026-12-17 : tour 7. 11/11 mondes au boss, sols propres réglés. Décision : stabilité d'abord, #151 est la seule priorité (cause moteur, TileMapLayer/quadrants) ; pas de nouveau contenu tant qu'elle n'est pas close.
 - 2026-12-17 : tour 8. 12/12 au boss, #151 clos. Décision : pas de nouveau monde ; stabilité des enchaînements (#181) puis finition Cirque/Horloge (#182-183).
 - 2026-12-22 : tour 9. 12/12 au boss et 12/12 boss battus, 486 tests, 0 chute, aucun aplat visible. Aucun écart réel. Critère d'arrêt atteint côté mesures : prochain tour seulement après un retour de l'enfant ou un nouveau chantier.
+- 2026-12-25 : tour 10. 13/13 au boss et boss battus, 501 tests, 0 chute ; Ménage conforme aux critères. Stop rule atteinte : pas de tour 11 sans retour de l'enfant (ou chantier #111 sur le PC).

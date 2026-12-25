@@ -2,6 +2,7 @@
 # CI only. Publishes build/screenshots/*.jpg to the orphan branch "screenshots":
 #   tools/publish_screenshots.sh main      -> screenshots/main/   (README gallery)
 #   tools/publish_screenshots.sh pr-<N>    -> screenshots/pr-<N>/ + one comment on PR N (updated in place)
+# KEEP_OTHERS=1: the pictures already there and not taken again stay (only some worlds changed).
 # The branch is rebuilt as a single commit each time, so the repo does not grow.
 # Folders of the last KEEP_PRS PRs are kept (merged ones too: their comment
 # keeps showing its pictures). Needs GH_TOKEN, GH_REPO, SHA (commit shown in the comment).
@@ -35,7 +36,7 @@ for attempt in 1 2 3 4 5; do
 		lease="$(git rev-parse FETCH_HEAD)"
 		git archive FETCH_HEAD | tar -x
 	fi
-	rm -rf "$TARGET"
+	[ -n "${KEEP_OTHERS:-}" ] || rm -rf "$TARGET"
 	mkdir -p "$TARGET"
 	cp "${files[@]}" "$TARGET/"
 	# Merged / closed PRs keep their folder, so the screenshots in their

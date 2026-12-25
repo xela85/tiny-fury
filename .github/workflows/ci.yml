@@ -22,6 +22,7 @@ jobs:
       pull-requests: read
     outputs:
       run: ${{ steps.look.outputs.run }}
+      shots: ${{ steps.look.outputs.shots }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -148,11 +149,14 @@ jobs:
   # Gallery of in-game screenshots (title, map, one per world), published to the
   # orphan branch "screenshots": a comment on each PR, and the README gallery on main.
   screenshots:
+    needs: checked
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
+      actions: read
     concurrency:
       group: screenshots-${{ github.event.pull_request.number || github.ref }}
       cancel-in-progress: true
@@ -161,43 +165,48 @@ jobs:
         with:
           fetch-depth: 2
 
-      # On PRs, skip the gallery when only docs, tests or agent files changed.
-      - name: Check for visual changes
+      # take: only the worlds that can look different (all of them in doubt).
+      # copy: just merged, the pull request's pictures replace those of main.
+      # none: nothing visible changed, the previous pictures stay.
+      - name: Which pictures
         id: changes
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
+          SHOTS: ${{ needs.checked.outputs.shots }}
         run: |
-          visual=true
-          if [ -n "$PR" ]; then
-            files=$(gh api "repos/${GH_REPO}/pulls/${PR}/files?per_page=100" --jq '.[].filename')
-            if [ -n "$files" ] && ! echo "$files" | grep -qvE '^(docs/|tests/|\.claude/)|\.md$'; then
-              visual=false
-              echo "Only docs/tests/agent files changed: no screenshots."
-            fi
+          mode="${SHOTS:-take}"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ] && [ "$(tools/changed_worlds.sh --visible)" = "visible=false" ]; then
+            mode=none
           fi
-          echo "visual=$visual" >> "$GITHUB_OUTPUT"
+          echo "Pictures: $mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        if: steps.changes.outputs.mode == 'copy'
+        with:
+          name: screenshots
+          path: build/screenshots
+          run-id: ${{ needs.checked.outputs.run }}
+          github-token: ${{ github.token }}
 
       - uses: ./.github/actions/setup-godot
-        if: steps.changes.outputs.visual == 'true'
+        if: steps.changes.outputs.mode == 'take'
         with:
           gl: true
 
-      # Only the worlds this pull request touches (every world on main).
+      # Only the worlds that can look different (every world on main).
       - name: Changed worlds
         id: worlds
-        if: steps.changes.outputs.visual == 'true'
-        run: tools/changed_worlds.sh >> "$GITHUB_OUTPUT"
+        if: steps.changes.outputs.mode == 'take'
+        run: tools/changed_worlds.sh --pictures >> "$GITHUB_OUTPUT"
 
       - name: Take screenshots
-        if: steps.changes.outputs.visual == 'true'
+        if: steps.changes.outputs.mode == 'take'
         env:
           WORLDS: ${{ steps.worlds.outputs.worlds }}
         run: tools/gallery.sh 2>&1 | tee screenshot.log
 
       - name: Upload screenshots
-        if: always() && steps.changes.outputs.visual == 'true'
+        if: always() && steps.changes.outputs.mode == 'take'
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
@@ -207,16 +216,17 @@ jobs:
 
       - name: Publish screenshots
         # Fork PRs get a read-only token: they keep the artifact only.
-        if: steps.changes.outputs.visual == 'true' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: steps.changes.outputs.mode != 'none' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TARGET: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+          KEEP_OTHERS: ${{ steps.changes.outputs.mode == 'copy' && '1' || '' }}
         run: tools/publish_screenshots.sh "$TARGET"
 
       - name: Fail on script errors
-        if: steps.changes.outputs.visual == 'true'
+        if: steps.changes.outputs.mode == 'take'
         run: |
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log screenshot.log; then
             echo "::error::GDScript errors found in logs"

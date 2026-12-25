@@ -79,7 +79,7 @@ Réglages : niveau de l'eau = sinus lissé, plateau 3 s en haut et en bas ; bou�
 | Ki | 0-60 | plage sûre où la marée lèche juste le sable ; une bouée qui monte vers des étoiles ; 1er bodybuilder seul | parasol géant |
 | Shō | 60-130 | bancs de sable à marée basse, bouées à marée haute, il faut attendre la bonne marée (moment de repos) | phare |
 | Ten | 130-200 | **la jetée** : on court sur les bouées *pendant* que la marée monte, les bodybuilders font leurs poses sur des bouées | bateau échoué |
-| Ketsu | 200-235 + arène | sable sec, traînée d'étoiles, puis le Champion et son élastique | |
+| Ketsu | 200-235 + arène | sable sec, traînée d'étoiles, puis le Champion en deux manches : tirer son élastique à fond (x2), puis le lâcher (A) quand il lève les bras (x3 ; gris acier = ça rebondit) | |
 Secrets : grotte qu'on n'atteint qu'à marée basse, nid de mouette au sommet du phare, coffre dans le bateau échoué (mur secret).
 Fait (PR Plage) : `scripts/level/tide.gd` (cycle 10 s, repos 3 s, 4 cases d'amplitude, « Plouf ! » = retour au drapeau), `buoy.gd` (flotte ou se pose sur le banc), `tide_shell.gd` (coquillage qui brille 2 s avant avec une flèche haut/bas), repères dessinés en code (`beach_prop.gd` : parasol, phare, bateau, cabine). Sable sec toujours hors d'eau ; le banc large du Shō a aussi des bouées pour ne jamais bloquer l'enfant. Les bodybuilders posent sur des bouées de 3 cases dans la jetée. Grotte sous l'île du phare (on revient vers la gauche sur le banc), étoile au sommet du phare (3 balcons), cabine du bateau (mur secret).
 Bilan : 48 étoiles + 3 grandes (max 63), 10 drapeaux (≤ 25 colonnes), le bot atteint le Champion en ~45 s avec 3 plongeons.

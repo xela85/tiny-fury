@@ -92,7 +92,7 @@ const DATA := {
 		["body", &"body", 0, Vector2(0, 0), Vector2(77, 190)],
 		["head", &"head", 0, Vector2(213, 202), Vector2(153, 53)],
 		["arm_left", &"arm", -1, Vector2(122, 250), Vector2(32, 198)],
-		["arm_right", &"arm", 1, Vector2(308, 250), Vector2(274, 205)],
+		["arm_right", &"arm", 1, Vector2(308, 250), Vector2(277, 205)],
 	]},
 	"krakoukass": {"size": Vector2(420, 376), "scale": 0.8, "pieces": [
 		["wing_left", &"wing", -1, Vector2(150, 135), Vector2(79, 6)],

@@ -173,10 +173,19 @@ func _carry() -> void:
 		rider.set(&"facing", int(signf(dir)))
 	if Input.is_action_just_pressed(Actions.JUMP):
 		_let_go(true)
-	elif should_auto_release(dir, _hang_time, angle, omega, amplitude):
+	elif _may_auto_release() and should_auto_release(dir, _hang_time, angle, omega, amplitude):
 		_let_go(true)
 	elif Input.is_action_just_pressed(Actions.MOVE_DOWN):
 		_let_go(false)
+
+
+## Hooks for special vines (the T-Rex's, scripts/enemies/trex/fruit_vine.gd).
+func _may_auto_release() -> bool:
+	return true
+
+
+func _shows_button() -> bool:
+	return rider != null
 
 
 func _let_go(push: bool) -> void:
@@ -218,7 +227,7 @@ func _draw() -> void:
 		draw_texture_rect(LEAF, Rect2(1, -7, 28, 14), false)
 	draw_set_transform(Vector2.ZERO)
 	draw_texture_rect(TUFT, Rect2(tip - Vector2(12, 12), Vector2(24, 24)), false)
-	if rider != null:
+	if _shows_button():
 		# Blinking A button above her hands: "press A to jump off".
 		var pulse := 0.6 + 0.4 * sin(time * 8.0)
 		var at := rope_point(angle, _grab_r) + Vector2(0, -40)

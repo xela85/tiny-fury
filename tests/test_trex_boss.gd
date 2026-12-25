@@ -1,10 +1,13 @@
 extends "res://tests/test_case.gd"
 ## T-Rex boss (issue #14): the pure state machine, the pure helpers, and the
-## whole fight in jungle 1-1 (arena locks, 3 hits, doudou, finish flag).
+## whole fight in jungle 1-1 (arena locks, vines, 3 fruits, doudou, flag).
 
 const Brain := preload("res://scripts/enemies/trex_brain.gd")
 const Boss := preload("res://scripts/enemies/boss_base.gd")
 const Arena := preload("res://scripts/level/boss_arena.gd")
+const TRex := preload("res://scripts/enemies/trex_boss.gd")
+const FruitVine := preload("res://scripts/enemies/trex/fruit_vine.gd")
+const Vine := preload("res://scripts/level/vine.gd")
 const Actions := preload("res://scripts/autoload/input_setup.gd")
 
 const SCENE := "res://scenes/levels/jungle_1_1.tscn"
@@ -172,121 +175,193 @@ func test_arena_helpers() -> void:
 
 # --- The fight in jungle 1-1 ----------------------------------------------------
 
-func test_fight_in_jungle_1_1() -> void:
+## Loads the jungle with her inside the arena, the fight on.
+func _start_fight() -> Node:
 	Actions.register_actions()
 	var level: Node = load(SCENE).instantiate()
 	level.restart_delay = 100.0
 	_tree.root.add_child(level)
+	await _frames(5)
+	assert_false(level.get_node("BossArena").started, "no fight at the start of the level")
+	assert_true(level.get_node("Finish").locked, "finish flag locked")
+	level.get_node("Player").global_position = level.get_node("BossArena").global_position + Vector2(400, -70)
+	await _frames(3)
+	return level
+
+
+## Ends the roar at once: he plods after her, the vines are down.
+func _skip_roar(boss: Node2D) -> void:
+	await _frames(int((Brain.ROAR_TIME + 0.2) * TICKS_PER_SECOND))
+	assert_eq(boss.phase, TRex.Phase.PROWL, "plods after the roar:")
+	for vine in boss.vines:
+		assert_true(vine.usable, "vine unrolled")
+
+
+## Puts her hands on `vine`, in the air.
+func _grab(player: CharacterBody2D, vine: Node2D) -> void:
+	player.global_position = vine.global_position + Vector2(0, vine.length - 40.0 + Vine.HANG_OFFSET)
+	player.velocity = Vector2.ZERO
+	for i in 200:
+		await _tree.physics_frame
+		if player.hanging_on == vine:
+			break
+		player.global_position = vine.global_position + Vector2(0, vine.length - 40.0 + Vine.HANG_OFFSET)
+	assert_eq(player.hanging_on, vine, "on the vine:")
+
+
+func _end(level: Node) -> void:
+	Input.action_release(Actions.JUMP)
+	level.queue_free()
+	await _tree.process_frame
+	await _wait_hitstop_end()
+
+
+func test_fight_in_jungle_1_1() -> void:
+	var level: Node = await _start_fight()
 	var player: CharacterBody2D = level.get_node("Player")
 	var arena: Node2D = level.get_node("BossArena")
 	var finish: Area2D = level.get_node("Finish")
 	var boss: Node2D = arena.boss
 	var finished: Array[bool] = []
 	level.finished.connect(func() -> void: finished.append(true))
-	await _frames(5)
-	assert_false(arena.started, "no fight at the start of the level")
-	assert_true(finish.locked, "finish flag locked")
-
-	# Walk in.
-	player.global_position = arena.global_position + Vector2(400, -70)
-	await _frames(3)
 	assert_true(arena.started, "fight started inside the arena")
 	assert_true(arena.camera.is_current(), "arena camera locked")
 	assert_true(arena.get_node_or_null("ArenaWall") is StaticBody2D, "wall closed behind her")
 	assert_true(player.respawn_point.x > arena.global_position.x, "respawns inside the arena")
 	assert_true(boss.is_in_group(&"enemies"), "the scream can find him")
-
-	# The roar pushes her back without hurting her.
 	var hearts: int = player.health.current
-	await _frames(int(1.4 * TICKS_PER_SECOND))
+	await _skip_roar(boss)
 	assert_eq(player.health.current, hearts, "the roar never hurts:")
 
-	# Hit 1: jump on his head while he is dizzy.
-	boss.brain.state = Brain.State.DIZZY
-	boss.brain.time_left = Brain.DIZZY_TIME
+	for n in 3:
+		var vine: Node2D = boss.vines[n]
+		await _grab(player, vine)
+		# He trots below and hops; she is pulled up over his head.
+		for i in 8 * TICKS_PER_SECOND:
+			await _tree.physics_frame
+			if vine.boss_below and boss._hops >= 1:
+				break
+		assert_true(vine.boss_below, "he waits below vine %d" % n)
+		assert_true(player.global_position.y + 60.0 < boss.global_position.y - 260.0, "her feet are over his head")
+		assert_eq(boss.pile.size(), n, "nothing falls while she hangs:")
+		Input.action_press(Actions.JUMP)
+		await _frames(2)
+		Input.action_release(Actions.JUMP)
+		assert_eq(player.hanging_on, null, "jumped off:")
+		await _frames(int((vine.FALL_TIME + 0.3) * TICKS_PER_SECOND))
+		await _wait_hitstop_end()
+		assert_eq(boss.pile.size(), n + 1, "BONK:")
+		assert_eq(boss.brain.hits, n + 1)
+		assert_false(vine.usable, "this vine is used up")
+		if n < 2:
+			assert_eq(boss.phase, TRex.Phase.BONKED, "dizzy:")
+			for i in 6 * TICKS_PER_SECOND:
+				await _tree.physics_frame
+				if boss.phase == TRex.Phase.PROWL:
+					break
+			assert_eq(boss.phase, TRex.Phase.PROWL, "back after her:")
+	assert_eq(player.health.current, hearts, "no heart lost:")
+
+	# Calm: the doudou falls, he hugs it, the flag opens.
+	assert_true(boss.brain.is_calm(), "calm now")
+	assert_false(boss.is_in_group(&"enemies"), "no longer an enemy")
+	await _frames(int(2.6 * TICKS_PER_SECOND))
+	assert_true(arena.is_won, "doudou landed")
+	assert_true(boss.hugging, "the T-Rex hugs his doudou")
+	assert_false(finish.locked, "finish flag open")
+	player.global_position = finish.global_position + Vector2(-20, -70)
+	await _frames(4)
+	assert_eq(finished.size(), 1, "level finished at the flag:")
+	await _end(level)
+
+
+func test_a_child_who_just_hangs_on_still_wins_the_fruit() -> void:
+	var level: Node = await _start_fight()
+	var player: CharacterBody2D = level.get_node("Player")
+	var boss: Node2D = level.get_node("BossArena").boss
+	await _skip_roar(boss)
+	await _grab(player, boss.vines[1])
+	await _frames(int((TRex.HOPS_TO_SHAKE * TRex.HOP_TIME + 5.0) * TICKS_PER_SECOND))
+	assert_eq(boss.pile.size(), 1, "his own hops shook the fruit loose:")
+	assert_eq(player.hanging_on, null, "the vine rolled up and let her go:")
+	await _end(level)
+
+
+func test_letting_go_too_early_costs_nothing() -> void:
+	var level: Node = await _start_fight()
+	var player: CharacterBody2D = level.get_node("Player")
+	var boss: Node2D = level.get_node("BossArena").boss
+	await _skip_roar(boss)
+	boss.brain.x = boss.brain.max_x
+	var vine: Node2D = boss.vines[0]
+	await _grab(player, vine)
+	await _frames(5)
+	assert_false(vine.boss_below, "he is still far")
+	# Holding the stick does not throw her off before he comes.
+	assert_false(vine._may_auto_release(), "no auto release yet")
+	vine._let_go(true)
+	await _frames(90)
+	assert_true(vine.has_fruit and vine.usable, "the fruit waits for the next try")
+	assert_eq(boss.pile.size(), 0)
+	await _end(level)
+
+
+func test_touching_him_hurts_once_but_his_head_is_a_trampoline() -> void:
+	var level: Node = await _start_fight()
+	var player: CharacterBody2D = level.get_node("Player")
+	var boss: Node2D = level.get_node("BossArena").boss
+	await _skip_roar(boss)
+	# Between two vines, so she does not grab one on the way down.
+	boss.brain.x = level.get_node("BossArena").global_position.x + 1190.0
+	await _frames(2)
 	player.health.invincible_left = 0.0
+	var hearts: int = player.health.current
 	player.global_position = boss.global_position + Vector2(0, -260)
 	player.velocity = Vector2(0, 400)
 	var bounced := false
 	for i in 40:
 		await _tree.physics_frame
-		if player.velocity.y < -500.0:
-			bounced = true
-		if boss.brain.hits == 1:
-			break
-	assert_eq(boss.brain.hits, 1, "stomp counted:")
-	assert_true(bounced or player.velocity.y < 0.0, "she bounced off his head")
-	assert_eq(player.health.current, hearts, "stomping never hurts:")
-
-	# Hit 2: a sonic scream while dizzy.
-	player.global_position = Vector2(boss.global_position.x - 150, boss.global_position.y - 70)
-	player.velocity = Vector2.ZERO
-	player.facing = 1
-	boss.brain.state = Brain.State.DIZZY
-	boss.brain.time_left = Brain.DIZZY_TIME
-	player.scream.reset()
-	assert_true(player.start_scream(), "scream started")
-	await _frames(40)
-	assert_eq(boss.brain.hits, 2, "scream counted:")
-
-	# A scream when he is not dizzy does nothing.
-	boss.brain.state = Brain.State.IDLE
-	boss.brain.time_left = 5.0
-	player.scream.reset()
-	player.start_scream()
-	await _frames(3)
-	assert_eq(boss.brain.hits, 2, "no hit unless dizzy:")
-
-	# Hit 3 -> calm, the doudou falls, he hugs it, the flag opens.
-	boss.brain.state = Brain.State.DIZZY
-	assert_true(boss.take_hit(), "third hit")
-	assert_true(boss.brain.is_calm(), "calm now")
-	assert_false(boss.is_in_group(&"enemies"), "no longer an enemy")
-	await _frames(int(0.8 * TICKS_PER_SECOND))
-	assert_true(arena.doudou != null and is_instance_valid(arena.doudou), "the doudou is falling")
-	await _frames(int(1.6 * TICKS_PER_SECOND))
-	assert_true(arena.is_won, "doudou landed")
-	assert_true(boss.hugging, "the T-Rex hugs his doudou")
-	assert_false(finish.locked, "finish flag open")
-
-	player.global_position = finish.global_position + Vector2(-20, -70)
-	await _frames(4)
-	assert_eq(finished.size(), 1, "level finished at the flag:")
-	level.queue_free()
-	await _tree.process_frame
-	await _wait_hitstop_end()
-
-
-func test_charge_hurts_but_landing_on_his_head_does_not() -> void:
-	Actions.register_actions()
-	var level: Node = load(SCENE).instantiate()
-	_tree.root.add_child(level)
-	var player: CharacterBody2D = level.get_node("Player")
-	var arena: Node2D = level.get_node("BossArena")
-	var boss: Node2D = arena.boss
-	await _frames(3)
-	player.global_position = arena.global_position + Vector2(400, -70)
-	await _frames(2)
-	assert_true(arena.started)
-	boss.brain.state = Brain.State.IDLE
-	boss.brain.time_left = 10.0
-	player.health.invincible_left = 0.0
-	var hearts: int = player.health.current
-	# Falling on his head while he is angry: a bounce, no hit, no damage.
-	player.global_position = boss.global_position + Vector2(0, -260)
-	player.velocity = Vector2(0, 400)
-	await _frames(20)
+		bounced = bounced or player.velocity.y < -500.0
+	assert_true(bounced, "bounced off his head")
 	assert_eq(player.health.current, hearts, "head bounce is safe:")
-	assert_eq(boss.brain.hits, 0, "not dizzy: no hit")
-	# Walking into his body while he is angry hurts (1 heart).
+	assert_eq(boss.pile.size(), 0, "stomping is not the way to win:")
 	player.health.invincible_left = 0.0
 	player.global_position = boss.global_position + Vector2(-60, -60)
 	player.velocity = Vector2.ZERO
 	await _frames(3)
 	assert_eq(player.health.current, hearts - 1, "bumping him costs one heart:")
-	level.queue_free()
-	await _tree.process_frame
-	await _wait_hitstop_end()
+	assert_eq(boss.phase, TRex.Phase.TAUNT, "then he stops, she can get away:")
+	await _end(level)
+
+
+func test_a_scream_makes_him_step_back() -> void:
+	var level: Node = await _start_fight()
+	var player: CharacterBody2D = level.get_node("Player")
+	var boss: Node2D = level.get_node("BossArena").boss
+	await _skip_roar(boss)
+	player.global_position = Vector2(boss.global_position.x - 170, boss.global_position.y - 62)
+	player.velocity = Vector2.ZERO
+	player.facing = 1
+	player.scream.reset()
+	var x := boss.global_position.x
+	assert_true(player.start_scream(), "scream started")
+	await _frames(60)
+	assert_true(boss.global_position.x > x + 30.0, "pushed away: %.0f" % (boss.global_position.x - x))
+	assert_eq(boss.pile.size(), 0)
+	await _end(level)
+
+
+func test_trex_rules() -> void:
+	assert_true(TRex.prowl_speed(0) < TRex.prowl_speed(2), "a bit faster each time")
+	assert_true(TRex.prowl_speed(9) < 420.0 * 0.6, "always much slower than her")
+	assert_true(TRex.hurts(TRex.Phase.PROWL))
+	for p: int in [TRex.Phase.ROAR, TRex.Phase.REACH, TRex.Phase.LOOK_UP, TRex.Phase.BONKED, TRex.Phase.TAUNT, TRex.Phase.CALM]:
+		assert_false(TRex.hurts(p), "harmless: %d" % p)
+	assert_true(TRex.is_below(1000.0, 1050.0))
+	assert_false(TRex.is_below(1000.0, 1200.0))
+	assert_eq(FruitVine.fall_point(Vector2(0, 0), Vector2(50, 400), 1.0), Vector2(50, 400), "lands on his head:")
+	assert_eq(FruitVine.climb(400.0, 10.0), FruitVine.SAFE_GRIP, "pulled up to the safe height:")
+	assert_eq(FruitVine.climb(200.0, 0.1), 200.0, "never pulled down:")
 
 
 func test_hint_arrow_only_while_he_can_be_hit() -> void:

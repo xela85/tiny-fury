@@ -68,20 +68,28 @@ func _right(arena: Node2D) -> float:
 	return arena.global_position.x + arena.width
 
 
-# ---- T-Rex (Jungle): he bonks the wall when charging, then stun = stomp ----
+# ---- T-Rex (Jungle): hang from a vine, jump off when he hops right below ----
 
-func _trex_boss(player: CharacterBody2D, arena: Node2D, boss: Node2D) -> void:
-	var dx := boss.global_position.x - player.global_position.x
-	if boss.brain.is_vulnerable():
-		stomp(player, boss)
-	elif boss.brain.state == boss.Brain.State.CHARGE:
-		# Let him run past: hop over him when he is close.
-		if absf(dx) < 260.0 and player.is_on_floor():
+func _trex_boss(player: CharacterBody2D, _arena: Node2D, boss: Node2D) -> void:
+	if player.get(&"hanging_on") != null:
+		# A swing or two below her (a child is not instant), then A.
+		_state["below"] = int(_state.get("below", 0)) + 1 if player.hanging_on.get(&"boss_below") else 0
+		if _state["below"] > 90:
 			jump()
-	else:
-		# Wait on the side with the most room behind him.
-		var far := _left(arena) + 300.0 if boss.global_position.x > (_left(arena) + _right(arena)) / 2.0 else _right(arena) - 300.0
-		walk_to(player, far, 40.0)
+		return
+	if boss.phase != boss.Phase.PROWL:
+		return
+	var vine: Node2D = null
+	for v in boss.vines:
+		if v.usable and (vine == null or absf(v.global_position.x - player.global_position.x) < absf(vine.global_position.x - player.global_position.x)):
+			vine = v
+	if vine == null:
+		return
+	var dx: float = boss.global_position.x - player.global_position.x
+	if absf(dx) < 260.0 and signf(dx) == signf(vine.global_position.x - player.global_position.x):
+		jump() # he is in the way: hop over him (his head is a trampoline)
+	if walk_to(player, vine.global_position.x, 30.0):
+		jump()
 
 
 ## Run at a stunned/sitting boss and land on his head.
